@@ -273,15 +273,9 @@ namespace AllEditor
                     Rebuild();
                 };
             }
-            ui.AddNavRow(Loc.Get("alleditor_back", "戻る"), onBack,
-                Loc.Get("alleditor_home", "ホーム"), () =>
-                {
-                    _history.Clear();
-                    _page = "home";
-                    _target = null;
-                    _panel?.ResetSearch();
-                    Rebuild();
-                });
+            // ホームは廃止。戻る先はカテゴリ一覧／対象の詳細画面だけにし、
+            // どこから来たか分からなくなる経路を作らない。
+            ui.AddNavRow(Loc.Get("alleditor_back", "戻る"), onBack, null, null);
 
             switch (_page)
             {
@@ -293,12 +287,6 @@ namespace AllEditor
                     break;
                 case "unit_current":
                     UnitPages.BuildCurrent(ui, _target as Actor);
-                    break;
-                case "unit_attributes":
-                    UnitPages.BuildAttributes(ui, _target as Actor);
-                    break;
-                case "unit_stats":
-                    UnitPages.BuildStats(ui, _target as Actor);
                     break;
                 case "unit_traits":
                     UnitPages.BuildTraits(ui, _target as Actor);
@@ -324,9 +312,6 @@ namespace AllEditor
                 case "subspecies":
                     UnitPages.BuildSubspecies(ui, _target as Subspecies);
                     break;
-                case "subspecies_stats":
-                    UnitPages.BuildSubspeciesStats(ui, _target as Subspecies);
-                    break;
                 case "subspecies_traits":
                     UnitPages.BuildSubspeciesTraits(ui, _target as Subspecies);
                     break;
@@ -347,9 +332,6 @@ namespace AllEditor
                     break;
                 case "world_info":
                     MetaPages.BuildWorldInfo(ui);
-                    break;
-                case "world_forced_laws":
-                    MetaPages.BuildWorldForcedLaws(ui);
                     break;
                 default:
                     if (_page.StartsWith("meta_list:"))
@@ -389,12 +371,35 @@ namespace AllEditor
             }
         }
 
+        // ホームは廃止した。左のウィンドウ一覧から開かれた場合の受け皿で、
+        // 対象が選ばれているものだけを出し、未選択の項目は押せる形にしない。
+        // 本来の入口は各詳細画面の鉛筆タブと都市資源・食料欄の「+」。
         private void BuildHome(IEditorUi ui)
         {
             ui.AddHeader(Loc.Get("alleditor_title", "AllEditor"));
-            ui.AddButton(Loc.Get("alleditor_unit", "ユニット編集"), () => ShowPage("unit"));
-            ui.AddButton(Loc.Get("alleditor_meta", "王国・都市・文化など"), () => ShowPage("meta"));
-            ui.AddButton(Loc.Get("alleditor_world", "ワールド編集"), () => ShowPage("world"));
+            if (World.world == null)
+            {
+                ui.AddLabel(Loc.Get("alleditor_meta_no_world",
+                    "ワールドが読み込まれていません"));
+                return;
+            }
+            Actor unit = SelectedUnit.unit;
+            if (unit != null && !unit.isRekt())
+            {
+                ui.AddButton(Loc.Get("alleditor_unit", "ユニット編集")
+                    + ": " + unit.getName(), () => ShowPage("unit", unit));
+            }
+            else
+            {
+                ui.AddLabel(Loc.Get("alleditor_unit_unselected",
+                    "ユニット編集（マップ上で選択すると有効）"));
+            }
+            ui.AddButton(Loc.Get("alleditor_meta", "王国・都市・文化など"),
+                () => ShowPage("meta"));
+            ui.AddButton(Loc.Get("alleditor_world", "ワールド編集"),
+                () => ShowPage("world"));
+            ui.AddLabel(Loc.Get("alleditor_home_hint",
+                "通常は各詳細画面の鉛筆タブから開いてください"));
         }
 
         // ---- IEditorUi は NativePanel へ委譲 ----

@@ -41,6 +41,9 @@ namespace AllEditor
                 if (windowAsset != null)
                 {
                     windowAsset.icon_path = "alleditor";
+                    // ホーム廃止に伴い左のウィンドウ一覧には出さない。
+                    // 入口は各詳細画面の鉛筆タブと都市資源・食料欄の「+」だけ。
+                    windowAsset.window_toolbar_enabled = false;
                 }
             }
             catch (Exception e)

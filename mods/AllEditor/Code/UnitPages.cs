@@ -116,8 +116,10 @@ namespace AllEditor
             // ここには置かず、表示範囲に無い項目と強制編集だけを残す。
             // 「その他」は性別・好物・頭・表現型・食事回数・花粉等の受け皿で、
             // 従来の現在値ページ（BuildCurrent）をそのまま開く。
-            w.AddButton(L("traits_forced", "特徴（強制）"), () => w.ShowPage("unit_traits", actor));
-            w.AddButton(L("equipment_forced", "装備（強制）"), () => w.ShowPage("unit_equipment", actor));
+            // 特徴・装備は公式エディタ＋上部の強制編集トグルへ集約した。
+            // 鉛筆側に同じ編集を二重に置かない。
+            w.AddLabel(L("official_editor_hint",
+                "特徴・装備は公式エディタで（上部の強制編集トグル）"));
             w.AddButton(L("affiliation", "所属・職業"), () => w.ShowPage("unit_affiliation", actor));
             w.AddButton(L("inventory", "インベントリ"), () => w.ShowPage("unit_inventory", actor));
             w.AddButton(L("other", "その他（性別・好物・頭・表現型等）"),
@@ -259,24 +261,6 @@ namespace AllEditor
             w.Rebuild();
         }
 
-        // ---------------------------------------------------------------
-        // 能力値（素キー custom_data。本体が合成時に加算する）
-        // ---------------------------------------------------------------
-        public static void BuildAttributes(IEditorUi w, Actor actor)
-        {
-            if (!Valid(actor))
-            {
-                NoUnit(w);
-                return;
-            }
-            w.AddHeader(L("attributes", "能力値") + ": " + actor.getName());
-            w.AddLabel(L("attributes_note", "素の能力値。合成値には特徴・装備等の補正も加わります。"));
-            AddAttributeRow(w, actor, "diplomacy", L("diplomacy", "交渉力"));
-            AddAttributeRow(w, actor, "warfare", L("warfare", "軍事能力値"));
-            AddAttributeRow(w, actor, "stewardship", L("stewardship", "管理能力値"));
-            AddAttributeRow(w, actor, "intelligence", L("intelligence", "知恵"));
-        }
-
         private static void AddAttributeRow(IEditorUi w, Actor actor, string id, string label)
         {
             w.AddNumberRow(label + " (" + Fmt(actor.stats[id]) + ")",
@@ -298,43 +282,6 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // ステータス補正デルタ（全65件、検索対応）
         // ---------------------------------------------------------------
-        public static void BuildStats(IEditorUi w, Actor actor)
-        {
-            if (!Valid(actor))
-            {
-                NoUnit(w);
-                return;
-            }
-            w.AddHeader(L("stats", "ステータス補正") + ": " + actor.getName());
-            w.AddLabel(L("stats_note", "デルタは最終合成値へ加算されます（倍率系は対象へ換算）。"));
-            w.AddSearchRow(s => w.Rebuild());
-            foreach (BaseStatAsset asset in AssetManager.base_stats_library.list)
-            {
-                string id = asset.id;
-                string name = StatName(asset);
-                if (!w.MatchesSearch(name, id))
-                {
-                    continue;
-                }
-                float step = (asset.show_as_percents || asset.multiplier
-                    || id == "scale" || id == "critical_chance" || id == "damage_range") ? 0.05f : 1f;
-                w.AddNumberRow(name + " =" + Fmt(actor.stats[id]),
-                    () => StatPatch.GetDelta(actor, id),
-                    v => StatPatch.SetDelta(actor, id, v),
-                    step);
-            }
-            w.AddButton(L("clear_all_deltas", "補正をすべて解除"), () =>
-            {
-                foreach (BaseStatAsset asset in AssetManager.base_stats_library.list)
-                {
-                    if (StatPatch.GetDelta(actor, asset.id) != 0f)
-                    {
-                        StatPatch.SetDelta(actor, asset.id, 0f);
-                    }
-                }
-                w.Rebuild();
-            });
-        }
 
         private static string StatName(BaseStatAsset asset)
         {
@@ -1796,14 +1743,10 @@ namespace AllEditor
                 return;
             }
             w.AddHeader(L("subspecies", "亜種") + ": " + sub.name);
-            // ステータス補正は本体画面のアイコンのダブルクリック編集へ
-            // 移したため置かず、強制編集だけを残す。
-            w.AddButton(L("sub_traits_forced", "特徴（強制）"),
-                () => w.ShowPage("subspecies_traits", sub));
-            w.AddButton(L("birth_traits_forced", "出生特徴（強制）"),
-                () => w.ShowPage("subspecies_birth_traits", sub));
-            w.AddButton(L("genes_forced", "遺伝子（強制）"),
-                () => w.ShowPage("subspecies_genes", sub));
+            // 特徴・出生特徴・遺伝子は公式エディタ＋上部の強制編集トグルへ
+            // 集約した。数値は本体画面のダブルクリック編集で変える。
+            w.AddLabel(L("official_editor_hint_sub",
+                "特徴・出生特徴・遺伝子は公式エディタで（上部の強制編集トグル）"));
         }
 
         private static bool NoSubspecies(IEditorUi w, Subspecies sub)
@@ -1818,19 +1761,6 @@ namespace AllEditor
         }
 
         // base_stats デルタ（通常 / メタを同一ページに見出しで分ける）
-        public static void BuildSubspeciesStats(IEditorUi w, Subspecies sub)
-        {
-            if (NoSubspecies(w, sub))
-            {
-                return;
-            }
-            w.AddHeader(L("stats", "ステータス補正") + ": " + sub.name);
-            w.AddSearchRow(s => w.Rebuild());
-            w.AddHeader(L("sub_stats", "ステータス補正（通常）"));
-            AddSubDeltaRows(w, sub, false);
-            w.AddHeader(L("sub_meta_stats", "ステータス補正（メタ）"));
-            AddSubDeltaRows(w, sub, true);
-        }
 
         // 亜種特徴（種族フィルタ・対立・未解放を無視する強制編集）
         public static void BuildSubspeciesTraits(IEditorUi w, Subspecies sub)

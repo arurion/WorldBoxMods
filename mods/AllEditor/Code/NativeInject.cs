@@ -1774,10 +1774,15 @@ namespace AllEditor
             return field;
         }
 
-        /// <summary>戻る／ホームを横1行（高さ15）に圧縮する。行は公式 KV プレハブ。</summary>
+        /// <summary>戻る行（高さ15）。ホームは廃止したため戻るだけを置く。
+        /// 戻り先が無いページでは行自体を出さない。home 引数は互換用に残す。</summary>
         public void AddNavRow(string backLabel, Action onBack,
             string homeLabel, Action onHome)
         {
+            if (onBack == null)
+            {
+                return;
+            }
             var container = new GameObject("AllEditorNavRow",
                 typeof(RectTransform));
             container.transform.SetParent(_body, false);
@@ -1794,34 +1799,13 @@ namespace AllEditor
             layout.padding = new RectOffset(2, 2, 0, 0);
             SetLayout(container, PanelWidth, 15f);
             int navIndex = _rowIndex;
-            if (onBack != null)
+            RowParts back = CreateRow(container.transform, 15f, backLabel,
+                null, Color.white, null, null, onBack, null,
+                EditorRowButton.ValueColor, width: 206f);
+            if (back.Label != null)
             {
-                RowParts back = CreateRow(container.transform, 15f, backLabel,
-                    null, Color.white, null, null, onBack, null,
-                    EditorRowButton.ValueColor, width: 102f);
-                if (back.Label != null)
-                {
-                    back.Label.alignment = TextAnchor.MiddleCenter;
-                }
-                RowParts home = CreateRow(container.transform, 15f, homeLabel,
-                    null, Color.white, null, null, onHome, null,
-                    EditorRowButton.ValueColor, width: 103f);
-                if (home.Label != null)
-                {
-                    home.Label.alignment = TextAnchor.MiddleCenter;
-                }
+                back.Label.alignment = TextAnchor.MiddleCenter;
             }
-            else
-            {
-                RowParts home = CreateRow(container.transform, 15f, homeLabel,
-                    null, Color.white, null, null, onHome, null,
-                    EditorRowButton.ValueColor, width: 206f);
-                if (home.Label != null)
-                {
-                    home.Label.alignment = TextAnchor.MiddleCenter;
-                }
-            }
-            // 横並び2行は見た目1行として偶奇色を1つ進める
             _rowIndex = navIndex + 1;
         }
 

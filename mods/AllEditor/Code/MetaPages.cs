@@ -998,19 +998,21 @@ namespace AllEditor
         {
             switch (kind)
             {
+                // 特徴は公式エディタ＋強制トグルへ集約し鉛筆から外す。
+                // 累計統計は末尾。都市は資源と食料を分ける。
                 case "kingdom":
-                    return new[] { "stats", "traits", "affiliation", "basic" };
+                    return new[] { "affiliation", "basic", "stats" };
                 case "city":
-                    return new[] { "stats", "resources", "affiliation", "basic" };
+                    return new[] { "resources", "food", "affiliation", "basic", "stats" };
                 case "culture":
-                    return new[] { "stats", "traits", "affiliation", "basic" };
+                    return new[] { "affiliation", "basic", "stats" };
                 case "religion":
                 case "language":
-                    return new[] { "stats", "traits", "basic" };
+                    return new[] { "basic", "stats" };
                 case "clan":
-                    return new[] { "stats", "traits", "affiliation", "basic" };
+                    return new[] { "affiliation", "basic", "stats" };
                 case "alliance":
-                    return new[] { "stats", "members", "basic" };
+                    return new[] { "members", "basic", "stats" };
                 default:
                     return new string[0];
             }
@@ -1044,19 +1046,21 @@ namespace AllEditor
                     {
                         case "culture":
                             return L("alleditor_category_keep_alive_template",
-                                "削除防止・名前テンプレート");
+                                "保護・名前テンプレート");
                         case "alliance":
                             return L("alleditor_category_alliance_keep",
                                 "解散防止・強制同盟タイプ");
                         default:
-                            return L("alleditor_category_keep_alive", "削除防止");
+                            return L("alleditor_category_keep_alive", "保護・基本設定");
                     }
                 case "stats":
                     return L("alleditor_meta_stats", "累計統計");
                 case "traits":
                     return L("alleditor_meta_traits_forced", "特徴（強制）");
                 case "resources":
-                    return L("alleditor_meta_resources", "資源・食料の在庫");
+                    return L("alleditor_meta_resources", "資源の在庫");
+                case "food":
+                    return L("alleditor_meta_food", "食料の在庫");
                 case "members":
                     return L("alleditor_meta_alliance_members_category", "加盟・離脱");
                 case "affiliation":
@@ -2025,68 +2029,6 @@ namespace AllEditor
             }
         }
 
-        public static void BuildWorldForcedLaws(IEditorUi w)
-        {
-            if (NoWorld(w))
-            {
-                return;
-            }
-            // 強制法則: 通常ON/OFFは本体グリッドと重複するため置かず、
-            // premium必須・OFF不可の法則だけを切り替えられるようにする
-            w.AddHeader(L("alleditor_world_forced_laws", "強制法則"));
-            w.AddLabel(L("alleditor_world_forced_laws_note",
-                "プレミアム必須・通常OFF不可の法則だけを表示します。通常の法則ON/OFFは本体の世界法則画面で変更してください。"));
-            AddSearch(w);
-            if (World.world.world_laws == null)
-            {
-                w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
-                return;
-            }
-            int shown = 0;
-            w.BeginTileGrid();
-            foreach (WorldLawAsset law in AssetManager.world_laws_library.list)
-            {
-                if (law == null || (!law.requires_premium && law.can_turn_off))
-                {
-                    continue;
-                }
-                if (!Matches(w, law.getTranslatedName(), law.id))
-                {
-                    continue;
-                }
-                shown++;
-                WorldLawAsset captured = law;
-                // 状態はバッジ色（プレミアム=警告色、通常OFF不可=赤）
-                w.AddToggleTile(law.getTranslatedName(),
-                    OfficialUi.PathSprite(captured.icon_path),
-                    OfficialUi.ShowTooltip("world_law", () => new TooltipData
-                    {
-                        world_law = captured
-                    }),
-                    () => World.world.world_laws.isEnabled(captured.id),
-                    v =>
-                    {
-                        // 失敗時は再構築しない。タイルは get() の実値で
-                        // 色が戻るため、スクロール位置を飛ばす必要が無い
-                        SetLaw(captured, v);
-                    },
-                    () => OfficialUi.IconColor(
-                        World.world.world_laws.isEnabled(captured.id), true),
-                    () => OfficialUi.FrameColor(
-                        World.world.world_laws.isEnabled(captured.id),
-                        false, false),
-                    badgeColor: () => !captured.can_turn_off
-                        ? (Color?)EditorRowButton.FrameRemove
-                        : captured.requires_premium
-                            ? (Color?)EditorRowButton.FrameWarning : null);
-            }
-            w.EndTileGrid();
-            if (shown == 0)
-            {
-                w.AddLabel(L("alleditor_world_no_forced_laws",
-                    "対象の法則がありません"));
-            }
-        }
 
         private static string EraName(WorldAgeAsset age)
         {
