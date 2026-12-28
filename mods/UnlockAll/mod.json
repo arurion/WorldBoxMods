@@ -1,0 +1,7 @@
+{
+  "RepoUrl": "https://github.com/arurion/WorldBoxMods",
+  "author": "arurion",
+  "description": "Unlocks all achievements, traits, equipment, genes, creatures and plots on game start.",
+  "name": "UnlockAll",
+  "version": "0.1.0"
+}

@@ -1,0 +1,34 @@
+{
+  "unlock_all": [
+    {
+      "BoolVal": true,
+      "Id": "unlock_achievements",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "unlock_traits",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "unlock_equipment",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "unlock_genes",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "unlock_actors",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "unlock_plots",
+      "Type": "SWITCH"
+    }
+  ]
+}

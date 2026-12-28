@@ -4,7 +4,7 @@ arurionのWorldBox用MOD置き場。NeoModLoaderが必要です。
 
 ## MOD一覧
 
-- （準備中）
+- [UnlockAll](mods/UnlockAll/) — 実績・特徴・装備・遺伝子・生物・計画をすべて解放
 
 ## 日本語化
 

@@ -1,0 +1,15 @@
+{
+  "unlock_all": "全解放",
+  "unlock_achievements": "実績を解放",
+  "unlock_achievements Description": "起動時にすべての実績を解放します。\n注意: 対応するSteam実績も解放されます。",
+  "unlock_traits": "特徴を解放",
+  "unlock_traits Description": "すべての特徴（生物・文化・言語・亜種・氏族・王国・宗教）を解放します。",
+  "unlock_equipment": "装備を解放",
+  "unlock_equipment Description": "すべての武器・防具を解放します。",
+  "unlock_genes": "遺伝子を解放",
+  "unlock_genes Description": "すべての遺伝子を解放します。",
+  "unlock_actors": "生物を解放",
+  "unlock_actors Description": "知識ウィンドウのすべての生物を解放します。",
+  "unlock_plots": "計画を解放",
+  "unlock_plots Description": "すべての計画を解放します。"
+}
