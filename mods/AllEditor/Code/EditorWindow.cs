@@ -1,11 +1,6 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using NeoModLoader.General;
-using NeoModLoader.General.UI.Prefabs;
 using NeoModLoader.General.UI.Window;
-using NeoModLoader.General.UI.Window.Layout;
-using NeoModLoader.General.UI.Window.Utils.Extensions;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -33,25 +28,51 @@ namespace AllEditor
     }
 
     /// <summary>
-    /// 本体の ScrollWindow プレハブ上に、カテゴリ分けされた編集ページを
-    /// 動的に組み立てる単一ウィンドウ。ページ遷移は状態機械方式で、
-    /// 戻るボタンと検索を共通部品として持つ。
-    /// ネイティブUIへ差し込めない対象（一覧・ワールド等）の受け皿として残す。
+    /// 一覧・選択系ページ用の独自ウィンドウ。
+    ///
+    /// 行の構築は NativePanel（ヘッダー無し）に委譲し、NML の AutoLayout
+    /// （BeginVertGroup / BeginHoriGroup）は使わない。AutoLayout は
+    /// childControlWidth/Height とも false で、BeginSubGroup が作る行グループは
+    /// sizeDelta 未設定のまま Unity 既定の 100×100 が残るため、行ピッチが
+    /// 100+spacing になって崩壊する（docs/native-ui.md §5）。
+    ///
+    /// Content（このコンポーネントが付いている）には CreateWindow が
+    /// VLG（spacing10、childControl 両 false）を追加済みなので、本体
+    /// ウィンドウの Content と同じ値（spacing2.6、padding 下10、
+    /// childControlWidth=false / childControlHeight=true、UpperCenter）へ
+    /// 上書きし、幅210のパネルを1つ置く形にする。
     /// </summary>
     public class EditorWindow : SingleAutoLayoutWindow<EditorWindow>, IEditorUi
     {
-        private AutoVertLayoutGroup _root;
+        private NativePanel _panel;
         private string _page = "home";
         private object _target;
         private readonly Stack<KeyValuePair<string, object>> _history =
             new Stack<KeyValuePair<string, object>>();
-        private string _search = "";
 
-        public string SearchText => _search;
+        public string SearchText => _panel != null ? _panel.SearchText : "";
 
         protected override void Init()
         {
-            _root = this.BeginVertGroup();
+            // Content の VLG を本体基準へ上書きする
+            VerticalLayoutGroup layout = GetLayoutGroup();
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = false;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            layout.childScaleWidth = false;
+            layout.childScaleHeight = false;
+            layout.spacing = 2.6f;
+            layout.padding = new RectOffset(0, 0, 10, 10);
+
+            var panelObject = new GameObject("AllEditorWindowPanel");
+            panelObject.transform.SetParent(transform, false);
+            panelObject.transform.localScale = Vector3.one;
+            _panel = panelObject.AddComponent<NativePanel>();
+            _panel.HideHeader = true;
+            _panel.ShowPageOverride = ShowPage;
+            _panel.Init(panel => BuildPage(panel));
         }
 
         public override void OnNormalEnable()
@@ -74,7 +95,7 @@ namespace AllEditor
             instance._history.Clear();
             instance._page = page;
             instance._target = target;
-            instance._search = "";
+            instance._panel?.ResetSearch();
             ScrollWindow.showWindow(Main.WindowId);
             instance.Rebuild();
         }
@@ -84,270 +105,126 @@ namespace AllEditor
             _history.Push(new KeyValuePair<string, object>(_page, _target));
             _page = page;
             _target = target;
-            _search = "";
+            _panel?.ResetSearch();
             Rebuild();
         }
 
         public void Rebuild()
         {
-            if (_root == null)
-            {
-                return;
-            }
-            ClearChildren(_root.transform);
-            try
-            {
-                BuildPage();
-            }
-            catch (Exception e)
-            {
-                AddLabel("Error: " + e.Message);
-            }
+            _panel?.Rebuild();
         }
 
-        private void BuildPage()
+        private void BuildPage(IEditorUi ui)
         {
-            // ナビゲーション行
-            var nav = _root.BeginHoriGroup();
             if (_history.Count > 0)
             {
-                AddButtonTo(nav, Loc.Get("alleditor_back", "戻る"), () =>
+                ui.AddButton(Loc.Get("alleditor_back", "戻る"), () =>
                 {
                     var prev = _history.Pop();
                     _page = prev.Key;
                     _target = prev.Value;
-                    _search = "";
+                    _panel?.ResetSearch();
                     Rebuild();
-                }, 60f);
+                });
             }
-            AddButtonTo(nav, Loc.Get("alleditor_home", "ホーム"), () =>
+            ui.AddButton(Loc.Get("alleditor_home", "ホーム"), () =>
             {
                 _history.Clear();
                 _page = "home";
                 _target = null;
-                _search = "";
+                _panel?.ResetSearch();
                 Rebuild();
-            }, 60f);
+            });
 
             switch (_page)
             {
                 case "home":
-                    BuildHome();
+                    BuildHome(ui);
                     break;
                 case "unit":
-                    UnitPages.BuildHome(this, _target as Actor);
+                    UnitPages.BuildHome(ui, _target as Actor);
                     break;
                 case "unit_current":
-                    UnitPages.BuildCurrent(this, _target as Actor);
+                    UnitPages.BuildCurrent(ui, _target as Actor);
                     break;
                 case "unit_attributes":
-                    UnitPages.BuildAttributes(this, _target as Actor);
+                    UnitPages.BuildAttributes(ui, _target as Actor);
                     break;
                 case "unit_stats":
-                    UnitPages.BuildStats(this, _target as Actor);
+                    UnitPages.BuildStats(ui, _target as Actor);
                     break;
                 case "unit_traits":
-                    UnitPages.BuildTraits(this, _target as Actor);
+                    UnitPages.BuildTraits(ui, _target as Actor);
                     break;
                 case "unit_equipment":
-                    UnitPages.BuildEquipment(this, _target as Actor);
+                    UnitPages.BuildEquipment(ui, _target as Actor);
                     break;
                 case "unit_affiliation":
-                    UnitPages.BuildAffiliation(this, _target as Actor);
+                    UnitPages.BuildAffiliation(ui, _target as Actor);
                     break;
                 case "unit_inventory":
-                    UnitPages.BuildInventory(this, _target as Actor);
+                    UnitPages.BuildInventory(ui, _target as Actor);
                     break;
                 case "subspecies":
-                    UnitPages.BuildSubspecies(this, _target as Subspecies);
+                    UnitPages.BuildSubspecies(ui, _target as Subspecies);
                     break;
                 case "meta":
-                    MetaPages.BuildMetaHome(this);
+                    MetaPages.BuildMetaHome(ui);
                     break;
                 case "world":
-                    MetaPages.BuildWorld(this);
+                    MetaPages.BuildWorld(ui);
                     break;
                 default:
                     if (_page.StartsWith("meta_list:"))
                     {
-                        MetaPages.BuildMetaList(this, _page.Substring("meta_list:".Length));
+                        MetaPages.BuildMetaList(ui, _page.Substring("meta_list:".Length));
                     }
                     else if (_page.StartsWith("meta:"))
                     {
-                        MetaPages.BuildMetaDetail(this, _page.Substring("meta:".Length), _target);
+                        MetaPages.BuildMetaDetail(ui, _page.Substring("meta:".Length), _target);
                     }
                     else
                     {
-                        AddLabel(_page);
+                        ui.AddLabel(_page);
                     }
                     break;
             }
         }
 
-        private void BuildHome()
+        private void BuildHome(IEditorUi ui)
         {
-            AddHeader(Loc.Get("alleditor_title", "AllEditor"));
+            ui.AddHeader(Loc.Get("alleditor_title", "AllEditor"));
             Actor actor = SelectedUnit.unit;
             if (actor != null && !actor.isRekt())
             {
-                AddLabel(Loc.Get("alleditor_selected_unit", "選択中ユニット") + ": " + actor.getName());
+                ui.AddLabel(Loc.Get("alleditor_selected_unit", "選択中ユニット") + ": " + actor.getName());
             }
             else
             {
-                AddLabel(Loc.Get("alleditor_no_unit", "ユニット未選択"));
+                ui.AddLabel(Loc.Get("alleditor_no_unit", "ユニット未選択"));
             }
-            AddButton(Loc.Get("alleditor_unit", "ユニット編集"), () => ShowPage("unit"));
-            AddButton(Loc.Get("alleditor_meta", "王国・都市・文化など"), () => ShowPage("meta"));
-            AddButton(Loc.Get("alleditor_world", "ワールド編集"), () => ShowPage("world"));
+            ui.AddButton(Loc.Get("alleditor_unit", "ユニット編集"), () => ShowPage("unit"));
+            ui.AddButton(Loc.Get("alleditor_meta", "王国・都市・文化など"), () => ShowPage("meta"));
+            ui.AddButton(Loc.Get("alleditor_world", "ワールド編集"), () => ShowPage("world"));
         }
 
-        // ---- 共通部品 ----
+        // ---- IEditorUi は NativePanel へ委譲 ----
 
-        public void AddHeader(string text)
-        {
-            var row = _root.BeginHoriGroup();
-            Text label = OT.CreateText(row.transform, "header", 11, TextAnchor.MiddleCenter);
-            label.text = text;
-            label.rectTransform.sizeDelta = new Vector2(200f, 22f);
-            row.AddChild(label.gameObject);
-        }
-
-        public void AddLabel(string text)
-        {
-            var row = _root.BeginHoriGroup();
-            Text label = OT.CreateText(row.transform, "label", 9, TextAnchor.MiddleLeft);
-            label.text = text;
-            label.rectTransform.sizeDelta = new Vector2(200f, 18f);
-            row.AddChild(label.gameObject);
-        }
-
-        public void AddButton(string label, Action onClick)
-        {
-            var row = _root.BeginHoriGroup();
-            AddButtonTo(row, label, onClick, 200f);
-        }
-
-        private void AddButtonTo(AutoHoriLayoutGroup row, string label, Action onClick, float width)
-        {
-            // 全幅の赤い SimpleButton は使わず、本体色の行ボタンにする
-            // （ネイティブパネルと共通部品。寸法は明示 sizeDelta で決め切る）
-            GameObject button = EditorRowButton.Create(label, width, 18f,
-                EditorRowButton.RowEven, EditorRowButton.ValueColor, 8,
-                width >= 100f ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter,
-                onClick);
-            row.AddChild(button);
-        }
+        public void AddHeader(string text) => _panel.AddHeader(text);
+        public void AddLabel(string text) => _panel.AddLabel(text);
+        public void AddButton(string label, Action onClick) => _panel.AddButton(label, onClick);
 
         public void AddNumberRow(string label, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue)
-        {
-            var row = _root.BeginHoriGroup();
-            Text text = OT.CreateText(row.transform, "num_label", 9, TextAnchor.MiddleLeft);
-            text.text = label;
-            text.rectTransform.sizeDelta = new Vector2(84f, 20f);
-            row.AddChild(text.gameObject);
-
-            var input = APrefab<TextInput>.Instantiate();
-            input.Setup(Format(get()), null);
-            input.SetSize(new Vector2(52f, 20f));
-
-            Action<float> apply = value =>
-            {
-                float clamped = Mathf.Clamp(value, min, max);
-                set(clamped);
-                input.input.SetTextWithoutNotify(Format(get()));
-            };
-
-            var minus = APrefab<SimpleButton>.Instantiate();
-            minus.Setup(() => apply(get() - step), null, "-", new Vector2(20f, 20f));
-            row.AddChild(minus.gameObject);
-            row.AddChild(input.gameObject);
-            var plus = APrefab<SimpleButton>.Instantiate();
-            plus.Setup(() => apply(get() + step), null, "+", new Vector2(20f, 20f));
-            row.AddChild(plus.gameObject);
-
-            input.input.onEndEdit.AddListener(value =>
-            {
-                if (float.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out float parsed))
-                {
-                    apply(parsed);
-                }
-                else
-                {
-                    input.input.SetTextWithoutNotify(Format(get()));
-                }
-            });
-        }
+            => _panel.AddNumberRow(label, get, set, step, min, max);
 
         public void AddTextRow(string label, Func<string> get, Action<string> set)
-        {
-            var row = _root.BeginHoriGroup();
-            Text text = OT.CreateText(row.transform, "text_label", 9, TextAnchor.MiddleLeft);
-            text.text = label;
-            text.rectTransform.sizeDelta = new Vector2(64f, 20f);
-            row.AddChild(text.gameObject);
-
-            var input = APrefab<TextInput>.Instantiate();
-            input.Setup(get() ?? "", value => set(value ?? ""));
-            input.SetSize(new Vector2(130f, 20f));
-            row.AddChild(input.gameObject);
-        }
+            => _panel.AddTextRow(label, get, set);
 
         public void AddToggleRow(string label, Func<bool> get, Action<bool> set)
-        {
-            var row = _root.BeginHoriGroup();
-            Text text = OT.CreateText(row.transform, "toggle_label", 9, TextAnchor.MiddleLeft);
-            text.text = label;
-            text.rectTransform.sizeDelta = new Vector2(140f, 20f);
-            row.AddChild(text.gameObject);
+            => _panel.AddToggleRow(label, get, set);
 
-            var toggle = APrefab<NeoModLoader.General.UI.Prefabs.SwitchButton>.Instantiate();
-            toggle.Setup(get(), () => set(!get()));
-            row.AddChild(toggle.gameObject);
-        }
-
-        public void AddSearchRow(Action<string> onChanged)
-        {
-            var row = _root.BeginHoriGroup();
-            Text text = OT.CreateText(row.transform, "search_label", 9, TextAnchor.MiddleLeft);
-            text.text = Loc.Get("alleditor_search", "検索");
-            text.rectTransform.sizeDelta = new Vector2(40f, 20f);
-            row.AddChild(text.gameObject);
-
-            var input = APrefab<TextInput>.Instantiate();
-            input.Setup(_search, null);
-            input.SetSize(new Vector2(150f, 20f));
-            input.input.onValueChanged.AddListener(value =>
-            {
-                _search = value ?? "";
-                onChanged?.Invoke(_search);
-            });
-            row.AddChild(input.gameObject);
-        }
-
-        public bool MatchesSearch(string name, string id)
-        {
-            if (string.IsNullOrEmpty(_search))
-            {
-                return true;
-            }
-            return (name != null && name.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0)
-                || (id != null && id.IndexOf(_search, StringComparison.OrdinalIgnoreCase) >= 0);
-        }
-
-        private static string Format(float value)
-        {
-            return value.ToString("0.###", CultureInfo.InvariantCulture);
-        }
-
-        private static void ClearChildren(Transform parent)
-        {
-            for (int i = parent.childCount - 1; i >= 0; i--)
-            {
-                Transform child = parent.GetChild(i);
-                child.SetParent(null);
-                UnityEngine.Object.Destroy(child.gameObject);
-            }
-        }
+        public void AddSearchRow(Action<string> onChanged) => _panel.AddSearchRow(onChanged);
+        public bool MatchesSearch(string name, string id) => _panel.MatchesSearch(name, id);
     }
 }

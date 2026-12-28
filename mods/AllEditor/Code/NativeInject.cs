@@ -103,6 +103,9 @@ namespace AllEditor
         private Text _headerArrow;
 
         internal Action OnEdited;
+        // 独自ウィンドウ内蔵用: ヘッダー無し・ページ遷移の差し替え
+        internal bool HideHeader;
+        internal Action<string, object> ShowPageOverride;
         // タブ追随用（NativeInject.RegisterToTab が設定する）
         internal WindowMetaTab TabTarget;
         internal WindowMetaTabButtonsContainer TabContainer;
@@ -150,7 +153,10 @@ namespace AllEditor
             bg.color = new Color(1f, 1f, 1f, 0.55f);
             bg.raycastTarget = false;
 
-            BuildHeader();
+            if (!HideHeader)
+            {
+                BuildHeader();
+            }
 
             var bodyObject = new GameObject("AllEditorNativeBody");
             bodyObject.transform.SetParent(transform, false);
@@ -289,8 +295,18 @@ namespace AllEditor
 
         public void ShowPage(string page, object target = null)
         {
+            if (ShowPageOverride != null)
+            {
+                ShowPageOverride(page, target);
+                return;
+            }
             // 一覧・選択系ページは独自ウィンドウ側で開く
             EditorWindow.OpenDirect(page, target);
+        }
+
+        internal void ResetSearch()
+        {
+            _search = "";
         }
 
         // ---- 行部品（本体 KeyValueField 風） ----
@@ -383,18 +399,18 @@ namespace AllEditor
 
         public void AddHeader(string text)
         {
-            Transform row = NewBodyRow(16f);
+            Transform row = NewBodyRow(15f);
             Text label = CreateText(row, text, 9, TextAnchor.MiddleLeft, Color.white);
             label.fontStyle = FontStyle.Bold;
-            SetLayout(label.gameObject, 0f, 16f, flexibleWidth: 1f);
+            SetLayout(label.gameObject, 0f, 15f, flexibleWidth: 1f);
         }
 
         public void AddLabel(string text)
         {
-            Transform row = NewBodyRow(15f);
+            Transform row = NewBodyRow(13f);
             Text label = CreateText(row, text, 8, TextAnchor.MiddleLeft,
                 EditorRowButton.LabelColor);
-            SetLayout(label.gameObject, 0f, 15f, flexibleWidth: 1f);
+            SetLayout(label.gameObject, 0f, 13f, flexibleWidth: 1f);
         }
 
         public void AddButton(string label, Action onClick)
@@ -403,20 +419,20 @@ namespace AllEditor
             // （全幅に伸ばした赤い SimpleButton は使わない）
             bool even = _rowIndex % 2 == 0;
             _rowIndex++;
-            GameObject button = EditorRowButton.Create(label, PanelWidth, 16f,
+            GameObject button = EditorRowButton.Create(label, PanelWidth, 15f,
                 even ? EditorRowButton.RowEven : EditorRowButton.RowOddSolid,
                 EditorRowButton.ValueColor, 8, TextAnchor.MiddleLeft, onClick);
             button.transform.SetParent(_body, false);
-            SetLayout(button, PanelWidth, 16f);
+            SetLayout(button, PanelWidth, 15f);
         }
 
         public void AddNumberRow(string label, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue)
         {
-            Transform row = NewBodyRow(16f);
+            Transform row = NewBodyRow(15f);
             Text text = CreateText(row, label, 8, TextAnchor.MiddleLeft,
                 EditorRowButton.LabelColor);
-            SetLayout(text.gameObject, 0f, 16f, flexibleWidth: 1f);
+            SetLayout(text.gameObject, 0f, 15f, flexibleWidth: 1f);
 
             Action<float> apply = null;
             var minus = APrefab<SimpleButton>.Instantiate(row);
@@ -461,10 +477,10 @@ namespace AllEditor
 
         public void AddTextRow(string label, Func<string> get, Action<string> set)
         {
-            Transform row = NewBodyRow(16f);
+            Transform row = NewBodyRow(15f);
             Text text = CreateText(row, label, 8, TextAnchor.MiddleLeft,
                 EditorRowButton.LabelColor);
-            SetLayout(text.gameObject, 60f, 16f);
+            SetLayout(text.gameObject, 60f, 15f);
             var input = APrefab<TextInput>.Instantiate(row);
             input.transform.localScale = Vector3.one;
             input.Setup(get() ?? "", value =>
@@ -496,10 +512,10 @@ namespace AllEditor
 
         public void AddSearchRow(Action<string> onChanged)
         {
-            Transform row = NewBodyRow(16f);
+            Transform row = NewBodyRow(15f);
             Text text = CreateText(row, Loc.Get("alleditor_search", "検索"), 8,
                 TextAnchor.MiddleLeft, EditorRowButton.LabelColor);
-            SetLayout(text.gameObject, 32f, 16f);
+            SetLayout(text.gameObject, 32f, 15f);
             var input = APrefab<TextInput>.Instantiate(row);
             input.transform.localScale = Vector3.one;
             input.Setup(_search, null);
@@ -751,6 +767,14 @@ namespace AllEditor
                 if (target.tab_elements == null)
                 {
                     target.tab_elements = new List<Transform>();
+                }
+                // 再登録時は旧タブから外す（複数タブに残ると表示制御が競合する）
+                foreach (WindowMetaTab tab in tabs)
+                {
+                    if (tab != target && tab.tab_elements != null)
+                    {
+                        tab.tab_elements.Remove(panel.transform);
+                    }
                 }
                 if (!target.tab_elements.Contains(panel.transform))
                 {
