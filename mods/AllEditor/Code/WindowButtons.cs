@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
-using NeoModLoader.General.UI.Prefabs;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -232,24 +231,46 @@ namespace AllEditor
         {
             Transform background = scrollWindow.transform.Find("Background");
             Transform parent = background != null ? background : scrollWindow.transform;
-            var button = APrefab<SimpleButton>.Instantiate(parent);
-            button.Setup(() => onClick(), EditorIcon.Get(), null, new Vector2(28f, 28f));
-            if (button.TipButton != null)
-            {
-                button.TipButton.enabled = true;
-                button.TipButton.textOnClick = "alleditor_edit";
-                button.TipButton.textOnClickDescription = "alleditor_edit_description";
-                button.TipButton.text_description_2 = "";
-            }
-            RectTransform rect = button.GetComponent<RectTransform>();
-            if (rect != null)
-            {
-                rect.anchorMin = new Vector2(1f, 1f);
-                rect.anchorMax = new Vector2(1f, 1f);
-                rect.pivot = new Vector2(1f, 1f);
-                rect.anchoredPosition = new Vector2(-64f, -6f);
-            }
-            return button.gameObject;
+            // 赤い SimpleButton は使わず、本体行色の背景＋鉛筆アイコンにする
+            var obj = new GameObject("AllEditorFallbackButton",
+                typeof(Image), typeof(Button), typeof(TipButton));
+            obj.transform.SetParent(parent, false);
+            obj.transform.localScale = Vector3.one;
+            Image bg = obj.GetComponent<Image>();
+            bg.sprite = NativePanel.LoadSprite("ui/special/windowInnerSliced");
+            bg.type = Image.Type.Sliced;
+            bg.color = Color.white;
+            bg.raycastTarget = true;
+            Button button = obj.GetComponent<Button>();
+            button.targetGraphic = bg;
+            button.transition = Selectable.Transition.None;
+            button.onClick.AddListener(() => onClick());
+            obj.AddComponent<RowHoverHighlight>().Init(bg, bg.color);
+            TipButton tip = obj.GetComponent<TipButton>();
+            tip.textOnClick = "alleditor_edit";
+            tip.textOnClickDescription = "alleditor_edit_description";
+            tip.text_description_2 = "";
+
+            var iconObject = new GameObject("Icon", typeof(Image));
+            iconObject.transform.SetParent(obj.transform, false);
+            iconObject.transform.localScale = Vector3.one;
+            RectTransform iconRect = iconObject.GetComponent<RectTransform>();
+            iconRect.anchorMin = Vector2.zero;
+            iconRect.anchorMax = Vector2.one;
+            iconRect.offsetMin = new Vector2(2f, 2f);
+            iconRect.offsetMax = new Vector2(-2f, -2f);
+            Image icon = iconObject.GetComponent<Image>();
+            icon.sprite = EditorIcon.Get();
+            icon.preserveAspect = true;
+            icon.raycastTarget = false;
+
+            RectTransform rect = obj.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(22f, 22f);
+            rect.anchorMin = new Vector2(1f, 1f);
+            rect.anchorMax = new Vector2(1f, 1f);
+            rect.pivot = new Vector2(1f, 1f);
+            rect.anchoredPosition = new Vector2(-64f, -6f);
+            return obj;
         }
     }
 

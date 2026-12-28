@@ -180,6 +180,8 @@ namespace AllEditor
             InputField field = obj.GetComponent<InputField>();
             field.targetGraphic = bg;
             field.textComponent = text;
+            field.caretColor = Color.white;
+            field.selectionColor = new Color(1f, 0.737f, 0.4f, 0.45f);
             field.lineType = InputField.LineType.SingleLine;
             field.text = initial ?? "";
 

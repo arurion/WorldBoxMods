@@ -4,6 +4,7 @@ using System.Globalization;
 using HarmonyLib;
 using NeoModLoader.General.UI.Prefabs;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace AllEditor
@@ -16,14 +17,25 @@ namespace AllEditor
     /// </summary>
     internal static class EditorRowButton
     {
+        // 本体 KeyValueField の odd/even/highlight と同値
         internal static readonly Color RowEven = Toolbox.makeColor("#30322B");
-        internal static readonly Color RowOddSolid = Toolbox.makeColor("#272A22");
+        internal static readonly Color RowOdd = new Color(0f, 0f, 0f, 0f);
+        internal static readonly Color RowHighlight = Toolbox.makeColor("#111111");
         internal static readonly Color LabelColor = new Color(0.678f, 0.678f, 0.678f, 1f);
         internal static readonly Color ValueColor = new Color(1f, 0.737f, 0.4f, 1f);
 
+        /// <summary>
+        /// 本体 KeyValueField.checkOddEvenColor と同じ偶奇
+        /// （0始まりで奇数indexが #30322B、偶数indexは透明）。
+        /// </summary>
+        internal static Color RowBackground(int index)
+        {
+            return index % 2 != 0 ? RowEven : RowOdd;
+        }
+
         internal static GameObject Create(string label, float width, float height,
             Color background, Color textColor, int fontSize, TextAnchor alignment,
-            Action onClick, bool forced = false)
+            Action onClick, bool framed = false, string suffix = null)
         {
             var obj = new GameObject("AllEditorRowButton", typeof(Image), typeof(Button));
             obj.transform.localScale = Vector3.one;
@@ -32,19 +44,23 @@ namespace AllEditor
 
             Image image = obj.GetComponent<Image>();
             image.color = background;
+            if (framed)
+            {
+                // 小ボタンは単色ベタ塗りだと行背景と同化するため、
+                // 本体セクションと同じ windowInnerSliced の枠を付ける
+                image.sprite = NativePanel.LoadSprite("ui/special/windowInnerSliced");
+                image.type = Image.Type.Sliced;
+            }
             image.raycastTarget = true;
 
             Button button = obj.GetComponent<Button>();
             button.targetGraphic = image;
-            button.transition = Selectable.Transition.ColorTint;
-            ColorBlock colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.3f, 1.3f, 1.3f, 1f);
-            colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
-            colors.selectedColor = Color.white;
-            colors.disabledColor = Color.gray;
-            button.colors = colors;
+            // hover 表示は本体 KeyValueField と同じ highlight 色への差し替えで行う
+            // （ColorTint は透明な奇数行を暗くできないため使わない）
+            button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => onClick?.Invoke());
+            var hover = obj.AddComponent<RowHoverHighlight>();
+            hover.Init(image, background);
 
             var textObject = new GameObject("Text", typeof(Text));
             textObject.transform.SetParent(obj.transform, false);
@@ -52,7 +68,7 @@ namespace AllEditor
             RectTransform textRect = textObject.GetComponent<RectTransform>();
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(forced ? 6f : 2f, 0f);
+            textRect.offsetMin = new Vector2(2f, 0f);
             textRect.offsetMax = new Vector2(-2f, 0f);
             Text text = textObject.GetComponent<Text>();
             text.font = LocalizedTextManager.current_font;
@@ -67,22 +83,107 @@ namespace AllEditor
             text.color = textColor;
             text.text = label ?? "";
             text.raycastTarget = false;
-            if (forced)
+            if (!string.IsNullOrEmpty(suffix))
             {
-                // 強制編集カテゴリは左端の赤帯で識別できるようにする
-                var barObject = new GameObject("ForcedBar", typeof(Image));
-                barObject.transform.SetParent(obj.transform, false);
-                barObject.transform.localScale = Vector3.one;
-                RectTransform barRect = barObject.GetComponent<RectTransform>();
-                barRect.anchorMin = Vector2.zero;
-                barRect.anchorMax = new Vector2(0f, 1f);
-                barRect.offsetMin = Vector2.zero;
-                barRect.offsetMax = new Vector2(3f, 0f);
-                Image bar = barObject.GetComponent<Image>();
-                bar.color = new Color(0.85f, 0.3f, 0.2f, 1f);
-                bar.raycastTarget = false;
+                // 遷移できる行だと分かるよう右端にマークを置く
+                var suffixObject = new GameObject("Suffix", typeof(Text));
+                suffixObject.transform.SetParent(obj.transform, false);
+                suffixObject.transform.localScale = Vector3.one;
+                RectTransform suffixRect = suffixObject.GetComponent<RectTransform>();
+                suffixRect.anchorMin = Vector2.zero;
+                suffixRect.anchorMax = Vector2.one;
+                suffixRect.offsetMin = new Vector2(2f, 0f);
+                suffixRect.offsetMax = new Vector2(-2f, 0f);
+                Text suffixText = suffixObject.GetComponent<Text>();
+                suffixText.font = LocalizedTextManager.current_font;
+                suffixText.fontSize = fontSize;
+                suffixText.resizeTextForBestFit = true;
+                suffixText.resizeTextMinSize = 4;
+                suffixText.resizeTextMaxSize = fontSize;
+                suffixText.alignment = TextAnchor.MiddleRight;
+                suffixText.supportRichText = false;
+                suffixText.horizontalOverflow = HorizontalWrapMode.Overflow;
+                suffixText.verticalOverflow = VerticalWrapMode.Truncate;
+                suffixText.color = textColor;
+                suffixText.text = suffix;
+                suffixText.raycastTarget = false;
             }
             return obj;
+        }
+    }
+
+    /// <summary>本体 KeyValueField と同じ hover ハイライト（#111111）。</summary>
+    internal class RowHoverHighlight : MonoBehaviour,
+        IPointerEnterHandler, IPointerExitHandler,
+        IPointerDownHandler, IPointerUpHandler
+    {
+        private Image _image;
+        private Color _normal;
+        private bool _hovering;
+
+        internal void Init(Image image, Color normal)
+        {
+            _image = image;
+            _normal = normal;
+        }
+
+        private void OnEnable()
+        {
+            // 再表示時に hover 色が残らないよう元色へ戻す
+            _hovering = false;
+            if (_image != null)
+            {
+                _image.color = _normal;
+            }
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (!InputHelpers.mouseSupported)
+            {
+                return;
+            }
+            _hovering = true;
+            if (_image != null)
+            {
+                _image.color = EditorRowButton.RowHighlight;
+            }
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _hovering = false;
+            if (_image != null)
+            {
+                _image.color = _normal;
+            }
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (_image != null)
+            {
+                _image.color = Color.black;
+            }
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (_image != null)
+            {
+                _image.color = _hovering && InputHelpers.mouseSupported
+                    ? EditorRowButton.RowHighlight
+                    : _normal;
+            }
+        }
+
+        private void OnDisable()
+        {
+            _hovering = false;
+            if (_image != null)
+            {
+                _image.color = _normal;
+            }
         }
     }
 
@@ -102,7 +203,7 @@ namespace AllEditor
     /// ContentSizeFitter は使わない（高さは VLG の preferred height で決まる）。
     /// 行の見た目は本体 KeyValueField（偶数行 #30322B・奇数行透明、
     /// 高さ13〜18・fontSize8・bestFit4-8、HLG padding L2 R2 spacing1）に合わせる。
-    /// 赤い SimpleButton は ± 等の小物（14×14）だけに使う。
+    /// 赤い SimpleButton は使わず、± 等の小物も本体色の行ボタンにする。
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
     internal class NativePanel : MonoBehaviour, IEditorUi
@@ -167,7 +268,7 @@ namespace AllEditor
             Image bg = bgObject.GetComponent<Image>();
             bg.sprite = LoadSprite("ui/special/windowInnerSliced");
             bg.type = Image.Type.Sliced;
-            bg.color = new Color(1f, 1f, 1f, 0.55f);
+            bg.color = Color.white; // 本体 content_stats と同じ
             bg.raycastTarget = false;
 
             if (!HideHeader)
@@ -249,21 +350,17 @@ namespace AllEditor
 
         private void BuildHeader()
         {
-            Transform row = NewRow(transform, 18f, solid: true);
+            Transform row = NewRow(transform, 15f, solid: true);
             row.gameObject.name = "AllEditorNativeHeader";
             // ヘッダー行全体をボタン化する（赤い小ボタンは使わない）
             Image rowImage = row.GetComponent<Image>();
             rowImage.raycastTarget = true;
             Button button = row.gameObject.AddComponent<Button>();
             button.targetGraphic = rowImage;
-            button.transition = Selectable.Transition.ColorTint;
-            ColorBlock colors = button.colors;
-            colors.normalColor = Color.white;
-            colors.highlightedColor = new Color(1.3f, 1.3f, 1.3f, 1f);
-            colors.pressedColor = new Color(0.75f, 0.75f, 0.75f, 1f);
-            colors.selectedColor = Color.white;
-            button.colors = colors;
+            button.transition = Selectable.Transition.None;
             button.onClick.AddListener(ToggleCollapsed);
+            row.gameObject.AddComponent<RowHoverHighlight>()
+                .Init(rowImage, rowImage.color);
 
             var iconObject = new GameObject("Icon", typeof(Image));
             iconObject.transform.SetParent(row, false);
@@ -275,13 +372,13 @@ namespace AllEditor
             iconObject.GetComponent<RectTransform>().sizeDelta = new Vector2(14f, 14f);
             SetLayout(iconObject, 14f, 14f);
 
-            _headerText = CreateText(row, HeaderLabel(), 9, TextAnchor.MiddleLeft,
+            _headerText = CreateText(row, HeaderLabel(), 8, TextAnchor.MiddleLeft,
                 Color.white);
-            SetLayout(_headerText.gameObject, 0f, 18f, flexibleWidth: 1f);
+            SetLayout(_headerText.gameObject, 0f, 15f, flexibleWidth: 1f);
 
             _headerArrow = CreateText(row, _collapsed ? "▶" : "▼", 8,
                 TextAnchor.MiddleCenter, EditorRowButton.ValueColor);
-            SetLayout(_headerArrow.gameObject, 14f, 18f);
+            SetLayout(_headerArrow.gameObject, 14f, 15f);
         }
 
         private string HeaderLabel()
@@ -392,10 +489,10 @@ namespace AllEditor
             element.preferredHeight = height;
             element.minHeight = height;
             var bg = row.AddComponent<Image>();
-            bool even = _rowIndex++ % 2 == 0;
-            bg.color = even
+            bg.color = solid
                 ? EditorRowButton.RowEven
-                : (solid ? EditorRowButton.RowOddSolid : new Color(0f, 0f, 0f, 0f));
+                : EditorRowButton.RowBackground(_rowIndex);
+            _rowIndex++;
             bg.raycastTarget = false;
             return row.transform;
         }
@@ -473,14 +570,13 @@ namespace AllEditor
         {
             // セクション見出し・アクションとも行自体をボタン化する
             // （全幅に伸ばした赤い SimpleButton は使わない）
-            bool even = _rowIndex % 2 == 0;
+            Color bg = EditorRowButton.RowBackground(_rowIndex);
             _rowIndex++;
-            bool forced = label != null
-                && (label.Contains("（強制）") || label.Contains("(forced)"));
+            // 強制編集はラベルの「（強制）」表記だけで示し、色は本体行と同じにする。
+            // クリックできる行は本体の表示行（13）より少し高い15にする
             GameObject button = EditorRowButton.Create(label, PanelWidth, 15f,
-                even ? EditorRowButton.RowEven : EditorRowButton.RowOddSolid,
-                forced ? new Color(1f, 0.62f, 0.42f, 1f) : EditorRowButton.ValueColor,
-                8, TextAnchor.MiddleLeft, onClick, forced);
+                bg, EditorRowButton.ValueColor,
+                8, TextAnchor.MiddleLeft, onClick, suffix: ">");
             button.transform.SetParent(_body, false);
             SetLayout(button, PanelWidth, 15f);
         }
@@ -527,6 +623,8 @@ namespace AllEditor
             InputField field = obj.GetComponent<InputField>();
             field.targetGraphic = bg;
             field.textComponent = text;
+            field.caretColor = Color.white;
+            field.selectionColor = new Color(1f, 0.737f, 0.4f, 0.45f);
             field.lineType = InputField.LineType.SingleLine;
             field.text = value ?? "";
             if (onEndEdit != null)
@@ -537,30 +635,29 @@ namespace AllEditor
             return field;
         }
 
-        /// <summary>戻る／ホームを縦2行ではなく横1行（高さ14）に圧縮する。</summary>
+        /// <summary>戻る／ホームを縦2行ではなく横1行（高さ15）に圧縮する。</summary>
         public void AddNavRow(string backLabel, Action onBack,
             string homeLabel, Action onHome)
         {
-            bool even = _rowIndex % 2 == 0;
-            Transform row = NewBodyRow(14f, solid: true);
-            Color bg = even ? EditorRowButton.RowEven : EditorRowButton.RowOddSolid;
+            Transform row = NewBodyRow(15f);
+            Color bg = EditorRowButton.RowBackground(_rowIndex - 1);
             if (onBack != null)
             {
-                GameObject back = EditorRowButton.Create(backLabel, 102f, 14f, bg,
+                GameObject back = EditorRowButton.Create(backLabel, 102f, 15f, bg,
                     EditorRowButton.ValueColor, 8, TextAnchor.MiddleCenter, onBack);
                 back.transform.SetParent(row, false);
-                SetLayout(back, 102f, 14f);
-                GameObject home = EditorRowButton.Create(homeLabel, 103f, 14f, bg,
+                SetLayout(back, 102f, 15f);
+                GameObject home = EditorRowButton.Create(homeLabel, 103f, 15f, bg,
                     EditorRowButton.ValueColor, 8, TextAnchor.MiddleCenter, onHome);
                 home.transform.SetParent(row, false);
-                SetLayout(home, 103f, 14f);
+                SetLayout(home, 103f, 15f);
             }
             else
             {
-                GameObject home = EditorRowButton.Create(homeLabel, 206f, 14f, bg,
+                GameObject home = EditorRowButton.Create(homeLabel, 206f, 15f, bg,
                     EditorRowButton.ValueColor, 8, TextAnchor.MiddleCenter, onHome);
                 home.transform.SetParent(row, false);
-                SetLayout(home, 206f, 14f);
+                SetLayout(home, 206f, 15f);
             }
         }
 
@@ -573,10 +670,11 @@ namespace AllEditor
             SetLayout(text.gameObject, 0f, 15f, flexibleWidth: 1f);
 
             Action<float> apply = null;
-            var minus = APrefab<SimpleButton>.Instantiate(row);
-            minus.transform.localScale = Vector3.one;
-            minus.Setup(() => apply(get() - step), null, "-", new Vector2(14f, 14f));
-            SetLayout(minus.gameObject, 14f, 14f);
+            GameObject minus = EditorRowButton.Create("-", 13f, 13f,
+                Color.white, EditorRowButton.ValueColor, 8,
+                TextAnchor.MiddleCenter, () => apply(get() - step), framed: true);
+            minus.transform.SetParent(row, false);
+            SetLayout(minus, 13f, 13f);
 
             InputField input = null;
             input = CreateInput(row, 52f, Format(get()), value =>
@@ -596,10 +694,11 @@ namespace AllEditor
                 }
             });
 
-            var plus = APrefab<SimpleButton>.Instantiate(row);
-            plus.transform.localScale = Vector3.one;
-            plus.Setup(() => apply(get() + step), null, "+", new Vector2(14f, 14f));
-            SetLayout(plus.gameObject, 14f, 14f);
+            GameObject plus = EditorRowButton.Create("+", 13f, 13f,
+                Color.white, EditorRowButton.ValueColor, 8,
+                TextAnchor.MiddleCenter, () => apply(get() + step), framed: true);
+            plus.transform.SetParent(row, false);
+            SetLayout(plus, 13f, 13f);
 
             apply = value =>
             {
@@ -1029,10 +1128,9 @@ namespace AllEditor
                     {
                         continue;
                     }
-                    var button = APrefab<SimpleButton>.Instantiate(container);
-                    button.gameObject.name = "AllEditorPlusButton";
-                    button.transform.localScale = Vector3.one;
-                    button.Setup(() =>
+                    GameObject button = EditorRowButton.Create("+", 13f, 13f,
+                        Color.white, EditorRowButton.ValueColor, 8,
+                        TextAnchor.MiddleCenter, () =>
                     {
                         City city = SelectedMetas.selected_city;
                         if (city != null && !city.isRekt())
@@ -1045,20 +1143,22 @@ namespace AllEditor
                             panel.Expand();
                             panel.Rebuild();
                         }
-                    }, NativePanel.LoadSprite("ui/icons/green_plus"), null,
-                        new Vector2(14f, 14f));
+                    }, framed: true);
+                    button.name = "AllEditorPlusButton";
+                    button.transform.SetParent(container, false);
+                    button.transform.localScale = Vector3.one;
                     RectTransform buttonRect = button.GetComponent<RectTransform>();
                     buttonRect.anchorMin = new Vector2(1f, 1f);
                     buttonRect.anchorMax = new Vector2(1f, 1f);
                     buttonRect.pivot = new Vector2(1f, 1f);
                     buttonRect.anchoredPosition = new Vector2(-2f, -2f);
-                    buttonRect.sizeDelta = new Vector2(14f, 14f);
-                    var buttonElement = button.gameObject.AddComponent<LayoutElement>();
+                    buttonRect.sizeDelta = new Vector2(13f, 13f);
+                    var buttonElement = button.AddComponent<LayoutElement>();
                     buttonElement.ignoreLayout = true;
-                    buttonElement.preferredWidth = 14f;
-                    buttonElement.minWidth = 14f;
-                    buttonElement.preferredHeight = 14f;
-                    buttonElement.minHeight = 14f;
+                    buttonElement.preferredWidth = 13f;
+                    buttonElement.minWidth = 13f;
+                    buttonElement.preferredHeight = 13f;
+                    buttonElement.minHeight = 13f;
                 }
                 catch (Exception e)
                 {
