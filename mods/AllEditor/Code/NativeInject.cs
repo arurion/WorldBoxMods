@@ -776,6 +776,23 @@ namespace AllEditor
             }
             bool searchFocused = _searchInput != null && _searchInput.isFocused;
             int searchCaret = searchFocused ? _searchInput.caretPosition : 0;
+            if (_body.childCount > 0)
+            {
+                // 破棄されるタイルへ PointerExit は来ないため、ホバー中の
+                // ツールチップが残らないよう先に消す（公式タイルの
+                // TipButton には OnDisable が無い）
+                Tooltip.hideTooltipNow();
+                // 破棄対象が選択中（フォーカス残留）なら解除する。
+                // 検索入力中は再構築後に新しい入力欄へ戻す
+                EventSystem eventSystem = EventSystem.current;
+                GameObject selected = eventSystem != null
+                    ? eventSystem.currentSelectedGameObject : null;
+                if (selected != null
+                    && selected.transform.IsChildOf(_body))
+                {
+                    eventSystem.SetSelectedGameObject(null);
+                }
+            }
             _tileGrid = null;
             _tileCount = 0;
             for (int i = _body.childCount - 1; i >= 0; i--)
@@ -1464,8 +1481,17 @@ namespace AllEditor
             OfficialUi.OfficialTileButton official =
                 tile.GetComponentInChildren<OfficialUi.OfficialTileButtonMarker>()
                     ?.Button;
+            int lastToggleFrame = -1;
             Action toggle = () =>
             {
+                // 外側タイルと内側公式ボタンの両方に登録するため、
+                // 同じクリックで二重発火したら2回反転して無反応に見える。
+                // 同フレームの2回目は捨てる（当たり判定はセル全面を保つ）
+                if (Time.frameCount == lastToggleFrame)
+                {
+                    return;
+                }
+                lastToggleFrame = Time.frameCount;
                 set(!get());
                 // 再構築せずタイル自身の明度・枠・バッジだけ更新する
                 // （スクロール位置と検索フォーカスを保つため。
@@ -1527,13 +1553,23 @@ namespace AllEditor
             Button button = tile.GetComponent<Button>();
             button.targetGraphic = bg;
             button.transition = Selectable.Transition.None;
-            if (onClick != null)
+            // 外側タイルと内側公式ボタンの両方に登録するため、
+            // 同じクリックで二重発火しないよう同フレームの2回目を捨てる
+            // （当たり判定はセル全面を保つ）
+            int lastClickFrame = -1;
+            Action clickOnce = onClick == null ? (Action)null : () =>
             {
-                button.onClick.AddListener(() =>
+                if (Time.frameCount == lastClickFrame)
                 {
-                    onClick();
-                    OnEdited?.Invoke();
-                });
+                    return;
+                }
+                lastClickFrame = Time.frameCount;
+                onClick();
+                OnEdited?.Invoke();
+            };
+            if (clickOnce != null)
+            {
+                button.onClick.AddListener(() => clickOnce());
             }
             tile.AddComponent<ScrollableButton>();
             SetLayout(tile, _tileCell, _tileCell);
@@ -1562,13 +1598,9 @@ namespace AllEditor
                 var marker = tile.AddComponent<
                     OfficialUi.OfficialTileButtonMarker>();
                 marker.Button = official;
-                if (onClick != null && official.Button != null)
+                if (clickOnce != null && official.Button != null)
                 {
-                    official.Button.onClick.AddListener(() =>
-                    {
-                        onClick();
-                        OnEdited?.Invoke();
-                    });
+                    official.Button.onClick.AddListener(() => clickOnce());
                 }
             }
             else if (icon != null)

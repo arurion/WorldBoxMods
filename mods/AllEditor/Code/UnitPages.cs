@@ -1955,7 +1955,7 @@ namespace AllEditor
         private static void BuildGenes(IEditorUi w, Subspecies sub)
         {
             w.AddLabel(L("genes_note",
-                "増幅座・空虚座・未解放遺伝子も無理やり置けます。空虚座へ置くと通常座へ変換されます。"));
+                "増幅座・空虚座・未解放遺伝子も無理やり置けます。空虚座へ置くと通常座へ変換されます。座を空虚座にすると中の遺伝子は消えます。"));
 
             for (int ci = 0; ci < sub.nucleus.chromosomes.Count; ci++)
             {
@@ -2020,6 +2020,14 @@ namespace AllEditor
                 w.AddButton(L("remove_chromosome", "最後の染色体を削除"), () =>
                 {
                     sub.nucleus.chromosomes.RemoveAt(sub.nucleus.chromosomes.Count - 1);
+                    // 選択中だった染色体が消えたら選択も外す。残すと
+                    // 直後に染色体を追加したとき以前の選択座が復活する
+                    if (_geneSubId == sub.id
+                        && _geneChromIndex >= sub.nucleus.chromosomes.Count)
+                    {
+                        _geneChromIndex = -1;
+                        _geneLocusIndex = -1;
+                    }
                     GenesChanged(sub);
                     w.Rebuild();
                 });
@@ -2115,6 +2123,18 @@ namespace AllEditor
         private static void SetLocusType(Subspecies sub, Chromosome chrom, int locus, LocusType type)
         {
             SetLocusTypeRaw(chrom, locus, type);
+            if (type == LocusType.Empty
+                && locus >= 0 && locus < chrom.genes.Count)
+            {
+                // 空虚座の中の遺伝子は再計算で無視されるだけなので、
+                // そのまま残すと通常座へ戻したとき復活してしまう。
+                // 空虚座化の時点で空遺伝子へ消す（注記にも明示済み）
+                GeneAsset empty = AssetManager.gene_library.get("empty");
+                if (empty != null)
+                {
+                    chrom.genes[locus] = empty;
+                }
+            }
             chrom.setDirty();
             chrom.recalculate();
             GenesChanged(sub);
@@ -2122,12 +2142,27 @@ namespace AllEditor
 
         // _loci_amplifiers / _loci_empty（private）への直接操作。
         // 保存時は super_loci / void_loci としてそのまま残る。
+        private static readonly FieldInfo LociAmplifiersField =
+            AccessTools.Field(typeof(Chromosome), "_loci_amplifiers");
+        private static readonly FieldInfo LociEmptyField =
+            AccessTools.Field(typeof(Chromosome), "_loci_empty");
+
+        private static List<int> LociAmplifiers(Chromosome chrom)
+        {
+            return LociAmplifiersField != null
+                ? LociAmplifiersField.GetValue(chrom) as List<int> : null;
+        }
+
+        private static List<int> LociEmpty(Chromosome chrom)
+        {
+            return LociEmptyField != null
+                ? LociEmptyField.GetValue(chrom) as List<int> : null;
+        }
+
         private static void SetLocusTypeRaw(Chromosome chrom, int locus, LocusType type)
         {
-            FieldInfo ampField = AccessTools.Field(typeof(Chromosome), "_loci_amplifiers");
-            FieldInfo voidField = AccessTools.Field(typeof(Chromosome), "_loci_empty");
-            List<int> amplifiers = ampField != null ? ampField.GetValue(chrom) as List<int> : null;
-            List<int> voids = voidField != null ? voidField.GetValue(chrom) as List<int> : null;
+            List<int> amplifiers = LociAmplifiers(chrom);
+            List<int> voids = LociEmpty(chrom);
             if (amplifiers != null)
             {
                 amplifiers.Remove(locus);
@@ -2243,14 +2278,66 @@ namespace AllEditor
 
         private static void PruneLocusMarkers(Chromosome chrom, int loci)
         {
-            FieldInfo ampField = AccessTools.Field(typeof(Chromosome), "_loci_amplifiers");
-            FieldInfo voidField = AccessTools.Field(typeof(Chromosome), "_loci_empty");
-            List<int> amplifiers = ampField != null
-                ? ampField.GetValue(chrom) as List<int> : null;
-            List<int> voids = voidField != null
-                ? voidField.GetValue(chrom) as List<int> : null;
-            amplifiers?.RemoveAll(i => i < 0 || i >= loci);
-            voids?.RemoveAll(i => i < 0 || i >= loci);
+            LociAmplifiers(chrom)?.RemoveAll(i => i < 0 || i >= loci);
+            LociEmpty(chrom)?.RemoveAll(i => i < 0 || i >= loci);
+        }
+
+        /// <summary>
+        /// Chromosome.load の保護。本体は未登録の遺伝子ID（外した
+        /// MOD遺伝子等）を飛ばして genes へ入れないため、後ろの座が
+        /// すべてずれ、_loci_amplifiers / _loci_empty のインデックスと
+        /// 食い違う。未登録IDは empty へ置換して座数を保ち、
+        /// 範囲外の座マーカーは落とす。戻り値は処理済みかどうか。
+        /// </summary>
+        internal static bool LoadChromosome(Chromosome chrom,
+            ChromosomeData data)
+        {
+            if (chrom == null || data == null)
+            {
+                // 本体は null で落ちるため、ここで止める
+                return true;
+            }
+            try
+            {
+                chrom.chromosome_type = data.chromosome_type;
+                GeneAsset empty = AssetManager.gene_library.get("empty");
+                if (data.loci != null)
+                {
+                    foreach (string id in data.loci)
+                    {
+                        GeneAsset gene = id != null
+                            ? AssetManager.gene_library.get(id) : null;
+                        if (gene == null)
+                        {
+                            gene = empty;
+                        }
+                        if (gene != null)
+                        {
+                            chrom.genes.Add(gene);
+                        }
+                    }
+                }
+                List<int> amplifiers = LociAmplifiers(chrom);
+                List<int> voids = LociEmpty(chrom);
+                if (amplifiers != null && data.super_loci != null)
+                {
+                    amplifiers.AddRange(data.super_loci);
+                }
+                if (voids != null && data.void_loci != null)
+                {
+                    voids.AddRange(data.void_loci);
+                }
+                PruneLocusMarkers(chrom, chrom.genes.Count);
+                return true;
+            }
+            catch (Exception e)
+            {
+                // 途中まで入れた状態で本体 load を再実行すると
+                // 座が二重になるため、部分結果のまま止める
+                Debug.LogWarning(
+                    "[AllEditor] Chromosome load guard failed: " + e);
+                return true;
+            }
         }
 
         private static void GenesChanged(Subspecies sub)
@@ -2275,9 +2362,38 @@ namespace AllEditor
     [HarmonyPatch(typeof(Chromosome), "load")]
     internal static class ChromosomeLoadColumnsPatch
     {
+        // 未登録遺伝子IDで座がずれないよう load 自体を差し替える
+        // （UnitPages.LoadChromosome）。処理済みなら本体は走らせない
+        private static bool Prefix(Chromosome __instance, ChromosomeData pData)
+        {
+            return !UnitPages.LoadChromosome(__instance, pData);
+        }
+
         private static void Postfix(Chromosome __instance)
         {
             UnitPages.SyncChromosomeColumns(__instance);
+        }
+    }
+
+    /// <summary>
+    /// 突然変異の保護。本体 mutateRandomGene は通常座だけを集めて
+    /// 空チェック無しで GetRandom() するため、全座が増幅座・空虚座の
+    /// 染色体（AllEditor で作れる）では突然変異時に落ちる。
+    /// 通常座が無ければ何もしない。
+    /// </summary>
+    [HarmonyPatch(typeof(Chromosome), "mutateRandomGene")]
+    internal static class ChromosomeMutateGuardPatch
+    {
+        private static bool Prefix(Chromosome __instance)
+        {
+            for (int i = 0; i < __instance.genes.Count; i++)
+            {
+                if (!__instance.isSpecialLocus(i))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 

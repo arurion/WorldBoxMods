@@ -108,7 +108,7 @@
   "alleditor_unit_no_subspecies": "亜種が選択されていません。",
   "alleditor_unit_sub_stats": "ステータス補正（通常）",
   "alleditor_unit_sub_meta_stats": "ステータス補正（メタ）",
-  "alleditor_unit_genes_note": "増幅座・空虚座・未解放遺伝子も無理やり置けます。空虚座へ置くと通常座へ変換されます。",
+  "alleditor_unit_genes_note": "増幅座・空虚座・未解放遺伝子も無理やり置けます。空虚座へ置くと通常座へ変換されます。座を空虚座にすると中の遺伝子は消えます。",
   "alleditor_unit_chromosome": "染色体",
   "alleditor_unit_chromosome_size": "座数（6刻み）",
   "alleditor_unit_locus_amplifier": "増幅座",

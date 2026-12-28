@@ -42,10 +42,15 @@ namespace AllEditor
     ///    TraitTools.hasOppositeTraits を false にして自動除去と
     ///    addTrait 側の対立チェックを止め、共存させる。
     ///    traits_to_remove（madness / desire 系の相互除去）も同様に止める。
-    /// 8. 編集マーカー: 個体特性・亜種出生特性の編集で自動付与される
-    ///    「神代の傷痕」（scar_of_divinity）を force 時だけ止め、
-    ///    消しても再付与されないようにする。
-    /// 9. ロケール無し装備のツールチップ: show_in_meta_editor 解除で
+    /// 8. 編集マーカー: 特性エディタ編集で自動付与されるマーカー
+    ///    （個体・亜種出生=scar_of_divinity、亜種=gmo、氏族=geb、
+    ///    文化=ethno_sculpted、言語=divine_encryption、
+    ///    宗教=divine_insight）を force 時だけ止め、消しても
+    ///    再付与されないようにする。eventGMO() 経由の gmo 付与も止める。
+    /// 9. 装備・計画の自動付与: 公式装備エディタ／アイテム画面が付ける
+    ///    divine_rune と、計画エディタが付ける voices_in_my_head を
+    ///    force 時だけ止める（AllEditor 自身の意図的な付与は止めない）。
+    /// 10. ロケール無し装備のツールチップ: show_in_meta_editor 解除で
     ///    出てくる has_locales=false の装備（base_attack 等）は
     ///    getLocaleID() が null を返し、ホバーで ArgumentNullException
     ///    になるため、タイトルは装備IDで代用する。
@@ -53,7 +58,7 @@ namespace AllEditor
     /// force OFF 時は全パッチが素通りし、アセットフラグも元値へ戻るため
     /// 本体挙動に戻る。例外は「force ON 中に本体UIで付けた特性・装備・
     /// 法則状態」そのもので、これはデータとして残る（意図した編集結果）。
-    /// 9 のツールチップガードだけは常時有効だが、本体が例外になる
+    /// 10 のツールチップガードだけは常時有効だが、本体が例外になる
     /// 入力（ロケールID null）でしか働かない。
     /// </summary>
     public static class LockUnlock
@@ -129,6 +134,83 @@ namespace AllEditor
                     + "Config.hasPremium calls in " + context
                     + "; premium unlock for this path is inactive"
                     + " (game update may have changed the call site).";
+                Main.LogError(message);
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// 公式装備エディタ／アイテム画面の addMod("divine_rune") 差し替え先。
+        /// force 時だけ自動付与を止める。差し替えは対象メソッド内の
+        /// 呼び出しだけなので、AllEditor の修飾子タイル等から意図的に
+        /// divine_rune を付ける操作は従来どおり効く。
+        /// </summary>
+        public static bool AddModUnlessForce(Item item, string modId)
+        {
+            if (item == null)
+            {
+                return false;
+            }
+            if (modId == "divine_rune" && Force())
+            {
+                return false;
+            }
+            return item.addMod(modId);
+        }
+
+        /// <summary>
+        /// 公式計画エディタの addStatusEffect("voices_in_my_head") 差し替え先。
+        /// force 時だけ自動付与を止める（計画開始判定より前に付くため、
+        /// 失敗時にも付いてしまう本体挙動もあわせて止まる）。
+        /// </summary>
+        public static bool AddStatusUnlessForce(BaseSimObject obj, string id,
+            float overrideTimer, bool colorEffect)
+        {
+            if (obj == null)
+            {
+                return false;
+            }
+            if (id == "voices_in_my_head" && Force())
+            {
+                return false;
+            }
+            return obj.addStatusEffect(id, overrideTimer, colorEffect);
+        }
+
+        /// <summary>
+        /// 対象メソッド内の指定メソッド呼び出し（call / callvirt）を
+        /// 差し替え先へ置き換える Transpiler 本体。置換0件は
+        /// ReplacePremiumCheck と同じく LogError で知らせる。
+        /// </summary>
+        internal static IEnumerable<CodeInstruction> ReplaceCall(
+            IEnumerable<CodeInstruction> instructions, string context,
+            Type declaringType, string methodName, string replacementName)
+        {
+            MethodInfo replacement = AccessTools.Method(
+                typeof(LockUnlock), replacementName);
+            var result = new List<CodeInstruction>();
+            int replaced = 0;
+            foreach (CodeInstruction instruction in instructions)
+            {
+                var called = instruction.operand as MethodInfo;
+                if ((instruction.opcode == OpCodes.Call
+                        || instruction.opcode == OpCodes.Callvirt)
+                    && called != null
+                    && called.Name == methodName
+                    && called.DeclaringType == declaringType)
+                {
+                    instruction.opcode = OpCodes.Call;
+                    instruction.operand = replacement;
+                    replaced++;
+                }
+                result.Add(instruction);
+            }
+            if (replaced == 0)
+            {
+                string message = "[AllEditor] ReplaceCall replaced 0 "
+                    + declaringType.Name + "." + methodName + " calls in "
+                    + context + "; marker suppression for this path is "
+                    + "inactive (game update may have changed the call site).";
                 Main.LogError(message);
             }
             return result;
@@ -1378,22 +1460,26 @@ namespace AllEditor
     }
 
     // ===================================================================
-    // 8. 編集マーカー「神代の傷痕」の自動付与停止
+    // 8. 編集マーカーの自動付与停止
     // ===================================================================
 
     /// <summary>
-    /// ActorTraitsEditor / SubspeciesBirthTraitsEditor は
-    /// edited_marker_augmentation が scar_of_divinity（神代の傷痕）で、
+    /// 特性エディタは edited_marker_augmentation を持ち、
     /// TraitsEditor.onNanoWasModified() が編集のたびに addTrait する。
+    /// 対象は個体・亜種出生（scar_of_divinity 神代の傷痕）、
+    /// 亜種（gmo）、氏族（geb）、文化（ethno_sculpted）、
+    /// 言語（divine_encryption）、宗教（divine_insight）の7エディタ
+    /// （王国・装備・計画の edited_marker_augmentation は null）。
     /// force 時は can_be_removed が true になるためクリックで消せるが、
     /// 直後の onNanoWasModified で再付与され、他の特徴を編集しても付く。
     /// force 時だけマーカーを null にして自動付与を止める
     /// （onNanoWasModified 側に null チェックがあることは確認済みで、
     /// edited_marker_augmentation の参照元もそこだけ）。
-    /// 傷痕自体の付け外しは通常クリックでできる（force 時は
+    /// マーカー自体の付け外しは通常クリックでできる（force 時は
     /// can_be_given / can_be_removed とも true）。
-    /// 特性レインや再鍛造（Item.reforge）による付与は本体の演出として
-    /// 残す。他のマーカー（王国 geb 等）にも触らない。
+    /// 特性レインや再鍛造（Item.reforge）による scar_of_divinity 付与は
+    /// 本体の演出として残す。
+    /// 戻り値型がエディタごとに違うため、パッチは型ごとに分ける。
     /// </summary>
     [HarmonyPatch]
     internal static class LockUnlockEditedMarkerPatch
@@ -1425,8 +1511,203 @@ namespace AllEditor
         }
     }
 
+    [HarmonyPatch]
+    internal static class LockUnlockSubspeciesMarkerPatch
+    {
+        private static MethodBase TargetMethod()
+        {
+            return AccessTools.DeclaredPropertyGetter(
+                typeof(SubspeciesTraitsEditor), "edited_marker_augmentation");
+        }
+
+        private static void Postfix(ref SubspeciesTrait __result)
+        {
+            if (LockUnlock.Force())
+            {
+                __result = null;
+            }
+        }
+    }
+
+    [HarmonyPatch]
+    internal static class LockUnlockClanMarkerPatch
+    {
+        private static MethodBase TargetMethod()
+        {
+            return AccessTools.DeclaredPropertyGetter(
+                typeof(ClanTraitsEditor), "edited_marker_augmentation");
+        }
+
+        private static void Postfix(ref ClanTrait __result)
+        {
+            if (LockUnlock.Force())
+            {
+                __result = null;
+            }
+        }
+    }
+
+    [HarmonyPatch]
+    internal static class LockUnlockCultureMarkerPatch
+    {
+        private static MethodBase TargetMethod()
+        {
+            return AccessTools.DeclaredPropertyGetter(
+                typeof(CultureTraitsEditor), "edited_marker_augmentation");
+        }
+
+        private static void Postfix(ref CultureTrait __result)
+        {
+            if (LockUnlock.Force())
+            {
+                __result = null;
+            }
+        }
+    }
+
+    [HarmonyPatch]
+    internal static class LockUnlockLanguageMarkerPatch
+    {
+        private static MethodBase TargetMethod()
+        {
+            return AccessTools.DeclaredPropertyGetter(
+                typeof(LanguageTraitsEditor), "edited_marker_augmentation");
+        }
+
+        private static void Postfix(ref LanguageTrait __result)
+        {
+            if (LockUnlock.Force())
+            {
+                __result = null;
+            }
+        }
+    }
+
+    [HarmonyPatch]
+    internal static class LockUnlockReligionMarkerPatch
+    {
+        private static MethodBase TargetMethod()
+        {
+            return AccessTools.DeclaredPropertyGetter(
+                typeof(ReligionTraitsEditor), "edited_marker_augmentation");
+        }
+
+        private static void Postfix(ref ReligionTrait __result)
+        {
+            if (LockUnlock.Force())
+            {
+                __result = null;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Subspecies.eventGMO() は addTrait("gmo") と
+    /// _trait_changed_event=true の2つを行う。亜種特性・出生特性
+    /// エディタの onNanoWasModified、公式遺伝子エディタの
+    /// chromosomeUpdatedEvent / debugRandomizeGenes、座ドロップ
+    /// （LocusElement.OnDrop）から呼ばれるため、edited_marker の
+    /// getter を止めるだけでは gmo が付いてしまう。
+    /// force 時は gmo 付与だけ止め、変更フラグは
+    /// traitModifiedEvent()（_trait_changed_event=true と同じ）で残す。
+    /// gmo 自体の付け外しは特性クリックの直接 addTrait/removeTrait で
+    /// 行われるため、この停止では妨げられない。
+    /// </summary>
+    [HarmonyPatch(typeof(Subspecies), "eventGMO")]
+    internal static class LockUnlockEventGmoPatch
+    {
+        private static bool Prefix(Subspecies __instance)
+        {
+            if (!LockUnlock.Force())
+            {
+                return true;
+            }
+            __instance.traitModifiedEvent();
+            return false;
+        }
+    }
+
     // ===================================================================
-    // 9. ロケール無し装備のツールチップ
+    // 9. 装備・計画の自動付与停止（divine_rune / voices_in_my_head）
+    // ===================================================================
+
+    /// <summary>
+    /// 公式装備エディタは生成装備へ無条件で divine_rune を付ける
+    /// （EquipmentEditor.addAugmentation）。force 時だけ止める。
+    /// </summary>
+    [HarmonyPatch(typeof(EquipmentEditor), "addAugmentation")]
+    internal static class LockUnlockEquipmentRunePatch
+    {
+        private static IEnumerable<CodeInstruction> Transpiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return LockUnlock.ReplaceCall(instructions,
+                "EquipmentEditor.addAugmentation",
+                typeof(Item), "addMod",
+                nameof(LockUnlock.AddModUnlessForce));
+        }
+    }
+
+    /// <summary>
+    /// アイテム画面の再鍛造・神聖再鍛造・呪い切替・永遠切替・
+    /// 変成（ItemWindow の5メソッド）も divine_rune を無条件で付ける。
+    /// force 時だけ止める。既に付いている divine_rune は消さない
+    /// （修飾子タイルから外せる）。
+    /// </summary>
+    [HarmonyPatch]
+    internal static class LockUnlockItemWindowRunePatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            string[] names =
+            {
+                "clickReforge",
+                "clickReforgeDivine",
+                "clickCursed",
+                "clickEternal",
+                "clickTransmutation"
+            };
+            foreach (string name in names)
+            {
+                MethodInfo method = AccessTools.Method(
+                    typeof(ItemWindow), name);
+                if (method != null)
+                {
+                    yield return method;
+                }
+            }
+        }
+
+        private static IEnumerable<CodeInstruction> Transpiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return LockUnlock.ReplaceCall(instructions,
+                "ItemWindow click*",
+                typeof(Item), "addMod",
+                nameof(LockUnlock.AddModUnlessForce));
+        }
+    }
+
+    /// <summary>
+    /// 公式計画エディタは開始判定より前に voices_in_my_head を付ける
+    /// （PlotsEditor.addAugmentation）ため、失敗時にも付いてしまう。
+    /// force 時だけ止める。
+    /// </summary>
+    [HarmonyPatch(typeof(PlotsEditor), "addAugmentation")]
+    internal static class LockUnlockPlotsVoicesPatch
+    {
+        private static IEnumerable<CodeInstruction> Transpiler(
+            IEnumerable<CodeInstruction> instructions)
+        {
+            return LockUnlock.ReplaceCall(instructions,
+                "PlotsEditor.addAugmentation",
+                typeof(BaseSimObject), "addStatusEffect",
+                nameof(LockUnlock.AddStatusUnlessForce));
+        }
+    }
+
+    // ===================================================================
+    // 10. ロケール無し装備のツールチップ
     // ===================================================================
 
     /// <summary>

@@ -1,6 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
+using HarmonyLib;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace AllEditor
@@ -29,10 +32,13 @@ namespace AllEditor
             return SafeSprite(() => SpriteTextureLoader.getSprite(path));
         }
 
-        /// <summary>公式アイコン明度: 選択中=白、未選択=0.7、未解放=黒。</summary>
+        /// <summary>
+        /// 公式アイコン明度（AugmentationButton.updateIconColor）:
+        /// 未解放=黒（選択中でも黒が優先）、選択中=白、未選択=0.7。
+        /// </summary>
         internal static Color IconColor(bool selected, bool available)
         {
-            if (!available && !selected)
+            if (!available)
             {
                 return EditorRowButton.IconLocked;
             }
@@ -246,6 +252,82 @@ namespace AllEditor
             internal OfficialTileButton Button;
         }
 
+        /// <summary>
+        /// 公式タイルのホバー終了・無効化時の後始末。
+        /// IPointerEnter/Exit しか実装しないため、ホイールとドラッグは
+        /// 親の ScrollRect へそのまま伝わる。
+        /// </summary>
+        internal class OfficialTileHoverGuard : MonoBehaviour,
+            IPointerEnterHandler, IPointerExitHandler
+        {
+            private bool _hovering;
+
+            private static MethodInfo _dotweenKill;
+            private static bool _dotweenKillSearched;
+
+            public void OnPointerEnter(PointerEventData eventData)
+            {
+                _hovering = true;
+            }
+
+            public void OnPointerExit(PointerEventData eventData)
+            {
+                _hovering = false;
+                RestoreScale();
+                // ツールチップ非表示は TipButton の OnHoverOut が行う
+            }
+
+            private void OnDisable()
+            {
+                if (_hovering)
+                {
+                    _hovering = false;
+                    // PointerExit が来ないまま消えた場合の残留防止
+                    Tooltip.hideTooltipNow();
+                }
+                RestoreScale();
+            }
+
+            private void RestoreScale()
+            {
+                KillTweens(transform);
+                transform.localScale = Vector3.one;
+            }
+
+            /// <summary>
+            /// DOTween の Tween を止める。DG.Tweening への直接参照は
+            /// NML のコンパイル参照に入る保証が無いため、リフレクションで
+            /// DOTween.Kill(object, bool) を呼ぶ。見つからなければ
+            /// スケール復帰だけ行う（Tween は 0.1 秒で終わる）。
+            /// </summary>
+            private static void KillTweens(Transform target)
+            {
+                try
+                {
+                    if (!_dotweenKillSearched)
+                    {
+                        _dotweenKillSearched = true;
+                        Type dotween = AccessTools.TypeByName(
+                            "DG.Tweening.DOTween");
+                        if (dotween != null)
+                        {
+                            _dotweenKill = AccessTools.Method(dotween, "Kill",
+                                new[] { typeof(object), typeof(bool) });
+                        }
+                    }
+                    if (_dotweenKill != null)
+                    {
+                        _dotweenKill.Invoke(null,
+                            new object[] { target, false });
+                    }
+                }
+                catch (Exception)
+                {
+                    // Tween 停止の失敗でUIを止めない
+                }
+            }
+        }
+
         /// <summary>公式 AugmentationButton プレハブの生成結果。</summary>
         internal class OfficialTileButton
         {
@@ -363,6 +445,23 @@ namespace AllEditor
                 // ホバー表示（OnHover）はそのまま公式どおり効く
                 tip.showOnClick = false;
                 tip.clickAction = null;
+                // TipButton.Awake はプレハブの localScale を
+                // _default_scale に記録し、OnEnable の resetAnimation と
+                // clickAnimation の戻り先に使う。こちらは根を Vector3.one
+                // に置くため、既定スケールも合わせないと再有効化や
+                // ホバーアニメーションでプレハブ寸法へ戻ってしまう
+                // （本家 LocusElement も setDefaultScale を呼んでいる）。
+                tip.setDefaultScale(Vector3.one);
+            }
+            // TipButton には OnDisable が無く、ホバー中に再構築で
+            // 破棄・無効化されると PointerExit が来ずツールチップが
+            // 残る。あわせて showTooltip の DOScale(0.8) と
+            // clickAnimation の Tween 競合でスケールが戻らない場合に
+            // 備え、ホバー終了・無効化で Tween を止めて等倍へ戻す。
+            // clickAnimation 自体は外さない（外すと 0.8 倍のまま固着する）。
+            if (button.gameObject.GetComponent<OfficialTileHoverGuard>() == null)
+            {
+                button.gameObject.AddComponent<OfficialTileHoverGuard>();
             }
             // TipButton.Start が EventTrigger を付けるため、
             // 同じ GameObject へ ScrollableButton を足して
