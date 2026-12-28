@@ -721,43 +721,26 @@ namespace AllEditor
             });
             string limitKey = "traits:" + typeof(TTrait).Name + ":" + meta.getID();
             int limit = ListLimit(w, limitKey, 200);
-            int shown = 0;
-            w.BeginTileGrid();
+            var shownTraits = new List<TTrait>();
             foreach (TTrait trait in traits)
             {
-                if (shown >= limit)
+                if (shownTraits.Count >= limit)
                 {
                     break;
                 }
+                shownTraits.Add(trait);
+            }
+            int shown = shownTraits.Count;
+            // 公式カテゴリ分割＋公式ボタン。状態はラベルのマーク文字列
+            // ではなくバッジ色（強制/除去維持=赤、付与/除去不可=警告色、
+            // 未解放=黒）で示す
+            CategoryTiles.AddGrouped(w, shownTraits,
+                trait => trait.getGroup(),
+                trait => meta.hasTrait(trait),
+                (trait, onAfterToggle) =>
+                {
                 TTrait captured = trait;
-                // タイルでは名前＋状態マークだけ（IDは検索とツールチップで確認）
-                string label = trait.getTranslatedName();
-                string marks = "";
-                if (meta.data.hasFlag(ForceTraitPrefix + trait.id))
-                {
-                    marks += L("alleditor_meta_forced_mark", "[強制中]");
-                }
-                if (meta.data.hasFlag(BlockTraitPrefix + trait.id))
-                {
-                    marks += L("alleditor_meta_blocked_mark", "[除去維持中]");
-                }
-                if (!trait.can_be_given)
-                {
-                    marks += L("alleditor_meta_cannot_give", "[付与不可]");
-                }
-                if (!trait.can_be_removed)
-                {
-                    marks += L("alleditor_meta_cannot_remove", "[除去不可]");
-                }
-                if (!trait.isAvailable())
-                {
-                    marks += L("alleditor_meta_locked", "[未解放]");
-                }
-                if (marks.Length > 0)
-                {
-                    label += "\n" + marks;
-                }
-                w.AddToggleTile(label,
+                w.AddToggleTile(trait.getTranslatedName(),
                     OfficialUi.SafeSprite(() => captured.getSprite()),
                     OfficialUi.TraitTooltip(captured),
                     () => meta.hasTrait(captured),
@@ -828,10 +811,19 @@ namespace AllEditor
                     () => OfficialUi.FrameColor(meta.hasTrait(captured),
                         meta.data.hasFlag(ForceTraitPrefix + captured.id)
                             || meta.data.hasFlag(BlockTraitPrefix + captured.id),
-                        !captured.can_be_given));
-                shown++;
-            }
-            w.EndTileGrid();
+                        !captured.can_be_given),
+                    asset: captured,
+                    badgeColor: () =>
+                        meta.data.hasFlag(ForceTraitPrefix + captured.id)
+                        || meta.data.hasFlag(BlockTraitPrefix + captured.id)
+                            ? (Color?)EditorRowButton.FrameRemove
+                            : !captured.can_be_given
+                                || !captured.can_be_removed
+                                ? (Color?)EditorRowButton.FrameWarning
+                                : !captured.isAvailable()
+                                    ? (Color?)Color.black : null,
+                    onAfterToggle: onAfterToggle);
+                });
             AddShowMore(w, limitKey, 200, 200, traits.Count - shown);
         }
 
@@ -2002,10 +1994,13 @@ namespace AllEditor
                         label += " " + L("alleditor_meta_current", "（現在）");
                     }
                     bool isCurrentAge = currentAge == captured;
-                    w.AddIconButton(L("alleditor_world_set_era", "この時代にする") + ": " + label,
+                    // 1時代1行: 行クリックでこの時代にし、右端トグルで有効/無効
+                    w.AddIconButtonToggleRow(label,
                         OfficialUi.SafeSprite(() => captured.getSprite()),
-                        OfficialUi.IconColor(isCurrentAge, true),
-                        OfficialUi.FrameColor(isCurrentAge, false, false),
+                        () => OfficialUi.IconColor(
+                            World.world.world_laws.isEnabled(captured.id),
+                            true),
+                        () => OfficialUi.FrameColor(isCurrentAge, false, false),
                         // world_age は tip_name に時代IDを入れる公式仕様
                         // (BaseWorldAgeElement.setAge / showWorldAge)
                         OfficialUi.ShowTooltip("world_age", () => new TooltipData
@@ -2016,14 +2011,7 @@ namespace AllEditor
                         {
                             SetEra(era, stats, captured);
                             w.Rebuild();
-                        });
-                    w.AddIconToggleRow(label + " " + L("alleditor_world_era_enabled", "有効"),
-                        OfficialUi.SafeSprite(() => captured.getSprite()),
-                        OfficialUi.IconColor(
-                            World.world.world_laws.isEnabled(captured.id), true),
-                        OfficialUi.FrameColor(
-                            World.world.world_laws.isEnabled(captured.id), false, false),
-                        null,
+                        },
                         () => World.world.world_laws.isEnabled(captured.id),
                         v =>
                         {
@@ -2068,21 +2056,8 @@ namespace AllEditor
                 }
                 shown++;
                 WorldLawAsset captured = law;
-                string label = law.getTranslatedName();
-                string marks = "";
-                if (law.requires_premium)
-                {
-                    marks += L("alleditor_world_premium", "[プレミアム]");
-                }
-                if (!law.can_turn_off)
-                {
-                    marks += L("alleditor_world_cannot_turn_off", "[通常OFF不可]");
-                }
-                if (marks.Length > 0)
-                {
-                    label += "\n" + marks;
-                }
-                w.AddToggleTile(label,
+                // 状態はバッジ色（プレミアム=警告色、通常OFF不可=赤）
+                w.AddToggleTile(law.getTranslatedName(),
                     OfficialUi.PathSprite(captured.icon_path),
                     OfficialUi.ShowTooltip("world_law", () => new TooltipData
                     {
@@ -2091,17 +2066,19 @@ namespace AllEditor
                     () => World.world.world_laws.isEnabled(captured.id),
                     v =>
                     {
-                        if (!SetLaw(captured, v))
-                        {
-                            // 制限で切り替えられなかった場合は表示を戻す
-                            w.Rebuild();
-                        }
+                        // 失敗時は再構築しない。タイルは get() の実値で
+                        // 色が戻るため、スクロール位置を飛ばす必要が無い
+                        SetLaw(captured, v);
                     },
                     () => OfficialUi.IconColor(
                         World.world.world_laws.isEnabled(captured.id), true),
                     () => OfficialUi.FrameColor(
                         World.world.world_laws.isEnabled(captured.id),
-                        false, false));
+                        false, false),
+                    badgeColor: () => !captured.can_turn_off
+                        ? (Color?)EditorRowButton.FrameRemove
+                        : captured.requires_premium
+                            ? (Color?)EditorRowButton.FrameWarning : null);
             }
             w.EndTileGrid();
             if (shown == 0)

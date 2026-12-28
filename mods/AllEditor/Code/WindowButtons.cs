@@ -58,8 +58,20 @@ namespace AllEditor
                 {
                     return;
                 }
-                // 対象が変わるたびに差し込みパネルの中身を組み直す
-                NativeInject.Ensure(window, kind);
+                // 対象が変わるたびに差し込みパネルの中身を組み直す。
+                // 本物の編集タブ（WindowMetaTab）を作れた場合は
+                // 鉛筆ボタン複製は不要
+                if (NativeInject.Ensure(window, kind))
+                {
+                    // 以前の方式で付けた鉛筆ボタンが残っていたら外す
+                    Transform stale = scrollWindow.transform
+                        .FindRecursive(ButtonName);
+                    if (stale != null)
+                    {
+                        UnityEngine.Object.Destroy(stale.gameObject);
+                    }
+                    return;
+                }
                 if (scrollWindow.transform.FindRecursive(ButtonName) != null)
                 {
                     return;

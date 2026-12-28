@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace AllEditor
 {
@@ -138,6 +140,404 @@ namespace AllEditor
                     });
                 default:
                     return null;
+            }
+        }
+        // ---------------------------------------------------------------
+        // 公式プレハブそのものの流用
+        // ---------------------------------------------------------------
+
+        private static KeyValueField _kvPrefab;
+        private static bool _kvPrefabLoaded;
+
+        /// <summary>
+        /// 本体統計行プレハブ ui/KeyValueFieldStats
+        /// （StatsRowsContainer がプールして使う行そのもの）を生成する。
+        /// 取れない環境では null（呼び出し側が自前行へフォールバックする）。
+        /// </summary>
+        internal static KeyValueField CreateKeyValueField(Transform parent,
+            float width, float height)
+        {
+            try
+            {
+                if (!_kvPrefabLoaded)
+                {
+                    _kvPrefabLoaded = true;
+                    _kvPrefab = Resources.Load<KeyValueField>(
+                        "ui/KeyValueFieldStats");
+                }
+                if (_kvPrefab == null)
+                {
+                    return null;
+                }
+                KeyValueField row = UnityEngine.Object.Instantiate(
+                    _kvPrefab, parent);
+                row.gameObject.name = "AllEditorKeyValueField";
+                row.transform.localScale = Vector3.one;
+                RectTransform rect = row.GetComponent<RectTransform>();
+                rect.sizeDelta = new Vector2(width, height);
+                // 偶奇色は呼び出し側が checkOddEvenColor で決める。
+                // auto だと OnEnable のたびにアクティブ sibling index で
+                // 上書きされ、パネル内の行番号とずれる
+                row.auto_odd_even_coloring = false;
+                if (row.icon != null)
+                {
+                    row.icon.gameObject.SetActive(false);
+                }
+                if (row.icon_secondary != null)
+                {
+                    row.icon_secondary.gameObject.SetActive(false);
+                }
+                if (row.name_text != null)
+                {
+                    row.name_text.text = "";
+                }
+                if (row.value != null)
+                {
+                    row.value.text = "";
+                }
+                // LocalizedText.Start の updateText がキー文字列で
+                // 直接設定したテキストを上書きしないよう自動更新を切る
+                // （本体 StatsRowsContainer もテキスト直接設定で使っている）
+                foreach (LocalizedText localized in
+                    row.GetComponentsInChildren<LocalizedText>(true))
+                {
+                    localized.autoField = false;
+                }
+                // KeyValueField.Awake が value ボタンへ EventTrigger を付ける。
+                // EventTrigger は IScrollHandler / ドラッグ系を全て実装する
+                // ため、そのままだとホイール・ドラッグが value 上で止まる。
+                // 同じ GameObject へ本体 ScrollableButton を足すと、
+                // EventSystem が両方のハンドラを呼ぶので親 ScrollRect へ
+                // 転送される（ドラッグ中はボタン無効化で誤クリックも防ぐ）。
+                AddScrollable(row.gameObject);
+                if (row.value != null)
+                {
+                    AddScrollable(row.value.gameObject);
+                }
+                var element = row.GetComponent<LayoutElement>()
+                    ?? row.gameObject.AddComponent<LayoutElement>();
+                element.preferredWidth = width;
+                element.minWidth = width;
+                element.preferredHeight = height;
+                element.minHeight = height;
+                element.flexibleWidth = 0f;
+                element.flexibleHeight = 0f;
+                row.gameObject.SetActive(true);
+                return row;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[AllEditor] KeyValueField prefab failed: " + e);
+                return null;
+            }
+        }
+
+        internal static void AddScrollable(GameObject obj)
+        {
+            if (obj != null && obj.GetComponent<ScrollableButton>() == null)
+            {
+                obj.AddComponent<ScrollableButton>();
+            }
+        }
+
+        /// <summary>タイルから公式ボタンを引くための目印。</summary>
+        internal class OfficialTileButtonMarker : MonoBehaviour
+        {
+            internal OfficialTileButton Button;
+        }
+
+        /// <summary>公式 AugmentationButton プレハブの生成結果。</summary>
+        internal class OfficialTileButton
+        {
+            internal GameObject Object;
+            internal Button Button;
+            internal Action<bool> UpdateSelected;
+        }
+
+        /// <summary>
+        /// 特徴・装備・遺伝子タイルへ、本体エディタ／知識画面が使う
+        /// AugmentationButton プレハブそのものを置く
+        /// （KnowledgeLibrary の button_prefab_path と同じ経路）。
+        /// 対応型でない・プレハブが取れない場合は null。
+        /// ホバーツールチップは TipButton 経由の公式表示がそのまま効く。
+        /// クリック時ツールチップ（showOnClick）と装備の
+        /// アイテムウィンドウ遷移（EquipmentButton の clickAction）は、
+        /// タイルクリック本来の付け外しと競合するため切る。
+        /// </summary>
+        internal static OfficialTileButton CreateAugmentationButton(
+            Transform parent, object asset, bool selected)
+        {
+            try
+            {
+                switch (asset)
+                {
+                    case ActorTrait t:
+                        return CreateAugmentationButton<ActorTraitButton, ActorTrait>(
+                            parent, "ui/unit_window_elements/ActorTraitButton",
+                            t, selected);
+                    case SubspeciesTrait t:
+                        return CreateAugmentationButton<SubspeciesTraitButton, SubspeciesTrait>(
+                            parent, "ui/subspecies_window_elements/SubspeciesTraitButton",
+                            t, selected);
+                    case CultureTrait t:
+                        return CreateAugmentationButton<CultureTraitButton, CultureTrait>(
+                            parent, "ui/culture_window_elements/CultureTraitButton",
+                            t, selected);
+                    case LanguageTrait t:
+                        return CreateAugmentationButton<LanguageTraitButton, LanguageTrait>(
+                            parent, "ui/language_window_elements/LanguageTraitButton",
+                            t, selected);
+                    case ClanTrait t:
+                        return CreateAugmentationButton<ClanTraitButton, ClanTrait>(
+                            parent, "ui/clan_window_elements/ClanTraitButton",
+                            t, selected);
+                    case ReligionTrait t:
+                        return CreateAugmentationButton<ReligionTraitButton, ReligionTrait>(
+                            parent, "ui/religion_window_elements/ReligionTraitButton",
+                            t, selected);
+                    case KingdomTrait t:
+                        return CreateAugmentationButton<KingdomTraitButton, KingdomTrait>(
+                            parent, "ui/kingdom_window_elements/KingdomTraitButton",
+                            t, selected);
+                    case EquipmentAsset t:
+                        return CreateAugmentationButton<EquipmentButton, EquipmentAsset>(
+                            parent, "ui/EquipmentButton", t, selected);
+                    case GeneAsset t:
+                        OfficialTileButton gene =
+                            CreateAugmentationButton<GeneButton, GeneAsset>(
+                                parent, "ui/genetic_elements/GeneButton",
+                                t, selected);
+                        if (gene != null)
+                        {
+                            // 座グリッド用の鎖表示はタイルでは溢れるため隠す
+                            GeneButton geneButton =
+                                gene.Object.GetComponent<GeneButton>();
+                            HideChain(geneButton != null ? geneButton.chain_left : null);
+                            HideChain(geneButton != null ? geneButton.chain_right : null);
+                            HideChain(geneButton != null ? geneButton.chain_up : null);
+                            HideChain(geneButton != null ? geneButton.chain_down : null);
+                        }
+                        return gene;
+                    default:
+                        return null;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(
+                    "[AllEditor] AugmentationButton prefab failed: " + e);
+                return null;
+            }
+        }
+
+        private static void HideChain(Image chain)
+        {
+            if (chain != null)
+            {
+                chain.gameObject.SetActive(false);
+            }
+        }
+
+        private static OfficialTileButton CreateAugmentationButton<TButton, TAsset>(
+            Transform parent, string prefabPath, TAsset asset, bool selected)
+            where TButton : AugmentationButton<TAsset>
+            where TAsset : BaseAugmentationAsset
+        {
+            TButton prefab = Resources.Load<TButton>(prefabPath);
+            if (prefab == null)
+            {
+                return null;
+            }
+            TButton button = UnityEngine.Object.Instantiate(prefab, parent);
+            button.gameObject.name = "AllEditorOfficialButton";
+            button.transform.localScale = Vector3.one;
+            // エディタ用として扱う（未解放でもツールチップで
+            // unlockElement が走らず、アイコン明度が公式規則になる）
+            button.is_editor_button = true;
+            button.load(asset);
+            button.updateIconColor(selected);
+            TipButton tip = button.GetComponent<TipButton>();
+            if (tip != null)
+            {
+                // Start 前に切ることでクリック時ツールチップを付けない。
+                // ホバー表示（OnHover）はそのまま公式どおり効く
+                tip.showOnClick = false;
+                tip.clickAction = null;
+            }
+            // TipButton.Start が EventTrigger を付けるため、
+            // 同じ GameObject へ ScrollableButton を足して
+            // ホイール・ドラッグを親 ScrollRect へ転送する
+            AddScrollable(button.gameObject);
+            button.gameObject.SetActive(true);
+            return new OfficialTileButton
+            {
+                Object = button.gameObject,
+                Button = button.button ?? button.GetComponent<Button>(),
+                UpdateSelected = value => button.updateIconColor(value)
+            };
+        }
+
+        private static RectTransform _selectorPrefab;
+        private static bool _selectorPrefabLoaded;
+
+        /// <summary>
+        /// 選択枠オーバーレイ。公式 ui/selector プレハブが取れればそれを、
+        /// 取れなければ色付き Image を使う（本体コードに ui/selector の
+        /// 参照は無く、実在は未確認のためフォールバック必須）。
+        /// 返り値の Image の color / enabled で状態を表す。
+        /// </summary>
+        internal static Image CreateSelectionFrame(Transform parent,
+            float size, Color? frameColor)
+        {
+            Image frame = null;
+            try
+            {
+                if (!_selectorPrefabLoaded)
+                {
+                    _selectorPrefabLoaded = true;
+                    _selectorPrefab = Resources.Load<RectTransform>(
+                        "ui/selector");
+                }
+                if (_selectorPrefab != null)
+                {
+                    RectTransform instance = UnityEngine.Object.Instantiate(
+                        _selectorPrefab, parent);
+                    instance.gameObject.name = "AllEditorSelectionFrame";
+                    frame = instance.GetComponentInChildren<Image>(true);
+                    foreach (Image image in
+                        instance.GetComponentsInChildren<Image>(true))
+                    {
+                        image.raycastTarget = false;
+                    }
+                    var element = instance.gameObject
+                        .GetComponent<LayoutElement>()
+                        ?? instance.gameObject.AddComponent<LayoutElement>();
+                    element.ignoreLayout = true;
+                }
+            }
+            catch (Exception)
+            {
+                frame = null;
+            }
+            if (frame == null)
+            {
+                var frameObject = new GameObject("AllEditorSelectionFrame",
+                    typeof(Image), typeof(LayoutElement));
+                frameObject.transform.SetParent(parent, false);
+                frameObject.transform.localScale = Vector3.one;
+                frameObject.GetComponent<LayoutElement>().ignoreLayout = true;
+                frame = frameObject.GetComponent<Image>();
+                frame.sprite = NativePanel.LoadSprite(
+                    "ui/special/windowInnerSliced");
+                frame.type = Image.Type.Sliced;
+                frame.raycastTarget = false;
+            }
+            // オーバーレイ根を親全面へ広げる（呼び出し側が寸法を決める）
+            Transform root = frame.transform;
+            while (root.parent != null && root.parent != parent)
+            {
+                root = root.parent;
+            }
+            RectTransform rootRect = root.GetComponent<RectTransform>();
+            if (rootRect != null)
+            {
+                rootRect.anchorMin = Vector2.zero;
+                rootRect.anchorMax = Vector2.one;
+                rootRect.offsetMin = Vector2.zero;
+                rootRect.offsetMax = Vector2.zero;
+                rootRect.localScale = Vector3.one;
+            }
+            frame.color = frameColor ?? new Color(0f, 0f, 0f, 0f);
+            frame.gameObject.SetActive(true);
+            return frame;
+        }
+
+    }
+
+    /// <summary>
+    /// 公式 AugmentationsEditor と同じカテゴリ分割表示。
+    /// group_id ごとの見出し（カテゴリ色＋選択数/総数カウンター）の下に
+    /// タイルグリッドを置く。カウンターはトグルのたびに再計算する。
+    /// </summary>
+    internal static class CategoryTiles
+    {
+        internal static void AddGrouped<T>(IEditorUi w, List<T> items,
+            Func<T, BaseCategoryAsset> groupOf, Func<T, bool> isSelected,
+            Action<T, Action<bool>> addTile)
+        {
+            var order = new List<string>();
+            var groups = new Dictionary<string, List<T>>();
+            var assets = new Dictionary<string, BaseCategoryAsset>();
+            foreach (T item in items)
+            {
+                BaseCategoryAsset group = null;
+                try { group = groupOf(item); } catch (Exception) { }
+                string key = group != null ? group.id : "";
+                if (!groups.TryGetValue(key, out List<T> list))
+                {
+                    list = new List<T>();
+                    groups[key] = list;
+                    assets[key] = group;
+                    order.Add(key);
+                }
+                list.Add(item);
+            }
+            foreach (string key in order)
+            {
+                List<T> list = groups[key];
+                BaseCategoryAsset group = assets[key];
+                string title = key;
+                Color color = Color.white;
+                if (group != null)
+                {
+                    try
+                    {
+                        title = LocalizedTextManager.getText(
+                            group.getLocaleID());
+                    }
+                    catch (Exception) { }
+                    if (string.IsNullOrEmpty(title))
+                    {
+                        title = key;
+                    }
+                    try { color = group.getColor(); } catch (Exception) { }
+                }
+                else if (string.IsNullOrEmpty(title))
+                {
+                    title = Loc.Get("category_other", "その他");
+                }
+                Func<string> counter = () =>
+                {
+                    int selected = 0;
+                    foreach (T item in list)
+                    {
+                        try
+                        {
+                            if (isSelected(item))
+                            {
+                                selected++;
+                            }
+                        }
+                        catch (Exception) { }
+                    }
+                    return selected + "/" + list.Count;
+                };
+                bool showCounter = group == null || group.show_counter;
+                Text counterText = w.AddCategoryHeader(title,
+                    showCounter ? counter() : null, color);
+                Action<bool> onAfterToggle = _ =>
+                {
+                    if (counterText != null && showCounter)
+                    {
+                        counterText.text = counter();
+                    }
+                };
+                w.BeginTileGrid();
+                foreach (T item in list)
+                {
+                    addTile(item, onAfterToggle);
+                }
+                w.EndTileGrid();
             }
         }
     }

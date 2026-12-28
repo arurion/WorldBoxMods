@@ -14,8 +14,11 @@ namespace AllEditor
     public interface IEditorUi
     {
         string SearchText { get; }
-        void AddHeader(string text);
-        void AddLabel(string text);
+        // 返り値の Text はトグル後のカウンター・要約更新に使う
+        Text AddHeader(string text);
+        Text AddLabel(string text);
+        // 公式 AugmentationCategory 相当のカテゴリ見出し（色＋num/total）
+        Text AddCategoryHeader(string text, string counter, Color color);
         void AddButton(string label, Action onClick);
         // 公式エディタ風行: 公式アイコン＋選択枠色＋公式ツールチップ。
         // tooltip はホバー対象 GameObject を受け取り Tooltip.show を呼ぶ。
@@ -23,22 +26,35 @@ namespace AllEditor
             Color? frameColor, Action<GameObject> tooltip, Action onClick);
         void AddIconToggleRow(string label, Sprite icon, Color iconColor,
             Color? frameColor, Action<GameObject> tooltip,
+            Func<bool> get, Action<bool> set,
+            Func<Color> iconColorFunc = null,
+            Func<Color?> frameColorFunc = null,
+            Action<bool> onAfterToggle = null);
+        // アイコン行クリック（遷移など）と右端トグルを1行に同居させる
+        void AddIconButtonToggleRow(string label, Sprite icon,
+            Func<Color> iconColor, Func<Color?> frameColor,
+            Action<GameObject> tooltip, Action onClick,
             Func<bool> get, Action<bool> set);
         void AddIconNumberRow(string label, Sprite icon,
             Action<GameObject> tooltip, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue);
         // 公式エディタ風タイルグリッド。Begin〜End の間にタイルを並べる。
         // 検索・上限の判定は呼び出し側のループで行い、タイル化で変えない。
-        void BeginTileGrid();
+        void BeginTileGrid(int columns = 4);
         void EndTileGrid();
+        // asset が公式 AugmentationButton を持つ型（特徴・装備・遺伝子）なら
+        // 本体プレハブそのものをタイル内へ置く。badgeColor は右上ドット。
         void AddIconTile(string label, Sprite icon, Color iconColor,
-            Color? frameColor, Action<GameObject> tooltip, Action onClick);
+            Color? frameColor, Action<GameObject> tooltip, Action onClick,
+            object asset = null, Color? badgeColor = null);
         // クリックでオンオフし、アイコン明度・選択枠をその場で更新する
         // （ページ再構築をしないのでスクロール位置が飛ばない）。
         // iconColor / frameColor は状態変化のたびに再評価される。
         void AddToggleTile(string label, Sprite icon,
             Action<GameObject> tooltip, Func<bool> get, Action<bool> set,
-            Func<Color> iconColor, Func<Color?> frameColor);
+            Func<Color> iconColor, Func<Color?> frameColor,
+            object asset = null, Func<Color?> badgeColor = null,
+            Action<bool> onAfterToggle = null);
         void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome);
         void AddNumberRow(string label, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue);
@@ -381,29 +397,46 @@ namespace AllEditor
 
         // ---- IEditorUi は NativePanel へ委譲 ----
 
-        public void AddHeader(string text) => _panel.AddHeader(text);
-        public void AddLabel(string text) => _panel.AddLabel(text);
+        public Text AddHeader(string text) => _panel.AddHeader(text);
+        public Text AddLabel(string text) => _panel.AddLabel(text);
+        public Text AddCategoryHeader(string text, string counter, Color color)
+            => _panel.AddCategoryHeader(text, counter, color);
         public void AddButton(string label, Action onClick) => _panel.AddButton(label, onClick);
         public void AddIconButton(string label, Sprite icon, Color iconColor,
             Color? frameColor, Action<GameObject> tooltip, Action onClick)
             => _panel.AddIconButton(label, icon, iconColor, frameColor, tooltip, onClick);
         public void AddIconToggleRow(string label, Sprite icon, Color iconColor,
             Color? frameColor, Action<GameObject> tooltip,
+            Func<bool> get, Action<bool> set,
+            Func<Color> iconColorFunc = null,
+            Func<Color?> frameColorFunc = null,
+            Action<bool> onAfterToggle = null)
+            => _panel.AddIconToggleRow(label, icon, iconColor, frameColor,
+                tooltip, get, set, iconColorFunc, frameColorFunc, onAfterToggle);
+        public void AddIconButtonToggleRow(string label, Sprite icon,
+            Func<Color> iconColor, Func<Color?> frameColor,
+            Action<GameObject> tooltip, Action onClick,
             Func<bool> get, Action<bool> set)
-            => _panel.AddIconToggleRow(label, icon, iconColor, frameColor, tooltip, get, set);
+            => _panel.AddIconButtonToggleRow(label, icon, iconColor,
+                frameColor, tooltip, onClick, get, set);
         public void AddIconNumberRow(string label, Sprite icon,
             Action<GameObject> tooltip, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue)
             => _panel.AddIconNumberRow(label, icon, tooltip, get, set, step, min, max);
-        public void BeginTileGrid() => _panel.BeginTileGrid();
+        public void BeginTileGrid(int columns = 4) => _panel.BeginTileGrid(columns);
         public void EndTileGrid() => _panel.EndTileGrid();
         public void AddIconTile(string label, Sprite icon, Color iconColor,
-            Color? frameColor, Action<GameObject> tooltip, Action onClick)
-            => _panel.AddIconTile(label, icon, iconColor, frameColor, tooltip, onClick);
+            Color? frameColor, Action<GameObject> tooltip, Action onClick,
+            object asset = null, Color? badgeColor = null)
+            => _panel.AddIconTile(label, icon, iconColor, frameColor,
+                tooltip, onClick, asset, badgeColor);
         public void AddToggleTile(string label, Sprite icon,
             Action<GameObject> tooltip, Func<bool> get, Action<bool> set,
-            Func<Color> iconColor, Func<Color?> frameColor)
-            => _panel.AddToggleTile(label, icon, tooltip, get, set, iconColor, frameColor);
+            Func<Color> iconColor, Func<Color?> frameColor,
+            object asset = null, Func<Color?> badgeColor = null,
+            Action<bool> onAfterToggle = null)
+            => _panel.AddToggleTile(label, icon, tooltip, get, set,
+                iconColor, frameColor, asset, badgeColor, onAfterToggle);
         public void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome)
             => _panel.AddNavRow(backLabel, onBack, homeLabel, onHome);
 
