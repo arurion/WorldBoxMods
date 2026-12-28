@@ -229,9 +229,13 @@ namespace AllEditor
 
         private void AddButtonTo(AutoHoriLayoutGroup row, string label, Action onClick, float width)
         {
-            var button = APrefab<SimpleButton>.Instantiate();
-            button.Setup(() => onClick?.Invoke(), null, label, new Vector2(width, 20f));
-            row.AddChild(button.gameObject);
+            // 全幅の赤い SimpleButton は使わず、本体色の行ボタンにする
+            // （ネイティブパネルと共通部品。寸法は明示 sizeDelta で決め切る）
+            GameObject button = EditorRowButton.Create(label, width, 18f,
+                EditorRowButton.RowEven, EditorRowButton.ValueColor, 8,
+                width >= 100f ? TextAnchor.MiddleLeft : TextAnchor.MiddleCenter,
+                onClick);
+            row.AddChild(button);
         }
 
         public void AddNumberRow(string label, Func<float> get, Action<float> set,
