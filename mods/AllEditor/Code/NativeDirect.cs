@@ -700,13 +700,38 @@ namespace AllEditor
             actor.updateStats();
         }
 
-        // 希望表示値（合成値）になるようデルタを書き直す
+        // 希望表示値（合成値）になるようデルタを書き直す。
+        // 初回は「目標 - (現在 - 現在デルタ)」で逆算するが、normalize の
+        // クランプや乗算デルタとの相互作用で1回では目標に届かないことが
+        // あるため、残差分だけデルタを補正して最大3回まで再試行する。
+        // クランプ上限等で残差が縮まなくなったら、デルタだけが膨らむのを
+        // 防ぐため最も目標に近かったデルタへ戻す。
         private static void SetActorStat(Actor actor, string statId, double target)
         {
             float current = actor.stats[statId];
             float currentDelta = StatPatch.GetDelta(actor, statId);
-            StatPatch.SetDelta(actor, statId,
-                (float)(target - (current - currentDelta)));
+            float delta = (float)(target - (current - currentDelta));
+            float bestDelta = delta;
+            double bestResidual = double.MaxValue;
+            for (int i = 0; i < 3; i++)
+            {
+                StatPatch.SetDelta(actor, statId, delta);
+                double residual = target - actor.stats[statId];
+                if (Math.Abs(residual) < Math.Abs(bestResidual))
+                {
+                    bestResidual = residual;
+                    bestDelta = delta;
+                }
+                if (Math.Abs(residual) <= Math.Max(0.001, Math.Abs(target) * 1e-6))
+                {
+                    return;
+                }
+                delta += (float)residual;
+            }
+            if (bestDelta != StatPatch.GetDelta(actor, statId))
+            {
+                StatPatch.SetDelta(actor, statId, bestDelta);
+            }
         }
 
         private static void SetSubStat(Subspecies sub, string statId, bool meta,
@@ -716,8 +741,30 @@ namespace AllEditor
                 ? sub.base_stats_meta[statId]
                 : sub.base_stats[statId];
             float currentDelta = StatPatch.GetSubDelta(sub, statId, meta);
-            StatPatch.SetSubDelta(sub, statId, meta,
-                (float)(target - (current - currentDelta)));
+            float delta = (float)(target - (current - currentDelta));
+            float bestDelta = delta;
+            double bestResidual = double.MaxValue;
+            for (int i = 0; i < 3; i++)
+            {
+                StatPatch.SetSubDelta(sub, statId, meta, delta);
+                double residual = target - (meta
+                    ? sub.base_stats_meta[statId]
+                    : sub.base_stats[statId]);
+                if (Math.Abs(residual) < Math.Abs(bestResidual))
+                {
+                    bestResidual = residual;
+                    bestDelta = delta;
+                }
+                if (Math.Abs(residual) <= Math.Max(0.001, Math.Abs(target) * 1e-6))
+                {
+                    return;
+                }
+                delta += (float)residual;
+            }
+            if (bestDelta != StatPatch.GetSubDelta(sub, statId, meta))
+            {
+                StatPatch.SetSubDelta(sub, statId, meta, bestDelta);
+            }
         }
 
         private static float ManaPerIntelligence()

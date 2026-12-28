@@ -85,9 +85,11 @@ namespace AllEditor
             bool hasWeapon = HasWeapon(actor);
             if (actor.asset.use_tool_items && !(actor.has_attack_target && hasWeapon))
             {
-                if (actor.isCarryingResources())
+                if (actor.inventory != null && actor.isCarryingResources())
                 {
                     // 本体は資源が引けなくても工具へは進まず武器へ落ちる
+                    // （inventory=null は本体でも正常状態で isCarryingResources
+                    //  自体は null 安全だが、明示ガードしておく）
                     IHandRenderer resource = AssetManager.resources.get(
                         actor.inventory.getItemIDToRender());
                     if (resource != null)
@@ -159,9 +161,21 @@ namespace AllEditor
             }
             try
             {
-                if (!HandSpriteGuard.HasDrawableSprites(
-                        HandSpriteGuard.ResolveHandRenderer(__instance)))
+                IHandRenderer renderer =
+                    HandSpriteGuard.ResolveHandRenderer(__instance);
+                if (!HandSpriteGuard.HasDrawableSprites(renderer))
                 {
+                    __result = false;
+                }
+                else if (renderer.is_colored
+                    && (__instance.kingdom == null
+                        || __instance.kingdom.getColor() == null))
+                {
+                    // ActorManager の Parallel 描画は is_colored のとき
+                    // actor.kingdom.getColor().GetHashCode() を無条件に呼ぶ。
+                    // 通常は野生王国にも既定色があるため起きないが、色が
+                    // 引けない状態ではワールド側だけ描画を止める
+                    // （アバター側は色なしフォールバックで描く。下記参照）
                     __result = false;
                 }
             }
@@ -202,6 +216,46 @@ namespace AllEditor
                 return false;
             }
             return true;
+        }
+    }
+
+    /// <summary>
+    /// 本体 getColoredItemSprite は is_colored なのに kingdom_color が
+    /// null だと InvalidOperationException を投げる。通常は野生王国にも
+    /// 既定色（KingdomLibrary が共有既定色を補完）があるため踏まないが、
+    /// 色なしで作られた ActorAvatarData 等では起こり得る。その場合は
+    /// 本体の非 colored 経路と同じ「色なしキー」で引いて描画を続ける
+    /// （アイテム自体は消さない）。
+    /// </summary>
+    [HarmonyPatch(typeof(UnitAvatarLoader), "getColoredItemSprite")]
+    internal static class RenderGuardColoredItemSpritePatch
+    {
+        private static bool Prefix(UnitAvatarLoader __instance,
+            Sprite pSprite, IHandRenderer pIHandRenderer, ref Sprite __result)
+        {
+            try
+            {
+                if (pIHandRenderer == null || !pIHandRenderer.is_colored)
+                {
+                    return true;
+                }
+                ActorAvatarData data = AvatarFields.Data(__instance);
+                if (data != null && data.kingdom_color != null)
+                {
+                    return true;
+                }
+                __result = pSprite == null
+                    ? null
+                    : DynamicSprites.getCachedAtlasItemSprite(
+                        DynamicSprites.getItemSpriteID(pSprite, (ColorAsset)null),
+                        pSprite, null);
+                return false;
+            }
+            catch (Exception)
+            {
+                // ガード自体の失敗時は本体処理に委ねる
+                return true;
+            }
         }
     }
 

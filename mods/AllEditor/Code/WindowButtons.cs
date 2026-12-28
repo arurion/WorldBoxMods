@@ -138,11 +138,24 @@ namespace AllEditor
                 source.gameObject, source.transform.parent);
             clone.transform.SetAsLastSibling();
 
-            // タブとしての振る舞い（内容切替・ワールドチップ）を外す
+            // タブとしての振る舞い（内容切替・ワールドチップ）を外す。
+            // Destroy の遅延破棄だと同フレーム内のタブ走査
+            // （GetComponentsInChildren<WindowMetaTab>）に複製が残るため
+            // 即時破棄する（BUG-13）
             WindowMetaTab tabComponent = clone.GetComponent<WindowMetaTab>();
             if (tabComponent != null)
             {
-                UnityEngine.Object.Destroy(tabComponent);
+                tabComponent.enabled = false;
+                // WindowMetaTab.OnDestroy は PlatformRemover があると
+                // container.removeTab を呼ぶが、複製の container は
+                // 未設定（非シリアライズ）で null のため、先に外す。
+                // プラットフォーム条件で複製自体が消えるのも防げる
+                PlatformRemover remover = clone.GetComponent<PlatformRemover>();
+                if (remover != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(remover);
+                }
+                UnityEngine.Object.DestroyImmediate(tabComponent);
             }
 
             Button button = clone.GetComponent<Button>();

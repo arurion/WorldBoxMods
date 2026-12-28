@@ -100,12 +100,17 @@ namespace AllEditor
         /// <summary>
         /// 対象メソッド内の Config.hasPremium getter 呼び出しだけを
         /// HasPremiumOrForce へ差し替える Transpiler 本体。
+        /// 本体更新で getter 呼び出しが消えた（フィールド化・別ヘルパー化等）
+        /// 場合に無警告で無力化しないよう、置換0件は LogError で知らせる
+        /// （BUG-12）。列挙の途中終了でも数え漏らさないよう実体化して返す。
         /// </summary>
         internal static IEnumerable<CodeInstruction> ReplacePremiumCheck(
-            IEnumerable<CodeInstruction> instructions)
+            IEnumerable<CodeInstruction> instructions, string context)
         {
             MethodInfo replacement = AccessTools.Method(
                 typeof(LockUnlock), nameof(HasPremiumOrForce));
+            var result = new List<CodeInstruction>();
+            int replaced = 0;
             foreach (CodeInstruction instruction in instructions)
             {
                 var called = instruction.operand as MethodInfo;
@@ -114,9 +119,19 @@ namespace AllEditor
                     called.DeclaringType == typeof(Config))
                 {
                     instruction.operand = replacement;
+                    replaced++;
                 }
-                yield return instruction;
+                result.Add(instruction);
             }
+            if (replaced == 0)
+            {
+                string message = "[AllEditor] ReplacePremiumCheck replaced 0 "
+                    + "Config.hasPremium calls in " + context
+                    + "; premium unlock for this path is inactive"
+                    + " (game update may have changed the call site).";
+                Main.LogError(message);
+            }
+            return result;
         }
 
         // ---- アセットフラグの書き換えと復元 ----
@@ -160,10 +175,16 @@ namespace AllEditor
 
         /// <summary>
         /// show_in_meta_editor の適用状態が変わったため、構築済みエディタの
-        /// ボタン群を作り直す必要があるかどうか。実際の再構築は
-        /// BaseAugmentationsEditor.reloadButtons の Prefix（安全な時点）で行う。
+        /// ボタン群を作り直す必要があるかどうか。次の reloadButtons の
+        /// Prefix で構築済みエディタを dirty として記録し（_dirtyEditors）、
+        /// 各エディタは自分の reloadButtons の時点でだけ作り直す（BUG-06）。
+        /// 全エディタを即時破棄すると、表示中の別エディタが空になったり、
+        /// OnEnable を経ない直接 reload 経路でフィルタ・グループ表示判定が
+        /// 当て直されなかったりするため。
         /// </summary>
         private static bool _rebuildPending;
+        private static readonly HashSet<BaseAugmentationsEditor> _dirtyEditors =
+            new HashSet<BaseAugmentationsEditor>();
 
         private static readonly object _syncLock = new object();
 
@@ -382,32 +403,46 @@ namespace AllEditor
         // groupsBuilder は初回 reloadButtons で1回だけ走るため、
         // show_in_meta_editor の書き換えだけでは構築済みエディタに
         // 非表示候補のボタンが増えず、逆に OFF へ戻しても消えない。
-        // force 切替を検知したら構築済みエディタを未構築状態へ戻し、
-        // 次の reloadButtons で作り直させる。
+        // force 切替を検知したら構築済みエディタを dirty と記録し、
+        // 各エディタが自分の reloadButtons に来た時点で、そのエディタ
+        // だけを未構築状態へ戻して作り直させる（BUG-06 dirty 方式）。
+        // 未構築のエディタは次回構築時に新しいフラグで作られるため
+        // dirty にしない。
 
         internal static bool PrepareEditorReload(BaseAugmentationsEditor editor)
         {
             bool initialized = IsGroupsInitialized(editor);
             SyncAssetFlags();
-            bool pending = _rebuildPending;
-            if (pending)
+            if (_rebuildPending)
             {
-                RebuildEditors();
+                MarkEditorsDirty();
             }
-            return !initialized || pending;
+            bool dirty = _dirtyEditors.Remove(editor);
+            if (dirty && initialized)
+            {
+                DestroyEditorGroups(editor);
+            }
+            return !initialized || dirty;
         }
 
         internal static void AfterEditorReload(BaseAugmentationsEditor editor, bool willBuild)
         {
-            if (willBuild && IsGroupsInitialized(editor))
+            if (!willBuild || !IsGroupsInitialized(editor))
             {
-                ReapplyTraitFilter(editor);
+                return;
             }
+            // 作り直したボタン群へ、OnEnable 経路でしか当たらない
+            // 判定を当て直す。直接 reloadButtons 経路（クリック後・
+            // レイン切替等）では本体が checkEnabledGroups を呼ばないため、
+            // ここで呼ばないと空グループ・フィルタ対象グループが残る。
+            // 順序は本体 OnEnable と同じくフィルタ→グループ表示判定
+            // （checkEnabledGroups はボタンの activeSelf を数える）。
+            ReapplyTraitFilter(editor);
+            InvokeCheckEnabledGroups(editor);
         }
 
-        private static void RebuildEditors()
+        private static void MarkEditorsDirty()
         {
-            _rebuildPending = false;
             BaseAugmentationsEditor[] editors;
             try
             {
@@ -415,45 +450,80 @@ namespace AllEditor
             }
             catch (Exception)
             {
+                // 列挙できなければ pending を残し、次の reload で再試行する
                 return;
             }
+            _rebuildPending = false;
+            _dirtyEditors.RemoveWhere(e => e == null);
             foreach (BaseAugmentationsEditor editor in editors)
             {
-                try
+                if (editor != null && IsGroupsInitialized(editor))
                 {
-                    if (editor == null || !IsGroupsInitialized(editor))
-                    {
-                        continue;
-                    }
-                    var dict = GetFieldValue(editor, "dict_groups") as IDictionary;
-                    if (dict != null)
-                    {
-                        var groups = new List<object>();
-                        foreach (object value in dict.Values)
-                        {
-                            groups.Add(value);
-                        }
-                        foreach (object group in groups)
-                        {
-                            var behaviour = group as MonoBehaviour;
-                            if (behaviour != null)
-                            {
-                                UnityEngine.Object.DestroyImmediate(behaviour.gameObject);
-                            }
-                        }
-                        dict.Clear();
-                    }
-                    var buttons = GetFieldValue(editor, "all_augmentation_buttons") as IList;
-                    if (buttons != null)
-                    {
-                        buttons.Clear();
-                    }
-                    SetGroupsInitialized(editor, false);
+                    _dirtyEditors.Add(editor);
                 }
-                catch (Exception)
+            }
+        }
+
+        private static void DestroyEditorGroups(BaseAugmentationsEditor editor)
+        {
+            try
+            {
+                var groups = new List<object>();
+                // dict_groups / all_augmentation_buttons は基底ではなく
+                // AugmentationsEditor<...> 側の宣言。GetFieldValue が
+                // 派生型から基底へ辿るためそのまま引ける
+                var dict = GetFieldValue(editor, "dict_groups") as IDictionary;
+                if (dict != null)
                 {
-                    // 1件失敗しても他のエディタの再構築は続ける
+                    foreach (object value in dict.Values)
+                    {
+                        groups.Add(value);
+                    }
+                    dict.Clear();
                 }
+                var buttons = GetFieldValue(editor, "all_augmentation_buttons") as IList;
+                if (buttons != null)
+                {
+                    buttons.Clear();
+                }
+                // 破棄で例外が出ても辞書・リスト・初期化フラグは
+                // 整合した状態にしておく（groupsBuilder の Add 重複防止）
+                SetGroupsInitialized(editor, false);
+                foreach (object group in groups)
+                {
+                    var behaviour = group as MonoBehaviour;
+                    if (behaviour != null)
+                    {
+                        UnityEngine.Object.DestroyImmediate(behaviour.gameObject);
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // 再構築失敗時も reloadButtons 自体は本体に任せる
+            }
+        }
+
+        private static void InvokeCheckEnabledGroups(BaseAugmentationsEditor editor)
+        {
+            try
+            {
+                // protected virtual。具象型から辿り、最も派生した override
+                // （TraitsEditor は filter_trait_groups も見る）を呼ぶ
+                for (Type t = editor.GetType(); t != null; t = t.BaseType)
+                {
+                    MethodInfo method = t.GetMethod("checkEnabledGroups",
+                        BindingFlags.Instance | BindingFlags.Public |
+                        BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+                    if (method != null)
+                    {
+                        method.Invoke(editor, null);
+                        return;
+                    }
+                }
+            }
+            catch (Exception)
+            {
             }
         }
 
@@ -656,18 +726,19 @@ namespace AllEditor
             }
         }
 
-        private static void Postfix(bool __state)
+        private static System.Exception Finalizer(bool __state, System.Exception __exception)
         {
             if (__state)
             {
                 LockUnlock.EditorClickDepth--;
             }
+            return __exception;
         }
 
         private static IEnumerable<CodeInstruction> Transpiler(
             IEnumerable<CodeInstruction> instructions)
         {
-            return LockUnlock.ReplacePremiumCheck(instructions);
+            return LockUnlock.ReplacePremiumCheck(instructions, "AugmentationsEditor.editorButtonClick");
         }
     }
 
@@ -678,7 +749,7 @@ namespace AllEditor
         private static IEnumerable<CodeInstruction> Transpiler(
             IEnumerable<CodeInstruction> instructions)
         {
-            return LockUnlock.ReplacePremiumCheck(instructions);
+            return LockUnlock.ReplacePremiumCheck(instructions, "GeneEditor.clickGeneAssetAction");
         }
     }
 
@@ -689,7 +760,7 @@ namespace AllEditor
         private static IEnumerable<CodeInstruction> Transpiler(
             IEnumerable<CodeInstruction> instructions)
         {
-            return LockUnlock.ReplacePremiumCheck(instructions);
+            return LockUnlock.ReplacePremiumCheck(instructions, "LocusElement.OnDrop");
         }
     }
 
@@ -709,7 +780,7 @@ namespace AllEditor
         private static IEnumerable<CodeInstruction> Transpiler(
             IEnumerable<CodeInstruction> instructions)
         {
-            return LockUnlock.ReplacePremiumCheck(instructions);
+            return LockUnlock.ReplacePremiumCheck(instructions, "WorldLawElement.click");
         }
     }
 
@@ -857,24 +928,10 @@ namespace AllEditor
         }
     }
 
-    /// <summary>
-    /// 装備タブ表示と EquipmentEditor.OnEnable の早期 return 解除。
-    /// use_items 自体は書き換えないため、装備を持たせても
-    /// アバターの武器表示やアイテム拾得の可否は本体判定のまま
-    /// （装備合算は UnitPages 側の canUseItems パッチが受け持つ）。
-    /// 装備レインの適用対象も全ユニットへ広がる。
-    /// </summary>
-    [HarmonyPatch(typeof(Actor), "canEditEquipment")]
-    internal static class LockUnlockCanEditEquipmentPatch
-    {
-        private static void Postfix(ref bool __result)
-        {
-            if (LockUnlock.Force())
-            {
-                __result = true;
-            }
-        }
-    }
+    // 装備タブ表示と EquipmentEditor.OnEnable の早期 return 解除
+    // （Actor.canEditEquipment）は、所持時にも開く UnitPages 側の
+    // ActorCanEditEquipmentPatch へ統合した（BUG-09 二重パッチ整理）。
+    // force ON で開く挙動はそちらが LockUnlock.Force() を見て維持する。
 
     /// <summary>装備候補の can_edit_equipment 絞り込み解除（装備レイン含む）。</summary>
     [HarmonyPatch(typeof(ActorAsset), "canEditItem")]
@@ -1090,29 +1147,99 @@ namespace AllEditor
 
     /// <summary>
     /// traits_to_remove（madness / desire 系）の自動除去を
-    /// エディタクリック中だけ止める（個体特性）。
+    /// エディタクリック中だけ止めるための退避管理。
+    /// pTrait は AssetManager.traits の全個体共有シングルトンなので、
+    /// 復元漏れはセッション中ずっと自動除去が消えたままになる。
+    /// そのため復元は Postfix ではなく Finalizer で行い（例外時も走る）、
+    /// 同じ特性への再入（ネストした addTrait）では参照カウントで
+    /// 最外側の退避値だけを保持して、カウントが 0 に戻った時点で復元する。
+    /// </summary>
+    internal static class TraitsToRemoveGuard
+    {
+        private sealed class Entry
+        {
+            internal ActorTrait[] Saved;
+            internal int Depth;
+        }
+
+        private static readonly Dictionary<ActorTrait, Entry> Entries =
+            new Dictionary<ActorTrait, Entry>();
+        private static readonly object Gate = new object();
+
+        /// <summary>退避を開始したら true（対応する Release が必要）。</summary>
+        internal static bool Acquire(ActorTrait pTrait)
+        {
+            if (!LockUnlock.Force() || LockUnlock.EditorClickDepth <= 0
+                || pTrait == null)
+            {
+                return false;
+            }
+            lock (Gate)
+            {
+                Entry entry;
+                if (Entries.TryGetValue(pTrait, out entry))
+                {
+                    // 再入: 既に null 化済み。退避値は最外側のものを保持
+                    entry.Depth++;
+                    return true;
+                }
+                if (pTrait.traits_to_remove == null)
+                {
+                    return false;
+                }
+                Entries[pTrait] = new Entry
+                {
+                    Saved = pTrait.traits_to_remove,
+                    Depth = 1
+                };
+                pTrait.traits_to_remove = null;
+                return true;
+            }
+        }
+
+        internal static void Release(ActorTrait pTrait)
+        {
+            if (pTrait == null)
+            {
+                return;
+            }
+            lock (Gate)
+            {
+                Entry entry;
+                if (!Entries.TryGetValue(pTrait, out entry))
+                {
+                    return;
+                }
+                entry.Depth--;
+                if (entry.Depth <= 0)
+                {
+                    Entries.Remove(pTrait);
+                    pTrait.traits_to_remove = entry.Saved;
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// traits_to_remove の自動除去停止（個体特性）。
     /// affects_mind と strong_mind の組み合わせ制限は対象外。
     /// </summary>
     [HarmonyPatch(typeof(Actor), "addTrait", new[] { typeof(ActorTrait), typeof(bool) })]
     internal static class LockUnlockActorAddTraitPatch
     {
-        private static void Prefix(ActorTrait pTrait, out ActorTrait[] __state)
+        private static void Prefix(ActorTrait pTrait, out bool __state)
         {
-            __state = null;
-            if (LockUnlock.Force() && LockUnlock.EditorClickDepth > 0 &&
-                pTrait != null && pTrait.traits_to_remove != null)
-            {
-                __state = pTrait.traits_to_remove;
-                pTrait.traits_to_remove = null;
-            }
+            __state = TraitsToRemoveGuard.Acquire(pTrait);
         }
 
-        private static void Postfix(ActorTrait pTrait, ActorTrait[] __state)
+        private static Exception Finalizer(ActorTrait pTrait, bool __state,
+            Exception __exception)
         {
-            if (__state != null && pTrait != null)
+            if (__state)
             {
-                pTrait.traits_to_remove = __state;
+                TraitsToRemoveGuard.Release(pTrait);
             }
+            return __exception;
         }
     }
 
@@ -1121,23 +1248,19 @@ namespace AllEditor
         new[] { typeof(ActorTrait), typeof(bool) })]
     internal static class LockUnlockBirthTraitsAddTraitPatch
     {
-        private static void Prefix(ActorTrait pTrait, out ActorTrait[] __state)
+        private static void Prefix(ActorTrait pTrait, out bool __state)
         {
-            __state = null;
-            if (LockUnlock.Force() && LockUnlock.EditorClickDepth > 0 &&
-                pTrait != null && pTrait.traits_to_remove != null)
-            {
-                __state = pTrait.traits_to_remove;
-                pTrait.traits_to_remove = null;
-            }
+            __state = TraitsToRemoveGuard.Acquire(pTrait);
         }
 
-        private static void Postfix(ActorTrait pTrait, ActorTrait[] __state)
+        private static Exception Finalizer(ActorTrait pTrait, bool __state,
+            Exception __exception)
         {
-            if (__state != null && pTrait != null)
+            if (__state)
             {
-                pTrait.traits_to_remove = __state;
+                TraitsToRemoveGuard.Release(pTrait);
             }
+            return __exception;
         }
     }
 
@@ -1158,12 +1281,13 @@ namespace AllEditor
             }
         }
 
-        private static void Postfix(bool __state)
+        private static System.Exception Finalizer(bool __state, System.Exception __exception)
         {
             if (__state)
             {
                 LockUnlock.EditorClickDepth--;
             }
+            return __exception;
         }
     }
 

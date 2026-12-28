@@ -17,12 +17,35 @@ namespace AllEditor
     /// </summary>
     internal static class EditorRowButton
     {
-        // 本体 KeyValueField の odd/even/highlight と同値
+        // 本体 KeyValueField の odd/even/highlight と同値。
+        // LabelColor は ColorStyleLibrary.m.color_text_grey (#ADADAD)、
+        // ValueColor は同 color_text_pumpkin_light (#FFBC66) と同値
+        // （m は初期化前だと null のため、静的初期化では直値を持つ）。
         internal static readonly Color RowEven = Toolbox.makeColor("#30322B");
         internal static readonly Color RowOdd = new Color(0f, 0f, 0f, 0f);
         internal static readonly Color RowHighlight = Toolbox.makeColor("#111111");
+        // 押下色。純黒だと hover (#111111) から急に潰れるため、
+        // even と highlight の中間の控えめな暗色にする
+        internal static readonly Color RowPressed = Toolbox.makeColor("#262822");
         internal static readonly Color LabelColor = new Color(0.678f, 0.678f, 0.678f, 1f);
         internal static readonly Color ValueColor = new Color(1f, 0.737f, 0.4f, 1f);
+
+        private static Sprite _arrowSprite;
+        private static bool _arrowSpriteLoaded;
+
+        /// <summary>
+        /// 本体の矢印スプライト（SortButton が使う iconArrowDOWN）。
+        /// 右向き・展開表示は回転で作る。取れなければ null（文字で代替）。
+        /// </summary>
+        internal static Sprite ArrowSprite()
+        {
+            if (!_arrowSpriteLoaded)
+            {
+                _arrowSpriteLoaded = true;
+                _arrowSprite = NativePanel.LoadSprite("ui/Icons/iconArrowDOWN");
+            }
+            return _arrowSprite;
+        }
 
         /// <summary>
         /// 本体 KeyValueField.checkOddEvenColor と同じ偶奇
@@ -69,7 +92,9 @@ namespace AllEditor
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
             textRect.offsetMin = new Vector2(2f, 0f);
-            textRect.offsetMax = new Vector2(-2f, 0f);
+            // 右端マークとラベルが重ならないよう、その分だけ詰める
+            textRect.offsetMax = new Vector2(
+                string.IsNullOrEmpty(suffix) ? -2f : -14f, 0f);
             Text text = textObject.GetComponent<Text>();
             text.font = LocalizedTextManager.current_font;
             text.fontSize = fontSize;
@@ -85,7 +110,29 @@ namespace AllEditor
             text.raycastTarget = false;
             if (!string.IsNullOrEmpty(suffix))
             {
-                // 遷移できる行だと分かるよう右端にマークを置く
+                // 遷移できる行だと分かるよう右端にマークを置く。
+                // ">" の文字ではなく本体の矢印スプライトを右向きに回して使う
+                Sprite arrow = ArrowSprite();
+                if (arrow != null)
+                {
+                    var arrowObject = new GameObject("Suffix", typeof(Image));
+                    arrowObject.transform.SetParent(obj.transform, false);
+                    arrowObject.transform.localScale = Vector3.one;
+                    RectTransform arrowRect = arrowObject.GetComponent<RectTransform>();
+                    arrowRect.anchorMin = new Vector2(1f, 0.5f);
+                    arrowRect.anchorMax = new Vector2(1f, 0.5f);
+                    arrowRect.pivot = new Vector2(0.5f, 0.5f);
+                    arrowRect.anchoredPosition = new Vector2(-7f, 0f);
+                    arrowRect.sizeDelta = new Vector2(10f, 10f);
+                    // 下向き矢印を反時計回りに90度回すと右向きになる
+                    arrowRect.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    Image arrowImage = arrowObject.GetComponent<Image>();
+                    arrowImage.sprite = arrow;
+                    arrowImage.preserveAspect = true;
+                    arrowImage.color = textColor;
+                    arrowImage.raycastTarget = false;
+                    return obj;
+                }
                 var suffixObject = new GameObject("Suffix", typeof(Text));
                 suffixObject.transform.SetParent(obj.transform, false);
                 suffixObject.transform.localScale = Vector3.one;
@@ -112,14 +159,25 @@ namespace AllEditor
         }
     }
 
-    /// <summary>本体 KeyValueField と同じ hover ハイライト（#111111）。</summary>
+    /// <summary>
+    /// 本体 KeyValueField と同じ hover ハイライト（#111111）。
+    /// あわせて本体ボタンと同じクリック音（SoundBox.click）と、
+    /// マウス非対応環境での選択ハイライト（KeyValueField の
+    /// OnSelect / OnDeselect と同じ条件）を担う。付ける先は
+    /// EditorRowButton・パネルヘッダー・タブ列が無い画面の予備ボタンの
+    /// いずれもクリック可能なボタンだけなので、音が二重になることはない
+    /// （本体タブ複製ボタンには付けていない）。
+    /// </summary>
     internal class RowHoverHighlight : MonoBehaviour,
         IPointerEnterHandler, IPointerExitHandler,
-        IPointerDownHandler, IPointerUpHandler
+        IPointerDownHandler, IPointerUpHandler, IPointerClickHandler,
+        ISelectHandler, IDeselectHandler
     {
         private Image _image;
         private Color _normal;
         private bool _hovering;
+        private bool _selected;
+        private bool _pressed;
 
         internal void Init(Image image, Color normal)
         {
@@ -127,14 +185,34 @@ namespace AllEditor
             _normal = normal;
         }
 
+        private void RefreshColor()
+        {
+            if (_image == null)
+            {
+                return;
+            }
+            if (_pressed)
+            {
+                _image.color = EditorRowButton.RowPressed;
+            }
+            else if ((_hovering && InputHelpers.mouseSupported)
+                || (_selected && !InputHelpers.mouseSupported))
+            {
+                _image.color = EditorRowButton.RowHighlight;
+            }
+            else
+            {
+                _image.color = _normal;
+            }
+        }
+
         private void OnEnable()
         {
             // 再表示時に hover 色が残らないよう元色へ戻す
             _hovering = false;
-            if (_image != null)
-            {
-                _image.color = _normal;
-            }
+            _selected = false;
+            _pressed = false;
+            RefreshColor();
         }
 
         public void OnPointerEnter(PointerEventData eventData)
@@ -144,46 +222,58 @@ namespace AllEditor
                 return;
             }
             _hovering = true;
-            if (_image != null)
-            {
-                _image.color = EditorRowButton.RowHighlight;
-            }
+            RefreshColor();
         }
 
         public void OnPointerExit(PointerEventData eventData)
         {
             _hovering = false;
-            if (_image != null)
-            {
-                _image.color = _normal;
-            }
+            _pressed = false;
+            RefreshColor();
         }
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (_image != null)
+            if (eventData.button != PointerEventData.InputButton.Left)
             {
-                _image.color = Color.black;
+                return;
             }
+            _pressed = true;
+            RefreshColor();
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (_image != null)
+            _pressed = false;
+            RefreshColor();
+        }
+
+        public void OnPointerClick(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left)
             {
-                _image.color = _hovering && InputHelpers.mouseSupported
-                    ? EditorRowButton.RowHighlight
-                    : _normal;
+                SoundBox.click();
             }
+        }
+
+        public void OnSelect(BaseEventData eventData)
+        {
+            _selected = true;
+            RefreshColor();
+        }
+
+        public void OnDeselect(BaseEventData eventData)
+        {
+            _selected = false;
+            RefreshColor();
         }
 
         private void OnDisable()
         {
             _hovering = false;
-            if (_image != null)
-            {
-                _image.color = _normal;
-            }
+            _selected = false;
+            _pressed = false;
+            RefreshColor();
         }
     }
 
@@ -218,7 +308,15 @@ namespace AllEditor
         private int _rowIndex;
         private Text _headerText;
         private Text _headerArrow;
+        private Image _headerArrowImage;
         private InputField _searchInput;
+        // 検索入力のデバウンス（BUG-07/10）。1文字ごとに Rebuild すると
+        // フォーカス・IME変換が切れるため、入力が止まってから1回だけ
+        // onChanged を呼ぶ。パネル自身が保持するので、別パネル・別ページの
+        // 検索と競合せず、無効化・再構築・ページ遷移で自動キャンセルされる。
+        private Action<string> _searchPending;
+        private float _searchDebounceUntil;
+        private const float SearchDebounceSeconds = 0.45f;
 
         internal Action OnEdited;
         // 独自ウィンドウ内蔵用: ヘッダー無し・ページ遷移の差し替え
@@ -376,9 +474,30 @@ namespace AllEditor
                 Color.white);
             SetLayout(_headerText.gameObject, 0f, 15f, flexibleWidth: 1f);
 
-            _headerArrow = CreateText(row, _collapsed ? "▶" : "▼", 8,
-                TextAnchor.MiddleCenter, EditorRowButton.ValueColor);
-            SetLayout(_headerArrow.gameObject, 14f, 15f);
+            // 開閉矢印は "▶"/"▼" の文字ではなく本体の矢印スプライトを使う
+            // （展開=下向き、折りたたみ=右向きに回転）。取れなければ文字で代替
+            Sprite arrow = EditorRowButton.ArrowSprite();
+            if (arrow != null)
+            {
+                var arrowObject = new GameObject("Arrow", typeof(Image));
+                arrowObject.transform.SetParent(row, false);
+                arrowObject.transform.localScale = Vector3.one;
+                arrowObject.GetComponent<RectTransform>().sizeDelta =
+                    new Vector2(14f, 15f);
+                _headerArrowImage = arrowObject.GetComponent<Image>();
+                _headerArrowImage.sprite = arrow;
+                _headerArrowImage.preserveAspect = true;
+                _headerArrowImage.color = EditorRowButton.ValueColor;
+                _headerArrowImage.raycastTarget = false;
+                SetLayout(arrowObject, 14f, 15f);
+            }
+            else
+            {
+                _headerArrow = CreateText(row, _collapsed ? "▶" : "▼", 8,
+                    TextAnchor.MiddleCenter, EditorRowButton.ValueColor);
+                SetLayout(_headerArrow.gameObject, 14f, 15f);
+            }
+            RebuildHeaderOnly();
         }
 
         private string HeaderLabel()
@@ -392,14 +511,51 @@ namespace AllEditor
             {
                 _headerArrow.text = _collapsed ? "▶" : "▼";
             }
+            if (_headerArrowImage != null)
+            {
+                // 下向き矢印: 展開時はそのまま、折りたたみ時は右向きへ回す
+                _headerArrowImage.rectTransform.localRotation =
+                    Quaternion.Euler(0f, 0f, _collapsed ? 90f : 0f);
+            }
             if (_headerText != null)
             {
                 _headerText.text = HeaderLabel();
             }
         }
 
+        private void Update()
+        {
+            if (_searchPending == null)
+            {
+                return;
+            }
+            if (_collapsed)
+            {
+                // 折りたたみ中は構築しない。展開時の Rebuild が
+                // 現在の検索文字列で組み立てるので保留は捨てる
+                _searchPending = null;
+                return;
+            }
+            if (Time.unscaledTime < _searchDebounceUntil)
+            {
+                return;
+            }
+            Action<string> pending = _searchPending;
+            _searchPending = null;
+            pending.Invoke(_search);
+        }
+
+        private void OnDisable()
+        {
+            // 閉じた・切り替えたパネルへ遅れて Rebuild しない
+            _searchPending = null;
+        }
+
         public void Rebuild()
         {
+            // この再構築が最新の検索文字列を反映するので保留は不要。
+            // ページ遷移・対象変更（SetBuild 経由）でも古い保留を残さない
+            _searchPending = null;
             if (_body == null || _build == null)
             {
                 return;
@@ -460,6 +616,7 @@ namespace AllEditor
         internal void ResetSearch()
         {
             _search = "";
+            _searchPending = null;
         }
 
         // ---- 行部品（本体 KeyValueField 風） ----
@@ -753,8 +910,10 @@ namespace AllEditor
             _searchInput = input;
             input.onValueChanged.AddListener(value =>
             {
+                // 文字列自体は即時反映し、再構築だけ Update で遅延させる
                 _search = value ?? "";
-                onChanged?.Invoke(_search);
+                _searchPending = onChanged;
+                _searchDebounceUntil = Time.unscaledTime + SearchDebounceSeconds;
             });
         }
 

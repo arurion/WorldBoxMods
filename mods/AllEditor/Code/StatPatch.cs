@@ -1,5 +1,7 @@
 using System;
+using System.Reflection;
 using HarmonyLib;
+using UnityEngine;
 
 namespace AllEditor
 {
@@ -62,38 +64,84 @@ namespace AllEditor
             {
                 return;
             }
-            foreach (var pair in actor.data.custom_data_float.dict)
+            // 適用順を決定的にする: 乗算デルタを先に本体合成済みの値へ
+            // 掛け、通常デルタはその後で最終値へ加算する。辞書順に混ぜると
+            // 同じ対象（例: health と multiplier_health）の組み合わせで
+            // 通常デルタ分まで乗算されるかどうかが不定になり、
+            // NativeDirect.SetActorStat の逆算も合わなくなる。
+            // なお本体 checkMultipliers() は特性等の乗算を加算合成
+            // （T*(1+m)）するのに対し、ここでは本体合成後の値へ掛けるため
+            // 特性乗算とは複利（T*(1+m)*(1+d)）になる。本体途中へ割り込む
+            // Transpiler なしでは checkMultipliers 前の値（レベル補正・
+            // intelligence 由来 mana・warfare 由来 damage・isBaby 半減の
+            // 前後関係を含む）を対象ごとに復元できないため、この差は残る。
+            for (int pass = 0; pass < 2; pass++)
             {
-                if (!pair.Key.StartsWith(Prefix) || pair.Value == 0f)
+                foreach (var pair in actor.data.custom_data_float.dict)
                 {
-                    continue;
-                }
-                string statId = pair.Key.Substring(Prefix.Length);
-                BaseStatAsset asset = AssetManager.base_stats_library.get(statId);
-                if (asset == null)
-                {
-                    continue;
-                }
-                if (asset.multiplier && !string.IsNullOrEmpty(asset.main_stat_to_multiply))
-                {
-                    // checkMultipliers は済んでいるため対象へ自前換算する
-                    string target = asset.main_stat_to_multiply;
-                    actor.stats[target] = actor.stats[target] + actor.stats[target] * pair.Value;
-                    actor.stats[statId] = actor.stats[statId] + pair.Value;
-                }
-                else
-                {
-                    actor.stats[statId] = actor.stats[statId] + pair.Value;
+                    if (!pair.Key.StartsWith(Prefix) || pair.Value == 0f)
+                    {
+                        continue;
+                    }
+                    string statId = pair.Key.Substring(Prefix.Length);
+                    BaseStatAsset asset = AssetManager.base_stats_library.get(statId);
+                    if (asset == null)
+                    {
+                        continue;
+                    }
+                    bool isMultiplier = asset.multiplier
+                        && !string.IsNullOrEmpty(asset.main_stat_to_multiply);
+                    if ((pass == 0) != isMultiplier)
+                    {
+                        continue;
+                    }
+                    if (isMultiplier)
+                    {
+                        // checkMultipliers は済んでいるため対象へ自前換算する
+                        string target = asset.main_stat_to_multiply;
+                        actor.stats[target] = actor.stats[target] + actor.stats[target] * pair.Value;
+                        actor.stats[statId] = actor.stats[statId] + pair.Value;
+                    }
+                    else
+                    {
+                        actor.stats[statId] = actor.stats[statId] + pair.Value;
+                    }
                 }
             }
             actor.stats.normalize();
-            // 現在値を最大値に合わせて再クランプ
+            // 現在値を最大値に合わせて再クランプ（本体 updateStats 末尾と
+            // 同じ項目。デルタで最大値を下げた場合に現在値が超えたまま
+            // 残らないようにする）
             if (actor.getHealth() > actor.getMaxHealth())
             {
-                actor.setHealth(actor.getMaxHealth());
+                actor.setMaxHealth();
+            }
+            if (actor.getHappiness() > actor.getMaxHappiness())
+            {
+                actor.setMaxHappiness();
+            }
+            if (actor.getStamina() > actor.getMaxStamina())
+            {
+                actor.setMaxStamina();
+            }
+            if (actor.getMana() > actor.getMaxMana())
+            {
+                actor.setMaxMana();
             }
             actor.target_scale = actor.stats["scale"];
+            if (actor.attack_timer > actor.getAttackCooldown())
+            {
+                actor.attack_timer = actor.getAttackCooldown();
+            }
         }
+
+        // Subspecies.recalcBaseStats の後処理（最低値・代謝キャッシュ・
+        // 年齢関連）は private のため、デルタ適用後に必要な分だけ再実行する
+        private static readonly AccessTools.FieldRef<Subspecies, int>
+            CachedMetabolicRateRef =
+                AccessTools.FieldRefAccess<Subspecies, int>("_cached_metabolic_rate");
+        private static readonly MethodInfo CalculateAgeRelatedStatsMethod =
+            AccessTools.Method(typeof(Subspecies), "calculateAgeRelatedStats");
 
         internal static void ApplySubspeciesDelta(Subspecies sub)
         {
@@ -101,27 +149,52 @@ namespace AllEditor
             {
                 return;
             }
+            bool hasBaseDelta = false;
+            // 1) base_stats 側デルタ（lifespan / metabolic_rate 等）を先に適用
             foreach (var pair in sub.data.custom_data_float.dict)
             {
-                if (pair.Value == 0f)
+                if (pair.Value == 0f || pair.Key.StartsWith(SubMetaPrefix)
+                    || !pair.Key.StartsWith(SubPrefix))
                 {
                     continue;
                 }
-                if (pair.Key.StartsWith(SubMetaPrefix))
+                string statId = pair.Key.Substring(SubPrefix.Length);
+                if (AssetManager.base_stats_library.get(statId) != null)
                 {
-                    string statId = pair.Key.Substring(SubMetaPrefix.Length);
-                    if (AssetManager.base_stats_library.get(statId) != null)
-                    {
-                        sub.base_stats_meta[statId] = sub.base_stats_meta[statId] + pair.Value;
-                    }
+                    sub.base_stats[statId] = sub.base_stats[statId] + pair.Value;
+                    hasBaseDelta = true;
                 }
-                else if (pair.Key.StartsWith(SubPrefix))
+            }
+            if (hasBaseDelta)
+            {
+                // 本体 recalcBaseStats の後処理をデルタ込みで再適用する。
+                // 最低値: 負デルタで health 等が 0 以下にならないように
+                sub.base_stats["health"] = Mathf.Max(sub.base_stats["health"], 1f);
+                sub.base_stats["damage"] = Mathf.Max(sub.base_stats["damage"], 1f);
+                sub.base_stats["lifespan"] = Mathf.Max(sub.base_stats["lifespan"], 1f);
+                sub.base_stats["speed"] = Mathf.Max(sub.base_stats["speed"], 1f);
+                // 代謝キャッシュ: getMetabolicRate() が返す値へ反映
+                CachedMetabolicRateRef(sub) = (int)Mathf.Max(
+                    SimGlobals.m.base_metabolic_rate, sub.base_stats["metabolic_rate"]);
+                // 年齢関連: lifespan デルタを age_adult / age_breeding へ波及。
+                // meta デルタより前に実行しないと、age_adult 等への
+                // meta デルタが上書きで消えてしまう
+                if (CalculateAgeRelatedStatsMethod != null)
                 {
-                    string statId = pair.Key.Substring(SubPrefix.Length);
-                    if (AssetManager.base_stats_library.get(statId) != null)
-                    {
-                        sub.base_stats[statId] = sub.base_stats[statId] + pair.Value;
-                    }
+                    CalculateAgeRelatedStatsMethod.Invoke(sub, null);
+                }
+            }
+            // 2) base_stats_meta 側デルタは再計算の上へ加算する
+            foreach (var pair in sub.data.custom_data_float.dict)
+            {
+                if (pair.Value == 0f || !pair.Key.StartsWith(SubMetaPrefix))
+                {
+                    continue;
+                }
+                string statId = pair.Key.Substring(SubMetaPrefix.Length);
+                if (AssetManager.base_stats_library.get(statId) != null)
+                {
+                    sub.base_stats_meta[statId] = sub.base_stats_meta[statId] + pair.Value;
                 }
             }
         }

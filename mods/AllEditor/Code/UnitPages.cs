@@ -436,6 +436,35 @@ namespace AllEditor
             EquipmentType.Boots, EquipmentType.Ring, EquipmentType.Amulet
         };
 
+        // 全スロット走査用。canUseItems 等のホットパスで毎回
+        // Enum.GetValues を割り当てないようキャッシュする（BUG-09）。
+        // 表示順の SlotOrder と違い、本体にスロットが増えても追随する。
+        internal static readonly EquipmentType[] AllEquipmentTypes =
+            (EquipmentType[])Enum.GetValues(typeof(EquipmentType));
+
+        /// <summary>
+        /// ロード復元中はスロット付け外しごとの SyncEquipMarker を抑止する
+        /// 深度カウンタ。途中状態（一部スロットだけ空）でマーカーを
+        /// 上書きせず、全スロット復元後に1回だけ同期する（BUG-09）。
+        /// </summary>
+        internal static int SuppressEquipSyncDepth;
+
+        internal static bool HasAnyEquipment(Actor actor)
+        {
+            if (actor == null || actor.equipment == null)
+            {
+                return false;
+            }
+            foreach (EquipmentType type in AllEquipmentTypes)
+            {
+                if (actor.equipment.getSlot(type).getItem() != null)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         private static string SlotName(EquipmentType type)
         {
             switch (type)
@@ -728,6 +757,12 @@ namespace AllEditor
         // 装備配置マーカー（itemId:Slot;...）。ロード復元用
         internal static void SyncEquipMarker(Actor actor, bool forceCreate)
         {
+            if (SuppressEquipSyncDepth > 0)
+            {
+                // ロード復元の途中状態では書かない。復元完了後に
+                // ActorLoadEquipmentPatch が1回だけ同期する
+                return;
+            }
             if (actor == null || actor.data == null || actor.equipment == null)
             {
                 return;
@@ -812,6 +847,15 @@ namespace AllEditor
                 NoUnit(w);
                 return;
             }
+            // 本体では inventory=null は正常状態（ActorData の DefaultValue(null)、
+            // takeFromInventory の remove() も空で null を返す）で、ActorBag の
+            // 拡張メソッドの大半は null 安全。ただし getResources() は null で
+            // 落ち、takeAllResources() は代入なし add() のため null だと略奪分が
+            // 消える。編集対象だけここで実体化して正規化しておく。
+            if (actor.data.inventory == null)
+            {
+                actor.data.inventory = new ActorBag();
+            }
             w.AddHeader(L("inventory", "インベントリ") + ": " + actor.getName());
             w.AddSearchRow(s => w.Rebuild());
             foreach (ResourceAsset asset in AssetManager.resources.list)
@@ -831,8 +875,9 @@ namespace AllEditor
             {
                 if (Valid(actor) && actor.inventory != null)
                 {
+                    // empty() で中身だけ消す。data.inventory=null にすると
+                    // getResources() 経路（ツールチップ等）で落ち得るため戻さない
                     actor.inventory.empty();
-                    actor.data.inventory = null;
                 }
                 w.Rebuild();
             });
@@ -1376,6 +1421,8 @@ namespace AllEditor
                 {
                 }
                 UpdateForcedTraitMarker(owner.data, trait.id, true);
+                owner.data.addFlag(MetaPages.ForceTraitPrefix + trait.id);
+                owner.data.removeFlag(MetaPages.BlockTraitPrefix + trait.id);
             }
             else
             {
@@ -1391,6 +1438,8 @@ namespace AllEditor
                 {
                 }
                 UpdateForcedTraitMarker(owner.data, trait.id, false);
+                owner.data.removeFlag(MetaPages.ForceTraitPrefix + trait.id);
+                if (!trait.can_be_removed) owner.data.addFlag(MetaPages.BlockTraitPrefix + trait.id);
             }
             owner.forceRecalcBaseStats();
         }
@@ -1813,41 +1862,41 @@ namespace AllEditor
     /// これにより updateStats の装備合算・武器判定・表示が通常どおり働く。
     /// 非知性種族は understandsHowToUseItems が false のままなので
     /// 勝手にアイテムを拾ったり盗んだりはしない。
+    /// force_edit の扱い: こちらは force では開かない。装備を持たせた
+    /// 結果の維持が目的で、force ON だけで素手の装備不可種族が
+    /// アイテム拾得・使用を始めないようにする。
     /// </summary>
     [HarmonyPatch(typeof(Actor), "canUseItems")]
     internal static class ActorCanUseItemsPatch
     {
         private static void Postfix(Actor __instance, ref bool __result)
         {
-            if (!__result && __instance.equipment != null)
+            if (!__result && UnitPages.HasAnyEquipment(__instance))
             {
-                foreach (EquipmentType type in Enum.GetValues(typeof(EquipmentType)))
-                {
-                    if (__instance.equipment.getSlot(type).getItem() != null)
-                    {
-                        __result = true;
-                        return;
-                    }
-                }
+                __result = true;
             }
         }
     }
 
+    /// <summary>
+    /// 装備編集の可否（装備タブ表示と EquipmentEditor.OnEnable の入口）。
+    /// 以前は LockUnlock 側（force 時のみ）と本パッチ（所持時のみ）の
+    /// 二重パッチだったため、ここへ統合した（BUG-09）。
+    /// force_edit の扱い: force ON なら所持の有無によらず編集可。
+    /// force OFF でも実際に装備を持っていれば編集可のままにする
+    /// （強制装備した装備を force を戻した後も外せるようにするため）。
+    /// use_items 自体は書き換えないので、装備の使用可否は
+    /// canUseItems パッチ側の判定どおりになる。
+    /// </summary>
     [HarmonyPatch(typeof(Actor), "canEditEquipment")]
     internal static class ActorCanEditEquipmentPatch
     {
         private static void Postfix(Actor __instance, ref bool __result)
         {
-            if (!__result && __instance.equipment != null)
+            if (!__result && (LockUnlock.Force()
+                || UnitPages.HasAnyEquipment(__instance)))
             {
-                foreach (EquipmentType type in Enum.GetValues(typeof(EquipmentType)))
-                {
-                    if (__instance.equipment.getSlot(type).getItem() != null)
-                    {
-                        __result = true;
-                        return;
-                    }
-                }
+                __result = true;
             }
         }
     }
@@ -1883,33 +1932,45 @@ namespace AllEditor
                 int nutrition = actor.getNutrition();
                 int stamina = actor.getStamina();
                 int mana = actor.getMana();
-                foreach (EquipmentType type in Enum.GetValues(typeof(EquipmentType)))
+                // 付け外しごとの SyncEquipMarker 連打を抑止する。
+                // 途中状態で上書きすると未配置アイテムがマーカーから
+                // 消えるため、全スロット復元後に1回だけ同期する
+                UnitPages.SuppressEquipSyncDepth++;
+                try
                 {
-                    ActorEquipmentSlot slot = actor.equipment.getSlot(type);
-                    if (slot.getItem() != null)
+                    foreach (EquipmentType type in UnitPages.AllEquipmentTypes)
                     {
-                        slot.takeAwayItem();
+                        ActorEquipmentSlot slot = actor.equipment.getSlot(type);
+                        if (slot.getItem() != null)
+                        {
+                            slot.takeAwayItem();
+                        }
+                    }
+                    HashSet<long> placed = new HashSet<long>();
+                    foreach (long itemId in pData.saved_items)
+                    {
+                        if (!placed.Add(itemId))
+                        {
+                            continue;
+                        }
+                        Item item = World.world.items.get(itemId);
+                        if (item == null || item.getAsset() == null)
+                        {
+                            continue;
+                        }
+                        EquipmentType slotType;
+                        if (!marker.TryGetValue(itemId, out slotType))
+                        {
+                            slotType = item.getAsset().equipment_type;
+                        }
+                        actor.equipment.getSlot(slotType).setItem(item, actor);
                     }
                 }
-                HashSet<long> placed = new HashSet<long>();
-                foreach (long itemId in pData.saved_items)
+                finally
                 {
-                    if (!placed.Add(itemId))
-                    {
-                        continue;
-                    }
-                    Item item = World.world.items.get(itemId);
-                    if (item == null || item.getAsset() == null)
-                    {
-                        continue;
-                    }
-                    EquipmentType slotType;
-                    if (!marker.TryGetValue(itemId, out slotType))
-                    {
-                        slotType = item.getAsset().equipment_type;
-                    }
-                    actor.equipment.getSlot(slotType).setItem(item, actor);
+                    UnitPages.SuppressEquipSyncDepth--;
                 }
+                UnitPages.SyncEquipMarker(actor, false);
                 actor.setStatsDirty();
                 actor.updateStats();
                 actor.setHealth(health, false);

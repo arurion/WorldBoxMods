@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Threading;
 using HarmonyLib;
 using UnityEngine;
 
@@ -112,49 +111,15 @@ namespace AllEditor
             return label;
         }
 
-        // ---- 検索（入力のたびに再構築するとフォーカスが切れるため遅延させる） ----
-
-        private static SynchronizationContext _uiContext;
-        private static Timer _searchTimer;
-
-        private static void CaptureContext()
-        {
-            if (SynchronizationContext.Current != null)
-            {
-                _uiContext = SynchronizationContext.Current;
-            }
-        }
+        // ---- 検索 ----
+        // デバウンスは NativePanel.AddSearchRow 側（Update ベース、パネル単位）。
+        // 以前は全ページ共通の静的 Timer で、閉じた・切り替えたページへ
+        // 遅れて Rebuild が走る競合があった（BUG-07）。UnitPages の検索欄も
+        // 同じ経路で遅延される（BUG-10）。
 
         private static void AddSearch(IEditorUi w)
         {
-            CaptureContext();
-            w.AddSearchRow(text =>
-            {
-                lock (typeof(MetaPages))
-                {
-                    if (_searchTimer != null)
-                    {
-                        _searchTimer.Dispose();
-                    }
-                    _searchTimer = new Timer(state =>
-                    {
-                        SynchronizationContext ctx = _uiContext;
-                        if (ctx != null)
-                        {
-                            ctx.Post(s =>
-                            {
-                                try
-                                {
-                                    w.Rebuild();
-                                }
-                                catch (Exception)
-                                {
-                                }
-                            }, null);
-                        }
-                    }, null, 450, Timeout.Infinite);
-                }
-            });
+            w.AddSearchRow(text => w.Rebuild());
         }
 
         private static bool Matches(IEditorUi w, string name, string id)
@@ -171,11 +136,50 @@ namespace AllEditor
             return list;
         }
 
+        // ---- リスト表示上限と「さらに表示」（BUG-13） ----
+        // 上限で打ち切られた項目へ検索なしでも到達できるよう、リストごとに
+        // 表示上限を保持してボタンで広げる。検索文字列が変わったら初期値へ戻す。
+        private static readonly Dictionary<string, int> _listLimits =
+            new Dictionary<string, int>();
+        private static readonly Dictionary<string, string> _listLimitSearch =
+            new Dictionary<string, string>();
+
+        private static int ListLimit(IEditorUi w, string key, int initial)
+        {
+            string search = w.SearchText ?? "";
+            string lastSearch;
+            if (!_listLimitSearch.TryGetValue(key, out lastSearch) || lastSearch != search)
+            {
+                _listLimitSearch[key] = search;
+                _listLimits.Remove(key);
+            }
+            int limit;
+            return _listLimits.TryGetValue(key, out limit) ? limit : initial;
+        }
+
+        private static void AddShowMore(IEditorUi w, string key, int initial,
+            int step, int remaining)
+        {
+            if (remaining <= 0)
+            {
+                return;
+            }
+            w.AddButton(string.Format(
+                L("alleditor_meta_show_more", "さらに表示（他 {0} 件）"), remaining),
+                () =>
+                {
+                    _listLimits[key] = ListLimit(w, key, initial) + step;
+                    w.Rebuild();
+                });
+        }
+
         /// <summary>候補選択リスト。検索で絞り込み、件数が多い場合は先頭 cap 件だけ出す。</summary>
         private static void PickList<T>(IEditorUi w, string header, IEnumerable<T> items,
             Func<T, string> labelOf, Func<T, string> idOf, Func<T, bool> isCurrent,
             Action<T> onPick, bool allowNone, Action onNone, int cap = 60)
         {
+            string limitKey = "pick:" + header;
+            int limit = ListLimit(w, limitKey, cap);
             w.AddHeader(header);
             var filtered = new List<T>();
             foreach (T item in items)
@@ -196,7 +200,7 @@ namespace AllEditor
             int shown = 0;
             foreach (T item in filtered)
             {
-                if (shown >= cap)
+                if (shown >= limit)
                 {
                     break;
                 }
@@ -213,12 +217,7 @@ namespace AllEditor
                 });
                 shown++;
             }
-            if (filtered.Count > shown)
-            {
-                w.AddLabel(string.Format(
-                    L("alleditor_meta_more", "他 {0} 件（検索で絞り込んでください）"),
-                    filtered.Count - shown));
-            }
+            AddShowMore(w, limitKey, cap, cap, filtered.Count - shown);
             if (filtered.Count == 0 && !allowNone)
             {
                 w.AddLabel(L("alleditor_meta_no_candidates", "候補がありません"));
@@ -400,7 +399,6 @@ namespace AllEditor
 
         public static void BuildMetaHome(IEditorUi w)
         {
-            CaptureContext();
             w.AddHeader(L("alleditor_meta_home", "王国・都市・文化など"));
             if (World.world == null)
             {
@@ -438,7 +436,6 @@ namespace AllEditor
 
         public static void BuildMetaList(IEditorUi w, string kind)
         {
-            CaptureContext();
             w.AddHeader(KindLabel(kind) + L("alleditor_meta_list_suffix", "一覧"));
             if (World.world == null)
             {
@@ -463,10 +460,12 @@ namespace AllEditor
                 }
             }
             w.AddLabel(filtered.Count + " " + L("alleditor_meta_items", "件"));
+            string limitKey = "meta_list:" + kind;
+            int limit = ListLimit(w, limitKey, 200);
             int shown = 0;
             foreach (NanoObject item in filtered)
             {
-                if (shown >= 200)
+                if (shown >= limit)
                 {
                     break;
                 }
@@ -485,12 +484,7 @@ namespace AllEditor
                 w.AddButton(label, () => OpenDetail(w, kind, captured));
                 shown++;
             }
-            if (filtered.Count > shown)
-            {
-                w.AddLabel(string.Format(
-                    L("alleditor_meta_more", "他 {0} 件（検索で絞り込んでください）"),
-                    filtered.Count - shown));
-            }
+            AddShowMore(w, limitKey, 200, 200, filtered.Count - shown);
         }
 
         // ---- 共通カテゴリ（基本 / 累計統計） ----
@@ -721,10 +715,12 @@ namespace AllEditor
                 return string.Compare(a.getTranslatedName(), b.getTranslatedName(),
                     StringComparison.OrdinalIgnoreCase);
             });
+            string limitKey = "traits:" + typeof(TTrait).Name + ":" + meta.getID();
+            int limit = ListLimit(w, limitKey, 200);
             int shown = 0;
             foreach (TTrait trait in traits)
             {
-                if (shown >= 200)
+                if (shown >= limit)
                 {
                     break;
                 }
@@ -816,12 +812,7 @@ namespace AllEditor
                     });
                 shown++;
             }
-            if (traits.Count > shown)
-            {
-                w.AddLabel(string.Format(
-                    L("alleditor_meta_more", "他 {0} 件（検索で絞り込んでください）"),
-                    traits.Count - shown));
-            }
+            AddShowMore(w, limitKey, 200, 200, traits.Count - shown);
         }
 
         // ---- 所属付け替えの候補 ----
@@ -1081,7 +1072,6 @@ namespace AllEditor
         /// </summary>
         public static void BuildMetaDetail(IEditorUi w, string kind, object meta)
         {
-            CaptureContext();
             if (World.world == null)
             {
                 w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
@@ -1114,7 +1104,6 @@ namespace AllEditor
         public static void BuildMetaCategory(IEditorUi w, string kind, string category,
             object meta)
         {
-            CaptureContext();
             if (World.world == null)
             {
                 w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
@@ -1901,7 +1890,6 @@ namespace AllEditor
         /// <summary>カテゴリ一覧だけを置く（世界法則画面内パネルと共用）。</summary>
         public static void BuildWorld(IEditorUi w)
         {
-            CaptureContext();
             w.AddHeader(L("alleditor_world_title", "ワールド編集"));
             if (World.world == null || World.world.map_stats == null)
             {
@@ -1929,7 +1917,6 @@ namespace AllEditor
 
         public static void BuildWorldInfo(IEditorUi w)
         {
-            CaptureContext();
             if (NoWorld(w))
             {
                 return;
@@ -1952,7 +1939,6 @@ namespace AllEditor
 
         public static void BuildWorldEra(IEditorUi w)
         {
-            CaptureContext();
             if (NoWorld(w))
             {
                 return;
@@ -2017,7 +2003,6 @@ namespace AllEditor
 
         public static void BuildWorldForcedLaws(IEditorUi w)
         {
-            CaptureContext();
             if (NoWorld(w))
             {
                 return;
@@ -2474,6 +2459,27 @@ namespace AllEditor
             catch (Exception)
             {
             }
+        }
+    }
+
+    /// <summary>
+    /// 解散防止で残った構成国 0 の同盟でも getRandomUnit() が落ちない
+    /// ようにする。本体は kingdoms_list.GetRandom().getRandomUnit() を
+    /// 空チェックなしで呼ぶ。呼び出し側（War / MetaTextReportHelper 等）
+    /// は戻り値 null を想定しているため、空なら null を返す。
+    /// </summary>
+    [HarmonyPatch(typeof(Alliance), "getRandomUnit")]
+    internal static class AllianceGetRandomUnitGuardPatch
+    {
+        private static bool Prefix(Alliance __instance, ref Actor __result)
+        {
+            if (__instance.kingdoms_list == null
+                || __instance.kingdoms_list.Count == 0)
+            {
+                __result = null;
+                return false;
+            }
+            return true;
         }
     }
 
