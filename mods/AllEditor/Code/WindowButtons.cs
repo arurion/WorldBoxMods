@@ -10,8 +10,9 @@ namespace AllEditor
 {
     /// <summary>
     /// 本体の各詳細ウィンドウ（ユニット・王国・都市・文化・宗教・氏族・
-    /// 言語・亜種・同盟）のタブ列に「編集」ボタンを追加し、その対象の
-    /// AllEditor 編集ページを直接開けるようにする。
+    /// 言語・亜種・同盟）へ編集パネルを差し込み（NativeInject）、
+    /// あわせてタブ列に「編集」ボタンを追加してパネルの開閉を切り替える。
+    /// パネルを差し込めなかった場合だけ独自ウィンドウの編集ページを開く。
     /// ボタンは既存タブボタンの複製なので、本体UIの見た目・寸法に馴染む。
     /// タブ列が無いウィンドウでは背景右上寄りに単独ボタンを置く。
     /// </summary>
@@ -58,6 +59,8 @@ namespace AllEditor
                 {
                     return;
                 }
+                // 対象が変わるたびに差し込みパネルの中身を組み直す
+                NativeInject.Ensure(window, kind);
                 if (scrollWindow.transform.FindRecursive(ButtonName) != null)
                 {
                     return;
@@ -82,6 +85,11 @@ namespace AllEditor
         {
             try
             {
+                // 差し込みパネルの開閉が本命。差し込めない場合だけ独自ウィンドウへ
+                if (NativeInject.TogglePanel(window, kind))
+                {
+                    return;
+                }
                 if (kind == "unit")
                 {
                     Actor actor = SelectedUnit.unit;

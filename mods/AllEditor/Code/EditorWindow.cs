@@ -12,11 +12,33 @@ using UnityEngine.UI;
 namespace AllEditor
 {
     /// <summary>
+    /// 編集ページ群（UnitPages / MetaPages）が使う行部品の共通インターフェース。
+    /// 独自ウィンドウ（EditorWindow）と、本体ウィンドウへ差し込む
+    /// ネイティブパネル（NativePanel）の両方で同じページ構築コードを使う。
+    /// </summary>
+    public interface IEditorUi
+    {
+        string SearchText { get; }
+        void AddHeader(string text);
+        void AddLabel(string text);
+        void AddButton(string label, Action onClick);
+        void AddNumberRow(string label, Func<float> get, Action<float> set,
+            float step = 1f, float min = float.MinValue, float max = float.MaxValue);
+        void AddTextRow(string label, Func<string> get, Action<string> set);
+        void AddToggleRow(string label, Func<bool> get, Action<bool> set);
+        void AddSearchRow(Action<string> onChanged);
+        bool MatchesSearch(string name, string id);
+        void ShowPage(string page, object target = null);
+        void Rebuild();
+    }
+
+    /// <summary>
     /// 本体の ScrollWindow プレハブ上に、カテゴリ分けされた編集ページを
     /// 動的に組み立てる単一ウィンドウ。ページ遷移は状態機械方式で、
     /// 戻るボタンと検索を共通部品として持つ。
+    /// ネイティブUIへ差し込めない対象（一覧・ワールド等）の受け皿として残す。
     /// </summary>
-    public class EditorWindow : SingleAutoLayoutWindow<EditorWindow>
+    public class EditorWindow : SingleAutoLayoutWindow<EditorWindow>, IEditorUi
     {
         private AutoVertLayoutGroup _root;
         private string _page = "home";

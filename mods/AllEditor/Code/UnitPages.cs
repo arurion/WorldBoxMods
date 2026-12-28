@@ -95,7 +95,7 @@ namespace AllEditor
             return AssetName(name, trait.id);
         }
 
-        private static bool SectionButton(EditorWindow w, string key, string title)
+        private static bool SectionButton(IEditorUi w, string key, string title)
         {
             bool open = Expanded.Contains(key);
             w.AddButton((open ? "▼ " : "▶ ") + title, () =>
@@ -113,7 +113,7 @@ namespace AllEditor
             return open;
         }
 
-        private static void NoUnit(EditorWindow w)
+        private static void NoUnit(IEditorUi w)
         {
             w.AddHeader(L("title", "ユニット編集"));
             w.AddLabel(L("no_unit", "ユニットが選択されていません。マップ上でユニットを選択してください。"));
@@ -122,7 +122,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // ホーム
         // ---------------------------------------------------------------
-        public static void BuildHome(EditorWindow w, Actor target = null)
+        public static void BuildHome(IEditorUi w, Actor target = null)
         {
             w.AddHeader(L("title", "ユニット編集"));
             Actor actor = Valid(target) ? target : SelectedUnit.unit;
@@ -156,7 +156,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // 現在値
         // ---------------------------------------------------------------
-        public static void BuildCurrent(EditorWindow w, Actor actor)
+        public static void BuildCurrent(IEditorUi w, Actor actor)
         {
             if (!Valid(actor))
             {
@@ -279,7 +279,7 @@ namespace AllEditor
             });
         }
 
-        private static void SetSex(EditorWindow w, Actor actor, ActorSex sex)
+        private static void SetSex(IEditorUi w, Actor actor, ActorSex sex)
         {
             if (!Valid(actor))
             {
@@ -294,7 +294,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // 能力値（素キー custom_data。本体が合成時に加算する）
         // ---------------------------------------------------------------
-        public static void BuildAttributes(EditorWindow w, Actor actor)
+        public static void BuildAttributes(IEditorUi w, Actor actor)
         {
             if (!Valid(actor))
             {
@@ -309,7 +309,7 @@ namespace AllEditor
             AddAttributeRow(w, actor, "intelligence", L("intelligence", "知恵"));
         }
 
-        private static void AddAttributeRow(EditorWindow w, Actor actor, string id, string label)
+        private static void AddAttributeRow(IEditorUi w, Actor actor, string id, string label)
         {
             w.AddNumberRow(label + " (" + Fmt(actor.stats[id]) + ")",
                 () => actor.data[id],
@@ -330,7 +330,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // ステータス補正デルタ（全65件、検索対応）
         // ---------------------------------------------------------------
-        public static void BuildStats(EditorWindow w, Actor actor)
+        public static void BuildStats(IEditorUi w, Actor actor)
         {
             if (!Valid(actor))
             {
@@ -382,7 +382,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // 特徴（個体）: 全116件、制限無視で付け外し
         // ---------------------------------------------------------------
-        public static void BuildTraits(EditorWindow w, Actor actor)
+        public static void BuildTraits(IEditorUi w, Actor actor)
         {
             if (!Valid(actor))
             {
@@ -520,7 +520,7 @@ namespace AllEditor
             return actor.equipment;
         }
 
-        public static void BuildEquipment(EditorWindow w, Actor actor)
+        public static void BuildEquipment(IEditorUi w, Actor actor)
         {
             if (!Valid(actor))
             {
@@ -823,7 +823,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // インベントリ（資源39種）
         // ---------------------------------------------------------------
-        public static void BuildInventory(EditorWindow w, Actor actor)
+        public static void BuildInventory(IEditorUi w, Actor actor)
         {
             if (!Valid(actor))
             {
@@ -876,7 +876,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // 所属・職業・仕事
         // ---------------------------------------------------------------
-        public static void BuildAffiliation(EditorWindow w, Actor actor)
+        public static void BuildAffiliation(IEditorUi w, Actor actor)
         {
             if (!Valid(actor))
             {
@@ -1026,13 +1026,13 @@ namespace AllEditor
             }
         }
 
-        private static void AfterAffiliation(EditorWindow w, Actor actor)
+        private static void AfterAffiliation(IEditorUi w, Actor actor)
         {
             Refresh(actor);
             w.Rebuild();
         }
 
-        private static void AddAffiliationSection<T>(EditorWindow w, Actor actor,
+        private static void AddAffiliationSection<T>(IEditorUi w, Actor actor,
             string key, string title, T current, List<T> candidates,
             Action<T> assign, Action leave) where T : NanoObject
         {
@@ -1206,7 +1206,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // メタ特徴の強制付け外し（亜種・文化・言語・宗教・氏族・王国共通）
         // ---------------------------------------------------------------
-        private static void AddMetaTraitSection<TData, TTrait>(EditorWindow w,
+        private static void AddMetaTraitSection<TData, TTrait>(IEditorUi w,
             string key, string title, MetaObjectWithTraits<TData, TTrait> owner,
             AssetLibrary<TTrait> library)
             where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
@@ -1388,7 +1388,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // 亜種
         // ---------------------------------------------------------------
-        public static void BuildSubspecies(EditorWindow w, Subspecies sub)
+        public static void BuildSubspecies(IEditorUi w, Subspecies sub)
         {
             if (!ValidSub(sub))
             {
@@ -1439,7 +1439,7 @@ namespace AllEditor
             BuildGenes(w, sub);
         }
 
-        private static void AddSubDeltaRows(EditorWindow w, Subspecies sub, bool meta)
+        private static void AddSubDeltaRows(IEditorUi w, Subspecies sub, bool meta)
         {
             foreach (BaseStatAsset asset in AssetManager.base_stats_library.list)
             {
@@ -1491,7 +1491,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // 遺伝子（座選択 → 遺伝子選択の2段階）
         // ---------------------------------------------------------------
-        private static void BuildGenes(EditorWindow w, Subspecies sub)
+        private static void BuildGenes(IEditorUi w, Subspecies sub)
         {
             if (!SectionButton(w, "genes_" + sub.id, L("genes", "遺伝子")))
             {

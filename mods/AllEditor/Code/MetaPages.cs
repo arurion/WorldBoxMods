@@ -125,7 +125,7 @@ namespace AllEditor
             }
         }
 
-        private static void AddSearch(EditorWindow w)
+        private static void AddSearch(IEditorUi w)
         {
             CaptureContext();
             w.AddSearchRow(text =>
@@ -157,7 +157,7 @@ namespace AllEditor
             });
         }
 
-        private static bool Matches(EditorWindow w, string name, string id)
+        private static bool Matches(IEditorUi w, string name, string id)
         {
             return w.MatchesSearch(name, id);
         }
@@ -172,7 +172,7 @@ namespace AllEditor
         }
 
         /// <summary>候補選択リスト。検索で絞り込み、件数が多い場合は先頭 cap 件だけ出す。</summary>
-        private static void PickList<T>(EditorWindow w, string header, IEnumerable<T> items,
+        private static void PickList<T>(IEditorUi w, string header, IEnumerable<T> items,
             Func<T, string> labelOf, Func<T, string> idOf, Func<T, bool> isCurrent,
             Action<T> onPick, bool allowNone, Action onNone, int cap = 60)
         {
@@ -225,7 +225,7 @@ namespace AllEditor
             }
         }
 
-        private static void NumberLong(EditorWindow w, string label,
+        private static void NumberLong(IEditorUi w, string label,
             Func<long> get, Action<long> set, float step = 1f, long min = 0, long max = 2000000000L)
         {
             w.AddNumberRow(label,
@@ -234,7 +234,7 @@ namespace AllEditor
                 step, min, max);
         }
 
-        private static void NumberInt(EditorWindow w, string label,
+        private static void NumberInt(IEditorUi w, string label,
             Func<int> get, Action<int> set, float step = 1f, int min = 0, int max = 2000000000)
         {
             w.AddNumberRow(label,
@@ -243,7 +243,7 @@ namespace AllEditor
                 step, min, max);
         }
 
-        private static void FlagToggle(EditorWindow w, BaseSystemData data, string flag,
+        private static void FlagToggle(IEditorUi w, BaseSystemData data, string flag,
             string label)
         {
             if (data == null)
@@ -308,7 +308,7 @@ namespace AllEditor
             }
         }
 
-        private static void OpenDetail(EditorWindow w, string kind, object meta)
+        private static void OpenDetail(IEditorUi w, string kind, object meta)
         {
             if (kind == "subspecies")
             {
@@ -398,7 +398,7 @@ namespace AllEditor
             return result;
         }
 
-        public static void BuildMetaHome(EditorWindow w)
+        public static void BuildMetaHome(IEditorUi w)
         {
             CaptureContext();
             w.AddHeader(L("alleditor_meta_home", "王国・都市・文化など"));
@@ -436,7 +436,7 @@ namespace AllEditor
             }
         }
 
-        public static void BuildMetaList(EditorWindow w, string kind)
+        public static void BuildMetaList(IEditorUi w, string kind)
         {
             CaptureContext();
             w.AddHeader(KindLabel(kind) + L("alleditor_meta_list_suffix", "一覧"));
@@ -495,7 +495,7 @@ namespace AllEditor
 
         // ---- 共通詳細（名前・お気に入り・名声・色・旗・統計） ----
 
-        private static void BuildCommon<TData>(EditorWindow w, MetaObject<TData> meta,
+        private static void BuildCommon<TData>(IEditorUi w, MetaObject<TData> meta,
             ColorLibrary colorLibrary, Action buildBanner) where TData : MetaObjectData
         {
             // 名前: 本体 UI と同じく custom_name を立てて setName（履歴も残る）
@@ -605,7 +605,7 @@ namespace AllEditor
                 () => meta.data.evolutions, v => meta.data.evolutions = v);
         }
 
-        private static void BannerRows(EditorWindow w,
+        private static void BannerRows(IEditorUi w,
             Func<int> getBackground, Action<int> setBackground, int backgroundCount,
             Func<int> getIcon, Action<int> setIcon, int iconCount,
             Action randomize)
@@ -788,7 +788,7 @@ namespace AllEditor
             return false;
         }
 
-        private static void BuildTraits<TData, TTrait>(EditorWindow w,
+        private static void BuildTraits<TData, TTrait>(IEditorUi w,
             MetaObjectWithTraits<TData, TTrait> meta, AssetLibrary<TTrait> library)
             where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
         {
@@ -1009,7 +1009,7 @@ namespace AllEditor
             meta.preserveAlive();
         }
 
-        private static void PickCulture(EditorWindow w, Culture current, Action<Culture> onPick)
+        private static void PickCulture(IEditorUi w, Culture current, Action<Culture> onPick)
         {
             PickList(w, L("alleditor_meta_pick_culture", "文化を選ぶ"), AllCultures(),
                 c => NameOf(c), c => c.getID().ToString(), c => c == current,
@@ -1017,7 +1017,7 @@ namespace AllEditor
                 true, () => WithBypass(() => onPick(null)));
         }
 
-        private static void PickLanguage(EditorWindow w, Language current, Action<Language> onPick)
+        private static void PickLanguage(IEditorUi w, Language current, Action<Language> onPick)
         {
             PickList(w, L("alleditor_meta_pick_language", "言語を選ぶ"), AllLanguages(),
                 l => NameOf(l), l => l.getID().ToString(), l => l == current,
@@ -1025,7 +1025,7 @@ namespace AllEditor
                 true, () => WithBypass(() => onPick(null)));
         }
 
-        private static void PickReligion(EditorWindow w, Religion current, Action<Religion> onPick)
+        private static void PickReligion(IEditorUi w, Religion current, Action<Religion> onPick)
         {
             PickList(w, L("alleditor_meta_pick_religion", "宗教を選ぶ"), AllReligions(),
                 r => NameOf(r), r => r.getID().ToString(), r => r == current,
@@ -1070,7 +1070,7 @@ namespace AllEditor
             return list;
         }
 
-        private static void PickActor(EditorWindow w, string header, List<Actor> candidates,
+        private static void PickActor(IEditorUi w, string header, List<Actor> candidates,
             Actor current, Action<Actor> onPick, bool allowNone)
         {
             PickList(w, header, candidates,
@@ -1080,7 +1080,7 @@ namespace AllEditor
         }
         // ---- 詳細ページ ----
 
-        public static void BuildMetaDetail(EditorWindow w, string kind, object meta)
+        public static void BuildMetaDetail(IEditorUi w, string kind, object meta)
         {
             CaptureContext();
             if (World.world == null)
@@ -1120,7 +1120,7 @@ namespace AllEditor
             }
         }
 
-        private static bool Invalid<TData>(EditorWindow w, MetaObject<TData> meta, string kind)
+        private static bool Invalid<TData>(IEditorUi w, MetaObject<TData> meta, string kind)
             where TData : MetaObjectData
         {
             if (meta != null && meta.isAlive() && meta.data != null)
@@ -1134,7 +1134,7 @@ namespace AllEditor
             return true;
         }
 
-        private static void BuildSubspeciesFallback(EditorWindow w, Subspecies subspecies)
+        private static void BuildSubspeciesFallback(IEditorUi w, Subspecies subspecies)
         {
             if (Invalid(w, subspecies, "subspecies"))
             {
@@ -1145,7 +1145,7 @@ namespace AllEditor
                 () => w.ShowPage("subspecies", subspecies));
         }
 
-        private static void BuildKingdom(EditorWindow w, Kingdom kingdom)
+        private static void BuildKingdom(IEditorUi w, Kingdom kingdom)
         {
             if (Invalid(w, kingdom, "kingdom"))
             {
@@ -1333,7 +1333,7 @@ namespace AllEditor
             alliance.join(kingdom, true, ForceEnabled());
         }
 
-        private static void BuildCity(EditorWindow w, City city)
+        private static void BuildCity(IEditorUi w, City city)
         {
             if (Invalid(w, city, "city"))
             {
@@ -1562,7 +1562,7 @@ namespace AllEditor
             }
         }
 
-        private static void BuildCulture(EditorWindow w, Culture culture)
+        private static void BuildCulture(IEditorUi w, Culture culture)
         {
             if (Invalid(w, culture, "culture"))
             {
@@ -1601,7 +1601,7 @@ namespace AllEditor
             BuildTraits(w, culture, AssetManager.culture_traits);
         }
 
-        private static void BuildReligion(EditorWindow w, Religion religion)
+        private static void BuildReligion(IEditorUi w, Religion religion)
         {
             if (Invalid(w, religion, "religion"))
             {
@@ -1625,7 +1625,7 @@ namespace AllEditor
             BuildTraits(w, religion, AssetManager.religion_traits);
         }
 
-        private static void BuildClan(EditorWindow w, Clan clan)
+        private static void BuildClan(IEditorUi w, Clan clan)
         {
             if (Invalid(w, clan, "clan"))
             {
@@ -1688,7 +1688,7 @@ namespace AllEditor
             BuildTraits(w, clan, AssetManager.clan_traits);
         }
 
-        private static void BuildLanguage(EditorWindow w, Language language)
+        private static void BuildLanguage(IEditorUi w, Language language)
         {
             if (Invalid(w, language, "language"))
             {
@@ -1720,7 +1720,7 @@ namespace AllEditor
             BuildTraits(w, language, AssetManager.language_traits);
         }
 
-        private static void BuildAlliance(EditorWindow w, Alliance alliance)
+        private static void BuildAlliance(IEditorUi w, Alliance alliance)
         {
             if (Invalid(w, alliance, "alliance"))
             {
@@ -1790,7 +1790,7 @@ namespace AllEditor
 
         // ---- ワールドページ ----
 
-        public static void BuildWorld(EditorWindow w)
+        public static void BuildWorld(IEditorUi w)
         {
             CaptureContext();
             w.AddHeader(L("alleditor_world_title", "ワールド編集"));
