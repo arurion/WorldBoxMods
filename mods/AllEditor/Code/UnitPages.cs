@@ -111,15 +111,17 @@ namespace AllEditor
                 w.AddLabel(L("no_unit", "ユニットが選択されていません。マップ上でユニットを選択してください。"));
                 return;
             }
-            // カテゴリ一覧だけを置く（名前・種族・年齢等の表示ラベルは
-            // 本体詳細画面と重複するため再掲しない）。編集行は専用ページ側。
-            w.AddButton(L("current", "現在値"), () => w.ShowPage("unit_current", actor));
-            w.AddButton(L("attributes", "能力値"), () => w.ShowPage("unit_attributes", actor));
-            w.AddButton(L("stats", "ステータス補正"), () => w.ShowPage("unit_stats", actor));
+            // カテゴリ一覧だけを置く。表示数値（現在値・能力値・
+            // ステータス補正）は本体詳細画面のダブルクリック編集へ移したため
+            // ここには置かず、表示範囲に無い項目と強制編集だけを残す。
+            // 「その他」は性別・好物・頭・表現型・食事回数・花粉等の受け皿で、
+            // 従来の現在値ページ（BuildCurrent）をそのまま開く。
             w.AddButton(L("traits_forced", "特徴（強制）"), () => w.ShowPage("unit_traits", actor));
             w.AddButton(L("equipment_forced", "装備（強制）"), () => w.ShowPage("unit_equipment", actor));
             w.AddButton(L("affiliation", "所属・職業"), () => w.ShowPage("unit_affiliation", actor));
             w.AddButton(L("inventory", "インベントリ"), () => w.ShowPage("unit_inventory", actor));
+            w.AddButton(L("other", "その他（性別・好物・頭・表現型等）"),
+                () => w.ShowPage("unit_current", actor));
             if (actor.hasSubspecies())
             {
                 Subspecies sub = actor.subspecies;
@@ -1499,8 +1501,8 @@ namespace AllEditor
                 return;
             }
             w.AddHeader(L("subspecies", "亜種") + ": " + sub.name);
-            w.AddButton(L("stats", "ステータス補正"),
-                () => w.ShowPage("subspecies_stats", sub));
+            // ステータス補正は本体画面のアイコンのダブルクリック編集へ
+            // 移したため置かず、強制編集だけを残す。
             w.AddButton(L("sub_traits_forced", "特徴（強制）"),
                 () => w.ShowPage("subspecies_traits", sub));
             w.AddButton(L("birth_traits_forced", "出生特徴（強制）"),

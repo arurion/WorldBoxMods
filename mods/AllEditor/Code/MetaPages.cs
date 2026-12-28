@@ -985,24 +985,29 @@ namespace AllEditor
         }
         // ---- 詳細ページ（カテゴリ一覧 → カテゴリ専用ページ） ----
 
-        /// <summary>対象の種類ごとのカテゴリ（設計 docs/alleditor-ui-design.md）。</summary>
+        /// <summary>
+        /// 対象の種類ごとのカテゴリ。名声・年齢は本体画面のアイコンの
+        /// ダブルクリック編集へ移したため「基本」としては置かず、
+        /// 表示範囲に無い削除防止等の受け皿として末尾にだけ残す
+        /// （ページIDは従来の "basic" のまま、表示名は CategoryLabel 側）。
+        /// </summary>
         private static string[] CategoriesOf(string kind)
         {
             switch (kind)
             {
                 case "kingdom":
-                    return new[] { "basic", "stats", "traits", "affiliation" };
+                    return new[] { "stats", "traits", "affiliation", "basic" };
                 case "city":
-                    return new[] { "basic", "stats", "resources", "affiliation" };
+                    return new[] { "stats", "resources", "affiliation", "basic" };
                 case "culture":
-                    return new[] { "basic", "stats", "traits", "affiliation" };
+                    return new[] { "stats", "traits", "affiliation", "basic" };
                 case "religion":
                 case "language":
-                    return new[] { "basic", "stats", "traits" };
+                    return new[] { "stats", "traits", "basic" };
                 case "clan":
-                    return new[] { "basic", "stats", "traits", "affiliation" };
+                    return new[] { "stats", "traits", "affiliation", "basic" };
                 case "alliance":
-                    return new[] { "basic", "stats", "members" };
+                    return new[] { "stats", "members", "basic" };
                 default:
                     return new string[0];
             }
@@ -1030,7 +1035,19 @@ namespace AllEditor
             switch (category)
             {
                 case "basic":
-                    return L("alleditor_category_basic", "基本");
+                    // 名声・年齢はダブルクリック編集へ移ったため、
+                    // 表示に無い項目（削除防止等）の名前で出す
+                    switch (kind)
+                    {
+                        case "culture":
+                            return L("alleditor_category_keep_alive_template",
+                                "削除防止・名前テンプレート");
+                        case "alliance":
+                            return L("alleditor_category_alliance_keep",
+                                "解散防止・強制同盟タイプ");
+                        default:
+                            return L("alleditor_category_keep_alive", "削除防止");
+                    }
                 case "stats":
                     return L("alleditor_meta_stats", "累計統計");
                 case "traits":
@@ -1891,12 +1908,12 @@ namespace AllEditor
                 w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
                 return;
             }
+            // 強制法則はロック解除で本体の世界法則画面から操作できる
+            // ようになったため置かず、時代とワールド情報だけを残す。
             w.AddButton(L("alleditor_world_era", "時代"),
                 () => w.ShowPage("world_era"));
             w.AddButton(L("alleditor_world_info", "ワールド名・説明・プレイヤー名・気分"),
                 () => w.ShowPage("world_info"));
-            w.AddButton(L("alleditor_world_forced_laws", "強制法則"),
-                () => w.ShowPage("world_forced_laws"));
         }
 
         private static bool NoWorld(IEditorUi w)
