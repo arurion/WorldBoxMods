@@ -23,7 +23,7 @@ namespace AllEditor
 
         internal static GameObject Create(string label, float width, float height,
             Color background, Color textColor, int fontSize, TextAnchor alignment,
-            Action onClick)
+            Action onClick, bool forced = false)
         {
             var obj = new GameObject("AllEditorRowButton", typeof(Image), typeof(Button));
             obj.transform.localScale = Vector3.one;
@@ -52,7 +52,7 @@ namespace AllEditor
             RectTransform textRect = textObject.GetComponent<RectTransform>();
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(4f, 0f);
+            textRect.offsetMin = new Vector2(forced ? 6f : 2f, 0f);
             textRect.offsetMax = new Vector2(-2f, 0f);
             Text text = textObject.GetComponent<Text>();
             text.font = LocalizedTextManager.current_font;
@@ -67,6 +67,21 @@ namespace AllEditor
             text.color = textColor;
             text.text = label ?? "";
             text.raycastTarget = false;
+            if (forced)
+            {
+                // 強制編集カテゴリは左端の赤帯で識別できるようにする
+                var barObject = new GameObject("ForcedBar", typeof(Image));
+                barObject.transform.SetParent(obj.transform, false);
+                barObject.transform.localScale = Vector3.one;
+                RectTransform barRect = barObject.GetComponent<RectTransform>();
+                barRect.anchorMin = Vector2.zero;
+                barRect.anchorMax = new Vector2(0f, 1f);
+                barRect.offsetMin = Vector2.zero;
+                barRect.offsetMax = new Vector2(3f, 0f);
+                Image bar = barObject.GetComponent<Image>();
+                bar.color = new Color(0.85f, 0.3f, 0.2f, 1f);
+                bar.raycastTarget = false;
+            }
             return obj;
         }
     }
@@ -102,7 +117,7 @@ namespace AllEditor
         private int _rowIndex;
         private Text _headerText;
         private Text _headerArrow;
-        private TextInput _searchInput;
+        private InputField _searchInput;
 
         internal Action OnEdited;
         // 独自ウィンドウ内蔵用: ヘッダー無し・ページ遷移の差し替え
@@ -181,8 +196,8 @@ namespace AllEditor
 
         internal void SetBuild(Action<NativePanel> build)
         {
+            // ウィンドウ再表示（OnEnable→Ensure）で検索文字列を消さない
             _build = build;
-            _search = "";
             Rebuild();
         }
 
@@ -198,6 +213,29 @@ namespace AllEditor
             {
                 // 折りたたみ中は構築を遅延しているので展開時に組み立てる
                 Rebuild();
+            }
+            else
+            {
+                RefreshParentLayout();
+            }
+        }
+
+        /// <summary>
+        /// パネル自身だけでなく親 Content の再計算も行う。
+        /// パネルだけ ForceRebuild しても、親 VLG+ContentSizeFitter の
+        /// 高さ（スクロール範囲）が古いまま残る場合があるため。
+        /// </summary>
+        private void RefreshParentLayout()
+        {
+            if (!gameObject.activeInHierarchy)
+            {
+                return;
+            }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(GetComponent<RectTransform>());
+            RectTransform parent = transform.parent as RectTransform;
+            if (parent != null)
+            {
+                LayoutRebuilder.ForceRebuildLayoutImmediate(parent);
             }
         }
 
@@ -269,8 +307,7 @@ namespace AllEditor
             {
                 return;
             }
-            bool searchFocused = _searchInput != null && _searchInput.input != null
-                && _searchInput.input.isFocused;
+            bool searchFocused = _searchInput != null && _searchInput.isFocused;
             for (int i = _body.childCount - 1; i >= 0; i--)
             {
                 Transform child = _body.GetChild(i);
@@ -291,6 +328,7 @@ namespace AllEditor
             _rowIndex = 0;
             if (_collapsed)
             {
+                RefreshParentLayout();
                 return;
             }
             try
@@ -302,15 +340,12 @@ namespace AllEditor
                 AddLabel("Error: " + e.Message);
                 Debug.LogWarning("[AllEditor] Native panel build failed: " + e);
             }
-            if (gameObject.activeInHierarchy)
-            {
-                LayoutRebuilder.ForceRebuildLayoutImmediate(GetComponent<RectTransform>());
-            }
-            if (searchFocused && _searchInput != null && _searchInput.input != null)
+            RefreshParentLayout();
+            if (searchFocused && _searchInput != null)
             {
                 // 検索入力中の再構築でフォーカスを失わないよう、新しい入力欄へ戻す
-                _searchInput.input.ActivateInputField();
-                _searchInput.input.caretPosition = _searchInput.input.text.Length;
+                _searchInput.ActivateInputField();
+                _searchInput.caretPosition = _searchInput.text.Length;
             }
         }
 
@@ -376,7 +411,7 @@ namespace AllEditor
             var obj = new GameObject("Text", typeof(Text));
             obj.transform.SetParent(parent, false);
             obj.transform.localScale = Vector3.one;
-            obj.GetComponent<RectTransform>().sizeDelta = new Vector2(100f, 16f);
+            obj.GetComponent<RectTransform>().sizeDelta = Vector2.zero;
             Text text = obj.GetComponent<Text>();
             text.font = LocalizedTextManager.current_font;
             text.fontSize = size;
@@ -440,11 +475,93 @@ namespace AllEditor
             // （全幅に伸ばした赤い SimpleButton は使わない）
             bool even = _rowIndex % 2 == 0;
             _rowIndex++;
+            bool forced = label != null
+                && (label.Contains("（強制）") || label.Contains("(forced)"));
             GameObject button = EditorRowButton.Create(label, PanelWidth, 15f,
                 even ? EditorRowButton.RowEven : EditorRowButton.RowOddSolid,
-                EditorRowButton.ValueColor, 8, TextAnchor.MiddleLeft, onClick);
+                forced ? new Color(1f, 0.62f, 0.42f, 1f) : EditorRowButton.ValueColor,
+                8, TextAnchor.MiddleLeft, onClick, forced);
             button.transform.SetParent(_body, false);
             SetLayout(button, PanelWidth, 15f);
+        }
+
+
+        /// <summary>
+        /// NML TextInput の代替。TextInput.SetSize は高さ14でテキスト幅を
+        /// 11px（size.y/2+4）削ってアイコン用に空けるため、数値欄が狭くなる。
+        /// こちらはアイコン無しで、背景全面がそのまま入力欄になる。
+        /// </summary>
+        private InputField CreateInput(Transform row, float width, string value,
+            Action<string> onEndEdit)
+        {
+            var obj = new GameObject("AllEditorInput", typeof(Image), typeof(InputField));
+            obj.transform.SetParent(row, false);
+            obj.transform.localScale = Vector3.one;
+            obj.GetComponent<RectTransform>().sizeDelta = new Vector2(width, 14f);
+            Image bg = obj.GetComponent<Image>();
+            bg.sprite = LoadSprite("ui/special/darkInputFieldEmpty");
+            bg.type = Image.Type.Sliced;
+            bg.raycastTarget = true;
+
+            var textObject = new GameObject("Text", typeof(Text));
+            textObject.transform.SetParent(obj.transform, false);
+            textObject.transform.localScale = Vector3.one;
+            RectTransform textRect = textObject.GetComponent<RectTransform>();
+            textRect.anchorMin = Vector2.zero;
+            textRect.anchorMax = Vector2.one;
+            textRect.offsetMin = new Vector2(3f, 0f);
+            textRect.offsetMax = new Vector2(-3f, 0f);
+            Text text = textObject.GetComponent<Text>();
+            text.font = LocalizedTextManager.current_font;
+            text.fontSize = 8;
+            text.resizeTextForBestFit = true;
+            text.resizeTextMinSize = 4;
+            text.resizeTextMaxSize = 8;
+            text.alignment = TextAnchor.MiddleLeft;
+            text.supportRichText = false;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Truncate;
+            text.color = Color.white;
+            text.raycastTarget = false;
+
+            InputField field = obj.GetComponent<InputField>();
+            field.targetGraphic = bg;
+            field.textComponent = text;
+            field.lineType = InputField.LineType.SingleLine;
+            field.text = value ?? "";
+            if (onEndEdit != null)
+            {
+                field.onEndEdit.AddListener(v => onEndEdit(v));
+            }
+            SetLayout(obj, width, 14f);
+            return field;
+        }
+
+        /// <summary>戻る／ホームを縦2行ではなく横1行（高さ14）に圧縮する。</summary>
+        public void AddNavRow(string backLabel, Action onBack,
+            string homeLabel, Action onHome)
+        {
+            bool even = _rowIndex % 2 == 0;
+            Transform row = NewBodyRow(14f, solid: true);
+            Color bg = even ? EditorRowButton.RowEven : EditorRowButton.RowOddSolid;
+            if (onBack != null)
+            {
+                GameObject back = EditorRowButton.Create(backLabel, 102f, 14f, bg,
+                    EditorRowButton.ValueColor, 8, TextAnchor.MiddleCenter, onBack);
+                back.transform.SetParent(row, false);
+                SetLayout(back, 102f, 14f);
+                GameObject home = EditorRowButton.Create(homeLabel, 103f, 14f, bg,
+                    EditorRowButton.ValueColor, 8, TextAnchor.MiddleCenter, onHome);
+                home.transform.SetParent(row, false);
+                SetLayout(home, 103f, 14f);
+            }
+            else
+            {
+                GameObject home = EditorRowButton.Create(homeLabel, 206f, 14f, bg,
+                    EditorRowButton.ValueColor, 8, TextAnchor.MiddleCenter, onHome);
+                home.transform.SetParent(row, false);
+                SetLayout(home, 206f, 14f);
+            }
         }
 
         public void AddNumberRow(string label, Func<float> get, Action<float> set,
@@ -461,14 +578,10 @@ namespace AllEditor
             minus.Setup(() => apply(get() - step), null, "-", new Vector2(14f, 14f));
             SetLayout(minus.gameObject, 14f, 14f);
 
-            // TextInput は最終幅で SetSize し、レイアウトでも同寸に固定して伸縮させない
-            // （伸縮すると内部アイコン・テキスト位置が追随しない）
-            var input = APrefab<TextInput>.Instantiate(row);
-            input.transform.localScale = Vector3.one;
-            // Setup に null を渡すと null リスナーが登録され、onEndEdit で落ちる
-            input.Setup(Format(get()), value =>
+            InputField input = null;
+            input = CreateInput(row, 52f, Format(get()), value =>
             {
-                if (input == null || input.input == null)
+                if (input == null)
                 {
                     return;
                 }
@@ -479,11 +592,9 @@ namespace AllEditor
                 }
                 else
                 {
-                    input.input.SetTextWithoutNotify(Format(get()));
+                    input.SetTextWithoutNotify(Format(get()));
                 }
             });
-            input.SetSize(new Vector2(52f, 14f));
-            SetLayout(input.gameObject, 52f, 14f);
 
             var plus = APrefab<SimpleButton>.Instantiate(row);
             plus.transform.localScale = Vector3.one;
@@ -494,9 +605,9 @@ namespace AllEditor
             {
                 float clamped = Mathf.Clamp(value, min, max);
                 set(clamped);
-                if (input != null && input.input != null)
+                if (input != null)
                 {
-                    input.input.SetTextWithoutNotify(Format(get()));
+                    input.SetTextWithoutNotify(Format(get()));
                 }
                 OnEdited?.Invoke();
             };
@@ -508,15 +619,11 @@ namespace AllEditor
             Text text = CreateText(row, label, 8, TextAnchor.MiddleLeft,
                 EditorRowButton.LabelColor);
             SetLayout(text.gameObject, 60f, 15f);
-            var input = APrefab<TextInput>.Instantiate(row);
-            input.transform.localScale = Vector3.one;
-            input.Setup(get() ?? "", value =>
+            CreateInput(row, 145f, get() ?? "", value =>
             {
                 set(value ?? "");
                 OnEdited?.Invoke();
             });
-            input.SetSize(new Vector2(145f, 14f));
-            SetLayout(input.gameObject, 145f, 14f);
         }
 
         public void AddToggleRow(string label, Func<bool> get, Action<bool> set)
@@ -543,14 +650,9 @@ namespace AllEditor
             Text text = CreateText(row, Loc.Get("alleditor_search", "検索"), 8,
                 TextAnchor.MiddleLeft, EditorRowButton.LabelColor);
             SetLayout(text.gameObject, 32f, 15f);
-            var input = APrefab<TextInput>.Instantiate(row);
-            input.transform.localScale = Vector3.one;
-            // Setup に null を渡すと null リスナーが登録され、onEndEdit で落ちる
-            input.Setup(_search, value => { });
-            input.SetSize(new Vector2(173f, 14f));
-            SetLayout(input.gameObject, 173f, 14f);
+            InputField input = CreateInput(row, 173f, _search, null);
             _searchInput = input;
-            input.input.onValueChanged.AddListener(value =>
+            input.onValueChanged.AddListener(value =>
             {
                 _search = value ?? "";
                 onChanged?.Invoke(_search);
@@ -853,15 +955,22 @@ namespace AllEditor
             string[] anchorNames = kind == "subspecies"
                 ? new[] { "content_gene_editor", "content_stats" }
                 : new[] { "content_stats" };
-            foreach (string anchorName in anchorNames)
+            // 名前検索は transform_content 直下だけに限る。
+            // unit にはルート直下にデバッグ用の同名 content_stats があり、
+            // FindRecursive の兄弟順に依存すると誤爆しうるため。
+            Transform content = scrollWindow.transform_content;
+            if (content != null)
             {
-                Transform found = scrollWindow.transform.FindRecursive(anchorName);
-                if (found != null && found.parent != null)
+                foreach (string anchorName in anchorNames)
                 {
-                    anchor = found;
-                    parent = found.parent;
-                    siblingIndex = found.GetSiblingIndex() + 1;
-                    return true;
+                    Transform found = content.Find(anchorName);
+                    if (found != null)
+                    {
+                        anchor = found;
+                        parent = content;
+                        siblingIndex = found.GetSiblingIndex() + 1;
+                        return true;
+                    }
                 }
             }
             // 世界法則など content_stats が無い画面はスクロール内容の末尾へ
@@ -901,12 +1010,9 @@ namespace AllEditor
         }
 
         /// <summary>
-        /// 都市ウィンドウの資源・食料欄へ Sandbox 方式の「+」ボタンを差し込む。
-        /// content_resources / content_food は VLG（childControlWidth=0）のため、
-        /// ボタンを直接子にすると新規行として中央に置かれセクションが伸びる。
-        /// 代わりに既存の content_grid を横並び行（HLG）へ移し替え、grid と
-        /// 同一行の右端に 14×14 ボタンを置く。行には RectMask2D を付け、
-        /// grid が行幅を超えてもはみ出さないようにする。
+        /// 都市ウィンドウの資源・食料欄へ「+」ボタンを右上オーバーレイで置く。
+        /// 本体の content_grid は移動しない（構造変更の影響を避ける）。
+        /// ignoreLayout でレイアウト計算から外し、container 右上へ固定する。
         /// 押すと独自ウィンドウの資源・食料在庫ページへ直接飛ぶ。
         /// </summary>
         private static void EnsureCityPlusButtons(ScrollWindow scrollWindow, NativePanel panel)
@@ -915,46 +1021,15 @@ namespace AllEditor
             {
                 try
                 {
-                    Transform container = scrollWindow.transform.FindRecursive(containerName);
+                    // 同名要素が他パネルにもあるため Content 直下だけを探す
+                    Transform container = scrollWindow.transform_content != null
+                        ? scrollWindow.transform_content.Find(containerName) : null;
                     if (container == null
-                        || container.FindRecursive("AllEditorPlusButton") != null)
+                        || container.Find("AllEditorPlusButton") != null)
                     {
                         continue;
                     }
-                    Transform grid = container.Find("content_grid");
-                    if (grid == null)
-                    {
-                        continue;
-                    }
-
-                    var rowObject = new GameObject("AllEditorPlusRow",
-                        typeof(RectMask2D));
-                    rowObject.transform.SetParent(container, false);
-                    rowObject.transform.localScale = Vector3.one;
-                    rowObject.transform.SetSiblingIndex(grid.GetSiblingIndex());
-                    RectTransform rowRect = rowObject.GetComponent<RectTransform>();
-                    rowRect.anchorMin = Vector2.zero;
-                    rowRect.anchorMax = Vector2.zero;
-                    rowRect.pivot = new Vector2(0.5f, 0.5f);
-                    // 幅は自前で持つ（container の VLG は childControlWidth=0）。
-                    // 高さは container の childControlHeight=1 が
-                    // 行 HLG の preferred height（= grid の高さ）で決める。
-                    rowRect.sizeDelta = new Vector2(NativePanel.PanelWidth, 0f);
-                    var rowLayout = rowObject.AddComponent<HorizontalLayoutGroup>();
-                    // 幅は grid 192・ボタン14 の sizeDelta をそのまま使う。
-                    // 高さは制御する（しないと grid の高さが誰にも設定されず0のままになる）
-                    rowLayout.childControlWidth = false;
-                    rowLayout.childControlHeight = true;
-                    rowLayout.childForceExpandWidth = false;
-                    rowLayout.childForceExpandHeight = false;
-                    rowLayout.childAlignment = TextAnchor.MiddleCenter;
-                    rowLayout.spacing = 2f;
-                    rowLayout.padding = new RectOffset(0, 0, 0, 0);
-
-                    grid.SetParent(rowObject.transform, false);
-                    grid.localScale = Vector3.one;
-
-                    var button = APrefab<SimpleButton>.Instantiate(rowObject.transform);
+                    var button = APrefab<SimpleButton>.Instantiate(container);
                     button.gameObject.name = "AllEditorPlusButton";
                     button.transform.localScale = Vector3.one;
                     button.Setup(() =>
@@ -972,8 +1047,14 @@ namespace AllEditor
                         }
                     }, NativePanel.LoadSprite("ui/icons/green_plus"), null,
                         new Vector2(14f, 14f));
-                    // 行の高さ計算にボタン背景 sprite の寸法が混ざらないよう申告を固定する
+                    RectTransform buttonRect = button.GetComponent<RectTransform>();
+                    buttonRect.anchorMin = new Vector2(1f, 1f);
+                    buttonRect.anchorMax = new Vector2(1f, 1f);
+                    buttonRect.pivot = new Vector2(1f, 1f);
+                    buttonRect.anchoredPosition = new Vector2(-2f, -2f);
+                    buttonRect.sizeDelta = new Vector2(14f, 14f);
                     var buttonElement = button.gameObject.AddComponent<LayoutElement>();
+                    buttonElement.ignoreLayout = true;
                     buttonElement.preferredWidth = 14f;
                     buttonElement.minWidth = 14f;
                     buttonElement.preferredHeight = 14f;

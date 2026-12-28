@@ -17,6 +17,7 @@ namespace AllEditor
         void AddHeader(string text);
         void AddLabel(string text);
         void AddButton(string label, Action onClick);
+        void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome);
         void AddNumberRow(string label, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue);
         void AddTextRow(string label, Func<string> get, Action<string> set);
@@ -50,11 +51,16 @@ namespace AllEditor
         private object _target;
         private readonly Stack<KeyValuePair<string, object>> _history =
             new Stack<KeyValuePair<string, object>>();
+        // Instance 未生成のまま OpenDirect された場合の遷移先退避
+        private static string _pendingPage;
+        private static object _pendingTarget;
+        private bool _suppressEnableRebuild;
 
         public string SearchText => _panel != null ? _panel.SearchText : "";
 
         protected override void Init()
         {
+            ApplyPending();
             // Content の VLG を本体基準へ上書きする
             VerticalLayoutGroup layout = GetLayoutGroup();
             layout.childAlignment = TextAnchor.UpperCenter;
@@ -78,7 +84,41 @@ namespace AllEditor
 
         public override void OnNormalEnable()
         {
+            ApplyPending();
+            if (_suppressEnableRebuild)
+            {
+                // OpenDirect 側で直後に Rebuild するので二重構築を避ける
+                _suppressEnableRebuild = false;
+                return;
+            }
             Rebuild();
+        }
+
+        private void ApplyPending()
+        {
+            if (_pendingPage == null)
+            {
+                return;
+            }
+            string page = _pendingPage;
+            object target = _pendingTarget;
+            _pendingPage = null;
+            _pendingTarget = null;
+            SetDirectPage(page, target);
+        }
+
+        private void SetDirectPage(string page, object target)
+        {
+            _history.Clear();
+            string parent = ParentPage(page);
+            if (parent != null)
+            {
+                // 戻るボタンでカテゴリ一覧へ帰れるようにする
+                _history.Push(new KeyValuePair<string, object>(parent, target));
+            }
+            _page = page;
+            _target = target;
+            _panel?.ResetSearch();
         }
 
         /// <summary>
@@ -90,21 +130,48 @@ namespace AllEditor
             EditorWindow instance = Instance;
             if (instance == null)
             {
+                // 未生成時は遷移先を退避してから生成する。
+                // そのまま showWindow すると本体が Resources の
+                // windows/alleditor_window を探して not_found になる。
+                _pendingPage = page;
+                _pendingTarget = target;
+                try
+                {
+                    SingleAutoLayoutWindow<EditorWindow>.CreateWindow(
+                        Main.WindowId, "alleditor_title");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[AllEditor] Failed to create editor window: " + e);
+                }
+                instance = Instance;
+                if (instance == null)
+                {
+                    return;
+                }
+                // Init で pending 適用＋構築済みなので、表示だけ行う
+                instance._suppressEnableRebuild = true;
                 ScrollWindow.showWindow(Main.WindowId);
+                instance._suppressEnableRebuild = false;
                 return;
             }
-            instance._history.Clear();
-            string parent = ParentPage(page);
-            if (parent != null)
+            instance.SetDirectPage(page, target);
+            instance.ShowAndRebuildOnce();
+        }
+
+        private void ShowAndRebuildOnce()
+        {
+            if (IsOpened)
             {
-                // 戻るボタンでカテゴリ一覧へ帰れるようにする
-                instance._history.Push(new KeyValuePair<string, object>(parent, target));
+                Rebuild();
+                return;
             }
-            instance._page = page;
-            instance._target = target;
-            instance._panel?.ResetSearch();
+            _suppressEnableRebuild = true;
             ScrollWindow.showWindow(Main.WindowId);
-            instance.Rebuild();
+            // OnNormalEnable が走らなかった場合（アニメーション中等）は
+            // 抑制フラグを残さず、ここで1回だけ構築する
+            _suppressEnableRebuild = false;
+            Rebuild();
         }
 
         /// <summary>専用ページの親（カテゴリ一覧）ページ。無ければ null。</summary>
@@ -154,25 +221,27 @@ namespace AllEditor
 
         private void BuildPage(IEditorUi ui)
         {
+            Action onBack = null;
             if (_history.Count > 0)
             {
-                ui.AddButton(Loc.Get("alleditor_back", "戻る"), () =>
+                onBack = () =>
                 {
                     var prev = _history.Pop();
                     _page = prev.Key;
                     _target = prev.Value;
                     _panel?.ResetSearch();
                     Rebuild();
-                });
+                };
             }
-            ui.AddButton(Loc.Get("alleditor_home", "ホーム"), () =>
-            {
-                _history.Clear();
-                _page = "home";
-                _target = null;
-                _panel?.ResetSearch();
-                Rebuild();
-            });
+            ui.AddNavRow(Loc.Get("alleditor_back", "戻る"), onBack,
+                Loc.Get("alleditor_home", "ホーム"), () =>
+                {
+                    _history.Clear();
+                    _page = "home";
+                    _target = null;
+                    _panel?.ResetSearch();
+                    Rebuild();
+                });
 
             switch (_page)
             {
@@ -293,6 +362,8 @@ namespace AllEditor
         public void AddHeader(string text) => _panel.AddHeader(text);
         public void AddLabel(string text) => _panel.AddLabel(text);
         public void AddButton(string label, Action onClick) => _panel.AddButton(label, onClick);
+        public void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome)
+            => _panel.AddNavRow(backLabel, onBack, homeLabel, onHome);
 
         public void AddNumberRow(string label, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue)
