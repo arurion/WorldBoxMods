@@ -40,7 +40,9 @@ namespace AllEditor
             float step = 1f, float min = float.MinValue, float max = float.MaxValue);
         // 公式エディタ風タイルグリッド。Begin〜End の間にタイルを並べる。
         // 検索・上限の判定は呼び出し側のループで行い、タイル化で変えない。
-        void BeginTileGrid(int columns = 4);
+        // 既定は公式特徴エディタと同じ9列（セル19・間隔4）。
+        // 6=遺伝子座、8=遺伝子候補の公式グリッド寸法
+        void BeginTileGrid(int columns = 9);
         void EndTileGrid();
         // asset が公式 AugmentationButton を持つ型（特徴・装備・遺伝子）なら
         // 本体プレハブそのものをタイル内へ置く。badgeColor は右上ドット。
@@ -423,7 +425,7 @@ namespace AllEditor
             Action<GameObject> tooltip, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue)
             => _panel.AddIconNumberRow(label, icon, tooltip, get, set, step, min, max);
-        public void BeginTileGrid(int columns = 4) => _panel.BeginTileGrid(columns);
+        public void BeginTileGrid(int columns = 9) => _panel.BeginTileGrid(columns);
         public void EndTileGrid() => _panel.EndTileGrid();
         public void AddIconTile(string label, Sprite icon, Color iconColor,
             Color? frameColor, Action<GameObject> tooltip, Action onClick,

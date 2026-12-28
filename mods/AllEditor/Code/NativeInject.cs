@@ -513,12 +513,21 @@ namespace AllEditor
         private Action<string> _searchPending;
         private float _searchDebounceUntil;
         private const float SearchDebounceSeconds = 0.45f;
-        // タイルグリッドの現在行（BeginTileGrid〜EndTileGrid の間だけ使う）
-        private Transform _tileRow;
-        private int _tileInRow;
-        private int _tileColumns = 4;
-        private float _tileWidth = 50f;
-        private const float TileHeight = 46f;
+        // タイルグリッド（BeginTileGrid〜EndTileGrid の間だけ使う）。
+        // 公式 AugmentationCategory（ActorTraitGroup プレハブ実測）:
+        // 幅210、Title 高さ15、TraitsGroup は GridLayoutGroupExtended
+        // padding(3,3,4,4)・cell(19,19)・spacing(4,4)・UpperCenter・
+        // Flexible で 9列（9*19+8*4=203、内寸204）。
+        // ボタン内アイコンは 22.4×22.4（セルより大きく溢れる）、
+        // SelectedIcon はセル+4 の 23×23。ラベル・ID は出さず、
+        // 名前はホバーの公式ツールチップで見る。
+        private Transform _tileGrid;
+        private int _tileColumns = 9;
+        private int _tileCount;
+        private float _tileCell = 19f;
+        private float _tileSpacingY = 4f;
+        private int _tilePadTop = 4;
+        private int _tilePadBottom = 4;
 
         internal Action OnEdited;
         // 独自ウィンドウ内蔵用: ヘッダー無し・ページ遷移の差し替え
@@ -767,8 +776,8 @@ namespace AllEditor
             }
             bool searchFocused = _searchInput != null && _searchInput.isFocused;
             int searchCaret = searchFocused ? _searchInput.caretPosition : 0;
-            _tileRow = null;
-            _tileInRow = 0;
+            _tileGrid = null;
+            _tileCount = 0;
             for (int i = _body.childCount - 1; i >= 0; i--)
             {
                 Transform child = _body.GetChild(i);
@@ -1112,10 +1121,46 @@ namespace AllEditor
 
         public Text AddCategoryHeader(string text, string counter, Color color)
         {
-            // 公式 AugmentationCategory 相当: 色付き見出し＋num/total
-            RowParts parts = CreateBodyRow(15f, text, null, Color.white,
-                null, null, null, counter, color, bold: true);
-            return parts.Kv != null ? parts.Kv.value : parts.Label;
+            // 公式 AugmentationCategory の Title 実測:
+            // 幅210・高さ15（LayoutElement preferredHeight=15）、
+            // 見出しは中央・カテゴリ色・fontSize5 bestFit1-9、
+            // カウンターは右端 43.2×14.8・MiddleRight・灰(0.706)・
+            // fontSize5 bestFit1-8。背景の縞は無い（グリッド側に枠がある）。
+            var container = new GameObject("AllEditorCategoryHeader",
+                typeof(RectTransform));
+            container.transform.SetParent(_body, false);
+            container.transform.localScale = Vector3.one;
+            container.GetComponent<RectTransform>().sizeDelta =
+                new Vector2(PanelWidth, 15f);
+            SetLayout(container, PanelWidth, 15f);
+
+            Text title = CreateText(container.transform, text, 5,
+                TextAnchor.MiddleCenter, color);
+            title.resizeTextMinSize = 1;
+            title.resizeTextMaxSize = 9;
+            RectTransform titleRect = title.GetComponent<RectTransform>();
+            titleRect.anchorMin = Vector2.zero;
+            titleRect.anchorMax = Vector2.one;
+            titleRect.offsetMin = Vector2.zero;
+            titleRect.offsetMax = Vector2.zero;
+
+            if (counter == null)
+            {
+                return null;
+            }
+            Text counterText = CreateText(container.transform, counter, 5,
+                TextAnchor.MiddleRight,
+                new Color(0.706f, 0.706f, 0.706f, 1f));
+            counterText.resizeTextMinSize = 1;
+            counterText.resizeTextMaxSize = 8;
+            RectTransform counterRect =
+                counterText.GetComponent<RectTransform>();
+            counterRect.anchorMin = new Vector2(1f, 0.5f);
+            counterRect.anchorMax = new Vector2(1f, 0.5f);
+            counterRect.pivot = new Vector2(1f, 0.5f);
+            counterRect.anchoredPosition = Vector2.zero;
+            counterRect.sizeDelta = new Vector2(43.2f, 14.8f);
+            return counterText;
         }
 
         public void AddButton(string label, Action onClick)
@@ -1285,29 +1330,110 @@ namespace AllEditor
             };
         }
 
-        // ---- 公式エディタ風タイルグリッド ----
-        // 特徴・装備・修飾子・遺伝子のような「アイコン一覧をクリックで
-        // 付け外し」するページ用。asset が公式 AugmentationButton を
-        // 持つ型なら本体プレハブそのものを置き、そうでなければ
-        // 公式アイコン＋選択枠の自前タイルにする。
+        // ---- 公式エディタのアイコングリッド ----
+        // 公式 AugmentationCategory / TraitsGroup プレハブ実測に合わせる:
+        // 幅210 の枠（windowInnerSliced）の中に GridLayoutGroup
+        // padding(3,3,4,4)・cell(19,19)・spacing(4,4)・UpperCenter で
+        // アイコンだけを9列に並べる。名前・ID のラベルは出さず、
+        // ホバーの公式ツールチップで見る。選択中は緑の枠だけ。
+        // 遺伝子座（6列）は公式 content_loci 実測 cell(25,25)・
+        // spacing(6,5)・padding(0,0,5,5)、遺伝子候補（8列）は公式
+        // content_gene_selector 実測 cell(25,25)・spacing(0.8,0)・
+        // padding(0,0,2,0) を使う。
         // スクロールは ScrollableButton（本体部品。ホイール／ドラッグを
         // 親へ転送し、ドラッグ中はボタンを無効化して誤クリックを防ぐ）で
         // 確保する。公式ボタンの TipButton が付ける EventTrigger と
         // 同じ GameObject に置くことで両方のハンドラが呼ばれる。
 
-        public void BeginTileGrid(int columns = 4)
+        public void BeginTileGrid(int columns = 9)
         {
-            _tileColumns = Mathf.Clamp(columns, 1, 6);
-            _tileWidth = Mathf.Floor(
-                (206f - (_tileColumns - 1)) / _tileColumns);
-            _tileRow = null;
-            _tileInRow = 0;
+            _tileColumns = Mathf.Clamp(columns, 1, 9);
+            float cell;
+            Vector2 spacing;
+            RectOffset padding;
+            if (_tileColumns >= 9)
+            {
+                cell = 19f;
+                spacing = new Vector2(4f, 4f);
+                padding = new RectOffset(3, 3, 4, 4);
+            }
+            else if (_tileColumns == 8)
+            {
+                cell = 25f;
+                spacing = new Vector2(0.8f, 0f);
+                padding = new RectOffset(0, 0, 2, 0);
+            }
+            else if (_tileColumns == 6)
+            {
+                cell = 25f;
+                spacing = new Vector2(6f, 5f);
+                padding = new RectOffset(0, 0, 5, 5);
+            }
+            else
+            {
+                cell = Mathf.Floor(
+                    (204f - (_tileColumns - 1) * 4f) / _tileColumns);
+                spacing = new Vector2(4f, 4f);
+                padding = new RectOffset(3, 3, 4, 4);
+            }
+            _tileCell = cell;
+            _tileSpacingY = spacing.y;
+            _tilePadTop = padding.top;
+            _tilePadBottom = padding.bottom;
+            _tileCount = 0;
+
+            var container = new GameObject("AllEditorTileGrid",
+                typeof(Image), typeof(GridLayoutGroup));
+            container.transform.SetParent(_body, false);
+            container.transform.localScale = Vector3.one;
+            container.GetComponent<RectTransform>().sizeDelta =
+                new Vector2(PanelWidth, 0f);
+            Image bg = container.GetComponent<Image>();
+            bg.sprite = LoadSprite("ui/special/windowInnerSliced");
+            bg.type = Image.Type.Sliced;
+            bg.color = Color.white;
+            // 枠の余白上でホイール／ドラッグが止まらないよう raycast は切る
+            bg.raycastTarget = false;
+            GridLayoutGroup grid = container.GetComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(cell, cell);
+            grid.spacing = spacing;
+            grid.padding = padding;
+            grid.childAlignment = TextAnchor.UpperCenter;
+            grid.startCorner = GridLayoutGroup.Corner.UpperLeft;
+            grid.startAxis = GridLayoutGroup.Axis.Horizontal;
+            grid.constraint = GridLayoutGroup.Constraint.Flexible;
+            var element = container.AddComponent<LayoutElement>();
+            element.preferredWidth = PanelWidth;
+            element.minWidth = PanelWidth;
+            element.flexibleWidth = 0f;
+            element.flexibleHeight = 0f;
+            _tileGrid = container.transform;
         }
 
         public void EndTileGrid()
         {
-            _tileRow = null;
-            _tileInRow = 0;
+            if (_tileGrid != null)
+            {
+                // 高さは公式と同じく行数から決め切る
+                // （AugmentationCategory.updateValues が
+                // grid 高さ+15 を手動で書くのと同じ理由で、
+                // 親 VLG の preferred height 任せにしない）
+                int rows = _tileCount == 0
+                    ? 0
+                    : (_tileCount + _tileColumns - 1) / _tileColumns;
+                float height = rows == 0
+                    ? 0f
+                    : _tilePadTop + _tilePadBottom
+                        + rows * _tileCell + (rows - 1) * _tileSpacingY;
+                _tileGrid.GetComponent<RectTransform>().sizeDelta =
+                    new Vector2(PanelWidth, height);
+                LayoutElement element =
+                    _tileGrid.GetComponent<LayoutElement>();
+                element.preferredHeight = height;
+                element.minHeight = height;
+            }
+            _tileGrid = null;
+            _tileCount = 0;
         }
 
         public void AddIconTile(string label, Sprite icon, Color iconColor,
@@ -1382,28 +1508,21 @@ namespace AllEditor
             object asset, Color? badgeColor, Func<bool> get,
             Func<Color?> badgeColorFunc)
         {
-            if (_tileRow == null || _tileInRow >= _tileColumns)
+            if (_tileGrid == null)
             {
-                _tileRow = NewBodyRow(TileHeight);
-                HorizontalLayoutGroup rowLayout =
-                    _tileRow.GetComponent<HorizontalLayoutGroup>();
-                if (rowLayout != null)
-                {
-                    // 4×50+3=203 / 6×33+5=203 の右余りを左右対称にする
-                    rowLayout.childAlignment = TextAnchor.MiddleCenter;
-                    rowLayout.padding = new RectOffset(0, 0, 0, 0);
-                }
-                _tileInRow = 0;
+                BeginTileGrid();
             }
-            _tileInRow++;
+            _tileCount++;
 
+            // セルそのものがボタン。背景は透明で、公式と同じく
+            // アイコンと選択枠だけが見える
             var tile = new GameObject("AllEditorTile", typeof(Image), typeof(Button));
-            tile.transform.SetParent(_tileRow, false);
+            tile.transform.SetParent(_tileGrid, false);
             tile.transform.localScale = Vector3.one;
             tile.GetComponent<RectTransform>().sizeDelta =
-                new Vector2(_tileWidth, TileHeight);
+                new Vector2(_tileCell, _tileCell);
             Image bg = tile.GetComponent<Image>();
-            bg.color = EditorRowButton.RowEven;
+            bg.color = new Color(0f, 0f, 0f, 0f);
             bg.raycastTarget = true;
             Button button = tile.GetComponent<Button>();
             button.targetGraphic = bg;
@@ -1416,10 +1535,8 @@ namespace AllEditor
                     OnEdited?.Invoke();
                 });
             }
-            tile.AddComponent<RowHoverHighlight>()
-                .Init(bg, EditorRowButton.RowEven);
             tile.AddComponent<ScrollableButton>();
-            SetLayout(tile, _tileWidth, TileHeight);
+            SetLayout(tile, _tileCell, _tileCell);
 
             bool selected = get != null && get();
             OfficialUi.OfficialTileButton official = asset != null
@@ -1429,13 +1546,15 @@ namespace AllEditor
             bool hasIcon = official != null || icon != null;
             if (official != null)
             {
+                // 公式ボタン根はセル寸法。中の TiltEffect / icon は
+                // 22.4×22.4 のままセル中央から溢れる（公式と同じ）
                 RectTransform officialRect =
                     official.Object.GetComponent<RectTransform>();
-                officialRect.anchorMin = new Vector2(0.5f, 1f);
-                officialRect.anchorMax = new Vector2(0.5f, 1f);
-                officialRect.pivot = new Vector2(0.5f, 1f);
-                officialRect.anchoredPosition = new Vector2(0f, -2f);
-                officialRect.sizeDelta = new Vector2(24f, 24f);
+                officialRect.anchorMin = new Vector2(0.5f, 0.5f);
+                officialRect.anchorMax = new Vector2(0.5f, 0.5f);
+                officialRect.pivot = new Vector2(0.5f, 0.5f);
+                officialRect.anchoredPosition = Vector2.zero;
+                officialRect.sizeDelta = new Vector2(_tileCell, _tileCell);
                 var officialElement = official.Object
                     .GetComponent<LayoutElement>()
                     ?? official.Object.AddComponent<LayoutElement>();
@@ -1457,14 +1576,17 @@ namespace AllEditor
                 GameObject frame = EditorRowButton.AddIcon(tile.transform,
                     icon, iconColor, null);
                 RectTransform frameRect = frame.GetComponent<RectTransform>();
-                frameRect.anchorMin = new Vector2(0.5f, 1f);
-                frameRect.anchorMax = new Vector2(0.5f, 1f);
-                frameRect.pivot = new Vector2(0.5f, 1f);
-                frameRect.anchoredPosition = new Vector2(0f, -2f);
-                frameRect.sizeDelta = new Vector2(22f, 22f);
+                frameRect.anchorMin = new Vector2(0.5f, 0.5f);
+                frameRect.anchorMax = new Vector2(0.5f, 0.5f);
+                frameRect.pivot = new Vector2(0.5f, 0.5f);
+                frameRect.anchoredPosition = Vector2.zero;
+                // 公式アイコン実寸 22.4。AddIcon は枠の内側1px余白で
+                // アイコンを置くため、枠は 24.4 にして実寸を合わせる
+                frameRect.sizeDelta = new Vector2(24.4f, 24.4f);
             }
 
-            // 選択枠はアイコン周り（公式 selected_icon 相当）
+            // 選択枠は公式 SelectedIcon 相当（セル+4、中央）
+            float frameSize = _tileCell + 4f;
             var frameContainer = new GameObject("AllEditorTileFrameContainer",
                 typeof(RectTransform), typeof(LayoutElement));
             frameContainer.transform.SetParent(tile.transform, false);
@@ -1472,16 +1594,16 @@ namespace AllEditor
             frameContainer.GetComponent<LayoutElement>().ignoreLayout = true;
             RectTransform frameContainerRect =
                 frameContainer.GetComponent<RectTransform>();
-            frameContainerRect.anchorMin = new Vector2(0.5f, 1f);
-            frameContainerRect.anchorMax = new Vector2(0.5f, 1f);
-            frameContainerRect.pivot = new Vector2(0.5f, 1f);
-            frameContainerRect.anchoredPosition = new Vector2(0f, -1f);
-            frameContainerRect.sizeDelta = new Vector2(26f, 26f);
+            frameContainerRect.anchorMin = new Vector2(0.5f, 0.5f);
+            frameContainerRect.anchorMax = new Vector2(0.5f, 0.5f);
+            frameContainerRect.pivot = new Vector2(0.5f, 0.5f);
+            frameContainerRect.anchoredPosition = Vector2.zero;
+            frameContainerRect.sizeDelta = new Vector2(frameSize, frameSize);
             Image selectionFrame = OfficialUi.CreateSelectionFrame(
-                frameContainer.transform, 26f, frameColor);
+                frameContainer.transform, frameSize, frameColor);
             selectionFrame.gameObject.name = "AllEditorTileFrame";
 
-            // 状態バッジ（強制中・付与不可・座種別など。文字ラベルに混ぜない）
+            // 状態バッジ（強制中・付与不可・座種別など）
             var badgeObject = new GameObject("AllEditorTileBadge",
                 typeof(Image), typeof(LayoutElement));
             badgeObject.transform.SetParent(tile.transform, false);
@@ -1491,8 +1613,8 @@ namespace AllEditor
             badgeRect.anchorMin = new Vector2(1f, 1f);
             badgeRect.anchorMax = new Vector2(1f, 1f);
             badgeRect.pivot = new Vector2(1f, 1f);
-            badgeRect.anchoredPosition = new Vector2(-1f, -1f);
-            badgeRect.sizeDelta = new Vector2(7f, 7f);
+            badgeRect.anchoredPosition = Vector2.zero;
+            badgeRect.sizeDelta = new Vector2(5f, 5f);
             Image badge = badgeObject.GetComponent<Image>();
             badge.sprite = LoadSprite("ui/special/windowInnerSliced");
             badge.type = Image.Type.Sliced;
@@ -1500,17 +1622,64 @@ namespace AllEditor
             badge.color = badgeColor ?? Color.white;
             badgeObject.SetActive(badgeColor.HasValue);
 
-            Text text = CreateText(tile.transform, label, 7,
-                TextAnchor.MiddleCenter, EditorRowButton.LabelColor);
-            text.resizeTextMinSize = 5;
-            RectTransform textRect = text.GetComponent<RectTransform>();
-            textRect.anchorMin = new Vector2(0f, 0f);
-            textRect.anchorMax = new Vector2(1f, 0f);
-            textRect.pivot = new Vector2(0.5f, 0f);
-            textRect.offsetMin = new Vector2(1f, 0f);
-            // アイコン無しタイルはテキストを全面に広げる
-            textRect.offsetMax = new Vector2(-1f,
-                hasIcon ? 18f : TileHeight);
+            // ラベルは原則出さない（名前はツールチップ）。
+            // 例外はアイコンで区別できないものだけ:
+            // 修飾子のランク「+」と遺伝子座番号「#n」は小さい重ね表示、
+            // アイコン自体が無い場合は名前を全面に出す
+            string overlay = null;
+            bool overlayBottom = false;
+            if (!hasIcon)
+            {
+                overlay = label;
+            }
+            else if (!string.IsNullOrEmpty(label)
+                && label.Trim('+').Length == 0)
+            {
+                overlay = label;
+                overlayBottom = true;
+            }
+            else if (!string.IsNullOrEmpty(label)
+                && label.StartsWith("#"))
+            {
+                overlay = label;
+            }
+            if (!string.IsNullOrEmpty(overlay))
+            {
+                Text text = CreateText(tile.transform, overlay,
+                    hasIcon ? 6 : 7,
+                    hasIcon && !overlayBottom
+                        ? TextAnchor.UpperLeft
+                        : TextAnchor.MiddleCenter,
+                    hasIcon
+                        ? EditorRowButton.ValueColor
+                        : EditorRowButton.LabelColor);
+                text.resizeTextMinSize = 5;
+                text.horizontalOverflow = HorizontalWrapMode.Overflow;
+                RectTransform textRect = text.GetComponent<RectTransform>();
+                if (!hasIcon)
+                {
+                    textRect.anchorMin = Vector2.zero;
+                    textRect.anchorMax = Vector2.one;
+                    textRect.offsetMin = new Vector2(1f, 0f);
+                    textRect.offsetMax = new Vector2(-1f, 0f);
+                }
+                else if (overlayBottom)
+                {
+                    textRect.anchorMin = new Vector2(0f, 0f);
+                    textRect.anchorMax = new Vector2(1f, 0f);
+                    textRect.pivot = new Vector2(0.5f, 0f);
+                    textRect.offsetMin = new Vector2(0f, -2f);
+                    textRect.offsetMax = new Vector2(0f, 6f);
+                }
+                else
+                {
+                    textRect.anchorMin = new Vector2(0f, 1f);
+                    textRect.anchorMax = new Vector2(1f, 1f);
+                    textRect.pivot = new Vector2(0.5f, 1f);
+                    textRect.offsetMin = new Vector2(0f, -7f);
+                    textRect.offsetMax = Vector2.zero;
+                }
+            }
 
             if (official == null)
             {

@@ -786,8 +786,7 @@ namespace AllEditor
             {
                 List<ItemModAsset> mods = group.Value;
                 mods.Sort((a, b) => a.mod_rank.CompareTo(b.mod_rank));
-                string groupName = AssetName(
-                    mods[0].getTranslatedName(), mods[0].id);
+                string groupName = mods[0].getTranslatedName();
                 List<ItemModAsset> groupMods = mods;
                 Func<string> groupCounter = () =>
                 {
@@ -802,14 +801,13 @@ namespace AllEditor
                     return selected + "/" + groupMods.Count;
                 };
                 UnityEngine.UI.Text groupCounterText = w.AddCategoryHeader(
-                    groupName + " (" + group.Key + ")", groupCounter(),
-                    Color.white);
+                    groupName, groupCounter(), Color.white);
                 w.BeginTileGrid();
                 foreach (ItemModAsset mod in mods)
                 {
                     ItemModAsset captured = mod;
                     w.AddToggleTile(
-                        new string('+', captured.mod_rank) + "\n" + captured.id,
+                        new string('+', captured.mod_rank),
                         OfficialUi.SafeSprite(() => captured.getSprite()),
                         OfficialUi.ShowTooltip("normal", () => new TooltipData
                         {
@@ -1306,7 +1304,10 @@ namespace AllEditor
                     OfficialUi.PathSprite(captured.path_icon),
                     OfficialUi.IconColor(currentJob, true),
                     OfficialUi.FrameColor(currentJob, false, false),
-                    null,
+                    OfficialUi.ShowTooltip("normal", () => new TooltipData
+                    {
+                        tip_name = captured.id
+                    }),
                     () =>
                     {
                         actor.data.set(ForcedJobKey, captured.id);
@@ -1986,7 +1987,7 @@ namespace AllEditor
                     GeneAsset capturedGene = gene;
                     // 座種別はバッジ色（増幅=赤・空虚=灰）で示し、
                     // ラベルは座番号と遺伝子名だけにする
-                    w.AddIconTile("#" + li + "\n" + TraitName(gene),
+                    w.AddIconTile("#" + li,
                         OfficialUi.SafeSprite(() => capturedGene.getSprite()),
                         OfficialUi.IconColor(selected, capturedGene.isAvailable()),
                         OfficialUi.FrameColor(selected, false, !capturedGene.can_be_given),
@@ -2059,7 +2060,7 @@ namespace AllEditor
 
             // 検索は候補グリッド直上（座一覧の上だと対象が分かりにくい）
             w.AddSearchRow(s => w.Rebuild());
-            w.BeginTileGrid();
+            w.BeginTileGrid(8);
             foreach (GeneAsset gene in AssetManager.gene_library.list)
             {
                 string name = TraitName(gene);
