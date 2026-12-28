@@ -66,7 +66,7 @@ namespace AllEditor
             layout.spacing = 2.6f;
             layout.padding = new RectOffset(0, 0, 10, 10);
 
-            var panelObject = new GameObject("AllEditorWindowPanel");
+            var panelObject = new GameObject("AllEditorWindowPanel", typeof(RectTransform));
             panelObject.transform.SetParent(transform, false);
             panelObject.transform.localScale = Vector3.one;
             _panel = panelObject.AddComponent<NativePanel>();

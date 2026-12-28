@@ -89,6 +89,7 @@ namespace AllEditor
     /// 高さ13〜18・fontSize8・bestFit4-8、HLG padding L2 R2 spacing1）に合わせる。
     /// 赤い SimpleButton は ± 等の小物（14×14）だけに使う。
     /// </summary>
+    [RequireComponent(typeof(RectTransform))]
     internal class NativePanel : MonoBehaviour, IEditorUi
     {
         internal const string PanelName = "AllEditorNativePanel";
@@ -158,7 +159,7 @@ namespace AllEditor
                 BuildHeader();
             }
 
-            var bodyObject = new GameObject("AllEditorNativeBody");
+            var bodyObject = new GameObject("AllEditorNativeBody", typeof(RectTransform));
             bodyObject.transform.SetParent(transform, false);
             bodyObject.transform.localScale = Vector3.one;
             bodyObject.GetComponent<RectTransform>().sizeDelta =
@@ -318,7 +319,7 @@ namespace AllEditor
         /// </summary>
         private Transform NewRow(Transform parent, float height, bool solid = false)
         {
-            var row = new GameObject("AllEditorRow");
+            var row = new GameObject("AllEditorRow", typeof(RectTransform));
             row.transform.SetParent(parent, false);
             row.transform.localScale = Vector3.one;
             row.GetComponent<RectTransform>().sizeDelta = new Vector2(PanelWidth, height);
@@ -617,7 +618,7 @@ namespace AllEditor
                 {
                     return;
                 }
-                var panelObject = new GameObject(NativePanel.PanelName);
+                var panelObject = new GameObject(NativePanel.PanelName, typeof(RectTransform));
                 panelObject.transform.SetParent(parent, false);
                 panelObject.transform.localScale = Vector3.one;
                 panelObject.transform.SetSiblingIndex(siblingIndex);
