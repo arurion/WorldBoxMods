@@ -487,4 +487,35 @@ namespace AllEditor
             return exception;
         }
     }
+
+    /// <summary>
+    /// 遺伝子ツールチップの例外ガード（常時有効）。
+    ///
+    /// 背景: empty / temp_for_generation / bad / bonus_male / bonus_female /
+    /// mutagenic は show_genepool_nucleobases=false のため
+    /// GeneLibrary.regenerateBasicDNACodesWithLifeSeed が generateDNA を
+    /// 呼ばず、genetic_code_* が '\0' のまま残る。AllEditor で空遺伝子を
+    /// 通常座へ置いたり座種別を変換したりすると、本体
+    /// Chromosome.getSynergyTooltipText が getNotConnectedText('\0') を呼び、
+    /// NucleobaseHelper.getFullNucleobaseName が空ID→空文字を返すため、
+    /// 長さ0への剰余と StringBuilderPool[index]='?' で
+    /// ArgumentOutOfRangeException になる。
+    ///
+    /// DNA を生成してしまうと相乗判定（genetic_code_* の等値比較）まで
+    /// 変わるため、表示名だけ "???????"（本体の接続不可表示と同じ長さ）
+    /// に差し替える。
+    /// </summary>
+    [HarmonyPatch(typeof(NucleobaseHelper), "getFullNucleobaseName")]
+    internal static class NucleobaseNameGuardPatch
+    {
+        private static bool Prefix(char pChar, ref string __result)
+        {
+            if (pChar == 'A' || pChar == 'C' || pChar == 'G' || pChar == 'T')
+            {
+                return true;
+            }
+            __result = "???????";
+            return false;
+        }
+    }
 }
