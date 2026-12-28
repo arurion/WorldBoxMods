@@ -518,4 +518,50 @@ namespace AllEditor
             return false;
         }
     }
+
+    /// <summary>
+    /// 遺伝子ツールチップの null ガード（常時有効）。
+    ///
+    /// 本体 showGene / showGeneDNASequence は pData.gene の null チェックが
+    /// 無く、gene.isAvailable() で落ちる。Tooltip.hide() の Dispose で
+    /// 中身が null 化された TooltipData が再利用された場合や、座数変更で
+    /// locus_index が染色体の範囲外になった場合（getSynergyTooltipText 内で
+    /// geneAt が null になる）に備え、表示前に正規化する。
+    /// gene 自体が無い場合は表示を止める。
+    /// </summary>
+    [HarmonyPatch(typeof(TooltipLibrary), "showGene")]
+    internal static class GeneTooltipGuardPatch
+    {
+        private static bool Prefix(TooltipData pData)
+        {
+            return Normalize(pData);
+        }
+
+        internal static bool Normalize(TooltipData pData)
+        {
+            if (pData == null || pData.gene == null)
+            {
+                return false;
+            }
+            // showGene は chromosome だけあって locus が無いと
+            // chromosome.isVoidLocus(locus.locus_index) で落ちる
+            if (pData.locus == null || pData.chromosome == null
+                || pData.locus.locus_index < 0
+                || pData.locus.locus_index >= pData.chromosome.genes.Count)
+            {
+                pData.locus = null;
+                pData.chromosome = null;
+            }
+            return true;
+        }
+    }
+
+    [HarmonyPatch(typeof(TooltipLibrary), "showGeneDNASequence")]
+    internal static class GeneDnaTooltipGuardPatch
+    {
+        private static bool Prefix(TooltipData pData)
+        {
+            return GeneTooltipGuardPatch.Normalize(pData);
+        }
+    }
 }

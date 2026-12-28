@@ -651,7 +651,7 @@ namespace AllEditor
                     OfficialUi.SafeSprite(() => captured.getSprite()),
                     OfficialUi.IconColor(equipped, captured.isAvailable()),
                     OfficialUi.FrameColor(equipped, false, !captured.can_be_given),
-                    OfficialUi.ShowTooltip("equipment_in_editor", new TooltipData
+                    OfficialUi.ShowTooltip("equipment_in_editor", () => new TooltipData
                     {
                         item_asset = captured,
                         is_editor_augmentation_button = true
@@ -753,7 +753,7 @@ namespace AllEditor
                     w.AddToggleTile(
                         new string('+', captured.mod_rank) + "\n" + captured.id,
                         OfficialUi.SafeSprite(() => captured.getSprite()),
-                        OfficialUi.ShowTooltip("normal", new TooltipData
+                        OfficialUi.ShowTooltip("normal", () => new TooltipData
                         {
                             tip_name = captured.getLocaleID(),
                             tip_description = captured.getDescriptionID()
@@ -988,7 +988,7 @@ namespace AllEditor
                     // ResourceAsset.path_icon は "ui/Icons/" 前置が要る
                     // （getSpriteIcon がその形。ドキュメントの直渡しは誤り）
                     OfficialUi.SafeSprite(() => capturedRes.getSpriteIcon()),
-                    OfficialUi.ShowTooltip("city_resource", new TooltipData
+                    OfficialUi.ShowTooltip("city_resource", () => new TooltipData
                     {
                         resource = capturedRes
                     }),
@@ -1851,8 +1851,20 @@ namespace AllEditor
             for (int ci = 0; ci < sub.nucleus.chromosomes.Count; ci++)
             {
                 Chromosome chrom = sub.nucleus.chromosomes[ci];
+                Chromosome sizeChrom = chrom;
+                int sizeCi = ci;
                 w.AddLabel(L("chromosome", "染色体") + " " + (ci + 1)
                     + " (" + chrom.chromosome_type + ", " + chrom.genes.Count + ")");
+                // 染色体サイズ（座数）。本体の格子は横6座固定のため6刻み。
+                // 公式タイプは tiny12 / small18 / medium24 / big30。
+                w.AddNumberRow(L("chromosome_size", "座数（6刻み）"),
+                    () => sizeChrom.genes.Count,
+                    v =>
+                    {
+                        ResizeChromosome(sub, sizeChrom, sizeCi, (int)v);
+                        w.Rebuild();
+                    },
+                    6f, MinLoci, MaxLoci);
                 w.BeginTileGrid();
                 for (int li = 0; li < chrom.genes.Count; li++)
                 {
@@ -2016,6 +2028,113 @@ namespace AllEditor
             }
         }
 
+        // 染色体サイズの範囲。本体の格子は横6座固定（getIndexFrom は
+        // x + y*6、isCoordinatesValid は x<6 / y<_columns）で、端数があると
+        // getGeneAtDirectionFrom が範囲外インデックスを引くため6刻みに限る。
+        internal const int MinLoci = 6;
+        internal const int MaxLoci = 60;
+        private const int LociPerRow = 6;
+
+        private static readonly FieldInfo ChromosomeColumnsField =
+            AccessTools.Field(typeof(Chromosome), "_columns");
+
+        /// <summary>
+        /// _columns（格子の行数）を実際の座数へ合わせる。本体は
+        /// コンストラクタでタイプの amount_loci/6 として固定するため、
+        /// 公式タイプと違う座数では相乗判定の境界がずれる。
+        /// </summary>
+        internal static void SyncChromosomeColumns(Chromosome chrom)
+        {
+            if (chrom == null || ChromosomeColumnsField == null)
+            {
+                return;
+            }
+            int rows = Math.Max(1, chrom.genes.Count / LociPerRow);
+            ChromosomeColumnsField.SetValue(chrom, rows);
+        }
+
+        /// <summary>
+        /// 染色体サイズ（座数）の変更。増やす分は空遺伝子の通常座、
+        /// 減らす分は末尾から切り捨て、範囲外になった増幅座・空虚座の
+        /// マーカーも落とす。タイプは最も近い公式タイプへ寄せる
+        /// （公式座数ちょうどならそのタイプ。カウンタ表示と、MOD無しで
+        /// 読み込んだ場合の _columns をできるだけ実座数に近づけるため）。
+        /// 保存形式は loci の長さそのものなので、セーブ/ロードでも残る。
+        /// 公式外の座数はロード時・複製時に SyncChromosomeColumns で補正する。
+        /// </summary>
+        internal static void ResizeChromosome(Subspecies sub, Chromosome chrom,
+            int chromIndex, int loci)
+        {
+            if (!ValidSub(sub) || chrom == null)
+            {
+                return;
+            }
+            loci = Mathf.Clamp(
+                Mathf.RoundToInt(loci / (float)LociPerRow) * LociPerRow,
+                MinLoci, MaxLoci);
+            if (loci == chrom.genes.Count)
+            {
+                SyncChromosomeColumns(chrom);
+                return;
+            }
+            if (loci < chrom.genes.Count)
+            {
+                chrom.genes.RemoveRange(loci, chrom.genes.Count - loci);
+                PruneLocusMarkers(chrom, loci);
+                if (_geneSubId == sub.id && _geneChromIndex == chromIndex
+                    && _geneLocusIndex >= loci)
+                {
+                    _geneLocusIndex = -1;
+                }
+            }
+            else
+            {
+                GeneAsset empty = AssetManager.gene_library.get("empty");
+                if (empty == null)
+                {
+                    return;
+                }
+                while (chrom.genes.Count < loci)
+                {
+                    chrom.genes.Add(empty);
+                }
+            }
+            chrom.chromosome_type = NearestChromosomeType(loci);
+            SyncChromosomeColumns(chrom);
+            chrom.setDirty();
+            chrom.recalculate();
+            GenesChanged(sub);
+        }
+
+        private static string NearestChromosomeType(int loci)
+        {
+            string best = "chromosome_medium";
+            int bestDiff = int.MaxValue;
+            foreach (ChromosomeTypeAsset asset
+                in AssetManager.chromosome_type_library.list)
+            {
+                int diff = Math.Abs(asset.amount_loci - loci);
+                if (diff < bestDiff)
+                {
+                    bestDiff = diff;
+                    best = asset.id;
+                }
+            }
+            return best;
+        }
+
+        private static void PruneLocusMarkers(Chromosome chrom, int loci)
+        {
+            FieldInfo ampField = AccessTools.Field(typeof(Chromosome), "_loci_amplifiers");
+            FieldInfo voidField = AccessTools.Field(typeof(Chromosome), "_loci_empty");
+            List<int> amplifiers = ampField != null
+                ? ampField.GetValue(chrom) as List<int> : null;
+            List<int> voids = voidField != null
+                ? voidField.GetValue(chrom) as List<int> : null;
+            amplifiers?.RemoveAll(i => i < 0 || i >= loci);
+            voids?.RemoveAll(i => i < 0 || i >= loci);
+        }
+
         private static void GenesChanged(Subspecies sub)
         {
             // 本体 GeneEditor と同じく genesChangedEvent（所属ユニット全回復＋混乱）
@@ -2028,6 +2147,30 @@ namespace AllEditor
     // ===================================================================
     // 制限迂回の維持用パッチ（親が PatchAll する）
     // ===================================================================
+
+    /// <summary>
+    /// 染色体サイズ変更の維持。ロード時（Chromosome.load）と複製時
+    /// （cloneFrom、子亜種への遺伝）はコンストラクタがタイプ基準で
+    /// _columns を決めるため、公式外の座数では格子の行数がずれる。
+    /// 実座数へ合わせ直す。公式座数では同じ値になるので無害。
+    /// </summary>
+    [HarmonyPatch(typeof(Chromosome), "load")]
+    internal static class ChromosomeLoadColumnsPatch
+    {
+        private static void Postfix(Chromosome __instance)
+        {
+            UnitPages.SyncChromosomeColumns(__instance);
+        }
+    }
+
+    [HarmonyPatch(typeof(Chromosome), "cloneFrom")]
+    internal static class ChromosomeCloneColumnsPatch
+    {
+        private static void Postfix(Chromosome __instance)
+        {
+            UnitPages.SyncChromosomeColumns(__instance);
+        }
+    }
 
     /// <summary>
     /// 装備不可種族でも、実際に装備を持っている間は装備を使える扱いにする。

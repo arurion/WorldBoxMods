@@ -2008,7 +2008,7 @@ namespace AllEditor
                         OfficialUi.FrameColor(isCurrentAge, false, false),
                         // world_age は tip_name に時代IDを入れる公式仕様
                         // (BaseWorldAgeElement.setAge / showWorldAge)
-                        OfficialUi.ShowTooltip("world_age", new TooltipData
+                        OfficialUi.ShowTooltip("world_age", () => new TooltipData
                         {
                             tip_name = captured.id
                         }),
@@ -2084,7 +2084,7 @@ namespace AllEditor
                 }
                 w.AddToggleTile(label,
                     OfficialUi.PathSprite(captured.icon_path),
-                    OfficialUi.ShowTooltip("world_law", new TooltipData
+                    OfficialUi.ShowTooltip("world_law", () => new TooltipData
                     {
                         world_law = captured
                     }),
