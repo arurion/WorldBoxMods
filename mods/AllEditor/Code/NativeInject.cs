@@ -92,6 +92,9 @@ namespace AllEditor
             // （ColorTint は透明な奇数行を暗くできないため使わない）
             button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => onClick?.Invoke());
+            // ホイール／ドラッグを親 ScrollRect へ転送し、ドラッグ中の
+            // 誤クリックを防ぐ本体部品（スクロール詰まり対策）
+            obj.AddComponent<ScrollableButton>();
             var hover = obj.AddComponent<RowHoverHighlight>();
             hover.Init(image, background);
 
@@ -223,10 +226,16 @@ namespace AllEditor
         }
 
         /// <summary>
-        /// 公式ツールチップをホバーで出す。TipButton は Start で
-        /// Button.OnHover へ登録するため、Button のある対象にだけ付ける。
-        /// クリックは本来の操作に使うので showOnClick は切る。
-        /// 拡大アニメーションは全幅行では崩れるため付けない。
+        /// 公式ツールチップをホバーで出す。
+        /// 本体の TipButton は使わない。TipButton.Start が
+        /// Button.OnHover / OnHoverOut（ButtonExtensions）経由で
+        /// Unity の EventTrigger を対象へ追加するが、EventTrigger は
+        /// IScrollHandler とドラッグ系ハンドラを全て実装しているため、
+        /// ホイール／ドラッグがその行で処理済みになって親の
+        /// ScrollRect へ届かなくなる（Sandbox の PowerButton と
+        /// 同じ型のスクロール詰まり）。代わりに
+        /// IPointerEnter/Exit だけの TooltipHover を付ける。
+        /// クリックは本来の操作に使うのでホバー表示のみ。
         /// </summary>
         internal static void AttachTooltip(GameObject obj, Action<GameObject> tooltip)
         {
@@ -238,12 +247,62 @@ namespace AllEditor
             {
                 return;
             }
-            TipButton tip = obj.GetComponent<TipButton>() ?? obj.AddComponent<TipButton>();
-            tip.showOnClick = false;
-            tip.setHoverAction(() =>
+            if (obj.GetComponent<ScrollableButton>() == null)
+            {
+                obj.AddComponent<ScrollableButton>();
+            }
+            TooltipHover hover = obj.GetComponent<TooltipHover>()
+                ?? obj.AddComponent<TooltipHover>();
+            hover.Init(() =>
             {
                 try { tooltip(obj); } catch (Exception) { }
-            }, false);
+            });
+        }
+    }
+
+    /// <summary>
+    /// ホバーで公式ツールチップを出すだけの部品。
+    /// IPointerEnter/Exit しか実装しないため、ホイールとドラッグは
+    /// 親の ScrollRect へそのまま伝わる（EventTrigger を使う
+    /// TipButton 経由だと両方とも行で止まってしまう）。
+    /// 表示条件（Config.tooltips_active）と終了時の非表示は
+    /// 本体 TipButton の挙動に合わせる。
+    /// </summary>
+    internal class TooltipHover : MonoBehaviour,
+        IPointerEnterHandler, IPointerExitHandler
+    {
+        private Action _show;
+        private bool _hovering;
+
+        internal void Init(Action show)
+        {
+            _show = show;
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            _hovering = true;
+            if (Config.tooltips_active)
+            {
+                _show?.Invoke();
+            }
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            _hovering = false;
+            Tooltip.hideTooltip();
+        }
+
+        private void OnDisable()
+        {
+            // 行の再構築・破棄で PointerExit が来ないまま消えた場合に
+            // ツールチップが残らないようにする
+            if (_hovering)
+            {
+                _hovering = false;
+                Tooltip.hideTooltip();
+            }
         }
     }
 
@@ -405,6 +464,12 @@ namespace AllEditor
         private Action<string> _searchPending;
         private float _searchDebounceUntil;
         private const float SearchDebounceSeconds = 0.45f;
+        // タイルグリッドの現在行（BeginTileGrid〜EndTileGrid の間だけ使う）
+        private Transform _tileRow;
+        private int _tileInRow;
+        private const int TileColumns = 4;
+        private const float TileWidth = 50f;
+        private const float TileHeight = 38f;
 
         internal Action OnEdited;
         // 独自ウィンドウ内蔵用: ヘッダー無し・ページ遷移の差し替え
@@ -937,6 +1002,123 @@ namespace AllEditor
         }
 
 
+        // ---- 公式エディタ風タイルグリッド ----
+        // 特徴・装備・修飾子・遺伝子のような「アイコン一覧をクリックで
+        // 付け外し」するページ用。1行4タイル（50×38）で、アイコン＋
+        // 選択枠＋名前ラベル＋公式ツールチップを持つ。
+        // スクロールは TooltipHover（Enter/Exit のみ）と
+        // ScrollableButton（本体部品。ホイール／ドラッグを親へ転送し、
+        // ドラッグ中はボタンを無効化して誤クリックを防ぐ）で確保する。
+
+        public void BeginTileGrid()
+        {
+            _tileRow = null;
+            _tileInRow = 0;
+        }
+
+        public void EndTileGrid()
+        {
+            _tileRow = null;
+            _tileInRow = 0;
+        }
+
+        public void AddIconTile(string label, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip, Action onClick)
+        {
+            CreateTile(label, icon, iconColor, frameColor, tooltip, onClick);
+        }
+
+        public void AddToggleTile(string label, Sprite icon,
+            Action<GameObject> tooltip, Func<bool> get, Action<bool> set,
+            Func<Color> iconColor, Func<Color?> frameColor)
+        {
+            GameObject tile = CreateTile(label, icon,
+                iconColor != null ? iconColor() : Color.white,
+                frameColor != null ? frameColor() : null, tooltip, null);
+            Image frameImage = tile.transform.Find("OfficialIconFrame")
+                ?.GetComponent<Image>();
+            Image iconImage = tile.transform.Find("OfficialIconFrame/OfficialIcon")
+                ?.GetComponent<Image>();
+            tile.GetComponent<Button>().onClick.AddListener(() =>
+            {
+                set(!get());
+                // 再構築せずタイル自身の明度・枠だけ更新する
+                // （スクロール位置と検索フォーカスを保つため）
+                if (iconImage != null && iconColor != null)
+                {
+                    iconImage.color = iconColor();
+                }
+                if (frameImage != null && frameColor != null)
+                {
+                    frameImage.color = frameColor()
+                        ?? new Color(0f, 0f, 0f, 0f);
+                }
+                OnEdited?.Invoke();
+            });
+        }
+
+        private GameObject CreateTile(string label, Sprite icon,
+            Color iconColor, Color? frameColor,
+            Action<GameObject> tooltip, Action onClick)
+        {
+            if (_tileRow == null || _tileInRow >= TileColumns)
+            {
+                _tileRow = NewBodyRow(TileHeight);
+                _tileInRow = 0;
+            }
+            _tileInRow++;
+
+            var tile = new GameObject("AllEditorTile", typeof(Image), typeof(Button));
+            tile.transform.SetParent(_tileRow, false);
+            tile.transform.localScale = Vector3.one;
+            tile.GetComponent<RectTransform>().sizeDelta =
+                new Vector2(TileWidth, TileHeight);
+            Image bg = tile.GetComponent<Image>();
+            bg.color = EditorRowButton.RowEven;
+            bg.raycastTarget = true;
+            Button button = tile.GetComponent<Button>();
+            button.targetGraphic = bg;
+            button.transition = Selectable.Transition.None;
+            if (onClick != null)
+            {
+                button.onClick.AddListener(() =>
+                {
+                    onClick();
+                    OnEdited?.Invoke();
+                });
+            }
+            tile.AddComponent<RowHoverHighlight>()
+                .Init(bg, EditorRowButton.RowEven);
+            // ホイール／ドラッグを親 ScrollRect へ転送する本体部品。
+            // これが無いとタイル上のドラッグスクロールで誤クリックする
+            tile.AddComponent<ScrollableButton>();
+            SetLayout(tile, TileWidth, TileHeight);
+
+            if (icon != null)
+            {
+                GameObject frame = EditorRowButton.AddIcon(tile.transform,
+                    icon, iconColor, frameColor);
+                RectTransform frameRect = frame.GetComponent<RectTransform>();
+                frameRect.anchorMin = new Vector2(0.5f, 1f);
+                frameRect.anchorMax = new Vector2(0.5f, 1f);
+                frameRect.pivot = new Vector2(0.5f, 1f);
+                frameRect.anchoredPosition = new Vector2(0f, -2f);
+                frameRect.sizeDelta = new Vector2(22f, 22f);
+            }
+
+            Text text = CreateText(tile.transform, label, 7,
+                TextAnchor.MiddleCenter, EditorRowButton.LabelColor);
+            RectTransform textRect = text.GetComponent<RectTransform>();
+            textRect.anchorMin = new Vector2(0f, 0f);
+            textRect.anchorMax = new Vector2(1f, 0f);
+            textRect.pivot = new Vector2(0.5f, 0f);
+            textRect.offsetMin = new Vector2(1f, 0f);
+            textRect.offsetMax = new Vector2(-1f, 14f);
+
+            EditorRowButton.AttachTooltip(tile, tooltip);
+            return tile;
+        }
+
         /// <summary>
         /// NML TextInput の代替。TextInput.SetSize は高さ14でテキスト幅を
         /// 11px（size.y/2+4）削ってアイコン用に空けるため、数値欄が狭くなる。
@@ -1194,6 +1376,10 @@ namespace AllEditor
                     {
                         EnsureCityPlusButtons(scrollWindow, existing);
                     }
+                    if (kind == "subspecies")
+                    {
+                        EnsureGeneForceEditButton(scrollWindow, window);
+                    }
                     return;
                 }
 
@@ -1212,6 +1398,10 @@ namespace AllEditor
                 if (kind == "city")
                 {
                     EnsureCityPlusButtons(scrollWindow, panel);
+                }
+                if (kind == "subspecies")
+                {
+                    EnsureGeneForceEditButton(scrollWindow, window);
                 }
             }
             catch (Exception e)
@@ -1462,6 +1652,60 @@ namespace AllEditor
                     MetaPages.BuildMetaDetail(panel, kind,
                         (window as IMetaWindow)?.getCoreObject());
                     break;
+            }
+        }
+
+        /// <summary>
+        /// 公式遺伝子エディタ（亜種ウィンドウ Genetics タブの
+        /// content_gene_editor）の中へ「遺伝子を強制編集する」ボタンを
+        /// 置く。押すと AllEditor の遺伝子強制編集ページ
+        /// （増幅座・空虚座への配置、座種別変換、未解放遺伝子、
+        /// 染色体追加/削除）を選択中の亜種で直接開く。
+        /// 配置はタイトル直下の通常フロー行（VLG が高さを決める）で、
+        /// Genetics タブの tab_elements 配下なので他タブには出ない。
+        /// </summary>
+        private static void EnsureGeneForceEditButton(
+            ScrollWindow scrollWindow, MonoBehaviour window)
+        {
+            try
+            {
+                Transform container = scrollWindow.transform_content != null
+                    ? scrollWindow.transform_content.Find("content_gene_editor")
+                    : null;
+                if (container == null
+                    || container.Find("AllEditorGeneForceEditButton") != null)
+                {
+                    return;
+                }
+                GameObject button = EditorRowButton.Create(
+                    Loc.Get("alleditor_force_edit_genes", "遺伝子を強制編集する"),
+                    NativePanel.PanelWidth, 15f,
+                    EditorRowButton.RowEven, EditorRowButton.ValueColor,
+                    8, TextAnchor.MiddleLeft, () =>
+                    {
+                        Subspecies sub = (window as IMetaWindow)
+                                ?.getCoreObject() as Subspecies
+                            ?? SelectedMetas.selected_subspecies;
+                        if (sub != null && !sub.isRekt())
+                        {
+                            EditorWindow.OpenDirect("subspecies_genes", sub);
+                        }
+                    }, suffix: ">", icon: EditorIcon.Get());
+                button.name = "AllEditorGeneForceEditButton";
+                button.transform.SetParent(container, false);
+                button.transform.localScale = Vector3.one;
+                // タイトル（tab_title_container_genetics）の直下へ
+                button.transform.SetSiblingIndex(1);
+                var element = button.AddComponent<LayoutElement>();
+                element.preferredWidth = NativePanel.PanelWidth;
+                element.minWidth = NativePanel.PanelWidth;
+                element.preferredHeight = 15f;
+                element.minHeight = 15f;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(
+                    "[AllEditor] Failed to add gene force edit button: " + e);
             }
         }
 

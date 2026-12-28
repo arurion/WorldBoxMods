@@ -722,6 +722,7 @@ namespace AllEditor
             string limitKey = "traits:" + typeof(TTrait).Name + ":" + meta.getID();
             int limit = ListLimit(w, limitKey, 200);
             int shown = 0;
+            w.BeginTileGrid();
             foreach (TTrait trait in traits)
             {
                 if (shown >= limit)
@@ -729,34 +730,35 @@ namespace AllEditor
                     break;
                 }
                 TTrait captured = trait;
-                string label = trait.getTranslatedName() + " (" + trait.id + ")";
+                // タイルでは名前＋状態マークだけ（IDは検索とツールチップで確認）
+                string label = trait.getTranslatedName();
+                string marks = "";
                 if (meta.data.hasFlag(ForceTraitPrefix + trait.id))
                 {
-                    label += " " + L("alleditor_meta_forced_mark", "[強制中]");
+                    marks += L("alleditor_meta_forced_mark", "[強制中]");
                 }
                 if (meta.data.hasFlag(BlockTraitPrefix + trait.id))
                 {
-                    label += " " + L("alleditor_meta_blocked_mark", "[除去維持中]");
+                    marks += L("alleditor_meta_blocked_mark", "[除去維持中]");
                 }
                 if (!trait.can_be_given)
                 {
-                    label += " " + L("alleditor_meta_cannot_give", "[付与不可]");
+                    marks += L("alleditor_meta_cannot_give", "[付与不可]");
                 }
                 if (!trait.can_be_removed)
                 {
-                    label += " " + L("alleditor_meta_cannot_remove", "[除去不可]");
+                    marks += L("alleditor_meta_cannot_remove", "[除去不可]");
                 }
                 if (!trait.isAvailable())
                 {
-                    label += " " + L("alleditor_meta_locked", "[未解放]");
+                    marks += L("alleditor_meta_locked", "[未解放]");
                 }
-                bool hasTrait = meta.hasTrait(captured);
-                bool forcedMark = meta.data.hasFlag(ForceTraitPrefix + captured.id)
-                    || meta.data.hasFlag(BlockTraitPrefix + captured.id);
-                w.AddIconToggleRow(label,
+                if (marks.Length > 0)
+                {
+                    label += "\n" + marks;
+                }
+                w.AddToggleTile(label,
                     OfficialUi.SafeSprite(() => captured.getSprite()),
-                    OfficialUi.IconColor(hasTrait, captured.isAvailable()),
-                    OfficialUi.FrameColor(hasTrait, forcedMark, !captured.can_be_given),
                     OfficialUi.TraitTooltip(captured),
                     () => meta.hasTrait(captured),
                     v =>
@@ -820,9 +822,16 @@ namespace AllEditor
                                 }
                             }
                         }
-                    });
+                    },
+                    () => OfficialUi.IconColor(meta.hasTrait(captured),
+                        captured.isAvailable()),
+                    () => OfficialUi.FrameColor(meta.hasTrait(captured),
+                        meta.data.hasFlag(ForceTraitPrefix + captured.id)
+                            || meta.data.hasFlag(BlockTraitPrefix + captured.id),
+                        !captured.can_be_given));
                 shown++;
             }
+            w.EndTileGrid();
             AddShowMore(w, limitKey, 200, 200, traits.Count - shown);
         }
 
@@ -2046,6 +2055,7 @@ namespace AllEditor
                 return;
             }
             int shown = 0;
+            w.BeginTileGrid();
             foreach (WorldLawAsset law in AssetManager.world_laws_library.list)
             {
                 if (law == null || (!law.requires_premium && law.can_turn_off))
@@ -2058,20 +2068,22 @@ namespace AllEditor
                 }
                 shown++;
                 WorldLawAsset captured = law;
-                string label = law.getTranslatedName() + " (" + law.id + ")";
+                string label = law.getTranslatedName();
+                string marks = "";
                 if (law.requires_premium)
                 {
-                    label += " " + L("alleditor_world_premium", "[プレミアム]");
+                    marks += L("alleditor_world_premium", "[プレミアム]");
                 }
                 if (!law.can_turn_off)
                 {
-                    label += " " + L("alleditor_world_cannot_turn_off", "[通常OFF不可]");
+                    marks += L("alleditor_world_cannot_turn_off", "[通常OFF不可]");
                 }
-                bool lawEnabled = World.world.world_laws.isEnabled(captured.id);
-                w.AddIconToggleRow(label,
+                if (marks.Length > 0)
+                {
+                    label += "\n" + marks;
+                }
+                w.AddToggleTile(label,
                     OfficialUi.PathSprite(captured.icon_path),
-                    OfficialUi.IconColor(lawEnabled, true),
-                    OfficialUi.FrameColor(lawEnabled, false, false),
                     OfficialUi.ShowTooltip("world_law", new TooltipData
                     {
                         world_law = captured
@@ -2084,8 +2096,14 @@ namespace AllEditor
                             // 制限で切り替えられなかった場合は表示を戻す
                             w.Rebuild();
                         }
-                    });
+                    },
+                    () => OfficialUi.IconColor(
+                        World.world.world_laws.isEnabled(captured.id), true),
+                    () => OfficialUi.FrameColor(
+                        World.world.world_laws.isEnabled(captured.id),
+                        false, false));
             }
+            w.EndTileGrid();
             if (shown == 0)
             {
                 w.AddLabel(L("alleditor_world_no_forced_laws",

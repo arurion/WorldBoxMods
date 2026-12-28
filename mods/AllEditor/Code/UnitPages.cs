@@ -361,6 +361,7 @@ namespace AllEditor
                 + " (" + actor.countTraits() + ")");
             w.AddLabel(L("force_note", "種族限定・未解放・対立・can_be_given=false 等も無理やり付け外しできます。"));
             w.AddSearchRow(s => w.Rebuild());
+            w.BeginTileGrid();
             foreach (ActorTrait trait in AssetManager.traits.list)
             {
                 string name = TraitName(trait);
@@ -369,15 +370,19 @@ namespace AllEditor
                     continue;
                 }
                 ActorTrait captured = trait;
-                bool has = Valid(actor) && actor.hasTrait(captured);
-                w.AddIconToggleRow(name,
+                w.AddToggleTile(name,
                     OfficialUi.SafeSprite(() => captured.getSprite()),
-                    OfficialUi.IconColor(has, captured.isAvailable()),
-                    OfficialUi.FrameColor(has, false, !captured.can_be_given),
                     OfficialUi.TraitTooltip(captured),
                     () => Valid(actor) && actor.hasTrait(captured),
-                    v => ForceActorTrait(actor, captured, v));
+                    v => ForceActorTrait(actor, captured, v),
+                    () => OfficialUi.IconColor(
+                        Valid(actor) && actor.hasTrait(captured),
+                        captured.isAvailable()),
+                    () => OfficialUi.FrameColor(
+                        Valid(actor) && actor.hasTrait(captured),
+                        false, !captured.can_be_given));
             }
+            w.EndTileGrid();
             w.AddButton(L("clear_traits", "特徴をすべて外す"), () =>
             {
                 if (!Valid(actor))
@@ -613,6 +618,8 @@ namespace AllEditor
             }
             w.AddSearchRow(s => w.Rebuild());
             int shown = 0;
+            bool tooMany = false;
+            w.BeginTileGrid();
             foreach (EquipmentAsset asset in AssetManager.items.list)
             {
                 string name = AssetName(asset.getTranslatedName(), asset.id);
@@ -622,7 +629,7 @@ namespace AllEditor
                 }
                 if (++shown > 300)
                 {
-                    w.AddLabel(L("too_many", "件数が多いため一部のみ表示。検索で絞り込んでください。"));
+                    tooMany = true;
                     break;
                 }
                 EquipmentAsset captured = asset;
@@ -640,7 +647,7 @@ namespace AllEditor
                         }
                     }
                 }
-                w.AddIconButton(name + " [" + SlotName(asset.equipment_type) + "]",
+                w.AddIconTile(name + "\n[" + SlotName(asset.equipment_type) + "]",
                     OfficialUi.SafeSprite(() => captured.getSprite()),
                     OfficialUi.IconColor(equipped, captured.isAvailable()),
                     OfficialUi.FrameColor(equipped, false, !captured.can_be_given),
@@ -654,6 +661,11 @@ namespace AllEditor
                         ForceEquipNew(actor, captured, _equipTargetSlot);
                         w.Rebuild();
                     });
+            }
+            w.EndTileGrid();
+            if (tooMany)
+            {
+                w.AddLabel(L("too_many", "件数が多いため一部のみ表示。検索で絞り込んでください。"));
             }
         }
 
@@ -675,27 +687,87 @@ namespace AllEditor
             w.AddHeader(L("modifiers", "修飾子") + ": " + ItemName(modTarget));
             w.AddLabel(L("mods_note",
                 "同一 mod_type の重複・mod_can_be_given=false・未解放も無理やり付けられます。"));
+            // 現在付いている修飾子の要約（公式表示と同じ「名前＋+の数」）
+            var attached = new List<string>();
+            if (modTarget.data != null && modTarget.data.modifiers != null)
+            {
+                foreach (string modId in modTarget.data.modifiers)
+                {
+                    ItemModAsset attachedMod =
+                        AssetManager.items_modifiers.get(modId);
+                    attached.Add(attachedMod != null
+                        ? AssetName(attachedMod.getTranslatedName(), attachedMod.id)
+                            + new string('+', attachedMod.mod_rank)
+                        : modId);
+                }
+            }
+            w.AddLabel(L("mods_attached", "付与中") + " (" + attached.Count + "): "
+                + (attached.Count > 0
+                    ? string.Join(", ", attached)
+                    : L("none", "なし")));
+            if (attached.Count > 0)
+            {
+                w.AddButton(L("clear_mods", "修飾子をすべて外す"), () =>
+                {
+                    foreach (ItemModAsset mod in AssetManager.items_modifiers.list)
+                    {
+                        ForceItemMod(actor, modTarget, mod, false);
+                    }
+                    w.Rebuild();
+                });
+            }
             w.AddSearchRow(s => w.Rebuild());
+            // mod_type ごとにまとめる。ランク系統は同名（例: 潜在能力×5）
+            // なので、見出しに系統名、タイルに公式と同じ + の数と ID を出す
+            var groups = new List<KeyValuePair<string, List<ItemModAsset>>>();
+            var groupIndex = new Dictionary<string, int>();
             foreach (ItemModAsset mod in AssetManager.items_modifiers.list)
             {
                 string name = AssetName(mod.getTranslatedName(), mod.id);
-                if (!w.MatchesSearch(name, mod.id))
+                if (!w.MatchesSearch(name, mod.id)
+                    && !w.MatchesSearch(mod.mod_type, mod.mod_type))
                 {
                     continue;
                 }
-                ItemModAsset captured = mod;
-                bool hasMod = modTarget.hasMod(captured.id);
-                w.AddIconToggleRow(name,
-                    OfficialUi.SafeSprite(() => captured.getSprite()),
-                    OfficialUi.IconColor(hasMod, captured.isAvailable()),
-                    OfficialUi.FrameColor(hasMod, false, !captured.mod_can_be_given),
-                    OfficialUi.ShowTooltip("normal", new TooltipData
-                    {
-                        tip_name = captured.getLocaleID(),
-                        tip_description = captured.getDescriptionID()
-                    }),
-                    () => modTarget.hasMod(captured.id),
-                    v => ForceItemMod(actor, modTarget, captured, v));
+                string type = mod.mod_type ?? mod.id;
+                if (!groupIndex.TryGetValue(type, out int index))
+                {
+                    index = groups.Count;
+                    groupIndex[type] = index;
+                    groups.Add(new KeyValuePair<string, List<ItemModAsset>>(
+                        type, new List<ItemModAsset>()));
+                }
+                groups[index].Value.Add(mod);
+            }
+            foreach (KeyValuePair<string, List<ItemModAsset>> group in groups)
+            {
+                List<ItemModAsset> mods = group.Value;
+                mods.Sort((a, b) => a.mod_rank.CompareTo(b.mod_rank));
+                string groupName = AssetName(
+                    mods[0].getTranslatedName(), mods[0].id);
+                w.AddHeader(groupName + " (" + group.Key + ")");
+                w.BeginTileGrid();
+                foreach (ItemModAsset mod in mods)
+                {
+                    ItemModAsset captured = mod;
+                    w.AddToggleTile(
+                        new string('+', captured.mod_rank) + "\n" + captured.id,
+                        OfficialUi.SafeSprite(() => captured.getSprite()),
+                        OfficialUi.ShowTooltip("normal", new TooltipData
+                        {
+                            tip_name = captured.getLocaleID(),
+                            tip_description = captured.getDescriptionID()
+                        }),
+                        () => modTarget.hasMod(captured.id),
+                        v => ForceItemMod(actor, modTarget, captured, v),
+                        () => OfficialUi.IconColor(
+                            modTarget.hasMod(captured.id),
+                            captured.isAvailable()),
+                        () => OfficialUi.FrameColor(
+                            modTarget.hasMod(captured.id),
+                            false, !captured.mod_can_be_given));
+                }
+                w.EndTileGrid();
             }
         }
 
@@ -1133,6 +1205,7 @@ namespace AllEditor
                 + (actor.citizen_job != null ? actor.citizen_job.id : L("none", "なし"))
                 + " / " + actor.getName());
             w.AddSearchRow(s => w.Rebuild());
+            w.BeginTileGrid();
             foreach (CitizenJobAsset job in AssetManager.citizen_job_library.list)
             {
                 if (!w.MatchesSearch(job.id, job.id))
@@ -1141,7 +1214,7 @@ namespace AllEditor
                 }
                 CitizenJobAsset captured = job;
                 bool currentJob = actor.citizen_job == captured;
-                w.AddIconButton(job.id,
+                w.AddIconTile(job.id,
                     OfficialUi.PathSprite(captured.path_icon),
                     OfficialUi.IconColor(currentJob, true),
                     OfficialUi.FrameColor(currentJob, false, false),
@@ -1153,6 +1226,7 @@ namespace AllEditor
                         w.Rebuild();
                     });
             }
+            w.EndTileGrid();
             w.AddButton(L("unfix_job", "仕事の固定を解除"), () =>
             {
                 actor.data.removeString(ForcedJobKey);
@@ -1426,6 +1500,7 @@ namespace AllEditor
             {
                 return;
             }
+            w.BeginTileGrid();
             foreach (TTrait trait in library.list)
             {
                 string name = TraitName(trait);
@@ -1434,18 +1509,22 @@ namespace AllEditor
                     continue;
                 }
                 TTrait captured = trait;
-                bool hasTrait = owner.hasTrait(captured);
-                bool forced = owner.data != null
-                    && (owner.data.hasFlag(MetaPages.ForceTraitPrefix + captured.id)
-                        || owner.data.hasFlag(MetaPages.BlockTraitPrefix + captured.id));
-                w.AddIconToggleRow(name,
+                w.AddToggleTile(name,
                     OfficialUi.SafeSprite(() => captured.getSprite()),
-                    OfficialUi.IconColor(hasTrait, captured.isAvailable()),
-                    OfficialUi.FrameColor(hasTrait, forced, !captured.can_be_given),
                     OfficialUi.TraitTooltip(captured),
                     () => owner.hasTrait(captured),
-                    v => ForceMetaTrait(owner, captured, v));
+                    v => ForceMetaTrait(owner, captured, v),
+                    () => OfficialUi.IconColor(owner.hasTrait(captured),
+                        captured.isAvailable()),
+                    () => OfficialUi.FrameColor(owner.hasTrait(captured),
+                        owner.data != null
+                            && (owner.data.hasFlag(
+                                    MetaPages.ForceTraitPrefix + captured.id)
+                                || owner.data.hasFlag(
+                                    MetaPages.BlockTraitPrefix + captured.id)),
+                        !captured.can_be_given));
             }
+            w.EndTileGrid();
         }
 
         /// <summary>
@@ -1676,6 +1755,7 @@ namespace AllEditor
             w.AddHeader(L("birth_traits_forced", "出生特徴（強制）") + ": " + sub.name
                 + " (" + sub.getActorBirthTraits().getTraits().Count + ")");
             w.AddSearchRow(s => w.Rebuild());
+            w.BeginTileGrid();
             foreach (ActorTrait trait in AssetManager.traits.list)
             {
                 string name = TraitName(trait);
@@ -1684,15 +1764,19 @@ namespace AllEditor
                     continue;
                 }
                 ActorTrait captured = trait;
-                bool hasBirth = sub.getActorBirthTraits().hasTrait(captured);
-                w.AddIconToggleRow(name,
+                w.AddToggleTile(name,
                     OfficialUi.SafeSprite(() => captured.getSprite()),
-                    OfficialUi.IconColor(hasBirth, captured.isAvailable()),
-                    OfficialUi.FrameColor(hasBirth, false, !captured.can_be_given),
                     OfficialUi.TraitTooltip(captured),
                     () => sub.getActorBirthTraits().hasTrait(captured),
-                    v => ForceBirthTrait(sub, captured, v));
+                    v => ForceBirthTrait(sub, captured, v),
+                    () => OfficialUi.IconColor(
+                        sub.getActorBirthTraits().hasTrait(captured),
+                        captured.isAvailable()),
+                    () => OfficialUi.FrameColor(
+                        sub.getActorBirthTraits().hasTrait(captured),
+                        false, !captured.can_be_given));
             }
+            w.EndTileGrid();
         }
 
         // 遺伝子（強制編集）
@@ -1769,6 +1853,7 @@ namespace AllEditor
                 Chromosome chrom = sub.nucleus.chromosomes[ci];
                 w.AddLabel(L("chromosome", "染色体") + " " + (ci + 1)
                     + " (" + chrom.chromosome_type + ", " + chrom.genes.Count + ")");
+                w.BeginTileGrid();
                 for (int li = 0; li < chrom.genes.Count; li++)
                 {
                     GeneAsset gene = chrom.genes[li];
@@ -1783,7 +1868,7 @@ namespace AllEditor
                     bool selected = _geneSubId == sub.id
                         && _geneChromIndex == ci && _geneLocusIndex == li;
                     GeneAsset capturedGene = gene;
-                    w.AddIconButton("#" + li + " [" + locusLabel + "] "
+                    w.AddIconTile("#" + li + " " + locusLabel + "\n"
                         + TraitName(gene),
                         OfficialUi.SafeSprite(() => capturedGene.getSprite()),
                         OfficialUi.IconColor(selected, capturedGene.isAvailable()),
@@ -1797,6 +1882,7 @@ namespace AllEditor
                             w.Rebuild();
                         });
                 }
+                w.EndTileGrid();
             }
 
             // 染色体の追加・削除（通常は不可）
@@ -1849,6 +1935,7 @@ namespace AllEditor
                 w.Rebuild();
             });
 
+            w.BeginTileGrid();
             foreach (GeneAsset gene in AssetManager.gene_library.list)
             {
                 string name = TraitName(gene);
@@ -1858,7 +1945,7 @@ namespace AllEditor
                 }
                 GeneAsset captured = gene;
                 bool currentGene = selectedChrom.genes[_geneLocusIndex] == captured;
-                w.AddIconButton(name,
+                w.AddIconTile(name,
                     OfficialUi.SafeSprite(() => captured.getSprite()),
                     OfficialUi.IconColor(currentGene, captured.isAvailable()),
                     OfficialUi.FrameColor(currentGene, false, !captured.can_be_given),
@@ -1869,6 +1956,7 @@ namespace AllEditor
                         w.Rebuild();
                     });
             }
+            w.EndTileGrid();
         }
 
         /// <summary>

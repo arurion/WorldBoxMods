@@ -27,6 +27,18 @@ namespace AllEditor
         void AddIconNumberRow(string label, Sprite icon,
             Action<GameObject> tooltip, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue);
+        // 公式エディタ風タイルグリッド。Begin〜End の間にタイルを並べる。
+        // 検索・上限の判定は呼び出し側のループで行い、タイル化で変えない。
+        void BeginTileGrid();
+        void EndTileGrid();
+        void AddIconTile(string label, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip, Action onClick);
+        // クリックでオンオフし、アイコン明度・選択枠をその場で更新する
+        // （ページ再構築をしないのでスクロール位置が飛ばない）。
+        // iconColor / frameColor は状態変化のたびに再評価される。
+        void AddToggleTile(string label, Sprite icon,
+            Action<GameObject> tooltip, Func<bool> get, Action<bool> set,
+            Func<Color> iconColor, Func<Color?> frameColor);
         void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome);
         void AddNumberRow(string label, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue);
@@ -383,6 +395,15 @@ namespace AllEditor
             Action<GameObject> tooltip, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue)
             => _panel.AddIconNumberRow(label, icon, tooltip, get, set, step, min, max);
+        public void BeginTileGrid() => _panel.BeginTileGrid();
+        public void EndTileGrid() => _panel.EndTileGrid();
+        public void AddIconTile(string label, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip, Action onClick)
+            => _panel.AddIconTile(label, icon, iconColor, frameColor, tooltip, onClick);
+        public void AddToggleTile(string label, Sprite icon,
+            Action<GameObject> tooltip, Func<bool> get, Action<bool> set,
+            Func<Color> iconColor, Func<Color?> frameColor)
+            => _panel.AddToggleTile(label, icon, tooltip, get, set, iconColor, frameColor);
         public void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome)
             => _panel.AddNavRow(backLabel, onBack, homeLabel, onHome);
 
