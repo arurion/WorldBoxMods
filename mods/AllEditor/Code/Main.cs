@@ -36,15 +36,58 @@ namespace AllEditor
             try
             {
                 SingleAutoLayoutWindow<EditorWindow>.CreateWindow(WindowId, "alleditor_title");
-                Sprite icon = SpriteTextureLoader.getSprite("ui/icons/iconSteam");
+                // ウィンドウ自体のアイコン（ツールバー等）も鉛筆アイコンにする
+                WindowAsset windowAsset = AssetManager.window_library.get(WindowId);
+                if (windowAsset != null)
+                {
+                    windowAsset.icon_path = "alleditor";
+                }
                 PowerButtonCreator.AddButtonToTab(
-                    PowerButtonCreator.CreateWindowButton("alleditor_open", WindowId, icon),
+                    PowerButtonCreator.CreateWindowButton("alleditor_open", WindowId, EditorIcon.Get()),
                     PowerButtonCreator.GetTab("other"));
             }
             catch (Exception e)
             {
                 LogError("Failed to create AllEditor window: " + e);
             }
+        }
+    }
+
+    /// <summary>
+    /// AllEditor の鉛筆アイコン。GameResources/ui/icons/alleditor.png が
+    /// NML のリソース読み込みで "ui/icons/alleditor" として引ける前提。
+    /// 引けない環境では本体のカスタマイズ用アイコンへフォールバックする。
+    /// </summary>
+    internal static class EditorIcon
+    {
+        private static Sprite _cached;
+
+        public static Sprite Get()
+        {
+            if (_cached != null)
+            {
+                return _cached;
+            }
+            try
+            {
+                _cached = SpriteTextureLoader.getSprite("ui/icons/alleditor");
+            }
+            catch (Exception)
+            {
+                _cached = null;
+            }
+            if (_cached == null)
+            {
+                try
+                {
+                    _cached = SpriteTextureLoader.getSprite("ui/Icons/iconColorCustomization");
+                }
+                catch (Exception)
+                {
+                    _cached = null;
+                }
+            }
+            return _cached;
         }
     }
 

@@ -122,10 +122,10 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // ホーム
         // ---------------------------------------------------------------
-        public static void BuildHome(EditorWindow w)
+        public static void BuildHome(EditorWindow w, Actor target = null)
         {
             w.AddHeader(L("title", "ユニット編集"));
-            Actor actor = SelectedUnit.unit;
+            Actor actor = Valid(target) ? target : SelectedUnit.unit;
             if (!Valid(actor))
             {
                 w.AddLabel(L("no_unit", "ユニットが選択されていません。マップ上でユニットを選択してください。"));

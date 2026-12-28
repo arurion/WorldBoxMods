@@ -269,5 +269,11 @@
   "alleditor_world_era_enabled": "有効",
   "alleditor_world_laws": "世界法則",
   "alleditor_world_premium": "[プレミアム]",
-  "alleditor_world_cannot_turn_off": "[通常OFF不可]"
+  "alleditor_world_cannot_turn_off": "[通常OFF不可]",
+  "alleditor": "AllEditor",
+  "alleditor_description": "Open the all-parameter editor",
+  "alleditor_info": "Open the all-parameter editor",
+  "alleditor_open_info": "Edit units, subspecies, kingdoms, cities, cultures, religions, clans, languages and world laws",
+  "alleditor_edit": "Edit with AllEditor",
+  "alleditor_edit_description": "Edit this target's parameters with AllEditor"
 }

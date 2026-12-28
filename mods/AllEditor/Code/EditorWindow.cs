@@ -37,6 +37,26 @@ namespace AllEditor
             Rebuild();
         }
 
+        /// <summary>
+        /// 本体の各詳細ウィンドウの編集ボタンから、対象ページを直接開く。
+        /// 履歴はリセットし、ホームへ戻れる状態で表示する。
+        /// </summary>
+        public static void OpenDirect(string page, object target)
+        {
+            EditorWindow instance = Instance;
+            if (instance == null)
+            {
+                ScrollWindow.showWindow(Main.WindowId);
+                return;
+            }
+            instance._history.Clear();
+            instance._page = page;
+            instance._target = target;
+            instance._search = "";
+            ScrollWindow.showWindow(Main.WindowId);
+            instance.Rebuild();
+        }
+
         public void ShowPage(string page, object target = null)
         {
             _history.Push(new KeyValuePair<string, object>(_page, _target));
@@ -93,7 +113,7 @@ namespace AllEditor
                     BuildHome();
                     break;
                 case "unit":
-                    UnitPages.BuildHome(this);
+                    UnitPages.BuildHome(this, _target as Actor);
                     break;
                 case "unit_current":
                     UnitPages.BuildCurrent(this, _target as Actor);

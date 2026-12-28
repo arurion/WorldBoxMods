@@ -269,5 +269,11 @@
   "alleditor_world_era_enabled": "有効",
   "alleditor_world_laws": "世界法則",
   "alleditor_world_premium": "[プレミアム]",
-  "alleditor_world_cannot_turn_off": "[通常OFF不可]"
+  "alleditor_world_cannot_turn_off": "[通常OFF不可]",
+  "alleditor": "AllEditor",
+  "alleditor_description": "全パラメータエディタを開く",
+  "alleditor_info": "全パラメータエディタを開く",
+  "alleditor_open_info": "ユニット・亜種・王国・都市・文化・宗教・氏族・言語・世界法則などを編集する",
+  "alleditor_edit": "AllEditorで編集",
+  "alleditor_edit_description": "この対象のパラメータをAllEditorで編集する"
 }
