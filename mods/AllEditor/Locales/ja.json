@@ -1,7 +1,5 @@
 {
   "alleditor_title": "AllEditor",
-  "alleditor_open": "AllEditor",
-  "alleditor_open_description": "AllEditorウィンドウを開く",
   "alleditor_back": "戻る",
   "alleditor_home": "ホーム",
   "alleditor_search": "検索",
@@ -273,7 +271,6 @@
   "alleditor": "AllEditor",
   "alleditor_description": "全パラメータエディタを開く",
   "alleditor_info": "全パラメータエディタを開く",
-  "alleditor_open_info": "ユニット・亜種・王国・都市・文化・宗教・氏族・言語・世界法則などを編集する",
   "alleditor_edit": "AllEditorで編集",
   "alleditor_edit_description": "この対象のパラメータをAllEditorで編集する"
 }

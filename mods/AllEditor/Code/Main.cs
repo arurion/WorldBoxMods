@@ -42,9 +42,6 @@ namespace AllEditor
                 {
                     windowAsset.icon_path = "alleditor";
                 }
-                PowerButtonCreator.AddButtonToTab(
-                    PowerButtonCreator.CreateWindowButton("alleditor_open", WindowId, EditorIcon.Get()),
-                    PowerButtonCreator.GetTab("other"));
             }
             catch (Exception e)
             {

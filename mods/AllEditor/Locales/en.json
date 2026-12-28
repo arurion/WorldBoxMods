@@ -1,7 +1,5 @@
 {
   "alleditor_title": "AllEditor",
-  "alleditor_open": "AllEditor",
-  "alleditor_open_description": "Open the AllEditor window",
   "alleditor_back": "Back",
   "alleditor_home": "Home",
   "alleditor_search": "Search",
@@ -273,7 +271,6 @@
   "alleditor": "AllEditor",
   "alleditor_description": "Open the all-parameter editor",
   "alleditor_info": "Open the all-parameter editor",
-  "alleditor_open_info": "Edit units, subspecies, kingdoms, cities, cultures, religions, clans, languages and world laws",
   "alleditor_edit": "Edit with AllEditor",
   "alleditor_edit_description": "Edit this target's parameters with AllEditor"
 }
