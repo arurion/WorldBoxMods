@@ -102,6 +102,7 @@ namespace AllEditor
         private int _rowIndex;
         private Text _headerText;
         private Text _headerArrow;
+        private TextInput _searchInput;
 
         internal Action OnEdited;
         // 独自ウィンドウ内蔵用: ヘッダー無し・ページ遷移の差し替え
@@ -268,12 +269,25 @@ namespace AllEditor
             {
                 return;
             }
+            bool searchFocused = _searchInput != null && _searchInput.input != null
+                && _searchInput.input.isFocused;
             for (int i = _body.childCount - 1; i >= 0; i--)
             {
                 Transform child = _body.GetChild(i);
+                // 破棄後に onEndEdit 等が呼ばれて落ちないよう、先にリスナーを外す
+                foreach (InputField field in child.GetComponentsInChildren<InputField>(true))
+                {
+                    field.onEndEdit.RemoveAllListeners();
+                    field.onValueChanged.RemoveAllListeners();
+                    if (field.isFocused)
+                    {
+                        field.DeactivateInputField();
+                    }
+                }
                 child.SetParent(null);
                 Destroy(child.gameObject);
             }
+            _searchInput = null;
             _rowIndex = 0;
             if (_collapsed)
             {
@@ -291,6 +305,12 @@ namespace AllEditor
             if (gameObject.activeInHierarchy)
             {
                 LayoutRebuilder.ForceRebuildLayoutImmediate(GetComponent<RectTransform>());
+            }
+            if (searchFocused && _searchInput != null && _searchInput.input != null)
+            {
+                // 検索入力中の再構築でフォーカスを失わないよう、新しい入力欄へ戻す
+                _searchInput.input.ActivateInputField();
+                _searchInput.input.caretPosition = _searchInput.input.text.Length;
             }
         }
 
@@ -445,7 +465,23 @@ namespace AllEditor
             // （伸縮すると内部アイコン・テキスト位置が追随しない）
             var input = APrefab<TextInput>.Instantiate(row);
             input.transform.localScale = Vector3.one;
-            input.Setup(Format(get()), null);
+            // Setup に null を渡すと null リスナーが登録され、onEndEdit で落ちる
+            input.Setup(Format(get()), value =>
+            {
+                if (input == null || input.input == null)
+                {
+                    return;
+                }
+                if (float.TryParse(value, NumberStyles.Float,
+                        CultureInfo.InvariantCulture, out float parsed))
+                {
+                    apply(parsed);
+                }
+                else
+                {
+                    input.input.SetTextWithoutNotify(Format(get()));
+                }
+            });
             input.SetSize(new Vector2(52f, 14f));
             SetLayout(input.gameObject, 52f, 14f);
 
@@ -458,22 +494,12 @@ namespace AllEditor
             {
                 float clamped = Mathf.Clamp(value, min, max);
                 set(clamped);
-                input.input.SetTextWithoutNotify(Format(get()));
-                OnEdited?.Invoke();
-            };
-
-            input.input.onEndEdit.AddListener(value =>
-            {
-                if (float.TryParse(value, NumberStyles.Float,
-                        CultureInfo.InvariantCulture, out float parsed))
-                {
-                    apply(parsed);
-                }
-                else
+                if (input != null && input.input != null)
                 {
                     input.input.SetTextWithoutNotify(Format(get()));
                 }
-            });
+                OnEdited?.Invoke();
+            };
         }
 
         public void AddTextRow(string label, Func<string> get, Action<string> set)
@@ -519,9 +545,11 @@ namespace AllEditor
             SetLayout(text.gameObject, 32f, 15f);
             var input = APrefab<TextInput>.Instantiate(row);
             input.transform.localScale = Vector3.one;
-            input.Setup(_search, null);
+            // Setup に null を渡すと null リスナーが登録され、onEndEdit で落ちる
+            input.Setup(_search, value => { });
             input.SetSize(new Vector2(173f, 14f));
             SetLayout(input.gameObject, 173f, 14f);
+            _searchInput = input;
             input.input.onValueChanged.AddListener(value =>
             {
                 _search = value ?? "";
