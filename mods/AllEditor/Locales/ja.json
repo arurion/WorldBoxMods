@@ -266,5 +266,6 @@
   "alleditor_edit_description": "この対象のパラメータをAllEditorで編集する",
   "alleditor_unit_mods_attached": "付与中",
   "alleditor_unit_clear_mods": "修飾子をすべて外す",
+  "alleditor_force_edit": "強制編集する",
   "alleditor_force_edit_genes": "遺伝子を強制編集する"
 }

@@ -266,5 +266,6 @@
   "alleditor_edit_description": "Edit this target's parameters with AllEditor",
   "alleditor_unit_mods_attached": "Attached",
   "alleditor_unit_clear_mods": "Remove all modifiers",
+  "alleditor_force_edit": "Force edit",
   "alleditor_force_edit_genes": "Force-edit genes"
 }

@@ -99,7 +99,9 @@ namespace AllEditor
         public static bool HasPremiumOrForce()
         {
             SyncAssetFlags();
-            return Force() || Config.hasPremium;
+            // 呼び出し元画面のスコープで判定する（コンテキスト外は
+            // Global = config の force_edit で従来どおり）
+            return ForceEditState.IsOnCurrent() || Config.hasPremium;
         }
 
         /// <summary>
@@ -147,11 +149,23 @@ namespace AllEditor
         /// </summary>
         public static bool AddModUnlessForce(Item item, string modId)
         {
+            return AddModUnlessForceScoped(item, modId, ForceScope.Global);
+        }
+
+        /// <summary>装備画面スコープ版（EquipmentEditor / ItemWindow 用）。</summary>
+        public static bool AddModUnlessForceEquipment(Item item, string modId)
+        {
+            return AddModUnlessForceScoped(item, modId, ForceScope.Equipment);
+        }
+
+        private static bool AddModUnlessForceScoped(Item item, string modId,
+            ForceScope scope)
+        {
             if (item == null)
             {
                 return false;
             }
-            if (modId == "divine_rune" && Force())
+            if (modId == "divine_rune" && ForceEditState.IsOn(scope))
             {
                 return false;
             }
@@ -166,11 +180,26 @@ namespace AllEditor
         public static bool AddStatusUnlessForce(BaseSimObject obj, string id,
             float overrideTimer, bool colorEffect)
         {
+            return AddStatusUnlessForceScoped(obj, id, overrideTimer,
+                colorEffect, ForceScope.Global);
+        }
+
+        /// <summary>計画画面スコープ版（PlotsEditor 用）。</summary>
+        public static bool AddStatusUnlessForcePlots(BaseSimObject obj,
+            string id, float overrideTimer, bool colorEffect)
+        {
+            return AddStatusUnlessForceScoped(obj, id, overrideTimer,
+                colorEffect, ForceScope.Plots);
+        }
+
+        private static bool AddStatusUnlessForceScoped(BaseSimObject obj,
+            string id, float overrideTimer, bool colorEffect, ForceScope scope)
+        {
             if (obj == null)
             {
                 return false;
             }
-            if (id == "voices_in_my_head" && Force())
+            if (id == "voices_in_my_head" && ForceEditState.IsOn(scope))
             {
                 return false;
             }
@@ -283,19 +312,32 @@ namespace AllEditor
             {
                 try
                 {
-                    bool force = Force();
-                    SyncAugmentations(AssetManager.traits, force);
-                    SyncAugmentations(AssetManager.kingdoms_traits, force);
-                    SyncAugmentations(AssetManager.culture_traits, force);
-                    SyncAugmentations(AssetManager.religion_traits, force);
-                    SyncAugmentations(AssetManager.clan_traits, force);
-                    SyncAugmentations(AssetManager.language_traits, force);
-                    SyncAugmentations(AssetManager.subspecies_traits, force);
-                    SyncAugmentations(AssetManager.items, force);
-                    SyncAugmentations(AssetManager.plots_library, force);
-                    SyncPlotCheckers(force);
-                    SyncActorAssets(force);
-                    SyncWorldLaws(force);
+                    // ライブラリごとに画面スコープで同期する。個体特性は
+                    // 出生特性エディタと共有アセットのためどちらか ON で通す。
+                    // 種アセットの入口フラグ（can_edit_traits 等）は編集タブ・
+                    // 鉛筆ボタンの表示条件でもあるため config 判定のまま。
+                    SyncAugmentations(AssetManager.traits,
+                        ForceEditState.IsOn(ForceScope.ActorTraits)
+                        || ForceEditState.IsOn(ForceScope.SubspeciesBirthTraits));
+                    SyncAugmentations(AssetManager.kingdoms_traits,
+                        ForceEditState.IsOn(ForceScope.KingdomTraits));
+                    SyncAugmentations(AssetManager.culture_traits,
+                        ForceEditState.IsOn(ForceScope.CultureTraits));
+                    SyncAugmentations(AssetManager.religion_traits,
+                        ForceEditState.IsOn(ForceScope.ReligionTraits));
+                    SyncAugmentations(AssetManager.clan_traits,
+                        ForceEditState.IsOn(ForceScope.ClanTraits));
+                    SyncAugmentations(AssetManager.language_traits,
+                        ForceEditState.IsOn(ForceScope.LanguageTraits));
+                    SyncAugmentations(AssetManager.subspecies_traits,
+                        ForceEditState.IsOn(ForceScope.SubspeciesTraits));
+                    SyncAugmentations(AssetManager.items,
+                        ForceEditState.IsOn(ForceScope.Equipment));
+                    SyncAugmentations(AssetManager.plots_library,
+                        ForceEditState.IsOn(ForceScope.Plots));
+                    SyncPlotCheckers(ForceEditState.IsOn(ForceScope.Plots));
+                    SyncActorAssets(Force());
+                    SyncWorldLaws(ForceEditState.IsOn(ForceScope.WorldLaws));
                 }
                 catch (Exception)
                 {
@@ -799,9 +841,11 @@ namespace AllEditor
             }
         }
 
-        private static void Prefix(out bool __state)
+        private static void Prefix(object __instance, out bool __state)
         {
-            __state = LockUnlock.Force();
+            ForceEditState.PushScope(
+                ForceEditState.ScopeOfEditor(__instance));
+            __state = ForceEditState.IsOnCurrent();
             if (__state)
             {
                 LockUnlock.EditorClickDepth++;
@@ -814,6 +858,7 @@ namespace AllEditor
             {
                 LockUnlock.EditorClickDepth--;
             }
+            ForceEditState.PopScope();
             return __exception;
         }
 
@@ -828,6 +873,17 @@ namespace AllEditor
     [HarmonyPatch(typeof(GeneEditor), "clickGeneAssetAction")]
     internal static class LockUnlockGeneClickPatch
     {
+        private static void Prefix()
+        {
+            ForceEditState.PushScope(ForceScope.SubspeciesGenes);
+        }
+
+        private static System.Exception Finalizer(System.Exception __exception)
+        {
+            ForceEditState.PopScope();
+            return __exception;
+        }
+
         private static IEnumerable<CodeInstruction> Transpiler(
             IEnumerable<CodeInstruction> instructions)
         {
@@ -839,6 +895,17 @@ namespace AllEditor
     [HarmonyPatch(typeof(LocusElement), "OnDrop")]
     internal static class LockUnlockLocusDropPatch
     {
+        private static void Prefix()
+        {
+            ForceEditState.PushScope(ForceScope.SubspeciesGenes);
+        }
+
+        private static System.Exception Finalizer(System.Exception __exception)
+        {
+            ForceEditState.PopScope();
+            return __exception;
+        }
+
         private static IEnumerable<CodeInstruction> Transpiler(
             IEnumerable<CodeInstruction> instructions)
         {
@@ -856,7 +923,14 @@ namespace AllEditor
     {
         private static void Prefix()
         {
+            ForceEditState.PushScope(ForceScope.WorldLaws);
             LockUnlock.SyncAssetFlags();
+        }
+
+        private static System.Exception Finalizer(System.Exception __exception)
+        {
+            ForceEditState.PopScope();
+            return __exception;
         }
 
         private static IEnumerable<CodeInstruction> Transpiler(
@@ -882,7 +956,7 @@ namespace AllEditor
     {
         private static void Postfix(ref bool __result)
         {
-            if (!__result && LockUnlock.SuppressAvailableDepth == 0 && LockUnlock.Force())
+            if (!__result && LockUnlock.SuppressAvailableDepth == 0 && ForceEditState.IsOnCurrent())
             {
                 __result = true;
             }
@@ -944,12 +1018,21 @@ namespace AllEditor
     {
         private static void Prefix(BaseAugmentationsEditor __instance, out bool __state)
         {
+            ForceEditState.PushScope(
+                ForceEditState.ScopeOfEditor(__instance));
             __state = LockUnlock.PrepareEditorReload(__instance);
         }
 
         private static void Postfix(BaseAugmentationsEditor __instance, bool __state)
         {
-            LockUnlock.AfterEditorReload(__instance, __state);
+            try
+            {
+                LockUnlock.AfterEditorReload(__instance, __state);
+            }
+            finally
+            {
+                ForceEditState.PopScope();
+            }
         }
     }
 
@@ -1021,7 +1104,7 @@ namespace AllEditor
     {
         private static void Postfix(ref bool __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceScope.Equipment))
             {
                 __result = true;
             }
@@ -1034,7 +1117,7 @@ namespace AllEditor
     {
         private static void Postfix(ref bool __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceScope.Equipment))
             {
                 __result = true;
             }
@@ -1050,7 +1133,7 @@ namespace AllEditor
     {
         private static void Postfix(ref bool __result)
         {
-            if (LockUnlock.Force() && LockUnlock.EditorClickDepth > 0)
+            if (ForceEditState.IsOn(ForceScope.Plots) && LockUnlock.EditorClickDepth > 0)
             {
                 __result = true;
             }
@@ -1066,7 +1149,7 @@ namespace AllEditor
     {
         private static void Postfix(PlotButton __instance, bool pSelected)
         {
-            if (!LockUnlock.Force() || pSelected)
+            if (!ForceEditState.IsOn(ForceScope.Plots) || pSelected)
             {
                 return;
             }
@@ -1124,7 +1207,7 @@ namespace AllEditor
 
         private static void Postfix(ref List<string> __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceScope.SubspeciesTraits))
             {
                 __result = null;
             }
@@ -1140,7 +1223,7 @@ namespace AllEditor
     {
         private static void Postfix(ref bool __result)
         {
-            if (LockUnlock.Force() && LockUnlock.EditorClickDepth > 0)
+            if (ForceEditState.IsOnCurrent() && LockUnlock.EditorClickDepth > 0)
             {
                 __result = true;
             }
@@ -1161,7 +1244,7 @@ namespace AllEditor
     {
         private static void Postfix(ref bool __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceScope.WorldLaws))
             {
                 __result = true;
             }
@@ -1220,7 +1303,7 @@ namespace AllEditor
 
         private static void Postfix(ref bool __result)
         {
-            if (__result && LockUnlock.Force() && LockUnlock.EditorClickDepth > 0)
+            if (__result && ForceEditState.IsOnCurrent() && LockUnlock.EditorClickDepth > 0)
             {
                 __result = false;
             }
@@ -1251,7 +1334,7 @@ namespace AllEditor
         /// <summary>退避を開始したら true（対応する Release が必要）。</summary>
         internal static bool Acquire(ActorTrait pTrait)
         {
-            if (!LockUnlock.Force() || LockUnlock.EditorClickDepth <= 0
+            if (!ForceEditState.IsOnCurrent() || LockUnlock.EditorClickDepth <= 0
                 || pTrait == null)
             {
                 return false;
@@ -1502,9 +1585,9 @@ namespace AllEditor
             }
         }
 
-        private static void Postfix(ref ActorTrait __result)
+        private static void Postfix(object __instance, ref ActorTrait __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceEditState.ScopeOfEditor(__instance)))
             {
                 __result = null;
             }
@@ -1520,9 +1603,9 @@ namespace AllEditor
                 typeof(SubspeciesTraitsEditor), "edited_marker_augmentation");
         }
 
-        private static void Postfix(ref SubspeciesTrait __result)
+        private static void Postfix(object __instance, ref SubspeciesTrait __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceEditState.ScopeOfEditor(__instance)))
             {
                 __result = null;
             }
@@ -1538,9 +1621,9 @@ namespace AllEditor
                 typeof(ClanTraitsEditor), "edited_marker_augmentation");
         }
 
-        private static void Postfix(ref ClanTrait __result)
+        private static void Postfix(object __instance, ref ClanTrait __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceEditState.ScopeOfEditor(__instance)))
             {
                 __result = null;
             }
@@ -1556,9 +1639,9 @@ namespace AllEditor
                 typeof(CultureTraitsEditor), "edited_marker_augmentation");
         }
 
-        private static void Postfix(ref CultureTrait __result)
+        private static void Postfix(object __instance, ref CultureTrait __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceEditState.ScopeOfEditor(__instance)))
             {
                 __result = null;
             }
@@ -1574,9 +1657,9 @@ namespace AllEditor
                 typeof(LanguageTraitsEditor), "edited_marker_augmentation");
         }
 
-        private static void Postfix(ref LanguageTrait __result)
+        private static void Postfix(object __instance, ref LanguageTrait __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceEditState.ScopeOfEditor(__instance)))
             {
                 __result = null;
             }
@@ -1592,9 +1675,9 @@ namespace AllEditor
                 typeof(ReligionTraitsEditor), "edited_marker_augmentation");
         }
 
-        private static void Postfix(ref ReligionTrait __result)
+        private static void Postfix(object __instance, ref ReligionTrait __result)
         {
-            if (LockUnlock.Force())
+            if (ForceEditState.IsOn(ForceEditState.ScopeOfEditor(__instance)))
             {
                 __result = null;
             }
@@ -1618,7 +1701,15 @@ namespace AllEditor
     {
         private static bool Prefix(Subspecies __instance)
         {
-            if (!LockUnlock.Force())
+            // 遺伝子画面・亜種特性・出生特性のどの経路から呼ばれても、
+            // その画面のトグル ON 中は gmo を付けない。コンテキストが
+            // 無い経路（debugRandomizeGenes 等）は3スコープの OR で見る
+            bool force = ForceEditState.CurrentScope != ForceScope.Global
+                ? ForceEditState.IsOnCurrent()
+                : ForceEditState.IsOn(ForceScope.SubspeciesGenes)
+                    || ForceEditState.IsOn(ForceScope.SubspeciesTraits)
+                    || ForceEditState.IsOn(ForceScope.SubspeciesBirthTraits);
+            if (!force)
             {
                 return true;
             }
@@ -1644,7 +1735,7 @@ namespace AllEditor
             return LockUnlock.ReplaceCall(instructions,
                 "EquipmentEditor.addAugmentation",
                 typeof(Item), "addMod",
-                nameof(LockUnlock.AddModUnlessForce));
+                nameof(LockUnlock.AddModUnlessForceEquipment));
         }
     }
 
@@ -1684,7 +1775,7 @@ namespace AllEditor
             return LockUnlock.ReplaceCall(instructions,
                 "ItemWindow click*",
                 typeof(Item), "addMod",
-                nameof(LockUnlock.AddModUnlessForce));
+                nameof(LockUnlock.AddModUnlessForceEquipment));
         }
     }
 
@@ -1702,7 +1793,7 @@ namespace AllEditor
             return LockUnlock.ReplaceCall(instructions,
                 "PlotsEditor.addAugmentation",
                 typeof(BaseSimObject), "addStatusEffect",
-                nameof(LockUnlock.AddStatusUnlessForce));
+                nameof(LockUnlock.AddStatusUnlessForcePlots));
         }
     }
 

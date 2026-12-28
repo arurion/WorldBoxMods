@@ -262,6 +262,9 @@ namespace AllEditor
         {
             private bool _hovering;
 
+            /// <summary>ホバー終了・無効化時の復帰先スケール（既定は等倍）。</summary>
+            internal Vector3 DefaultScale = Vector3.one;
+
             private static MethodInfo _dotweenKill;
             private static bool _dotweenKillSearched;
 
@@ -291,7 +294,7 @@ namespace AllEditor
             private void RestoreScale()
             {
                 KillTweens(transform);
-                transform.localScale = Vector3.one;
+                transform.localScale = DefaultScale;
             }
 
             /// <summary>
@@ -452,13 +455,25 @@ namespace AllEditor
                 // ホバーアニメーションでプレハブ寸法へ戻ってしまう
                 // （本家 LocusElement も setDefaultScale を呼んでいる）。
                 tip.setDefaultScale(Vector3.one);
+                // initTooltip が付けた clickAnimation 付き hoverAction を
+                // アニメーション無しへ差し替える。showTooltip 自身の
+                // DOScale(0.8) と clickAnimation の Tween 競合を切り、
+                // ホバー終了時の等倍復帰は OfficialTileHoverGuard が担う
+                tip.setHoverAction(button.showTooltip, false);
+            }
+            // 選択状態（EventSystem.currentSelectedGameObject）の残留防止
+            Button unityButton = button.GetComponent<Button>();
+            if (unityButton != null)
+            {
+                unityButton.navigation =
+                    new Navigation { mode = Navigation.Mode.None };
             }
             // TipButton には OnDisable が無く、ホバー中に再構築で
             // 破棄・無効化されると PointerExit が来ずツールチップが
             // 残る。あわせて showTooltip の DOScale(0.8) と
             // clickAnimation の Tween 競合でスケールが戻らない場合に
             // 備え、ホバー終了・無効化で Tween を止めて等倍へ戻す。
-            // clickAnimation 自体は外さない（外すと 0.8 倍のまま固着する）。
+            // clickAnimation は上で外してあるため、復帰はこのガードが担う。
             if (button.gameObject.GetComponent<OfficialTileHoverGuard>() == null)
             {
                 button.gameObject.AddComponent<OfficialTileHoverGuard>();

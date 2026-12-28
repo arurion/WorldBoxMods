@@ -1969,10 +1969,6 @@ namespace AllEditor
                     {
                         EnsureCityPlusButtons(scrollWindow, existing);
                     }
-                    if (kind == "subspecies")
-                    {
-                        EnsureGeneForceEditButton(scrollWindow, window);
-                    }
                     return editorTab;
                 }
 
@@ -2010,10 +2006,6 @@ namespace AllEditor
                 if (kind == "city")
                 {
                     EnsureCityPlusButtons(scrollWindow, panel);
-                }
-                if (kind == "subspecies")
-                {
-                    EnsureGeneForceEditButton(scrollWindow, window);
                 }
                 return createdTab;
             }
@@ -2454,60 +2446,6 @@ namespace AllEditor
                     MetaPages.BuildMetaDetail(panel, kind,
                         (window as IMetaWindow)?.getCoreObject());
                     break;
-            }
-        }
-
-        /// <summary>
-        /// 公式遺伝子エディタ（亜種ウィンドウ Genetics タブの
-        /// content_gene_editor）の中へ「遺伝子を強制編集する」ボタンを
-        /// 置く。押すと AllEditor の遺伝子強制編集ページ
-        /// （増幅座・空虚座への配置、座種別変換、未解放遺伝子、
-        /// 染色体追加/削除）を選択中の亜種で直接開く。
-        /// 配置はタイトル直下の通常フロー行（VLG が高さを決める）で、
-        /// Genetics タブの tab_elements 配下なので他タブには出ない。
-        /// </summary>
-        private static void EnsureGeneForceEditButton(
-            ScrollWindow scrollWindow, MonoBehaviour window)
-        {
-            try
-            {
-                Transform container = scrollWindow.transform_content != null
-                    ? scrollWindow.transform_content.Find("content_gene_editor")
-                    : null;
-                if (container == null
-                    || container.Find("AllEditorGeneForceEditButton") != null)
-                {
-                    return;
-                }
-                GameObject button = EditorRowButton.Create(
-                    Loc.Get("alleditor_force_edit_genes", "遺伝子を強制編集する"),
-                    NativePanel.PanelWidth, 15f,
-                    EditorRowButton.RowEven, EditorRowButton.ValueColor,
-                    8, TextAnchor.MiddleLeft, () =>
-                    {
-                        Subspecies sub = (window as IMetaWindow)
-                                ?.getCoreObject() as Subspecies
-                            ?? SelectedMetas.selected_subspecies;
-                        if (sub != null && !sub.isRekt())
-                        {
-                            EditorWindow.OpenDirect("subspecies_genes", sub);
-                        }
-                    }, suffix: ">", icon: EditorIcon.Get());
-                button.name = "AllEditorGeneForceEditButton";
-                button.transform.SetParent(container, false);
-                button.transform.localScale = Vector3.one;
-                // タイトル（tab_title_container_genetics）の直下へ
-                button.transform.SetSiblingIndex(1);
-                var element = button.AddComponent<LayoutElement>();
-                element.preferredWidth = NativePanel.PanelWidth;
-                element.minWidth = NativePanel.PanelWidth;
-                element.preferredHeight = 15f;
-                element.minHeight = 15f;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(
-                    "[AllEditor] Failed to add gene force edit button: " + e);
             }
         }
 
