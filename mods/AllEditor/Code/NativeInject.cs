@@ -72,12 +72,12 @@ namespace AllEditor
     }
 
     /// <summary>
-    /// 本体ウィンドウへ直接差し込む編集パネル。
-    /// Sandbox が亜種ウィンドウの遺伝子エディタや都市ウィンドウの資源欄へ
-    /// 入力欄・ボタンを差し込む方式に倣い、各詳細ウィンドウの
-    /// ステータス表示部（content_stats）の直後に AllEditor セクションを
-    /// 挿入して、その場で数値・トグル・選択を編集できるようにする。
-    /// ページ構築コードは独自ウィンドウと共通（IEditorUi）。
+    /// 本体ウィンドウへ直接差し込むカテゴリ一覧パネル。
+    /// 各詳細ウィンドウのステータス表示部（content_stats）の直後に
+    /// AllEditor セクションを挿入するが、パネル内にはカテゴリボタン一覧
+    /// だけを置き、編集行そのものは置かない（統計表示を押し流さないため）。
+    /// カテゴリを選ぶと独自ウィンドウ（EditorWindow）の専用ページが開く。
+    /// 独自ウィンドウ側も同じ NativePanel を行部品として使う（IEditorUi）。
     ///
     /// 寸法の決め方（プレハブ実物 docs/prefab-structure.md 準拠）:
     /// 本体 Content の VLG は childControlWidth=0 で子の幅を設定しないため、
@@ -578,9 +578,6 @@ namespace AllEditor
     /// </summary>
     internal static class NativeInject
     {
-        private static readonly HashSet<string> UnitSections =
-            new HashSet<string> { "current", "attributes" };
-
         internal static void Ensure(MonoBehaviour window, string kind)
         {
             try
@@ -624,7 +621,7 @@ namespace AllEditor
                 panelObject.transform.SetSiblingIndex(siblingIndex);
                 var panel = panelObject.AddComponent<NativePanel>();
                 panel.OnEdited = RefreshNative(window);
-                panel.Init(build, startCollapsed: kind != "unit");
+                panel.Init(build, startCollapsed: true);
                 RegisterToTab(scrollWindow, panel, anchor);
                 if (kind == "city")
                 {
@@ -849,12 +846,17 @@ namespace AllEditor
             return false;
         }
 
+        /// <summary>
+        /// パネル内はカテゴリ一覧だけを構築する。編集行は置かず、
+        /// カテゴリ選択で独自ウィンドウの専用ページへ遷移する
+        /// （NativePanel.ShowPage → EditorWindow.OpenDirect）。
+        /// </summary>
         private static void BuildFor(NativePanel panel, MonoBehaviour window, string kind)
         {
             switch (kind)
             {
                 case "unit":
-                    BuildUnit(panel);
+                    UnitPages.BuildHome(panel);
                     break;
                 case "subspecies":
                     UnitPages.BuildSubspecies(panel,
@@ -871,68 +873,13 @@ namespace AllEditor
         }
 
         /// <summary>
-        /// ユニットは現在値・能力値をその場で編集できるよう既定で開き、
-        /// 特徴・装備・所属・インベントリは折りたたみセクションにする。
-        /// </summary>
-        private static void BuildUnit(NativePanel panel)
-        {
-            Actor actor = SelectedUnit.unit;
-            if (actor == null || actor.isRekt())
-            {
-                panel.AddLabel(Loc.Get("alleditor_no_unit", "ユニット未選択"));
-                return;
-            }
-            Section(panel, "current", Loc.Get("alleditor_unit_current", "現在値"),
-                () => UnitPages.BuildCurrent(panel, actor));
-            Section(panel, "attributes", Loc.Get("alleditor_unit_attributes", "能力値"),
-                () => UnitPages.BuildAttributes(panel, actor));
-            Section(panel, "stats", Loc.Get("alleditor_unit_stats", "ステータス補正"),
-                () => UnitPages.BuildStats(panel, actor));
-            Section(panel, "traits", Loc.Get("alleditor_unit_traits", "特徴"),
-                () => UnitPages.BuildTraits(panel, actor));
-            Section(panel, "equipment", Loc.Get("alleditor_unit_equipment", "装備"),
-                () => UnitPages.BuildEquipment(panel, actor));
-            Section(panel, "affiliation", Loc.Get("alleditor_unit_affiliation", "所属・職業"),
-                () => UnitPages.BuildAffiliation(panel, actor));
-            Section(panel, "inventory", Loc.Get("alleditor_unit_inventory", "インベントリ"),
-                () => UnitPages.BuildInventory(panel, actor));
-            if (actor.hasSubspecies())
-            {
-                Subspecies sub = actor.subspecies;
-                panel.AddButton(Loc.Get("alleditor_unit_edit_subspecies", "亜種を編集"),
-                    () => panel.ShowPage("subspecies", sub));
-            }
-        }
-
-        private static void Section(NativePanel panel, string key, string title, Action build)
-        {
-            bool open = UnitSections.Contains(key);
-            panel.AddButton((open ? "▼ " : "▶ ") + title, () =>
-            {
-                if (open)
-                {
-                    UnitSections.Remove(key);
-                }
-                else
-                {
-                    UnitSections.Add(key);
-                }
-                panel.Rebuild();
-            });
-            if (open)
-            {
-                build();
-            }
-        }
-
-        /// <summary>
         /// 都市ウィンドウの資源・食料欄へ Sandbox 方式の「+」ボタンを差し込む。
         /// content_resources / content_food は VLG（childControlWidth=0）のため、
         /// ボタンを直接子にすると新規行として中央に置かれセクションが伸びる。
         /// 代わりに既存の content_grid を横並び行（HLG）へ移し替え、grid と
         /// 同一行の右端に 14×14 ボタンを置く。行には RectMask2D を付け、
         /// grid が行幅を超えてもはみ出さないようにする。
-        /// 押すとパネルのタブ（Info）へ移って差し込みパネルを展開する。
+        /// 押すと独自ウィンドウの資源・食料在庫ページへ直接飛ぶ。
         /// </summary>
         private static void EnsureCityPlusButtons(ScrollWindow scrollWindow, NativePanel panel)
         {
@@ -984,9 +931,17 @@ namespace AllEditor
                     button.transform.localScale = Vector3.one;
                     button.Setup(() =>
                     {
-                        ShowPanelTab(panel);
-                        panel.Expand();
-                        panel.Rebuild();
+                        City city = SelectedMetas.selected_city;
+                        if (city != null && !city.isRekt())
+                        {
+                            EditorWindow.OpenDirect("meta:city:resources", city);
+                        }
+                        else
+                        {
+                            ShowPanelTab(panel);
+                            panel.Expand();
+                            panel.Rebuild();
+                        }
                     }, NativePanel.LoadSprite("ui/icons/green_plus"), null,
                         new Vector2(14f, 14f));
                     // 行の高さ計算にボタン背景 sprite の寸法が混ざらないよう申告を固定する

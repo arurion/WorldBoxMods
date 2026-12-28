@@ -30,8 +30,6 @@ namespace AllEditor
         internal const string ForcedJobKey = "alleditor_forced_job";
         internal const string ForcedProfessionKey = "alleditor_forced_profession";
 
-        // 展開中セクション（ページ再構築を跨いで保持）
-        private static readonly HashSet<string> Expanded = new HashSet<string>();
         // 装備ページ: 付与先スロット / 修飾子編集対象アイテムID
         private static EquipmentType? _equipTargetSlot;
         private static long _modTargetItemId = -1L;
@@ -95,24 +93,6 @@ namespace AllEditor
             return AssetName(name, trait.id);
         }
 
-        private static bool SectionButton(IEditorUi w, string key, string title)
-        {
-            bool open = Expanded.Contains(key);
-            w.AddButton((open ? "▼ " : "▶ ") + title, () =>
-            {
-                if (open)
-                {
-                    Expanded.Remove(key);
-                }
-                else
-                {
-                    Expanded.Add(key);
-                }
-                w.Rebuild();
-            });
-            return open;
-        }
-
         private static void NoUnit(IEditorUi w)
         {
             w.AddHeader(L("title", "ユニット編集"));
@@ -131,26 +111,20 @@ namespace AllEditor
                 w.AddLabel(L("no_unit", "ユニットが選択されていません。マップ上でユニットを選択してください。"));
                 return;
             }
-            w.AddLabel(L("name", "名前") + ": " + actor.getName());
-            w.AddLabel(L("species", "種族") + ": " + AssetName(actor.asset.getTranslatedName(), actor.asset.id));
-            w.AddLabel(L("age", "年齢") + ": " + actor.getAge()
-                + " / " + L("level", "レベル") + ": " + actor.data.level
-                + " / " + L("profession", "職業") + ": " + actor.getProfession());
-            w.AddLabel(L("health", "体力") + ": " + actor.getHealth() + "/" + actor.getMaxHealth()
-                + " / " + L("traits", "特徴") + ": " + actor.countTraits());
-            if (actor.hasSubspecies())
-            {
-                Subspecies sub = actor.subspecies;
-                w.AddLabel(L("subspecies", "亜種") + ": " + sub.name);
-                w.AddButton(L("edit_subspecies", "亜種を編集"), () => w.ShowPage("subspecies", sub));
-            }
+            // カテゴリ一覧だけを置く（名前・種族・年齢等の表示ラベルは
+            // 本体詳細画面と重複するため再掲しない）。編集行は専用ページ側。
             w.AddButton(L("current", "現在値"), () => w.ShowPage("unit_current", actor));
             w.AddButton(L("attributes", "能力値"), () => w.ShowPage("unit_attributes", actor));
             w.AddButton(L("stats", "ステータス補正"), () => w.ShowPage("unit_stats", actor));
-            w.AddButton(L("traits", "特徴"), () => w.ShowPage("unit_traits", actor));
-            w.AddButton(L("equipment", "装備"), () => w.ShowPage("unit_equipment", actor));
+            w.AddButton(L("traits_forced", "特徴（強制）"), () => w.ShowPage("unit_traits", actor));
+            w.AddButton(L("equipment_forced", "装備（強制）"), () => w.ShowPage("unit_equipment", actor));
             w.AddButton(L("affiliation", "所属・職業"), () => w.ShowPage("unit_affiliation", actor));
             w.AddButton(L("inventory", "インベントリ"), () => w.ShowPage("unit_inventory", actor));
+            if (actor.hasSubspecies())
+            {
+                Subspecies sub = actor.subspecies;
+                w.AddButton(L("edit_subspecies", "亜種を編集"), () => w.ShowPage("subspecies", sub));
+            }
         }
 
         // ---------------------------------------------------------------
@@ -224,26 +198,10 @@ namespace AllEditor
             w.AddNumberRow(L("generation", "世代"),
                 () => actor.data.generation, v => actor.data.generation = Mathf.Max(1, (int)v), 1f, 1f);
 
-            w.AddTextRow(L("name", "名前"),
-                () => actor.getName(),
-                v =>
-                {
-                    actor.data.custom_name = true;
-                    actor.setName(v ?? "");
-                });
             w.AddLabel(L("sex", "性別") + ": " + actor.data.sex);
             w.AddButton(L("sex_male", "性別: 男性"), () => SetSex(w, actor, ActorSex.Male));
             w.AddButton(L("sex_female", "性別: 女性"), () => SetSex(w, actor, ActorSex.Female));
             w.AddButton(L("sex_none", "性別: なし"), () => SetSex(w, actor, ActorSex.None));
-            w.AddToggleRow(L("favorite", "お気に入り"),
-                () => actor.isFavorite(),
-                v =>
-                {
-                    if (actor.isFavorite() != v)
-                    {
-                        actor.switchFavorite();
-                    }
-                });
             w.AddTextRow(L("favorite_food", "好物（資源ID、空でなし）"),
                 () => actor.data.favorite_food ?? "",
                 v => actor.data.favorite_food = (v ?? "").Trim());
@@ -389,7 +347,7 @@ namespace AllEditor
                 NoUnit(w);
                 return;
             }
-            w.AddHeader(L("traits", "特徴") + ": " + actor.getName()
+            w.AddHeader(L("traits_forced", "特徴（強制）") + ": " + actor.getName()
                 + " (" + actor.countTraits() + ")");
             w.AddLabel(L("force_note", "種族限定・未解放・対立・can_be_given=false 等も無理やり付け外しできます。"));
             w.AddSearchRow(s => w.Rebuild());
@@ -527,7 +485,7 @@ namespace AllEditor
                 NoUnit(w);
                 return;
             }
-            w.AddHeader(L("equipment", "装備") + ": " + actor.getName());
+            w.AddHeader(L("equipment_forced", "装備（強制）") + ": " + actor.getName());
             if (!actor.asset.use_items)
             {
                 w.AddLabel(L("equipment_forced_note",
@@ -550,8 +508,7 @@ namespace AllEditor
                 w.AddButton(L("equip_into", "このスロットへ付与") + ": " + SlotName(type), () =>
                 {
                     _equipTargetSlot = capturedType;
-                    Expanded.Add("equip_list");
-                    w.Rebuild();
+                    w.ShowPage("unit_equipment_list", actor);
                 });
                 if (item != null)
                 {
@@ -576,70 +533,93 @@ namespace AllEditor
                     w.AddButton(L("edit_mods", "修飾子を編集") + ": " + SlotName(type), () =>
                     {
                         _modTargetItemId = capturedItem.data.id;
-                        Expanded.Add("equip_mods");
-                        w.Rebuild();
+                        w.ShowPage("unit_equipment_mods", actor);
                     });
                 }
             }
 
-            // 付与リスト（全装備。内部用・未解放・種族制限も含む）
-            if (SectionButton(w, "equip_list",
-                L("equip_list", "装備一覧から付与")
+            w.AddButton(L("equip_list", "装備一覧から付与")
+                + "（" + L("equip_own_slot", "本来のスロットへ") + "）", () =>
+            {
+                _equipTargetSlot = null;
+                w.ShowPage("unit_equipment_list", actor);
+            });
+        }
+
+        // 付与リスト専用ページ（全装備。内部用・未解放・種族制限も含む）
+        public static void BuildEquipmentList(IEditorUi w, Actor actor)
+        {
+            if (!Valid(actor))
+            {
+                NoUnit(w);
+                return;
+            }
+            w.AddHeader(L("equip_list", "装備一覧から付与")
                 + (_equipTargetSlot.HasValue
                     ? " → " + SlotName(_equipTargetSlot.Value)
-                    : "（" + L("equip_own_slot", "本来のスロットへ") + "）")))
+                    : "（" + L("equip_own_slot", "本来のスロットへ") + "）")
+                + ": " + actor.getName());
+            if (_equipTargetSlot.HasValue)
             {
-                if (_equipTargetSlot.HasValue)
+                w.AddButton(L("equip_own_slot", "本来のスロットへ"), () =>
                 {
-                    w.AddButton(L("equip_own_slot", "本来のスロットへ"), () =>
-                    {
-                        _equipTargetSlot = null;
-                        w.Rebuild();
-                    });
-                }
-                w.AddSearchRow(s => w.Rebuild());
-                int shown = 0;
-                foreach (EquipmentAsset asset in AssetManager.items.list)
-                {
-                    string name = AssetName(asset.getTranslatedName(), asset.id);
-                    if (!w.MatchesSearch(name, asset.id))
-                    {
-                        continue;
-                    }
-                    if (++shown > 300)
-                    {
-                        w.AddLabel(L("too_many", "件数が多いため一部のみ表示。検索で絞り込んでください。"));
-                        break;
-                    }
-                    EquipmentAsset captured = asset;
-                    w.AddButton(name + " [" + SlotName(asset.equipment_type) + "]", () =>
-                    {
-                        ForceEquipNew(actor, captured, _equipTargetSlot);
-                        w.Rebuild();
-                    });
-                }
+                    _equipTargetSlot = null;
+                    w.Rebuild();
+                });
             }
-
-            // 修飾子編集
-            Item modTarget = FindEquippedItem(actor, _modTargetItemId);
-            if (modTarget != null && SectionButton(w, "equip_mods",
-                L("modifiers", "修飾子") + ": " + ItemName(modTarget)))
+            w.AddSearchRow(s => w.Rebuild());
+            int shown = 0;
+            foreach (EquipmentAsset asset in AssetManager.items.list)
             {
-                w.AddLabel(L("mods_note",
-                    "同一 mod_type の重複・mod_can_be_given=false・未解放も無理やり付けられます。"));
-                w.AddSearchRow(s => w.Rebuild());
-                foreach (ItemModAsset mod in AssetManager.items_modifiers.list)
+                string name = AssetName(asset.getTranslatedName(), asset.id);
+                if (!w.MatchesSearch(name, asset.id))
                 {
-                    string name = AssetName(mod.getTranslatedName(), mod.id);
-                    if (!w.MatchesSearch(name, mod.id))
-                    {
-                        continue;
-                    }
-                    ItemModAsset captured = mod;
-                    w.AddToggleRow(name,
-                        () => modTarget.hasMod(captured.id),
-                        v => ForceItemMod(actor, modTarget, captured, v));
+                    continue;
                 }
+                if (++shown > 300)
+                {
+                    w.AddLabel(L("too_many", "件数が多いため一部のみ表示。検索で絞り込んでください。"));
+                    break;
+                }
+                EquipmentAsset captured = asset;
+                w.AddButton(name + " [" + SlotName(asset.equipment_type) + "]", () =>
+                {
+                    ForceEquipNew(actor, captured, _equipTargetSlot);
+                    w.Rebuild();
+                });
+            }
+        }
+
+        // 修飾子編集専用ページ
+        public static void BuildEquipmentMods(IEditorUi w, Actor actor)
+        {
+            if (!Valid(actor))
+            {
+                NoUnit(w);
+                return;
+            }
+            Item modTarget = FindEquippedItem(actor, _modTargetItemId);
+            if (modTarget == null)
+            {
+                w.AddHeader(L("modifiers", "修飾子"));
+                w.AddLabel(L("empty", "（空）"));
+                return;
+            }
+            w.AddHeader(L("modifiers", "修飾子") + ": " + ItemName(modTarget));
+            w.AddLabel(L("mods_note",
+                "同一 mod_type の重複・mod_can_be_given=false・未解放も無理やり付けられます。"));
+            w.AddSearchRow(s => w.Rebuild());
+            foreach (ItemModAsset mod in AssetManager.items_modifiers.list)
+            {
+                string name = AssetName(mod.getTranslatedName(), mod.id);
+                if (!w.MatchesSearch(name, mod.id))
+                {
+                    continue;
+                }
+                ItemModAsset captured = mod;
+                w.AddToggleRow(name,
+                    () => modTarget.hasMod(captured.id),
+                    v => ForceItemMod(actor, modTarget, captured, v));
             }
         }
 
@@ -886,44 +866,17 @@ namespace AllEditor
             w.AddHeader(L("affiliation", "所属・職業") + ": " + actor.getName());
             w.AddLabel(L("affiliation_note",
                 "変換条件（知性・文化特性等）を無視して直接所属を変更できます。"));
-            w.AddSearchRow(s => w.Rebuild());
 
-            AddAffiliationSection(w, actor, "city", L("city", "都市"),
-                actor.city, World.world.cities.list,
-                city => { CleanupRoles(actor, city != null ? city.kingdom : null); actor.joinCity(city); AfterAffiliation(w, actor); },
-                () => { CleanupRoles(actor, actor.kingdom); actor.joinCity(null); AfterAffiliation(w, actor); });
-            AddAffiliationSection(w, actor, "kingdom", L("kingdom", "王国"),
-                actor.kingdom, World.world.kingdoms.list,
-                kingdom => { CleanupRoles(actor, kingdom); actor.joinKingdom(kingdom); AfterAffiliation(w, actor); },
-                () => { CleanupRoles(actor, null); actor.setDefaultKingdom(); AfterAffiliation(w, actor); });
-            AddAffiliationSection(w, actor, "culture", L("culture", "文化"),
-                actor.culture, World.world.cultures.list,
-                culture => { actor.setCulture(culture); AfterAffiliation(w, actor); },
-                () => { actor.setCulture(null); AfterAffiliation(w, actor); });
-            AddAffiliationSection(w, actor, "language", L("language", "言語"),
-                actor.language, World.world.languages.list,
-                language => { actor.joinLanguage(language); AfterAffiliation(w, actor); },
-                () => { actor.joinLanguage(null); AfterAffiliation(w, actor); });
-            AddAffiliationSection(w, actor, "religion", L("religion", "宗教"),
-                actor.religion, World.world.religions.list,
-                religion => { actor.setReligion(religion); AfterAffiliation(w, actor); },
-                () => { actor.setReligion(null); AfterAffiliation(w, actor); });
-            AddAffiliationSection(w, actor, "clan", L("clan", "氏族"),
-                actor.clan, World.world.clans.list,
-                clan => { if (actor.hasClan() && actor.clan != clan) actor.clan.tryForgetChief(actor); actor.setClan(clan); AfterAffiliation(w, actor); },
-                () => { if (actor.hasClan()) actor.clan.tryForgetChief(actor); actor.setClan(null); AfterAffiliation(w, actor); });
-            AddAffiliationSection(w, actor, "subspecies", L("subspecies", "亜種"),
-                actor.subspecies, World.world.subspecies.list,
-                sub => { actor.setSubspecies(sub); actor.clearGraphicsFully(); AfterAffiliation(w, actor); },
-                () => { actor.setSubspecies(null); actor.clearGraphicsFully(); AfterAffiliation(w, actor); });
-            AddAffiliationSection(w, actor, "family", L("family", "家族"),
-                actor.family, World.world.families.list,
-                family => { actor.setFamily(family); AfterAffiliation(w, actor); },
-                () => { actor.setFamily(null); AfterAffiliation(w, actor); });
-            AddAffiliationSection(w, actor, "army", L("army", "軍団"),
-                actor.army, World.world.armies.list,
-                army => { CleanupCaptain(actor, army); actor.setArmy(army); AfterAffiliation(w, actor); },
-                () => { CleanupCaptain(actor, null); actor.removeFromArmy(); AfterAffiliation(w, actor); });
+            // 所属先の候補一覧は種類ごとの専用ページで開く（折りたたみは使わない）
+            AddAffiliationButton(w, actor, "city", L("city", "都市"), actor.city);
+            AddAffiliationButton(w, actor, "kingdom", L("kingdom", "王国"), actor.kingdom);
+            AddAffiliationButton(w, actor, "culture", L("culture", "文化"), actor.culture);
+            AddAffiliationButton(w, actor, "language", L("language", "言語"), actor.language);
+            AddAffiliationButton(w, actor, "religion", L("religion", "宗教"), actor.religion);
+            AddAffiliationButton(w, actor, "clan", L("clan", "氏族"), actor.clan);
+            AddAffiliationButton(w, actor, "subspecies", L("subspecies", "亜種"), actor.subspecies);
+            AddAffiliationButton(w, actor, "family", L("family", "家族"), actor.family);
+            AddAffiliationButton(w, actor, "army", L("army", "軍団"), actor.army);
 
             // 職業（条件無視＋固定マーカーで維持）
             w.AddHeader(L("profession", "職業") + ": " + actor.getProfession());
@@ -951,61 +904,215 @@ namespace AllEditor
             // 仕事（市民仕事。条件無視＋固定マーカーで再割り当てを防ぐ）
             w.AddHeader(L("citizen_job", "仕事") + ": "
                 + (actor.citizen_job != null ? actor.citizen_job.id : L("none", "なし")));
-            if (SectionButton(w, "citizen_jobs", L("citizen_job_list", "仕事を選ぶ（固定）")))
-            {
-                foreach (CitizenJobAsset job in AssetManager.citizen_job_library.list)
-                {
-                    if (!w.MatchesSearch(job.id, job.id))
-                    {
-                        continue;
-                    }
-                    CitizenJobAsset captured = job;
-                    w.AddButton(job.id, () =>
-                    {
-                        actor.data.set(ForcedJobKey, captured.id);
-                        actor.setCitizenJob(captured);
-                        w.Rebuild();
-                    });
-                }
-                w.AddButton(L("unfix_job", "仕事の固定を解除"), () =>
-                {
-                    actor.data.removeString(ForcedJobKey);
-                    actor.endJob();
-                    w.Rebuild();
-                });
-            }
+            w.AddButton(L("citizen_job_list", "仕事を選ぶ（固定）"),
+                () => w.ShowPage("unit_jobs", actor));
 
-            // 所属メタの特徴（他カテゴリも制限無視で付け外し）
+            // 所属メタの特徴（他カテゴリも制限無視で付け外し。専用ページで開く）
             w.AddHeader(L("meta_traits", "所属先の特徴"));
             if (actor.kingdom != null && actor.isKingdomCiv())
             {
-                AddMetaTraitSection(w, "kingdom_traits",
-                    L("kingdom_traits", "王国の特徴") + ": " + actor.kingdom.name,
-                    actor.kingdom, AssetManager.kingdoms_traits);
+                AddMetaTraitButton(w, actor, "kingdom",
+                    L("kingdom_traits", "王国の特徴") + ": " + actor.kingdom.name);
             }
             if (actor.culture != null)
             {
-                AddMetaTraitSection(w, "culture_traits",
-                    L("culture_traits", "文化の特徴") + ": " + actor.culture.name,
-                    actor.culture, AssetManager.culture_traits);
+                AddMetaTraitButton(w, actor, "culture",
+                    L("culture_traits", "文化の特徴") + ": " + actor.culture.name);
             }
             if (actor.language != null)
             {
-                AddMetaTraitSection(w, "language_traits",
-                    L("language_traits", "言語の特徴") + ": " + actor.language.name,
-                    actor.language, AssetManager.language_traits);
+                AddMetaTraitButton(w, actor, "language",
+                    L("language_traits", "言語の特徴") + ": " + actor.language.name);
             }
             if (actor.religion != null)
             {
-                AddMetaTraitSection(w, "religion_traits",
-                    L("religion_traits", "宗教の特徴") + ": " + actor.religion.name,
-                    actor.religion, AssetManager.religion_traits);
+                AddMetaTraitButton(w, actor, "religion",
+                    L("religion_traits", "宗教の特徴") + ": " + actor.religion.name);
             }
             if (actor.clan != null)
             {
-                AddMetaTraitSection(w, "clan_traits",
-                    L("clan_traits", "氏族の特徴") + ": " + actor.clan.name,
-                    actor.clan, AssetManager.clan_traits);
+                AddMetaTraitButton(w, actor, "clan",
+                    L("clan_traits", "氏族の特徴") + ": " + actor.clan.name);
+            }
+        }
+
+        private static void AddAffiliationButton<T>(IEditorUi w, Actor actor,
+            string key, string title, T current) where T : NanoObject
+        {
+            string currentName = current != null ? current.name : L("none", "なし");
+            w.AddButton(title + ": " + currentName,
+                () => w.ShowPage("unit_pick:" + key, actor));
+        }
+
+        private static void AddMetaTraitButton(IEditorUi w, Actor actor,
+            string which, string title)
+        {
+            w.AddButton(title + L("forced_suffix", "（強制）"),
+                () => w.ShowPage("unit_meta_traits:" + which, actor));
+        }
+
+        // 所属先候補の専用ページ（種類ごと）
+        public static void BuildAffiliationPick(IEditorUi w, Actor actor, string key)
+        {
+            if (!Valid(actor))
+            {
+                NoUnit(w);
+                return;
+            }
+            switch (key)
+            {
+                case "city":
+                    AddAffiliationPick(w, actor, L("city", "都市"),
+                        actor.city, World.world.cities.list,
+                        city => { CleanupRoles(actor, city != null ? city.kingdom : null); actor.joinCity(city); AfterAffiliation(w, actor); },
+                        () => { CleanupRoles(actor, actor.kingdom); actor.joinCity(null); AfterAffiliation(w, actor); });
+                    break;
+                case "kingdom":
+                    AddAffiliationPick(w, actor, L("kingdom", "王国"),
+                        actor.kingdom, World.world.kingdoms.list,
+                        kingdom => { CleanupRoles(actor, kingdom); actor.joinKingdom(kingdom); AfterAffiliation(w, actor); },
+                        () => { CleanupRoles(actor, null); actor.setDefaultKingdom(); AfterAffiliation(w, actor); });
+                    break;
+                case "culture":
+                    AddAffiliationPick(w, actor, L("culture", "文化"),
+                        actor.culture, World.world.cultures.list,
+                        culture => { actor.setCulture(culture); AfterAffiliation(w, actor); },
+                        () => { actor.setCulture(null); AfterAffiliation(w, actor); });
+                    break;
+                case "language":
+                    AddAffiliationPick(w, actor, L("language", "言語"),
+                        actor.language, World.world.languages.list,
+                        language => { actor.joinLanguage(language); AfterAffiliation(w, actor); },
+                        () => { actor.joinLanguage(null); AfterAffiliation(w, actor); });
+                    break;
+                case "religion":
+                    AddAffiliationPick(w, actor, L("religion", "宗教"),
+                        actor.religion, World.world.religions.list,
+                        religion => { actor.setReligion(religion); AfterAffiliation(w, actor); },
+                        () => { actor.setReligion(null); AfterAffiliation(w, actor); });
+                    break;
+                case "clan":
+                    AddAffiliationPick(w, actor, L("clan", "氏族"),
+                        actor.clan, World.world.clans.list,
+                        clan => { if (actor.hasClan() && actor.clan != clan) actor.clan.tryForgetChief(actor); actor.setClan(clan); AfterAffiliation(w, actor); },
+                        () => { if (actor.hasClan()) actor.clan.tryForgetChief(actor); actor.setClan(null); AfterAffiliation(w, actor); });
+                    break;
+                case "subspecies":
+                    AddAffiliationPick(w, actor, L("subspecies", "亜種"),
+                        actor.subspecies, World.world.subspecies.list,
+                        sub => { actor.setSubspecies(sub); actor.clearGraphicsFully(); AfterAffiliation(w, actor); },
+                        () => { actor.setSubspecies(null); actor.clearGraphicsFully(); AfterAffiliation(w, actor); });
+                    break;
+                case "family":
+                    AddAffiliationPick(w, actor, L("family", "家族"),
+                        actor.family, World.world.families.list,
+                        family => { actor.setFamily(family); AfterAffiliation(w, actor); },
+                        () => { actor.setFamily(null); AfterAffiliation(w, actor); });
+                    break;
+                case "army":
+                    AddAffiliationPick(w, actor, L("army", "軍団"),
+                        actor.army, World.world.armies.list,
+                        army => { CleanupCaptain(actor, army); actor.setArmy(army); AfterAffiliation(w, actor); },
+                        () => { CleanupCaptain(actor, null); actor.removeFromArmy(); AfterAffiliation(w, actor); });
+                    break;
+                default:
+                    w.AddLabel(key);
+                    break;
+            }
+        }
+
+        // 仕事選択の専用ページ
+        public static void BuildJobs(IEditorUi w, Actor actor)
+        {
+            if (!Valid(actor))
+            {
+                NoUnit(w);
+                return;
+            }
+            w.AddHeader(L("citizen_job", "仕事") + ": "
+                + (actor.citizen_job != null ? actor.citizen_job.id : L("none", "なし"))
+                + " / " + actor.getName());
+            w.AddSearchRow(s => w.Rebuild());
+            foreach (CitizenJobAsset job in AssetManager.citizen_job_library.list)
+            {
+                if (!w.MatchesSearch(job.id, job.id))
+                {
+                    continue;
+                }
+                CitizenJobAsset captured = job;
+                w.AddButton(job.id, () =>
+                {
+                    actor.data.set(ForcedJobKey, captured.id);
+                    actor.setCitizenJob(captured);
+                    w.Rebuild();
+                });
+            }
+            w.AddButton(L("unfix_job", "仕事の固定を解除"), () =>
+            {
+                actor.data.removeString(ForcedJobKey);
+                actor.endJob();
+                w.Rebuild();
+            });
+        }
+
+        // 所属先メタ特徴の専用ページ（強制付け外し）
+        public static void BuildAffiliationMetaTraits(IEditorUi w, Actor actor, string which)
+        {
+            if (!Valid(actor))
+            {
+                NoUnit(w);
+                return;
+            }
+            switch (which)
+            {
+                case "kingdom":
+                    if (actor.kingdom != null)
+                    {
+                        w.AddHeader(L("kingdom_traits", "王国の特徴")
+                            + L("forced_suffix", "（強制）") + ": " + actor.kingdom.name);
+                        w.AddSearchRow(s => w.Rebuild());
+                        AddMetaTraitRows(w, actor.kingdom, AssetManager.kingdoms_traits);
+                    }
+                    break;
+                case "culture":
+                    if (actor.culture != null)
+                    {
+                        w.AddHeader(L("culture_traits", "文化の特徴")
+                            + L("forced_suffix", "（強制）") + ": " + actor.culture.name);
+                        w.AddSearchRow(s => w.Rebuild());
+                        AddMetaTraitRows(w, actor.culture, AssetManager.culture_traits);
+                    }
+                    break;
+                case "language":
+                    if (actor.language != null)
+                    {
+                        w.AddHeader(L("language_traits", "言語の特徴")
+                            + L("forced_suffix", "（強制）") + ": " + actor.language.name);
+                        w.AddSearchRow(s => w.Rebuild());
+                        AddMetaTraitRows(w, actor.language, AssetManager.language_traits);
+                    }
+                    break;
+                case "religion":
+                    if (actor.religion != null)
+                    {
+                        w.AddHeader(L("religion_traits", "宗教の特徴")
+                            + L("forced_suffix", "（強制）") + ": " + actor.religion.name);
+                        w.AddSearchRow(s => w.Rebuild());
+                        AddMetaTraitRows(w, actor.religion, AssetManager.religion_traits);
+                    }
+                    break;
+                case "clan":
+                    if (actor.clan != null)
+                    {
+                        w.AddHeader(L("clan_traits", "氏族の特徴")
+                            + L("forced_suffix", "（強制）") + ": " + actor.clan.name);
+                        w.AddSearchRow(s => w.Rebuild());
+                        AddMetaTraitRows(w, actor.clan, AssetManager.clan_traits);
+                    }
+                    break;
+                default:
+                    w.AddLabel(which);
+                    break;
             }
         }
 
@@ -1032,15 +1139,13 @@ namespace AllEditor
             w.Rebuild();
         }
 
-        private static void AddAffiliationSection<T>(IEditorUi w, Actor actor,
-            string key, string title, T current, List<T> candidates,
+        private static void AddAffiliationPick<T>(IEditorUi w, Actor actor,
+            string title, T current, List<T> candidates,
             Action<T> assign, Action leave) where T : NanoObject
         {
             string currentName = current != null ? current.name : L("none", "なし");
-            if (!SectionButton(w, "affil_" + key, title + ": " + currentName))
-            {
-                return;
-            }
+            w.AddHeader(title + ": " + currentName + " / " + actor.getName());
+            w.AddSearchRow(s => w.Rebuild());
             w.AddButton(L("leave", "離脱する") + " (" + title + ")", leave);
             int shown = 0;
             foreach (T candidate in candidates)
@@ -1206,16 +1311,12 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // メタ特徴の強制付け外し（亜種・文化・言語・宗教・氏族・王国共通）
         // ---------------------------------------------------------------
-        private static void AddMetaTraitSection<TData, TTrait>(IEditorUi w,
-            string key, string title, MetaObjectWithTraits<TData, TTrait> owner,
+        private static void AddMetaTraitRows<TData, TTrait>(IEditorUi w,
+            MetaObjectWithTraits<TData, TTrait> owner,
             AssetLibrary<TTrait> library)
             where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
         {
             if (owner == null)
-            {
-                return;
-            }
-            if (!SectionButton(w, key + "_" + owner.id, title))
             {
                 return;
             }
@@ -1388,6 +1489,7 @@ namespace AllEditor
         // ---------------------------------------------------------------
         // 亜種
         // ---------------------------------------------------------------
+        // 亜種カテゴリ一覧（編集行は各専用ページ側）
         public static void BuildSubspecies(IEditorUi w, Subspecies sub)
         {
             if (!ValidSub(sub))
@@ -1397,45 +1499,88 @@ namespace AllEditor
                 return;
             }
             w.AddHeader(L("subspecies", "亜種") + ": " + sub.name);
-            w.AddLabel(L("species", "種族") + ": "
-                + AssetName(sub.getActorAsset().getTranslatedName(), sub.getActorAsset().id)
-                + " / " + L("population", "個体数") + ": " + sub.countUnits());
+            w.AddButton(L("stats", "ステータス補正"),
+                () => w.ShowPage("subspecies_stats", sub));
+            w.AddButton(L("sub_traits_forced", "特徴（強制）"),
+                () => w.ShowPage("subspecies_traits", sub));
+            w.AddButton(L("birth_traits_forced", "出生特徴（強制）"),
+                () => w.ShowPage("subspecies_birth_traits", sub));
+            w.AddButton(L("genes_forced", "遺伝子（強制）"),
+                () => w.ShowPage("subspecies_genes", sub));
+        }
+
+        private static bool NoSubspecies(IEditorUi w, Subspecies sub)
+        {
+            if (ValidSub(sub))
+            {
+                return false;
+            }
+            w.AddHeader(L("subspecies", "亜種"));
+            w.AddLabel(L("no_subspecies", "亜種が選択されていません。"));
+            return true;
+        }
+
+        // base_stats デルタ（通常 / メタを同一ページに見出しで分ける）
+        public static void BuildSubspeciesStats(IEditorUi w, Subspecies sub)
+        {
+            if (NoSubspecies(w, sub))
+            {
+                return;
+            }
+            w.AddHeader(L("stats", "ステータス補正") + ": " + sub.name);
             w.AddSearchRow(s => w.Rebuild());
+            w.AddHeader(L("sub_stats", "ステータス補正（通常）"));
+            AddSubDeltaRows(w, sub, false);
+            w.AddHeader(L("sub_meta_stats", "ステータス補正（メタ）"));
+            AddSubDeltaRows(w, sub, true);
+        }
 
-            // base_stats デルタ（通常 / メタ）
-            if (SectionButton(w, "sub_stats_" + sub.id, L("sub_stats", "ステータス補正（通常）")))
+        // 亜種特徴（種族フィルタ・対立・未解放を無視する強制編集）
+        public static void BuildSubspeciesTraits(IEditorUi w, Subspecies sub)
+        {
+            if (NoSubspecies(w, sub))
             {
-                AddSubDeltaRows(w, sub, false);
+                return;
             }
-            if (SectionButton(w, "sub_meta_" + sub.id, L("sub_meta_stats", "ステータス補正（メタ）")))
+            w.AddHeader(L("sub_traits_forced", "特徴（強制）") + ": " + sub.name
+                + " (" + sub.getTraits().Count + ")");
+            w.AddSearchRow(s => w.Rebuild());
+            AddMetaTraitRows(w, sub, AssetManager.subspecies_traits);
+        }
+
+        // 出生特徴（強制編集）
+        public static void BuildSubspeciesBirthTraits(IEditorUi w, Subspecies sub)
+        {
+            if (NoSubspecies(w, sub))
             {
-                AddSubDeltaRows(w, sub, true);
+                return;
             }
-
-            // 亜種特徴（種族フィルタ・対立・未解放を無視）
-            AddMetaTraitSection(w, "sub_traits",
-                L("sub_traits", "亜種特徴") + " (" + sub.getTraits().Count + ")",
-                sub, AssetManager.subspecies_traits);
-
-            // 出生特徴
-            if (SectionButton(w, "birth_traits_" + sub.id,
-                L("birth_traits", "出生特徴") + " (" + sub.getActorBirthTraits().getTraits().Count + ")"))
+            w.AddHeader(L("birth_traits_forced", "出生特徴（強制）") + ": " + sub.name
+                + " (" + sub.getActorBirthTraits().getTraits().Count + ")");
+            w.AddSearchRow(s => w.Rebuild());
+            foreach (ActorTrait trait in AssetManager.traits.list)
             {
-                foreach (ActorTrait trait in AssetManager.traits.list)
+                string name = TraitName(trait);
+                if (!w.MatchesSearch(name, trait.id))
                 {
-                    string name = TraitName(trait);
-                    if (!w.MatchesSearch(name, trait.id))
-                    {
-                        continue;
-                    }
-                    ActorTrait captured = trait;
-                    w.AddToggleRow(name,
-                        () => sub.getActorBirthTraits().hasTrait(captured),
-                        v => ForceBirthTrait(sub, captured, v));
+                    continue;
                 }
+                ActorTrait captured = trait;
+                w.AddToggleRow(name,
+                    () => sub.getActorBirthTraits().hasTrait(captured),
+                    v => ForceBirthTrait(sub, captured, v));
             }
+        }
 
-            // 遺伝子
+        // 遺伝子（強制編集）
+        public static void BuildSubspeciesGenes(IEditorUi w, Subspecies sub)
+        {
+            if (NoSubspecies(w, sub))
+            {
+                return;
+            }
+            w.AddHeader(L("genes_forced", "遺伝子（強制）") + ": " + sub.name);
+            w.AddSearchRow(s => w.Rebuild());
             BuildGenes(w, sub);
         }
 
@@ -1493,10 +1638,6 @@ namespace AllEditor
         // ---------------------------------------------------------------
         private static void BuildGenes(IEditorUi w, Subspecies sub)
         {
-            if (!SectionButton(w, "genes_" + sub.id, L("genes", "遺伝子")))
-            {
-                return;
-            }
             w.AddLabel(L("genes_note",
                 "増幅座・空虚座・未解放遺伝子も無理やり置けます。空虚座へ置くと通常座へ変換されます。"));
 

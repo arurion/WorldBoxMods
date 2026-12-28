@@ -493,27 +493,12 @@ namespace AllEditor
             }
         }
 
-        // ---- 共通詳細（名前・お気に入り・名声・色・旗・統計） ----
+        // ---- 共通カテゴリ（基本 / 累計統計） ----
+        // 名前・標語・お気に入り・色・旗は本体詳細画面で変更できるため置かない。
 
-        private static void BuildCommon<TData>(IEditorUi w, MetaObject<TData> meta,
-            ColorLibrary colorLibrary, Action buildBanner) where TData : MetaObjectData
+        private static void BuildBasic<TData>(IEditorUi w, MetaObject<TData> meta,
+            string keepAliveLabel = null) where TData : MetaObjectData
         {
-            // 名前: 本体 UI と同じく custom_name を立てて setName（履歴も残る）
-            w.AddTextRow(L("alleditor_meta_name", "名前"),
-                () => meta.data.name ?? "",
-                v =>
-                {
-                    string trimmed = (v ?? "").Trim();
-                    if (trimmed.Length == 0)
-                    {
-                        return;
-                    }
-                    meta.data.custom_name = true;
-                    meta.setName(trimmed);
-                });
-            w.AddToggleRow(L("alleditor_meta_favorite", "お気に入り"),
-                () => meta.isFavorite(),
-                v => meta.setFavorite(v));
             NumberInt(w, L("alleditor_meta_renown", "名声"),
                 () => meta.data.renown,
                 v => meta.data.renown = v,
@@ -529,37 +514,13 @@ namespace AllEditor
                     }
                 },
                 1f, 0, 1000000);
-
-            if (colorLibrary != null && colorLibrary.list.Count > 0)
-            {
-                int colorCount = colorLibrary.list.Count;
-                w.AddLabel(L("alleditor_meta_color", "色ID") + ": " + meta.data.color_id +
-                           " / " + (colorCount - 1));
-                NumberInt(w, L("alleditor_meta_color", "色ID"),
-                    () => meta.data.color_id,
-                    v =>
-                    {
-                        int index = Mathf.Clamp(v, 0, colorCount - 1);
-                        meta.updateColor(colorLibrary.list[index]);
-                        try
-                        {
-                            World.world.zone_calculator.dirtyAndClear();
-                        }
-                        catch (Exception)
-                        {
-                        }
-                    },
-                    1f, 0, colorCount - 1);
-            }
-
-            if (buildBanner != null)
-            {
-                buildBanner();
-            }
-
             FlagToggle(w, meta.data, KeepAliveFlag,
-                L("alleditor_meta_keep_alive", "削除防止（空でも維持）"));
+                keepAliveLabel ?? L("alleditor_meta_keep_alive", "削除防止（空でも維持）"));
+        }
 
+        private static void BuildStatsCommon<TData>(IEditorUi w, MetaObject<TData> meta)
+            where TData : MetaObjectData
+        {
             w.AddHeader(L("alleditor_meta_stats", "累計統計"));
             NumberLong(w, L("alleditor_meta_total_deaths", "総死亡数"),
                 () => meta.data.total_deaths, v => meta.data.total_deaths = v);
@@ -603,62 +564,6 @@ namespace AllEditor
                 () => meta.data.metamorphosis, v => meta.data.metamorphosis = v);
             NumberLong(w, L("alleditor_meta_evolutions", "進化回数"),
                 () => meta.data.evolutions, v => meta.data.evolutions = v);
-        }
-
-        private static void BannerRows(IEditorUi w,
-            Func<int> getBackground, Action<int> setBackground, int backgroundCount,
-            Func<int> getIcon, Action<int> setIcon, int iconCount,
-            Action randomize)
-        {
-            w.AddHeader(L("alleditor_meta_banner", "旗"));
-            if (backgroundCount > 0)
-            {
-                NumberInt(w, L("alleditor_meta_banner_background", "旗・背景ID"),
-                    getBackground,
-                    v => setBackground(Mathf.Clamp(v, 0, backgroundCount - 1)),
-                    1f, 0, backgroundCount - 1);
-            }
-            if (iconCount > 0)
-            {
-                NumberInt(w, L("alleditor_meta_banner_icon", "旗・アイコンID"),
-                    getIcon,
-                    v => setIcon(Mathf.Clamp(v, 0, iconCount - 1)),
-                    1f, 0, iconCount - 1);
-            }
-            if (randomize != null)
-            {
-                w.AddButton(L("alleditor_meta_banner_random", "旗をランダム化"), () =>
-                {
-                    randomize();
-                    w.Rebuild();
-                });
-            }
-        }
-
-        private static int BannerBackgroundCount(GenericBannerLibrary library)
-        {
-            try
-            {
-                BannerAsset asset = library.getCurrentAsset();
-                return asset != null && asset.backgrounds != null ? asset.backgrounds.Count : 0;
-            }
-            catch (Exception)
-            {
-                return 0;
-            }
-        }
-
-        private static int BannerIconCount(GenericBannerLibrary library)
-        {
-            try
-            {
-                BannerAsset asset = library.getCurrentAsset();
-                return asset != null && asset.icons != null ? asset.icons.Count : 0;
-            }
-            catch (Exception)
-            {
-                return 0;
-            }
         }
 
         // ---- 特徴の付け外し（強制含む） ----
@@ -792,7 +697,7 @@ namespace AllEditor
             MetaObjectWithTraits<TData, TTrait> meta, AssetLibrary<TTrait> library)
             where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
         {
-            w.AddHeader(L("alleditor_meta_traits", "特徴") + " (" + meta.getTraits().Count + ")");
+            w.AddHeader(L("alleditor_meta_traits_forced", "特徴（強制）") + " (" + meta.getTraits().Count + ")");
             bool force = ForceEnabled();
             var traits = new List<TTrait>();
             foreach (TTrait trait in library.list)
@@ -1078,9 +983,119 @@ namespace AllEditor
                 a => WithBypass(() => onPick(a)),
                 allowNone, () => WithBypass(() => onPick(null)));
         }
-        // ---- 詳細ページ ----
+        // ---- 詳細ページ（カテゴリ一覧 → カテゴリ専用ページ） ----
 
+        /// <summary>対象の種類ごとのカテゴリ（設計 docs/alleditor-ui-design.md）。</summary>
+        private static string[] CategoriesOf(string kind)
+        {
+            switch (kind)
+            {
+                case "kingdom":
+                    return new[] { "basic", "stats", "traits", "affiliation" };
+                case "city":
+                    return new[] { "basic", "stats", "resources", "affiliation" };
+                case "culture":
+                    return new[] { "basic", "stats", "traits", "affiliation" };
+                case "religion":
+                case "language":
+                    return new[] { "basic", "stats", "traits" };
+                case "clan":
+                    return new[] { "basic", "stats", "traits", "affiliation" };
+                case "alliance":
+                    return new[] { "basic", "stats", "members" };
+                default:
+                    return new string[0];
+            }
+        }
+
+        private static string CategoryLabel(string kind, string category)
+        {
+            if (category != null && category.StartsWith("affiliation:"))
+            {
+                switch (category.Substring("affiliation:".Length))
+                {
+                    case "king": return L("alleditor_meta_king", "王");
+                    case "capital": return L("alleditor_meta_capital", "首都");
+                    case "leader": return L("alleditor_meta_leader", "指導者");
+                    case "chief": return L("alleditor_meta_chief", "族長");
+                    case "kingdom": return L("alleditor_meta_kingdom", "王国");
+                    case "culture": return L("alleditor_meta_culture", "文化");
+                    case "language": return L("alleditor_meta_language", "言語");
+                    case "religion": return L("alleditor_meta_religion", "宗教");
+                    case "royal_clan": return L("alleditor_meta_royal_clan", "王家氏族");
+                    case "alliance": return L("alleditor_meta_alliance", "同盟");
+                    default: return category;
+                }
+            }
+            switch (category)
+            {
+                case "basic":
+                    return L("alleditor_category_basic", "基本");
+                case "stats":
+                    return L("alleditor_meta_stats", "累計統計");
+                case "traits":
+                    return L("alleditor_meta_traits_forced", "特徴（強制）");
+                case "resources":
+                    return L("alleditor_meta_resources", "資源・食料の在庫");
+                case "members":
+                    return L("alleditor_meta_alliance_members_category", "加盟・離脱");
+                case "affiliation":
+                    switch (kind)
+                    {
+                        case "kingdom":
+                            return L("alleditor_meta_kingdom_affiliation", "王・首都・所属・同盟");
+                        case "city":
+                            return L("alleditor_meta_city_affiliation", "指導者・所属");
+                        case "culture":
+                            return L("alleditor_meta_parent_culture", "親文化");
+                        case "clan":
+                            return L("alleditor_meta_clan_affiliation", "族長・所属");
+                        default:
+                            return L("alleditor_meta_affiliation", "所属");
+                    }
+                default:
+                    return category;
+            }
+        }
+
+        /// <summary>
+        /// カテゴリ一覧だけを置く（詳細画面内パネルと独自ウィンドウで共用）。
+        /// 編集行はカテゴリ専用ページ（BuildMetaCategory）側に置く。
+        /// </summary>
         public static void BuildMetaDetail(IEditorUi w, string kind, object meta)
+        {
+            CaptureContext();
+            if (World.world == null)
+            {
+                w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
+                return;
+            }
+            if (kind == "subspecies")
+            {
+                BuildSubspeciesFallback(w, meta as Subspecies);
+                return;
+            }
+            var nano = meta as NanoObject;
+            if (nano == null || !nano.isAlive())
+            {
+                w.AddHeader(KindLabel(kind));
+                w.AddLabel(L("alleditor_meta_invalid", "対象が無効です（消滅した可能性があります）"));
+                w.AddButton(L("alleditor_meta_back_list", "一覧へ戻る"),
+                    () => w.ShowPage("meta_list:" + kind));
+                return;
+            }
+            w.AddHeader(KindLabel(kind) + ": " + NameOf(nano));
+            foreach (string category in CategoriesOf(kind))
+            {
+                string captured = category;
+                w.AddButton(CategoryLabel(kind, captured),
+                    () => w.ShowPage("meta:" + kind + ":" + captured, meta));
+            }
+        }
+
+        /// <summary>カテゴリ専用ページ（1ページ1目的）。</summary>
+        public static void BuildMetaCategory(IEditorUi w, string kind, string category,
+            object meta)
         {
             CaptureContext();
             if (World.world == null)
@@ -1091,28 +1106,25 @@ namespace AllEditor
             switch (kind)
             {
                 case "kingdom":
-                    BuildKingdom(w, meta as Kingdom);
+                    BuildKingdom(w, meta as Kingdom, category);
                     break;
                 case "city":
-                    BuildCity(w, meta as City);
+                    BuildCity(w, meta as City, category);
                     break;
                 case "culture":
-                    BuildCulture(w, meta as Culture);
+                    BuildCulture(w, meta as Culture, category);
                     break;
                 case "religion":
-                    BuildReligion(w, meta as Religion);
+                    BuildReligion(w, meta as Religion, category);
                     break;
                 case "clan":
-                    BuildClan(w, meta as Clan);
+                    BuildClan(w, meta as Clan, category);
                     break;
                 case "language":
-                    BuildLanguage(w, meta as Language);
+                    BuildLanguage(w, meta as Language, category);
                     break;
                 case "alliance":
-                    BuildAlliance(w, meta as Alliance);
-                    break;
-                case "subspecies":
-                    BuildSubspeciesFallback(w, meta as Subspecies);
+                    BuildAlliance(w, meta as Alliance, category);
                     break;
                 default:
                     w.AddLabel(L("alleditor_meta_invalid", "対象が無効です"));
@@ -1134,184 +1146,234 @@ namespace AllEditor
             return true;
         }
 
+        /// <summary>カテゴリページの見出し（対象名 / カテゴリ名）。</summary>
+        private static void CategoryHeader<TData>(IEditorUi w, string kind, string category,
+            MetaObject<TData> meta) where TData : MetaObjectData
+        {
+            w.AddHeader(KindLabel(kind) + ": " + NameOf(meta)
+                + " / " + CategoryLabel(kind, category));
+        }
+
+        /// <summary>所属カテゴリ内の候補選択サブページへのボタン。</summary>
+        private static void AddAffiliationSubButton(IEditorUi w, string kind, string sub,
+            string label, object meta)
+        {
+            w.AddButton(label,
+                () => w.ShowPage("meta:" + kind + ":affiliation:" + sub, meta));
+        }
+
         private static void BuildSubspeciesFallback(IEditorUi w, Subspecies subspecies)
         {
             if (Invalid(w, subspecies, "subspecies"))
             {
                 return;
             }
-            w.AddHeader(KindLabel("subspecies") + ": " + NameOf(subspecies));
-            w.AddButton(L("alleditor_meta_open_subspecies", "亜種編集を開く"),
-                () => w.ShowPage("subspecies", subspecies));
+            UnitPages.BuildSubspecies(w, subspecies);
         }
 
-        private static void BuildKingdom(IEditorUi w, Kingdom kingdom)
+        private static void BuildKingdom(IEditorUi w, Kingdom kingdom, string category)
         {
             if (Invalid(w, kingdom, "kingdom"))
             {
                 return;
             }
             bool force = ForceEnabled();
-            w.AddHeader(KindLabel("kingdom") + ": " + NameOf(kingdom));
+            CategoryHeader(w, "kingdom", category, kingdom);
+            if (category == "basic")
+            {
+                if (kingdom.wild)
+                {
+                    w.AddLabel(L("alleditor_meta_wild_kingdom", "野生・特殊王国です"));
+                }
+                BuildBasic(w, kingdom);
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, kingdom);
+                NumberInt(w, L("alleditor_meta_total_kings", "歴代王の数"),
+                    () => kingdom.data.total_kings, v => kingdom.data.total_kings = v);
+                NumberLong(w, L("alleditor_meta_left", "離脱数"),
+                    () => kingdom.data.left, v => kingdom.data.left = v);
+                NumberLong(w, L("alleditor_meta_joined", "加入数"),
+                    () => kingdom.data.joined, v => kingdom.data.joined = v);
+                NumberLong(w, L("alleditor_meta_moved", "移動数"),
+                    () => kingdom.data.moved, v => kingdom.data.moved = v);
+                NumberLong(w, L("alleditor_meta_migrated", "移住数"),
+                    () => kingdom.data.migrated, v => kingdom.data.migrated = v);
+                return;
+            }
+            if (category == "traits")
+            {
+                AddSearch(w);
+                BuildTraits(w, kingdom, AssetManager.kingdoms_traits);
+                return;
+            }
+            // 王・首都・所属・同盟（候補一覧は種類ごとの専用ページで開く）
+            if (category == "affiliation")
+            {
+                AddAffiliationSubButton(w, "kingdom", "king",
+                    L("alleditor_meta_king", "王") + ": " + ActorLabel(kingdom.king), kingdom);
+                AddAffiliationSubButton(w, "kingdom", "capital",
+                    L("alleditor_meta_capital", "首都") + ": " + NameOf(kingdom.capital), kingdom);
+                AddAffiliationSubButton(w, "kingdom", "culture",
+                    L("alleditor_meta_culture", "文化") + ": " + NameOf(kingdom.culture), kingdom);
+                AddAffiliationSubButton(w, "kingdom", "language",
+                    L("alleditor_meta_language", "言語") + ": " + NameOf(kingdom.language), kingdom);
+                AddAffiliationSubButton(w, "kingdom", "religion",
+                    L("alleditor_meta_religion", "宗教") + ": " + NameOf(kingdom.religion), kingdom);
+                Clan royalClanButton = kingdom.data.royal_clan_id >= 0
+                    ? World.world.clans.get(kingdom.data.royal_clan_id)
+                    : null;
+                AddAffiliationSubButton(w, "kingdom", "royal_clan",
+                    L("alleditor_meta_royal_clan", "王家氏族") + ": " + NameOf(royalClanButton), kingdom);
+                AddAffiliationSubButton(w, "kingdom", "alliance",
+                    L("alleditor_meta_alliance", "同盟") + ": " + NameOf(kingdom.getAlliance()), kingdom);
+                return;
+            }
             AddSearch(w);
-            w.AddLabel(L("alleditor_meta_population", "人口") + ": " + kingdom.getPopulationTotal() +
-                       " / " + L("alleditor_meta_cities", "都市数") + ": " + kingdom.countCities() +
-                       " / " + L("alleditor_meta_food", "食料") + ": " + kingdom.countTotalFood());
-            w.AddLabel(L("alleditor_meta_tax_local", "地方税率") + ": " +
-                       kingdom.getTaxRateLocal().ToString("0.00") +
-                       " / " + L("alleditor_meta_tax_tribute", "貢納税率") + ": " +
-                       kingdom.getTaxRateTribute().ToString("0.00"));
-            if (kingdom.wild)
+
+            if (category == "affiliation:king")
             {
-                w.AddLabel(L("alleditor_meta_wild_kingdom", "野生・特殊王国です"));
+                // 王: 条件（所属・職業・他国の王など）を満たさない相手も強制で付けられる。
+                // 所属は変えないため、他国所属の王・指導者兼任・複数王国の王も維持される
+                // （死亡時は外れる。王ロックでゲーム側の交代・解任を止められる）。
+                w.AddHeader(L("alleditor_meta_king", "王") + ": " + ActorLabel(kingdom.king));
+                FlagToggle(w, kingdom.data, LockKingFlag,
+                    L("alleditor_meta_lock_king", "王をロック（交代・解任を防止）"));
+                var kingPool = new List<Actor>();
+                foreach (City city in kingdom.cities)
+                {
+                    if (Alive(city) && Alive(city.leader))
+                    {
+                        kingPool.Add(city.leader);
+                    }
+                }
+                if (force)
+                {
+                    kingPool.AddRange(kingdom.units);
+                }
+                PickActor(w, L("alleditor_meta_pick_king", "王を選ぶ"),
+                    ActorCandidates(kingPool, kingdom.king, force),
+                    kingdom.king,
+                    actor =>
+                    {
+                        if (actor == null)
+                        {
+                            kingdom.removeKing();
+                            kingdom.data.kingID = -1;
+                        }
+                        else if (Alive(actor))
+                        {
+                            kingdom.setKing(actor);
+                            kingdom.data.kingID = actor.getID();
+                            kingdom.data.timer_new_king = 0f;
+                        }
+                    },
+                    true);
+                return;
             }
 
-            BuildCommon(w, kingdom, AssetManager.kingdom_colors_library, () =>
+            if (category == "affiliation:capital")
             {
-                BannerAsset banner = null;
-                try
-                {
-                    banner = AssetManager.kingdom_banners_library.get(
-                        kingdom.getActorAsset().banner_id);
-                }
-                catch (Exception)
-                {
-                }
-                int bgCount = banner != null && banner.backgrounds != null
-                    ? banner.backgrounds.Count : 0;
-                int iconCount = banner != null && banner.icons != null
-                    ? banner.icons.Count : 0;
-                BannerRows(w,
-                    () => kingdom.data.banner_background_id,
-                    v => kingdom.data.banner_background_id = v, bgCount,
-                    () => kingdom.data.banner_icon_id,
-                    v => kingdom.data.banner_icon_id = v, iconCount,
-                    () => kingdom.generateBanner());
-            });
-
-            w.AddTextRow(L("alleditor_meta_motto", "モットー"),
-                () => kingdom.data.motto ?? "",
-                v => kingdom.data.motto = v ?? "");
-            NumberInt(w, L("alleditor_meta_total_kings", "歴代王の数"),
-                () => kingdom.data.total_kings, v => kingdom.data.total_kings = v);
-            NumberLong(w, L("alleditor_meta_left", "離脱数"),
-                () => kingdom.data.left, v => kingdom.data.left = v);
-            NumberLong(w, L("alleditor_meta_joined", "加入数"),
-                () => kingdom.data.joined, v => kingdom.data.joined = v);
-            NumberLong(w, L("alleditor_meta_moved", "移動数"),
-                () => kingdom.data.moved, v => kingdom.data.moved = v);
-            NumberLong(w, L("alleditor_meta_migrated", "移住数"),
-                () => kingdom.data.migrated, v => kingdom.data.migrated = v);
-
-            BuildTraits(w, kingdom, AssetManager.kingdoms_traits);
-
-            // 王: 条件（所属・職業・他国の王など）を満たさない相手も強制で付けられる。
-            // 所属は変えないため、他国所属の王・指導者兼任・複数王国の王も維持される
-            // （死亡時は外れる。王ロックでゲーム側の交代・解任を止められる）。
-            w.AddHeader(L("alleditor_meta_king", "王") + ": " + ActorLabel(kingdom.king));
-            FlagToggle(w, kingdom.data, LockKingFlag,
-                L("alleditor_meta_lock_king", "王をロック（交代・解任を防止）"));
-            var kingPool = new List<Actor>();
-            foreach (City city in kingdom.cities)
-            {
-                if (Alive(city) && Alive(city.leader))
-                {
-                    kingPool.Add(city.leader);
-                }
+                // 首都: 他国の都市も強制で首都にできる（その都市が王国を移ると外れる。
+                // 首都ロックでゲーム側の変更を止められる）。
+                w.AddHeader(L("alleditor_meta_capital", "首都") + ": " + NameOf(kingdom.capital));
+                FlagToggle(w, kingdom.data, LockCapitalFlag,
+                    L("alleditor_meta_lock_capital", "首都をロック（変更を防止）"));
+                var capitalCandidates = force
+                    ? AllCities()
+                    : SortedByName(kingdom.cities.FindAll(c => Alive(c)), NameOf);
+                PickList(w, L("alleditor_meta_pick_capital", "首都を選ぶ"), capitalCandidates,
+                    c => NameOf(c) + (c.kingdom != null && c.kingdom != kingdom
+                        ? " (" + NameOf(c.kingdom) + ")" : ""),
+                    c => c.getID().ToString(),
+                    c => c == kingdom.capital,
+                    c => WithBypass(() => kingdom.setCapital(c)),
+                    true, () => WithBypass(() => kingdom.clearCapital()));
+                return;
             }
-            if (force)
+
+            if (category == "affiliation:culture")
             {
-                kingPool.AddRange(kingdom.units);
+                // 文化・言語・宗教の付け替え（なしも可。save が null 時に古い ID を
+                // 消さないため、data 側 ID も同期する）
+                w.AddHeader(L("alleditor_meta_affiliation", "所属"));
+                FlagToggle(w, kingdom.data, LockMetasFlag,
+                    L("alleditor_meta_lock_metas", "文化・言語・宗教をロック"));
+                w.AddLabel(L("alleditor_meta_culture", "文化") + ": " + NameOf(kingdom.culture));
+                PickCulture(w, kingdom.culture, culture =>
+                {
+                    kingdom.setCulture(culture);
+                    kingdom.data.id_culture = culture != null ? culture.getID() : -1;
+                });
+                return;
             }
-            PickActor(w, L("alleditor_meta_pick_king", "王を選ぶ"),
-                ActorCandidates(kingPool, kingdom.king, force),
-                kingdom.king,
-                actor =>
-                {
-                    if (actor == null)
-                    {
-                        kingdom.removeKing();
-                        kingdom.data.kingID = -1;
-                    }
-                    else if (Alive(actor))
-                    {
-                        kingdom.setKing(actor);
-                        kingdom.data.kingID = actor.getID();
-                        kingdom.data.timer_new_king = 0f;
-                    }
-                },
-                true);
 
-            // 首都: 他国の都市も強制で首都にできる（その都市が王国を移ると外れる。
-            // 首都ロックでゲーム側の変更を止められる）。
-            w.AddHeader(L("alleditor_meta_capital", "首都") + ": " + NameOf(kingdom.capital));
-            FlagToggle(w, kingdom.data, LockCapitalFlag,
-                L("alleditor_meta_lock_capital", "首都をロック（変更を防止）"));
-            var capitalCandidates = force
-                ? AllCities()
-                : SortedByName(kingdom.cities.FindAll(c => Alive(c)), NameOf);
-            PickList(w, L("alleditor_meta_pick_capital", "首都を選ぶ"), capitalCandidates,
-                c => NameOf(c) + (c.kingdom != null && c.kingdom != kingdom
-                    ? " (" + NameOf(c.kingdom) + ")" : ""),
-                c => c.getID().ToString(),
-                c => c == kingdom.capital,
-                c => WithBypass(() => kingdom.setCapital(c)),
-                true, () => WithBypass(() => kingdom.clearCapital()));
-
-            // 文化・言語・宗教の付け替え（なしも可。save が null 時に古い ID を
-            // 消さないため、data 側 ID も同期する）
-            w.AddHeader(L("alleditor_meta_affiliation", "所属"));
-            FlagToggle(w, kingdom.data, LockMetasFlag,
-                L("alleditor_meta_lock_metas", "文化・言語・宗教をロック"));
-            w.AddLabel(L("alleditor_meta_culture", "文化") + ": " + NameOf(kingdom.culture));
-            PickCulture(w, kingdom.culture, culture =>
+            if (category == "affiliation:language")
             {
-                kingdom.setCulture(culture);
-                kingdom.data.id_culture = culture != null ? culture.getID() : -1;
-            });
-            w.AddLabel(L("alleditor_meta_language", "言語") + ": " + NameOf(kingdom.language));
-            PickLanguage(w, kingdom.language, language =>
-            {
-                kingdom.setLanguage(language);
-                kingdom.data.id_language = language != null ? language.getID() : -1;
-            });
-            w.AddLabel(L("alleditor_meta_religion", "宗教") + ": " + NameOf(kingdom.religion));
-            PickReligion(w, kingdom.religion, religion =>
-            {
-                kingdom.setReligion(religion);
-                kingdom.data.id_religion = religion != null ? religion.getID() : -1;
-            });
-
-            // 王家氏族（王が替わると王の氏族で上書きされる）
-            Clan royalClan = kingdom.data.royal_clan_id >= 0
-                ? World.world.clans.get(kingdom.data.royal_clan_id)
-                : null;
-            w.AddLabel(L("alleditor_meta_royal_clan", "王家氏族") + ": " + NameOf(royalClan));
-            PickList(w, L("alleditor_meta_pick_royal_clan", "王家氏族を選ぶ"), AllClans(),
-                c => NameOf(c), c => c.getID().ToString(), c => c == royalClan,
-                c =>
+                FlagToggle(w, kingdom.data, LockMetasFlag,
+                    L("alleditor_meta_lock_metas", "文化・言語・宗教をロック"));
+                w.AddLabel(L("alleditor_meta_language", "言語") + ": " + NameOf(kingdom.language));
+                PickLanguage(w, kingdom.language, language =>
                 {
-                    PreserveTarget(c);
-                    kingdom.data.royal_clan_id = c.getID();
-                },
-                true, () => kingdom.data.royal_clan_id = -1);
+                    kingdom.setLanguage(language);
+                    kingdom.data.id_language = language != null ? language.getID() : -1;
+                });
+                return;
+            }
 
-            // 同盟: 意見が悪くても pForce で加入できる
-            Alliance alliance = kingdom.getAlliance();
-            w.AddHeader(L("alleditor_meta_alliance", "同盟") + ": " + NameOf(alliance));
-            FlagToggle(w, kingdom.data, LockAllianceFlag,
-                L("alleditor_meta_lock_alliance", "同盟をロック（離脱を防止）"));
-            PickList(w, L("alleditor_meta_pick_alliance", "同盟を選ぶ"), AllAlliances(),
-                a => NameOf(a), a => a.getID().ToString(), a => a == alliance,
-                a => WithBypass(() => ForceJoinAlliance(kingdom, a)),
-                true, () => WithBypass(() =>
+            if (category == "affiliation:religion")
+            {
+                FlagToggle(w, kingdom.data, LockMetasFlag,
+                    L("alleditor_meta_lock_metas", "文化・言語・宗教をロック"));
+                w.AddLabel(L("alleditor_meta_religion", "宗教") + ": " + NameOf(kingdom.religion));
+                PickReligion(w, kingdom.religion, religion =>
                 {
-                    Alliance current = kingdom.getAlliance();
-                    if (current != null)
+                    kingdom.setReligion(religion);
+                    kingdom.data.id_religion = religion != null ? religion.getID() : -1;
+                });
+                return;
+            }
+
+            if (category == "affiliation:royal_clan")
+            {
+                // 王家氏族（王が替わると王の氏族で上書きされる）
+                Clan royalClan = kingdom.data.royal_clan_id >= 0
+                    ? World.world.clans.get(kingdom.data.royal_clan_id)
+                    : null;
+                w.AddLabel(L("alleditor_meta_royal_clan", "王家氏族") + ": " + NameOf(royalClan));
+                PickList(w, L("alleditor_meta_pick_royal_clan", "王家氏族を選ぶ"), AllClans(),
+                    c => NameOf(c), c => c.getID().ToString(), c => c == royalClan,
+                    c =>
                     {
-                        current.leave(kingdom);
-                    }
-                }));
+                        PreserveTarget(c);
+                        kingdom.data.royal_clan_id = c.getID();
+                    },
+                    true, () => kingdom.data.royal_clan_id = -1);
+                return;
+            }
+
+            if (category == "affiliation:alliance")
+            {
+                // 同盟: 意見が悪くても pForce で加入できる
+                Alliance alliance = kingdom.getAlliance();
+                w.AddHeader(L("alleditor_meta_alliance", "同盟") + ": " + NameOf(alliance));
+                FlagToggle(w, kingdom.data, LockAllianceFlag,
+                    L("alleditor_meta_lock_alliance", "同盟をロック（離脱を防止）"));
+                PickList(w, L("alleditor_meta_pick_alliance", "同盟を選ぶ"), AllAlliances(),
+                    a => NameOf(a), a => a.getID().ToString(), a => a == alliance,
+                    a => WithBypass(() => ForceJoinAlliance(kingdom, a)),
+                    true, () => WithBypass(() =>
+                    {
+                        Alliance current = kingdom.getAlliance();
+                        if (current != null)
+                        {
+                            current.leave(kingdom);
+                        }
+                    }));
+                return;
+            }
         }
 
         /// <summary>意見条件を無視して同盟へ入れる。旧同盟からは先に抜ける。</summary>
@@ -1333,152 +1395,174 @@ namespace AllEditor
             alliance.join(kingdom, true, ForceEnabled());
         }
 
-        private static void BuildCity(IEditorUi w, City city)
+        private static void BuildCity(IEditorUi w, City city, string category)
         {
             if (Invalid(w, city, "city"))
             {
                 return;
             }
             bool force = ForceEnabled();
-            w.AddHeader(KindLabel("city") + ": " + NameOf(city));
-            AddSearch(w);
-            w.AddLabel(L("alleditor_meta_population", "人口") + ": " + city.getPopulationPeople() +
-                       " / " + L("alleditor_meta_loyalty", "忠誠度") + ": " + city.getLoyalty() +
-                       " / " + L("alleditor_meta_food", "食料") + ": " + city.countFood());
-            w.AddLabel(L("alleditor_meta_kingdom", "王国") + ": " + NameOf(city.kingdom));
-
-            // 都市に自前の色はなく所属王国の色が使われる（city.updateColor は例外になる）
-            // ため、共通部品の色行は出さず下の専用行で王国の色を編集する
-            Kingdom colorKingdom = city.kingdom;
-            BuildCommon(w, city, null, null);
-            if (colorKingdom != null)
+            CategoryHeader(w, "city", category, city);
+            if (category == "basic")
             {
-                w.AddLabel(L("alleditor_meta_city_color_note",
-                    "都市の色は所属王国の色です"));
-                NumberInt(w, L("alleditor_meta_kingdom_color", "王国の色ID"),
-                    () => colorKingdom.data.color_id,
-                    v =>
+                BuildBasic(w, city);
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, city);
+                NumberInt(w, L("alleditor_meta_total_food_consumed", "累計食料消費"),
+                    () => city.data.total_food_consumed, v => city.data.total_food_consumed = v);
+                NumberInt(w, L("alleditor_meta_total_leaders", "歴代指導者の数"),
+                    () => city.data.total_leaders, v => city.data.total_leaders = v);
+                NumberLong(w, L("alleditor_meta_left", "離脱数"),
+                    () => city.data.left, v => city.data.left = v);
+                NumberLong(w, L("alleditor_meta_joined", "加入数"),
+                    () => city.data.joined, v => city.data.joined = v);
+                NumberLong(w, L("alleditor_meta_moved", "移動数"),
+                    () => city.data.moved, v => city.data.moved = v);
+                NumberLong(w, L("alleditor_meta_migrated", "移住数"),
+                    () => city.data.migrated, v => city.data.migrated = v);
+                return;
+            }
+            if (category == "resources")
+            {
+                AddSearch(w);
+                // 資源・食料の在庫（倉庫建物の合計）。上限超過・倉庫なしも強制経路で入れる。
+                if (!city.hasStorages())
+                {
+                    w.AddLabel(L("alleditor_meta_no_storage",
+                        "倉庫がありません（建物があれば強制で入れます）"));
+                }
+                var resources = new List<ResourceAsset>();
+                foreach (ResourceAsset resource in AssetManager.resources.list)
+                {
+                    if (resource == null || resource.id == null || resource.id.StartsWith("$"))
                     {
-                        var library = AssetManager.kingdom_colors_library;
-                        int index = Mathf.Clamp(v, 0, library.list.Count - 1);
-                        colorKingdom.updateColor(library.list[index]);
-                        try
+                        continue;
+                    }
+                    if (Matches(w, resource.getTranslatedName(), resource.id))
+                    {
+                        resources.Add(resource);
+                    }
+                }
+                resources.Sort((a, b) => a.order.CompareTo(b.order));
+                foreach (ResourceAsset resource in resources)
+                {
+                    ResourceAsset captured = resource;
+                    string label = resource.getTranslatedName() + " (" + resource.id + ")" +
+                                   (resource.food
+                                       ? " " + L("alleditor_meta_food_mark", "[食料]")
+                                       : "");
+                    NumberInt(w, label,
+                        () => city.getResourcesAmount(captured.id),
+                        v => SetCityResource(city, captured, v),
+                        10f, 0, 999999);
+                }
+                return;
+            }
+            // 指導者・所属（候補一覧は種類ごとの専用ページで開く）
+            if (category == "affiliation")
+            {
+                AddAffiliationSubButton(w, "city", "leader",
+                    L("alleditor_meta_leader", "指導者") + ": " + ActorLabel(city.leader), city);
+                AddAffiliationSubButton(w, "city", "kingdom",
+                    L("alleditor_meta_kingdom", "王国") + ": " + NameOf(city.kingdom), city);
+                AddAffiliationSubButton(w, "city", "culture",
+                    L("alleditor_meta_culture", "文化") + ": " + NameOf(city.culture), city);
+                AddAffiliationSubButton(w, "city", "language",
+                    L("alleditor_meta_language", "言語") + ": " + NameOf(city.language), city);
+                AddAffiliationSubButton(w, "city", "religion",
+                    L("alleditor_meta_religion", "宗教") + ": " + NameOf(city.religion), city);
+                return;
+            }
+            AddSearch(w);
+            if (category == "affiliation:leader")
+            {
+                // 指導者: 王本人・他都市所属・他国のユニットも強制で付けられる
+                w.AddHeader(L("alleditor_meta_leader", "指導者") + ": " + ActorLabel(city.leader));
+                FlagToggle(w, city.data, LockLeaderFlag,
+                    L("alleditor_meta_lock_leader", "指導者をロック（交代・解任を防止）"));
+                PickActor(w, L("alleditor_meta_pick_leader", "指導者を選ぶ"),
+                    ActorCandidates(city.units, city.leader, force),
+                    city.leader,
+                    actor =>
+                    {
+                        if (actor == null)
                         {
-                            World.world.zone_calculator.dirtyAndClear();
+                            city.removeLeader();
                         }
-                        catch (Exception)
+                        else if (Alive(actor))
                         {
+                            ForceSetLeader(city, actor);
                         }
                     },
-                    1f, 0, AssetManager.kingdom_colors_library.list.Count - 1);
+                    true);
+                return;
             }
 
-            NumberInt(w, L("alleditor_meta_total_food_consumed", "累計食料消費"),
-                () => city.data.total_food_consumed, v => city.data.total_food_consumed = v);
-            NumberInt(w, L("alleditor_meta_total_leaders", "歴代指導者の数"),
-                () => city.data.total_leaders, v => city.data.total_leaders = v);
-            NumberLong(w, L("alleditor_meta_left", "離脱数"),
-                () => city.data.left, v => city.data.left = v);
-            NumberLong(w, L("alleditor_meta_joined", "加入数"),
-                () => city.data.joined, v => city.data.joined = v);
-            NumberLong(w, L("alleditor_meta_moved", "移動数"),
-                () => city.data.moved, v => city.data.moved = v);
-            NumberLong(w, L("alleditor_meta_migrated", "移住数"),
-                () => city.data.migrated, v => city.data.migrated = v);
-
-            // 資源・食料の在庫（倉庫建物の合計）。上限超過・倉庫なしも強制経路で入れる。
-            w.AddHeader(L("alleditor_meta_resources", "資源・食料の在庫"));
-            if (!city.hasStorages())
+            if (category == "affiliation:kingdom")
             {
-                w.AddLabel(L("alleditor_meta_no_storage",
-                    "倉庫がありません（建物があれば強制で入れます）"));
-            }
-            var resources = new List<ResourceAsset>();
-            foreach (ResourceAsset resource in AssetManager.resources.list)
-            {
-                if (resource == null || resource.id == null || resource.id.StartsWith("$"))
-                {
-                    continue;
-                }
-                if (Matches(w, resource.getTranslatedName(), resource.id))
-                {
-                    resources.Add(resource);
-                }
-            }
-            resources.Sort((a, b) => a.order.CompareTo(b.order));
-            foreach (ResourceAsset resource in resources)
-            {
-                ResourceAsset captured = resource;
-                string label = resource.getTranslatedName() + " (" + resource.id + ")" +
-                               (resource.food
-                                   ? " " + L("alleditor_meta_food_mark", "[食料]")
-                                   : "");
-                NumberInt(w, label,
-                    () => city.getResourcesAmount(captured.id),
-                    v => SetCityResource(city, captured, v),
-                    10f, 0, 999999);
-            }
-
-            // 指導者: 王本人・他都市所属・他国のユニットも強制で付けられる
-            w.AddHeader(L("alleditor_meta_leader", "指導者") + ": " + ActorLabel(city.leader));
-            FlagToggle(w, city.data, LockLeaderFlag,
-                L("alleditor_meta_lock_leader", "指導者をロック（交代・解任を防止）"));
-            PickActor(w, L("alleditor_meta_pick_leader", "指導者を選ぶ"),
-                ActorCandidates(city.units, city.leader, force),
-                city.leader,
-                actor =>
-                {
-                    if (actor == null)
+                // 所属王国（野生・中立王国への移籍も強制で可。null にはできない）
+                w.AddHeader(L("alleditor_meta_affiliation", "所属"));
+                FlagToggle(w, city.data, LockCityKingdomFlag,
+                    L("alleditor_meta_lock_city_kingdom", "所属王国をロック（征服・反乱を防止）"));
+                PickList(w, L("alleditor_meta_pick_kingdom", "所属王国を選ぶ"),
+                    AllKingdoms(force),
+                    k => NameOf(k) + (k.wild
+                        ? " " + L("alleditor_meta_wild_mark", "[野生・特殊]")
+                        : ""),
+                    k => k.getID().ToString(),
+                    k => k == city.kingdom,
+                    k => WithBypass(() =>
                     {
-                        city.removeLeader();
-                    }
-                    else if (Alive(actor))
-                    {
-                        ForceSetLeader(city, actor);
-                    }
-                },
-                true);
+                        if (k != city.kingdom)
+                        {
+                            city.joinAnotherKingdom(k);
+                        }
+                    }),
+                    false, null);
+                return;
+            }
 
-            // 所属王国（野生・中立王国への移籍も強制で可。null にはできない）
-            w.AddHeader(L("alleditor_meta_affiliation", "所属"));
-            FlagToggle(w, city.data, LockCityKingdomFlag,
-                L("alleditor_meta_lock_city_kingdom", "所属王国をロック（征服・反乱を防止）"));
-            PickList(w, L("alleditor_meta_pick_kingdom", "所属王国を選ぶ"),
-                AllKingdoms(force),
-                k => NameOf(k) + (k.wild
-                    ? " " + L("alleditor_meta_wild_mark", "[野生・特殊]")
-                    : ""),
-                k => k.getID().ToString(),
-                k => k == city.kingdom,
-                k => WithBypass(() =>
+            if (category == "affiliation:culture")
+            {
+                FlagToggle(w, city.data, LockMetasFlag,
+                    L("alleditor_meta_lock_metas", "文化・言語・宗教をロック"));
+                w.AddLabel(L("alleditor_meta_culture", "文化") + ": " + NameOf(city.culture));
+                PickCulture(w, city.culture, culture =>
                 {
-                    if (k != city.kingdom)
-                    {
-                        city.joinAnotherKingdom(k);
-                    }
-                }),
-                false, null);
+                    city.setCulture(culture);
+                    city.data.id_culture = culture != null ? culture.getID() : -1;
+                });
+                return;
+            }
 
-            FlagToggle(w, city.data, LockMetasFlag,
-                L("alleditor_meta_lock_metas", "文化・言語・宗教をロック"));
-            w.AddLabel(L("alleditor_meta_culture", "文化") + ": " + NameOf(city.culture));
-            PickCulture(w, city.culture, culture =>
+            if (category == "affiliation:language")
             {
-                city.setCulture(culture);
-                city.data.id_culture = culture != null ? culture.getID() : -1;
-            });
-            w.AddLabel(L("alleditor_meta_language", "言語") + ": " + NameOf(city.language));
-            PickLanguage(w, city.language, language =>
+                FlagToggle(w, city.data, LockMetasFlag,
+                    L("alleditor_meta_lock_metas", "文化・言語・宗教をロック"));
+                w.AddLabel(L("alleditor_meta_language", "言語") + ": " + NameOf(city.language));
+                PickLanguage(w, city.language, language =>
+                {
+                    city.setLanguage(language);
+                    city.data.id_language = language != null ? language.getID() : -1;
+                });
+                return;
+            }
+
+            if (category == "affiliation:religion")
             {
-                city.setLanguage(language);
-                city.data.id_language = language != null ? language.getID() : -1;
-            });
-            w.AddLabel(L("alleditor_meta_religion", "宗教") + ": " + NameOf(city.religion));
-            PickReligion(w, city.religion, religion =>
-            {
-                city.setReligion(religion);
-                city.data.id_religion = religion != null ? religion.getID() : -1;
-            });
+                FlagToggle(w, city.data, LockMetasFlag,
+                    L("alleditor_meta_lock_metas", "文化・言語・宗教をロック"));
+                w.AddLabel(L("alleditor_meta_religion", "宗教") + ": " + NameOf(city.religion));
+                PickReligion(w, city.religion, religion =>
+                {
+                    city.setReligion(religion);
+                    city.data.id_religion = religion != null ? religion.getID() : -1;
+                });
+                return;
+            }
         }
 
         /// <summary>
@@ -1562,30 +1646,34 @@ namespace AllEditor
             }
         }
 
-        private static void BuildCulture(IEditorUi w, Culture culture)
+        private static void BuildCulture(IEditorUi w, Culture culture, string category)
         {
             if (Invalid(w, culture, "culture"))
             {
                 return;
             }
-            w.AddHeader(KindLabel("culture") + ": " + NameOf(culture));
+            CategoryHeader(w, "culture", category, culture);
+            if (category == "basic")
+            {
+                BuildBasic(w, culture);
+                w.AddTextRow(L("alleditor_meta_name_template", "名前テンプレート集合ID"),
+                    () => culture.data.name_template_set ?? "",
+                    v => culture.data.name_template_set = v ?? "");
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, culture);
+                return;
+            }
+            if (category == "traits")
+            {
+                AddSearch(w);
+                BuildTraits(w, culture, AssetManager.culture_traits);
+                return;
+            }
+            // 親文化
             AddSearch(w);
-            w.AddLabel(L("alleditor_meta_population", "人口") + ": " + culture.getPopulationPeople() +
-                       " / " + L("alleditor_meta_cities", "都市数") + ": " + culture.countCities() +
-                       " / " + L("alleditor_meta_kingdoms", "王国数") + ": " + culture.countKingdoms() +
-                       " / " + L("alleditor_meta_books", "書物数") + ": " + culture.books.count());
-            BuildCommon(w, culture, AssetManager.culture_colors_library, () =>
-                BannerRows(w,
-                    () => culture.data.banner_decor_id,
-                    v => culture.data.banner_decor_id = v,
-                    BannerBackgroundCount(AssetManager.culture_banners_library),
-                    () => culture.data.banner_element_id,
-                    v => culture.data.banner_element_id = v,
-                    BannerIconCount(AssetManager.culture_banners_library),
-                    () => culture.generateBanner()));
-            w.AddTextRow(L("alleditor_meta_name_template", "名前テンプレート集合ID"),
-                () => culture.data.name_template_set ?? "",
-                v => culture.data.name_template_set = v ?? "");
             Culture parent = culture.data.parent_culture_id >= 0
                 ? World.world.cultures.get(culture.data.parent_culture_id)
                 : null;
@@ -1598,163 +1686,166 @@ namespace AllEditor
                     culture.data.parent_culture_id = c.getID();
                 },
                 true, () => culture.data.parent_culture_id = -1);
-            BuildTraits(w, culture, AssetManager.culture_traits);
         }
 
-        private static void BuildReligion(IEditorUi w, Religion religion)
+        private static void BuildReligion(IEditorUi w, Religion religion, string category)
         {
             if (Invalid(w, religion, "religion"))
             {
                 return;
             }
-            w.AddHeader(KindLabel("religion") + ": " + NameOf(religion));
+            CategoryHeader(w, "religion", category, religion);
+            if (category == "basic")
+            {
+                BuildBasic(w, religion);
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, religion);
+                return;
+            }
             AddSearch(w);
-            w.AddLabel(L("alleditor_meta_population", "人口") + ": " + religion.getPopulationPeople() +
-                       " / " + L("alleditor_meta_cities", "都市数") + ": " + religion.countCities() +
-                       " / " + L("alleditor_meta_kingdoms", "王国数") + ": " + religion.countKingdoms() +
-                       " / " + L("alleditor_meta_books", "書物数") + ": " + religion.books.count());
-            BuildCommon(w, religion, AssetManager.religion_colors_library, () =>
-                BannerRows(w,
-                    () => religion.data.banner_background_id,
-                    v => religion.data.banner_background_id = v,
-                    BannerBackgroundCount(AssetManager.religion_banners_library),
-                    () => religion.data.banner_icon_id,
-                    v => religion.data.banner_icon_id = v,
-                    BannerIconCount(AssetManager.religion_banners_library),
-                    () => religion.generateBanner()));
             BuildTraits(w, religion, AssetManager.religion_traits);
         }
 
-        private static void BuildClan(IEditorUi w, Clan clan)
+        private static void BuildClan(IEditorUi w, Clan clan, string category)
         {
             if (Invalid(w, clan, "clan"))
             {
                 return;
             }
             bool force = ForceEnabled();
-            w.AddHeader(KindLabel("clan") + ": " + NameOf(clan));
-            AddSearch(w);
-            w.AddLabel(L("alleditor_meta_population", "人口") + ": " + clan.getPopulationPeople() +
-                       " / " + L("alleditor_meta_max_members", "定員") + ": " + clan.getMaxMembers());
-            BuildCommon(w, clan, AssetManager.clan_colors_library, () =>
-                BannerRows(w,
-                    () => clan.data.banner_background_id,
-                    v => clan.data.banner_background_id = v,
-                    BannerBackgroundCount(AssetManager.clan_banners_library),
-                    () => clan.data.banner_icon_id,
-                    v => clan.data.banner_icon_id = v,
-                    BannerIconCount(AssetManager.clan_banners_library),
-                    () => clan.generateBanner()));
-            w.AddTextRow(L("alleditor_meta_motto", "モットー"),
-                () => clan.data.motto ?? "",
-                v => clan.data.motto = v ?? "");
-            NumberInt(w, L("alleditor_meta_books_written", "書かれた書物の数"),
-                () => clan.data.books_written, v => clan.data.books_written = v);
-
-            // 族長: 氏族外のユニットも強制で付けられる（所属は変えない）
-            Actor chief = clan.getChief();
-            w.AddHeader(L("alleditor_meta_chief", "族長") + ": " + ActorLabel(chief));
-            FlagToggle(w, clan.data, LockChiefFlag,
-                L("alleditor_meta_lock_chief", "族長をロック（交代を防止）"));
-            PickActor(w, L("alleditor_meta_pick_chief", "族長を選ぶ"),
-                ActorCandidates(clan.units, chief, force),
-                chief,
-                actor =>
-                {
-                    if (actor == null)
-                    {
-                        clan.setChief(null);
-                    }
-                    else if (Alive(actor))
-                    {
-                        clan.setChief(actor);
-                    }
-                },
-                true);
-
-            // 氏族文化: getClanCulture が族長の文化で上書きするためロックで維持する
-            Culture clanCulture = clan.data.culture_id >= 0
-                ? World.world.cultures.get(clan.data.culture_id)
-                : null;
-            w.AddLabel(L("alleditor_meta_clan_culture", "氏族の文化") + ": " +
-                       NameOf(clanCulture));
-            FlagToggle(w, clan.data, LockClanCultureFlag,
-                L("alleditor_meta_lock_clan_culture", "氏族の文化をロック"));
-            PickCulture(w, clanCulture, culture =>
+            CategoryHeader(w, "clan", category, clan);
+            if (category == "basic")
             {
-                clan.data.culture_id = culture != null ? culture.getID() : -1;
-            });
+                BuildBasic(w, clan);
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, clan);
+                NumberInt(w, L("alleditor_meta_books_written", "書かれた書物の数"),
+                    () => clan.data.books_written, v => clan.data.books_written = v);
+                return;
+            }
+            if (category == "traits")
+            {
+                AddSearch(w);
+                BuildTraits(w, clan, AssetManager.clan_traits);
+                return;
+            }
+            // 族長・所属（候補一覧は種類ごとの専用ページで開く）
+            if (category == "affiliation")
+            {
+                AddAffiliationSubButton(w, "clan", "chief",
+                    L("alleditor_meta_chief", "族長") + ": " + ActorLabel(clan.getChief()), clan);
+                Culture clanCultureButton = clan.data.culture_id >= 0
+                    ? World.world.cultures.get(clan.data.culture_id)
+                    : null;
+                AddAffiliationSubButton(w, "clan", "culture",
+                    L("alleditor_meta_clan_culture", "氏族の文化") + ": "
+                    + NameOf(clanCultureButton), clan);
+                return;
+            }
+            AddSearch(w);
+            if (category == "affiliation:chief")
+            {
+                // 族長: 氏族外のユニットも強制で付けられる（所属は変えない）
+                Actor chief = clan.getChief();
+                w.AddHeader(L("alleditor_meta_chief", "族長") + ": " + ActorLabel(chief));
+                FlagToggle(w, clan.data, LockChiefFlag,
+                    L("alleditor_meta_lock_chief", "族長をロック（交代を防止）"));
+                PickActor(w, L("alleditor_meta_pick_chief", "族長を選ぶ"),
+                    ActorCandidates(clan.units, chief, force),
+                    chief,
+                    actor =>
+                    {
+                        if (actor == null)
+                        {
+                            clan.setChief(null);
+                        }
+                        else if (Alive(actor))
+                        {
+                            clan.setChief(actor);
+                        }
+                    },
+                    true);
+                return;
+            }
 
-            BuildTraits(w, clan, AssetManager.clan_traits);
+            if (category == "affiliation:culture")
+            {
+                // 氏族文化: getClanCulture が族長の文化で上書きするためロックで維持する
+                Culture clanCulture = clan.data.culture_id >= 0
+                    ? World.world.cultures.get(clan.data.culture_id)
+                    : null;
+                w.AddLabel(L("alleditor_meta_clan_culture", "氏族の文化") + ": " +
+                           NameOf(clanCulture));
+                FlagToggle(w, clan.data, LockClanCultureFlag,
+                    L("alleditor_meta_lock_clan_culture", "氏族の文化をロック"));
+                PickCulture(w, clanCulture, culture =>
+                {
+                    clan.data.culture_id = culture != null ? culture.getID() : -1;
+                });
+                return;
+            }
         }
 
-        private static void BuildLanguage(IEditorUi w, Language language)
+        private static void BuildLanguage(IEditorUi w, Language language, string category)
         {
             if (Invalid(w, language, "language"))
             {
                 return;
             }
-            w.AddHeader(KindLabel("language") + ": " + NameOf(language));
+            CategoryHeader(w, "language", category, language);
+            if (category == "basic")
+            {
+                BuildBasic(w, language);
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, language);
+                NumberInt(w, L("alleditor_meta_books_written", "書かれた書物の数"),
+                    () => language.data.books_written, v => language.data.books_written = v);
+                NumberInt(w, L("alleditor_meta_speakers_new", "新規話者数"),
+                    () => language.data.speakers_new, v => language.data.speakers_new = v);
+                NumberInt(w, L("alleditor_meta_speakers_converted", "転向話者数"),
+                    () => language.data.speakers_converted, v => language.data.speakers_converted = v);
+                NumberInt(w, L("alleditor_meta_speakers_lost", "失った話者数"),
+                    () => language.data.speakers_lost, v => language.data.speakers_lost = v);
+                return;
+            }
             AddSearch(w);
-            w.AddLabel(L("alleditor_meta_population", "人口") + ": " + language.getPopulationPeople() +
-                       " / " + L("alleditor_meta_cities", "都市数") + ": " + language.countCities() +
-                       " / " + L("alleditor_meta_kingdoms", "王国数") + ": " + language.countKingdoms() +
-                       " / " + L("alleditor_meta_books", "書物数") + ": " + language.books.count());
-            BuildCommon(w, language, AssetManager.languages_colors_library, () =>
-                BannerRows(w,
-                    () => language.data.banner_background_id,
-                    v => language.data.banner_background_id = v,
-                    BannerBackgroundCount(AssetManager.language_banners_library),
-                    () => language.data.banner_icon_id,
-                    v => language.data.banner_icon_id = v,
-                    BannerIconCount(AssetManager.language_banners_library),
-                    () => language.generateBanner()));
-            NumberInt(w, L("alleditor_meta_books_written", "書かれた書物の数"),
-                () => language.data.books_written, v => language.data.books_written = v);
-            NumberInt(w, L("alleditor_meta_speakers_new", "新規話者数"),
-                () => language.data.speakers_new, v => language.data.speakers_new = v);
-            NumberInt(w, L("alleditor_meta_speakers_converted", "転向話者数"),
-                () => language.data.speakers_converted, v => language.data.speakers_converted = v);
-            NumberInt(w, L("alleditor_meta_speakers_lost", "失った話者数"),
-                () => language.data.speakers_lost, v => language.data.speakers_lost = v);
             BuildTraits(w, language, AssetManager.language_traits);
         }
 
-        private static void BuildAlliance(IEditorUi w, Alliance alliance)
+        private static void BuildAlliance(IEditorUi w, Alliance alliance, string category)
         {
             if (Invalid(w, alliance, "alliance"))
             {
                 return;
             }
             bool force = ForceEnabled();
-            w.AddHeader(KindLabel("alliance") + ": " + NameOf(alliance));
-            AddSearch(w);
-            w.AddLabel(L("alleditor_meta_population", "人口") + ": " + alliance.countPopulation() +
-                       " / " + L("alleditor_meta_kingdoms", "王国数") + ": " + alliance.countKingdoms() +
-                       " / " + L("alleditor_meta_cities", "都市数") + ": " + alliance.countCities());
-            BuildCommon(w, alliance, AssetManager.kingdom_colors_library, () =>
+            CategoryHeader(w, "alliance", category, alliance);
+            if (category == "basic")
             {
-                Sprite[] backgrounds = World.world.alliances.getBackgroundsList();
-                Sprite[] icons = World.world.alliances.getIconsList();
-                BannerRows(w,
-                    () => alliance.data.banner_background_id,
-                    v => alliance.data.banner_background_id = v,
-                    backgrounds != null ? backgrounds.Length : 0,
-                    () => alliance.data.banner_icon_id,
-                    v => alliance.data.banner_icon_id = v,
-                    icons != null ? icons.Length : 0,
-                    () => alliance.generateBanner());
-            });
-            w.AddTextRow(L("alleditor_meta_motto", "モットー"),
-                () => alliance.data.motto ?? "",
-                v => alliance.data.motto = v ?? "");
-            w.AddToggleRow(L("alleditor_meta_alliance_forced", "強制同盟タイプ"),
-                () => alliance.data.alliance_type == AllianceType.Forced,
-                v => alliance.setType(v ? AllianceType.Forced : AllianceType.Normal));
-            // 単独・無所属でも解散されないよう維持する
-            FlagToggle(w, alliance.data, KeepAliveFlag,
-                L("alleditor_meta_alliance_keep", "解散防止（単独でも維持）"));
-
+                // 解散防止は基本カテゴリの削除防止と同一フラグなので1つだけ置く
+                BuildBasic(w, alliance,
+                    L("alleditor_meta_alliance_keep", "解散防止（単独でも維持）"));
+                w.AddToggleRow(L("alleditor_meta_alliance_forced", "強制同盟タイプ"),
+                    () => alliance.data.alliance_type == AllianceType.Forced,
+                    v => alliance.setType(v ? AllianceType.Forced : AllianceType.Normal));
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, alliance);
+                return;
+            }
+            // 加盟・離脱
+            AddSearch(w);
             w.AddHeader(L("alleditor_meta_alliance_members", "加盟王国"));
             var members = SortedByName(
                 alliance.kingdoms_list.FindAll(k => Alive(k)), NameOf);
@@ -1788,8 +1879,9 @@ namespace AllEditor
                 false, null);
         }
 
-        // ---- ワールドページ ----
+        // ---- ワールドページ（カテゴリ一覧 → カテゴリ専用ページ） ----
 
+        /// <summary>カテゴリ一覧だけを置く（世界法則画面内パネルと共用）。</summary>
         public static void BuildWorld(IEditorUi w)
         {
             CaptureContext();
@@ -1799,9 +1891,34 @@ namespace AllEditor
                 w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
                 return;
             }
-            AddSearch(w);
-            MapStats stats = World.world.map_stats;
+            w.AddButton(L("alleditor_world_era", "時代"),
+                () => w.ShowPage("world_era"));
+            w.AddButton(L("alleditor_world_info", "ワールド名・説明・プレイヤー名・気分"),
+                () => w.ShowPage("world_info"));
+            w.AddButton(L("alleditor_world_forced_laws", "強制法則"),
+                () => w.ShowPage("world_forced_laws"));
+        }
 
+        private static bool NoWorld(IEditorUi w)
+        {
+            if (World.world != null && World.world.map_stats != null)
+            {
+                return false;
+            }
+            w.AddHeader(L("alleditor_world_title", "ワールド編集"));
+            w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
+            return true;
+        }
+
+        public static void BuildWorldInfo(IEditorUi w)
+        {
+            CaptureContext();
+            if (NoWorld(w))
+            {
+                return;
+            }
+            w.AddHeader(L("alleditor_world_info", "ワールド名・説明・プレイヤー名・気分"));
+            MapStats stats = World.world.map_stats;
             w.AddTextRow(L("alleditor_world_name", "ワールド名"),
                 () => stats.name ?? "",
                 v => stats.name = v ?? "");
@@ -1814,7 +1931,16 @@ namespace AllEditor
             w.AddTextRow(L("alleditor_world_player_mood", "プレイヤーの気分"),
                 () => stats.player_mood ?? "",
                 v => stats.player_mood = v ?? "");
+        }
 
+        public static void BuildWorldEra(IEditorUi w)
+        {
+            CaptureContext();
+            if (NoWorld(w))
+            {
+                return;
+            }
+            MapStats stats = World.world.map_stats;
             // 時代
             WorldAgeManager era = World.world.era_manager;
             w.AddHeader(L("alleditor_world_era", "時代"));
@@ -1870,17 +1996,30 @@ namespace AllEditor
                         });
                 }
             }
+        }
 
-            // 世界法則 49 件
-            w.AddHeader(L("alleditor_world_laws", "世界法則"));
+        public static void BuildWorldForcedLaws(IEditorUi w)
+        {
+            CaptureContext();
+            if (NoWorld(w))
+            {
+                return;
+            }
+            // 強制法則: 通常ON/OFFは本体グリッドと重複するため置かず、
+            // premium必須・OFF不可の法則だけを切り替えられるようにする
+            w.AddHeader(L("alleditor_world_forced_laws", "強制法則"));
+            w.AddLabel(L("alleditor_world_forced_laws_note",
+                "プレミアム必須・通常OFF不可の法則だけを表示します。通常の法則ON/OFFは本体の世界法則画面で変更してください。"));
+            AddSearch(w);
             if (World.world.world_laws == null)
             {
                 w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
                 return;
             }
+            int shown = 0;
             foreach (WorldLawAsset law in AssetManager.world_laws_library.list)
             {
-                if (law == null)
+                if (law == null || (!law.requires_premium && law.can_turn_off))
                 {
                     continue;
                 }
@@ -1888,6 +2027,7 @@ namespace AllEditor
                 {
                     continue;
                 }
+                shown++;
                 WorldLawAsset captured = law;
                 string label = law.getTranslatedName() + " (" + law.id + ")";
                 if (law.requires_premium)
@@ -1908,6 +2048,11 @@ namespace AllEditor
                             w.Rebuild();
                         }
                     });
+            }
+            if (shown == 0)
+            {
+                w.AddLabel(L("alleditor_world_no_forced_laws",
+                    "対象の法則がありません"));
             }
         }
 

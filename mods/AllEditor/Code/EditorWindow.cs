@@ -28,7 +28,8 @@ namespace AllEditor
     }
 
     /// <summary>
-    /// 一覧・選択系ページ用の独自ウィンドウ。
+    /// カテゴリ専用ページ用の独自ウィンドウ。
+    /// 詳細画面内パネル（カテゴリ一覧）からカテゴリを選ぶとここで開く。
     ///
     /// 行の構築は NativePanel（ヘッダー無し）に委譲し、NML の AutoLayout
     /// （BeginVertGroup / BeginHoriGroup）は使わない。AutoLayout は
@@ -93,11 +94,48 @@ namespace AllEditor
                 return;
             }
             instance._history.Clear();
+            string parent = ParentPage(page);
+            if (parent != null)
+            {
+                // 戻るボタンでカテゴリ一覧へ帰れるようにする
+                instance._history.Push(new KeyValuePair<string, object>(parent, target));
+            }
             instance._page = page;
             instance._target = target;
             instance._panel?.ResetSearch();
             ScrollWindow.showWindow(Main.WindowId);
             instance.Rebuild();
+        }
+
+        /// <summary>専用ページの親（カテゴリ一覧）ページ。無ければ null。</summary>
+        private static string ParentPage(string page)
+        {
+            if (page == null)
+            {
+                return null;
+            }
+            if (page.StartsWith("meta:"))
+            {
+                string[] parts = page.Split(':');
+                if (parts.Length >= 4)
+                {
+                    return "meta:" + parts[1] + ":" + parts[2];
+                }
+                return parts.Length >= 3 ? "meta:" + parts[1] : null;
+            }
+            if (page.StartsWith("unit_"))
+            {
+                return "unit";
+            }
+            if (page.StartsWith("subspecies_"))
+            {
+                return "subspecies";
+            }
+            if (page.StartsWith("world_"))
+            {
+                return "world";
+            }
+            return null;
         }
 
         public void ShowPage(string page, object target = null)
@@ -165,14 +203,44 @@ namespace AllEditor
                 case "unit_inventory":
                     UnitPages.BuildInventory(ui, _target as Actor);
                     break;
+                case "unit_equipment_list":
+                    UnitPages.BuildEquipmentList(ui, _target as Actor);
+                    break;
+                case "unit_equipment_mods":
+                    UnitPages.BuildEquipmentMods(ui, _target as Actor);
+                    break;
+                case "unit_jobs":
+                    UnitPages.BuildJobs(ui, _target as Actor);
+                    break;
                 case "subspecies":
                     UnitPages.BuildSubspecies(ui, _target as Subspecies);
+                    break;
+                case "subspecies_stats":
+                    UnitPages.BuildSubspeciesStats(ui, _target as Subspecies);
+                    break;
+                case "subspecies_traits":
+                    UnitPages.BuildSubspeciesTraits(ui, _target as Subspecies);
+                    break;
+                case "subspecies_birth_traits":
+                    UnitPages.BuildSubspeciesBirthTraits(ui, _target as Subspecies);
+                    break;
+                case "subspecies_genes":
+                    UnitPages.BuildSubspeciesGenes(ui, _target as Subspecies);
                     break;
                 case "meta":
                     MetaPages.BuildMetaHome(ui);
                     break;
                 case "world":
                     MetaPages.BuildWorld(ui);
+                    break;
+                case "world_era":
+                    MetaPages.BuildWorldEra(ui);
+                    break;
+                case "world_info":
+                    MetaPages.BuildWorldInfo(ui);
+                    break;
+                case "world_forced_laws":
+                    MetaPages.BuildWorldForcedLaws(ui);
                     break;
                 default:
                     if (_page.StartsWith("meta_list:"))
@@ -181,7 +249,28 @@ namespace AllEditor
                     }
                     else if (_page.StartsWith("meta:"))
                     {
-                        MetaPages.BuildMetaDetail(ui, _page.Substring("meta:".Length), _target);
+                        string[] parts = _page.Split(':');
+                        if (parts.Length >= 3)
+                        {
+                            // 所属サブページは meta:kind:affiliation:sub 形式
+                            string category = string.Join(":",
+                                parts, 2, parts.Length - 2);
+                            MetaPages.BuildMetaCategory(ui, parts[1], category, _target);
+                        }
+                        else
+                        {
+                            MetaPages.BuildMetaDetail(ui, parts[1], _target);
+                        }
+                    }
+                    else if (_page.StartsWith("unit_pick:"))
+                    {
+                        UnitPages.BuildAffiliationPick(ui, _target as Actor,
+                            _page.Substring("unit_pick:".Length));
+                    }
+                    else if (_page.StartsWith("unit_meta_traits:"))
+                    {
+                        UnitPages.BuildAffiliationMetaTraits(ui, _target as Actor,
+                            _page.Substring("unit_meta_traits:".Length));
                     }
                     else
                     {
@@ -194,15 +283,6 @@ namespace AllEditor
         private void BuildHome(IEditorUi ui)
         {
             ui.AddHeader(Loc.Get("alleditor_title", "AllEditor"));
-            Actor actor = SelectedUnit.unit;
-            if (actor != null && !actor.isRekt())
-            {
-                ui.AddLabel(Loc.Get("alleditor_selected_unit", "選択中ユニット") + ": " + actor.getName());
-            }
-            else
-            {
-                ui.AddLabel(Loc.Get("alleditor_no_unit", "ユニット未選択"));
-            }
             ui.AddButton(Loc.Get("alleditor_unit", "ユニット編集"), () => ShowPage("unit"));
             ui.AddButton(Loc.Get("alleditor_meta", "王国・都市・文化など"), () => ShowPage("meta"));
             ui.AddButton(Loc.Get("alleditor_world", "ワールド編集"), () => ShowPage("world"));
