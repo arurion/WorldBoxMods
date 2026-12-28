@@ -1417,6 +1417,22 @@ namespace AllEditor
             alliance.join(kingdom, true, ForceEnabled());
         }
 
+        // 資源／食料ページで選択中のアイコン（都市×画面ごとに保持）
+        private static readonly Dictionary<string, string> _selectedResources =
+            new Dictionary<string, string>();
+
+        private static string SelectedResourceId(City city, string category)
+        {
+            string id;
+            return _selectedResources.TryGetValue(
+                city.getID() + ":" + category, out id) ? id : null;
+        }
+
+        private static void SelectResourceId(City city, string category, string id)
+        {
+            _selectedResources[city.getID() + ":" + category] = id;
+        }
+
         private static void BuildCity(IEditorUi w, City city, string category)
         {
             if (Invalid(w, city, "city"))
@@ -1447,10 +1463,14 @@ namespace AllEditor
                     () => city.data.migrated, v => city.data.migrated = v);
                 return;
             }
-            if (category == "resources")
+            if (category == "resources" || category == "food")
             {
-                AddSearch(w);
-                // 資源・食料の在庫（倉庫建物の合計）。上限超過・倉庫なしも強制経路で入れる。
+                // 資源と食料は公式の欄（content_resources / content_food）と
+                // 同じく分ける。分け方は ResType 分類で、Food と
+                // Ingredient_Food を食料側、それ以外を資源側とする。
+                // 画面は Sandbox 式: アイコン格子で選び、選択中1件の
+                // 入力行で即反映する。名前はツールチップで見る。
+                bool foodPage = category == "food";
                 if (!city.hasStorages())
                 {
                     w.AddLabel(L("alleditor_meta_no_storage",
@@ -1459,28 +1479,60 @@ namespace AllEditor
                 var resources = new List<ResourceAsset>();
                 foreach (ResourceAsset resource in AssetManager.resources.list)
                 {
-                    if (resource == null || resource.id == null || resource.id.StartsWith("$"))
+                    if (resource == null || resource.id == null
+                        || resource.id.StartsWith("$"))
                     {
                         continue;
                     }
-                    if (Matches(w, resource.getTranslatedName(), resource.id))
+                    bool isFood = resource.type == ResType.Food
+                        || resource.type == ResType.Ingredient_Food;
+                    if (isFood == foodPage)
                     {
                         resources.Add(resource);
                     }
                 }
                 resources.Sort((a, b) => a.order.CompareTo(b.order));
+                if (resources.Count == 0)
+                {
+                    w.AddLabel(L("alleditor_meta_no_candidates", "候補がありません"));
+                    return;
+                }
+                string selectedId = SelectedResourceId(city, category);
+                ResourceAsset selected = resources.Find(r => r.id == selectedId)
+                    ?? resources[0];
+                w.BeginTileGrid(6);
                 foreach (ResourceAsset resource in resources)
                 {
                     ResourceAsset captured = resource;
-                    string label = resource.getTranslatedName() + " (" + resource.id + ")" +
-                                   (resource.food
-                                       ? " " + L("alleditor_meta_food_mark", "[食料]")
-                                       : "");
-                    NumberInt(w, label,
-                        () => city.getResourcesAmount(captured.id),
-                        v => SetCityResource(city, captured, v),
-                        10f, 0, 999999);
+                    bool isSelected = captured == selected;
+                    w.AddIconTile(captured.getTranslatedName(),
+                        OfficialUi.SafeSprite(() => captured.getSpriteIcon()),
+                        OfficialUi.IconColor(isSelected, true),
+                        OfficialUi.FrameColor(isSelected, false, false),
+                        OfficialUi.ShowTooltip("tip", () => new TooltipData
+                        {
+                            tip_name = captured.getLocaleID(),
+                            tip_description = city.getResourcesAmount(captured.id)
+                                .ToString()
+                        }),
+                        () =>
+                        {
+                            SelectResourceId(city, category, captured.id);
+                            w.Rebuild();
+                        });
                 }
+                w.EndTileGrid();
+                ResourceAsset sel = selected;
+                w.AddIconNumberRow(sel.getTranslatedName(),
+                    OfficialUi.SafeSprite(() => sel.getSpriteIcon()),
+                    OfficialUi.ShowTooltip("tip", () => new TooltipData
+                    {
+                        tip_name = sel.getLocaleID(),
+                        tip_description = city.getResourcesAmount(sel.id).ToString()
+                    }),
+                    () => city.getResourcesAmount(sel.id),
+                    v => SetCityResource(city, sel, (int)Math.Round(v)),
+                    10f, 0f, 999999f);
                 return;
             }
             // 指導者・所属（候補一覧は種類ごとの専用ページで開く）

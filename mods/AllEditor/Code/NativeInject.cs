@@ -2443,6 +2443,9 @@ namespace AllEditor
         {
             foreach (string containerName in new[] { "content_resources", "content_food" })
             {
+                // 資源欄は資源ページ、食料欄は食料ページへ（混在ページは廃止）
+                string page = containerName == "content_food"
+                    ? "meta:city:food" : "meta:city:resources";
                 try
                 {
                     // 同名要素が他パネルにもあるため Content 直下だけを探す
@@ -2460,7 +2463,7 @@ namespace AllEditor
                         City city = SelectedMetas.selected_city;
                         if (city != null && !city.isRekt())
                         {
-                            EditorWindow.OpenDirect("meta:city:resources", city);
+                            EditorWindow.OpenDirect(page, city);
                         }
                         else
                         {
@@ -2473,10 +2476,12 @@ namespace AllEditor
                     button.transform.SetParent(container, false);
                     button.transform.localScale = Vector3.one;
                     RectTransform buttonRect = button.GetComponent<RectTransform>();
-                    buttonRect.anchorMin = new Vector2(1f, 1f);
-                    buttonRect.anchorMax = new Vector2(1f, 1f);
-                    buttonRect.pivot = new Vector2(1f, 1f);
-                    buttonRect.anchoredPosition = new Vector2(-2f, -2f);
+                    // Sandbox の「+」はグリッド右側にあるため、こちらは
+                    // 左上に置いて重ならないようにする
+                    buttonRect.anchorMin = new Vector2(0f, 1f);
+                    buttonRect.anchorMax = new Vector2(0f, 1f);
+                    buttonRect.pivot = new Vector2(0f, 1f);
+                    buttonRect.anchoredPosition = new Vector2(2f, -2f);
                     buttonRect.sizeDelta = new Vector2(13f, 13f);
                     var buttonElement = button.AddComponent<LayoutElement>();
                     buttonElement.ignoreLayout = true;
