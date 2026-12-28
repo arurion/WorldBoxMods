@@ -1,0 +1,7 @@
+# ゲーム本体由来のものはリポジトリに入れない
+decompiled/
+references/
+*.dll
+*.pdb
+NOTES.local.md
+tools/
