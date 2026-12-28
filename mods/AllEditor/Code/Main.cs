@@ -47,6 +47,9 @@ namespace AllEditor
             {
                 LogError("Failed to create AllEditor window: " + e);
             }
+
+            // 左のウィンドウ一覧はStart済みの場合があるため既存分も直す
+            TabLayoutFix.EnsureWindowToolbarExisting();
         }
     }
 

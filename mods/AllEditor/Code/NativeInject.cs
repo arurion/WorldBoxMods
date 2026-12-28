@@ -2155,6 +2155,9 @@ namespace AllEditor
                         | System.Reflection.BindingFlags.Instance);
                 refill?.Invoke(container, null);
 
+                // 編集タブ追加で列が枠からはみ出さないようセル高さを詰める
+                TabLayoutFix.EnsureEditorTabFit(container.transform);
+
                 panel.TabTarget = editorTab;
                 panel.TabContainer = container;
                 panel.IsEditorTab = true;

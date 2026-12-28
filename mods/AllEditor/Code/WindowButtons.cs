@@ -229,6 +229,8 @@ namespace AllEditor
                     rect.anchoredPosition = sourceRect.anchoredPosition + offset;
                 }
             }
+            // 複製ボタン追加でタブ列が枠からはみ出さないよう詰める
+            TabLayoutFix.EnsureEditorTabFit(scrollWindow.tabs.transform);
             return clone;
         }
 
