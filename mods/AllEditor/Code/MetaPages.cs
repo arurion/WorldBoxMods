@@ -616,6 +616,9 @@ namespace AllEditor
             }
             meta.data.addFlag(ForceTraitPrefix + trait.id);
             meta.data.removeFlag(BlockTraitPrefix + trait.id);
+            // BUG-04: UnitPages 側の旧マーカーとも同期し、二重保持の
+            // 食い違い（ロード復元が操作を打ち消す）を防ぐ
+            UnitPages.UpdateForcedTraitMarker(meta.data, trait.id, true);
             try
             {
                 if (trait.action_on_augmentation_add != null)
@@ -641,6 +644,7 @@ namespace AllEditor
                 return false;
             }
             meta.data.removeFlag(ForceTraitPrefix + trait.id);
+            UnitPages.UpdateForcedTraitMarker(meta.data, trait.id, false);
             if (!trait.can_be_removed)
             {
                 meta.data.addFlag(BlockTraitPrefix + trait.id);
@@ -746,7 +750,14 @@ namespace AllEditor
                 {
                     label += " " + L("alleditor_meta_locked", "[未解放]");
                 }
-                w.AddToggleRow(label,
+                bool hasTrait = meta.hasTrait(captured);
+                bool forcedMark = meta.data.hasFlag(ForceTraitPrefix + captured.id)
+                    || meta.data.hasFlag(BlockTraitPrefix + captured.id);
+                w.AddIconToggleRow(label,
+                    OfficialUi.SafeSprite(() => captured.getSprite()),
+                    OfficialUi.IconColor(hasTrait, captured.isAvailable()),
+                    OfficialUi.FrameColor(hasTrait, forcedMark, !captured.can_be_given),
+                    OfficialUi.TraitTooltip(captured),
                     () => meta.hasTrait(captured),
                     v =>
                     {
@@ -1981,13 +1992,29 @@ namespace AllEditor
                     {
                         label += " " + L("alleditor_meta_current", "（現在）");
                     }
-                    w.AddButton(L("alleditor_world_set_era", "この時代にする") + ": " + label,
+                    bool isCurrentAge = currentAge == captured;
+                    w.AddIconButton(L("alleditor_world_set_era", "この時代にする") + ": " + label,
+                        OfficialUi.SafeSprite(() => captured.getSprite()),
+                        OfficialUi.IconColor(isCurrentAge, true),
+                        OfficialUi.FrameColor(isCurrentAge, false, false),
+                        // world_age は tip_name に時代IDを入れる公式仕様
+                        // (BaseWorldAgeElement.setAge / showWorldAge)
+                        OfficialUi.ShowTooltip("world_age", new TooltipData
+                        {
+                            tip_name = captured.id
+                        }),
                         () =>
                         {
                             SetEra(era, stats, captured);
                             w.Rebuild();
                         });
-                    w.AddToggleRow(label + " " + L("alleditor_world_era_enabled", "有効"),
+                    w.AddIconToggleRow(label + " " + L("alleditor_world_era_enabled", "有効"),
+                        OfficialUi.SafeSprite(() => captured.getSprite()),
+                        OfficialUi.IconColor(
+                            World.world.world_laws.isEnabled(captured.id), true),
+                        OfficialUi.FrameColor(
+                            World.world.world_laws.isEnabled(captured.id), false, false),
+                        null,
                         () => World.world.world_laws.isEnabled(captured.id),
                         v =>
                         {
@@ -2040,7 +2067,15 @@ namespace AllEditor
                 {
                     label += " " + L("alleditor_world_cannot_turn_off", "[通常OFF不可]");
                 }
-                w.AddToggleRow(label,
+                bool lawEnabled = World.world.world_laws.isEnabled(captured.id);
+                w.AddIconToggleRow(label,
+                    OfficialUi.PathSprite(captured.icon_path),
+                    OfficialUi.IconColor(lawEnabled, true),
+                    OfficialUi.FrameColor(lawEnabled, false, false),
+                    OfficialUi.ShowTooltip("world_law", new TooltipData
+                    {
+                        world_law = captured
+                    }),
                     () => World.world.world_laws.isEnabled(captured.id),
                     v =>
                     {

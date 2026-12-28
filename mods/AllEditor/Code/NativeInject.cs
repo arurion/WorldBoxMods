@@ -28,6 +28,14 @@ namespace AllEditor
         // even と highlight の中間の控えめな暗色にする
         internal static readonly Color RowPressed = Toolbox.makeColor("#262822");
         internal static readonly Color LabelColor = new Color(0.678f, 0.678f, 0.678f, 1f);
+        // 公式 AugmentationButton の状態色（Toolbox / ColorStyleAsset 実測値）。
+        // ColorStyleLibrary.m は初期化前 null のため直値を持つ。
+        internal static readonly Color IconSelected = Toolbox.color_augmentation_selected;
+        internal static readonly Color IconUnselected = Toolbox.color_augmentation_unselected;
+        internal static readonly Color IconLocked = Toolbox.color_black;
+        internal static readonly Color FrameSelected = Toolbox.makeColor("#7FFF75AA");
+        internal static readonly Color FrameRemove = Toolbox.makeColor("#FF182AAA");
+        internal static readonly Color FrameWarning = Toolbox.color_log_warning;
         internal static readonly Color ValueColor = new Color(1f, 0.737f, 0.4f, 1f);
 
         private static Sprite _arrowSprite;
@@ -58,7 +66,9 @@ namespace AllEditor
 
         internal static GameObject Create(string label, float width, float height,
             Color background, Color textColor, int fontSize, TextAnchor alignment,
-            Action onClick, bool framed = false, string suffix = null)
+            Action onClick, bool framed = false, string suffix = null,
+            Sprite icon = null, Color? iconColor = null, Color? frameColor = null,
+            Action<GameObject> tooltip = null)
         {
             var obj = new GameObject("AllEditorRowButton", typeof(Image), typeof(Button));
             obj.transform.localScale = Vector3.one;
@@ -91,7 +101,7 @@ namespace AllEditor
             RectTransform textRect = textObject.GetComponent<RectTransform>();
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(2f, 0f);
+            textRect.offsetMin = new Vector2(icon != null ? 20f : 2f, 0f);
             // 右端マークとラベルが重ならないよう、その分だけ詰める
             textRect.offsetMax = new Vector2(
                 string.IsNullOrEmpty(suffix) ? -2f : -14f, 0f);
@@ -108,6 +118,11 @@ namespace AllEditor
             text.color = textColor;
             text.text = label ?? "";
             text.raycastTarget = false;
+            if (icon != null)
+            {
+                AddIcon(obj.transform, icon, iconColor ?? Color.white, frameColor);
+            }
+            AttachTooltip(obj, tooltip);
             if (!string.IsNullOrEmpty(suffix))
             {
                 // 遷移できる行だと分かるよう右端にマークを置く。
@@ -156,6 +171,79 @@ namespace AllEditor
                 suffixText.raycastTarget = false;
             }
             return obj;
+        }
+
+        /// <summary>
+        /// 公式エディタのアイコン＋選択枠。枠は selected_icon 相当で、
+        /// 緑=選択中、赤=削除/強制、警告色=付与不可所持中。
+        /// </summary>
+        internal static GameObject AddIcon(Transform parent, Sprite icon,
+            Color iconColor, Color? frameColor, bool inLayout = false)
+        {
+            var frameObject = new GameObject("OfficialIconFrame", typeof(Image));
+            frameObject.transform.SetParent(parent, false);
+            frameObject.transform.localScale = Vector3.one;
+            RectTransform frameRect = frameObject.GetComponent<RectTransform>();
+            // 行ボタン内では左端固定。レイアウト行内では呼び出し側が
+            // LayoutElement を付けて通常フローに置くため anchor は既定のまま
+            // でもよいが、絶対配置と両立させるため左中央に寄せる。
+            if (inLayout)
+            {
+                frameRect.anchorMin = new Vector2(0.5f, 0.5f);
+                frameRect.anchorMax = new Vector2(0.5f, 0.5f);
+                frameRect.pivot = new Vector2(0.5f, 0.5f);
+                frameRect.anchoredPosition = Vector2.zero;
+            }
+            else
+            {
+                frameRect.anchorMin = new Vector2(0f, 0.5f);
+                frameRect.anchorMax = new Vector2(0f, 0.5f);
+                frameRect.pivot = new Vector2(0f, 0.5f);
+                frameRect.anchoredPosition = new Vector2(2f, 0f);
+            }
+            frameRect.sizeDelta = new Vector2(16f, 16f);
+            Image frame = frameObject.GetComponent<Image>();
+            frame.color = frameColor ?? new Color(0f, 0f, 0f, 0f);
+            frame.raycastTarget = false;
+
+            var iconObject = new GameObject("OfficialIcon", typeof(Image));
+            iconObject.transform.SetParent(frameObject.transform, false);
+            iconObject.transform.localScale = Vector3.one;
+            RectTransform iconRect = iconObject.GetComponent<RectTransform>();
+            iconRect.anchorMin = Vector2.zero;
+            iconRect.anchorMax = Vector2.one;
+            iconRect.offsetMin = new Vector2(1f, 1f);
+            iconRect.offsetMax = new Vector2(-1f, -1f);
+            Image image = iconObject.GetComponent<Image>();
+            image.sprite = icon;
+            image.preserveAspect = true;
+            image.color = iconColor;
+            image.raycastTarget = false;
+            return frameObject;
+        }
+
+        /// <summary>
+        /// 公式ツールチップをホバーで出す。TipButton は Start で
+        /// Button.OnHover へ登録するため、Button のある対象にだけ付ける。
+        /// クリックは本来の操作に使うので showOnClick は切る。
+        /// 拡大アニメーションは全幅行では崩れるため付けない。
+        /// </summary>
+        internal static void AttachTooltip(GameObject obj, Action<GameObject> tooltip)
+        {
+            if (obj == null || tooltip == null)
+            {
+                return;
+            }
+            if (obj.GetComponent<Button>() == null)
+            {
+                return;
+            }
+            TipButton tip = obj.GetComponent<TipButton>() ?? obj.AddComponent<TipButton>();
+            tip.showOnClick = false;
+            tip.setHoverAction(() =>
+            {
+                try { tooltip(obj); } catch (Exception) { }
+            }, false);
         }
     }
 
@@ -736,6 +824,116 @@ namespace AllEditor
                 8, TextAnchor.MiddleLeft, onClick, suffix: ">");
             button.transform.SetParent(_body, false);
             SetLayout(button, PanelWidth, 15f);
+        }
+
+        public void AddIconButton(string label, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip, Action onClick)
+        {
+            Color bg = EditorRowButton.RowBackground(_rowIndex);
+            _rowIndex++;
+            GameObject button = EditorRowButton.Create(label, PanelWidth, 15f,
+                bg, EditorRowButton.ValueColor,
+                8, TextAnchor.MiddleLeft, onClick, suffix: ">",
+                icon: icon, iconColor: iconColor, frameColor: frameColor,
+                tooltip: tooltip);
+            button.transform.SetParent(_body, false);
+            SetLayout(button, PanelWidth, 15f);
+        }
+
+        // アイコンだけを公式ツールチップのホバー対象にする小ボタン。
+        // 行全体をボタン化できないトグル／数値行用。
+        private void AddRowIcon(Transform row, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip)
+        {
+            if (icon == null)
+            {
+                return;
+            }
+            GameObject frame = EditorRowButton.AddIcon(row, icon, iconColor,
+                frameColor, inLayout: true);
+            SetLayout(frame, 16f, 16f);
+            if (tooltip != null)
+            {
+                Image frameImage = frame.GetComponent<Image>();
+                frameImage.raycastTarget = true;
+                Button button = frame.AddComponent<Button>();
+                button.targetGraphic = frameImage;
+                button.transition = Selectable.Transition.None;
+                EditorRowButton.AttachTooltip(frame, tooltip);
+            }
+        }
+
+        public void AddIconToggleRow(string label, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip,
+            Func<bool> get, Action<bool> set)
+        {
+            Transform row = NewBodyRow(18f);
+            AddRowIcon(row, icon, iconColor, frameColor, tooltip);
+            Text text = CreateText(row, label, 8, TextAnchor.MiddleLeft,
+                EditorRowButton.LabelColor);
+            SetLayout(text.gameObject, 0f, 18f, flexibleWidth: 1f);
+            var toggle = APrefab<NeoModLoader.General.UI.Prefabs.SwitchButton>.Instantiate(row);
+            toggle.transform.localScale = Vector3.one;
+            toggle.Setup(get(), () =>
+            {
+                set(!get());
+                OnEdited?.Invoke();
+            });
+            toggle.GetComponent<RectTransform>().sizeDelta = new Vector2(50f, 18f);
+            SetLayout(toggle.gameObject, 50f, 18f);
+        }
+
+        public void AddIconNumberRow(string label, Sprite icon,
+            Action<GameObject> tooltip, Func<float> get, Action<float> set,
+            float step = 1f, float min = float.MinValue, float max = float.MaxValue)
+        {
+            Transform row = NewBodyRow(15f);
+            AddRowIcon(row, icon, EditorRowButton.IconSelected, null, tooltip);
+            Text text = CreateText(row, label, 8, TextAnchor.MiddleLeft,
+                EditorRowButton.LabelColor);
+            SetLayout(text.gameObject, 0f, 15f, flexibleWidth: 1f);
+
+            Action<float> apply = null;
+            GameObject minus = EditorRowButton.Create("-", 13f, 13f,
+                Color.white, EditorRowButton.ValueColor, 8,
+                TextAnchor.MiddleCenter, () => apply(get() - step), framed: true);
+            minus.transform.SetParent(row, false);
+            SetLayout(minus, 13f, 13f);
+
+            InputField input = null;
+            input = CreateInput(row, 52f, Format(get()), value =>
+            {
+                if (input == null)
+                {
+                    return;
+                }
+                if (float.TryParse(value, NumberStyles.Float,
+                        CultureInfo.InvariantCulture, out float parsed))
+                {
+                    apply(parsed);
+                }
+                else
+                {
+                    input.SetTextWithoutNotify(Format(get()));
+                }
+            });
+
+            GameObject plus = EditorRowButton.Create("+", 13f, 13f,
+                Color.white, EditorRowButton.ValueColor, 8,
+                TextAnchor.MiddleCenter, () => apply(get() + step), framed: true);
+            plus.transform.SetParent(row, false);
+            SetLayout(plus, 13f, 13f);
+
+            apply = value =>
+            {
+                float clamped = Mathf.Clamp(value, min, max);
+                set(clamped);
+                if (input != null)
+                {
+                    input.SetTextWithoutNotify(Format(get()));
+                }
+                OnEdited?.Invoke();
+            };
         }
 
 

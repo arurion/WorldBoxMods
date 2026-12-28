@@ -17,6 +17,16 @@ namespace AllEditor
         void AddHeader(string text);
         void AddLabel(string text);
         void AddButton(string label, Action onClick);
+        // 公式エディタ風行: 公式アイコン＋選択枠色＋公式ツールチップ。
+        // tooltip はホバー対象 GameObject を受け取り Tooltip.show を呼ぶ。
+        void AddIconButton(string label, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip, Action onClick);
+        void AddIconToggleRow(string label, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip,
+            Func<bool> get, Action<bool> set);
+        void AddIconNumberRow(string label, Sprite icon,
+            Action<GameObject> tooltip, Func<float> get, Action<float> set,
+            float step = 1f, float min = float.MinValue, float max = float.MaxValue);
         void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome);
         void AddNumberRow(string label, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue);
@@ -362,6 +372,17 @@ namespace AllEditor
         public void AddHeader(string text) => _panel.AddHeader(text);
         public void AddLabel(string text) => _panel.AddLabel(text);
         public void AddButton(string label, Action onClick) => _panel.AddButton(label, onClick);
+        public void AddIconButton(string label, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip, Action onClick)
+            => _panel.AddIconButton(label, icon, iconColor, frameColor, tooltip, onClick);
+        public void AddIconToggleRow(string label, Sprite icon, Color iconColor,
+            Color? frameColor, Action<GameObject> tooltip,
+            Func<bool> get, Action<bool> set)
+            => _panel.AddIconToggleRow(label, icon, iconColor, frameColor, tooltip, get, set);
+        public void AddIconNumberRow(string label, Sprite icon,
+            Action<GameObject> tooltip, Func<float> get, Action<float> set,
+            float step = 1f, float min = float.MinValue, float max = float.MaxValue)
+            => _panel.AddIconNumberRow(label, icon, tooltip, get, set, step, min, max);
         public void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome)
             => _panel.AddNavRow(backLabel, onBack, homeLabel, onHome);
 

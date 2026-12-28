@@ -201,8 +201,16 @@ namespace AllEditor
                 () => actor.data.generation, v => actor.data.generation = Mathf.Max(1, (int)v), 1f, 1f);
 
             w.AddLabel(L("sex", "性別") + ": " + actor.data.sex);
-            w.AddButton(L("sex_male", "性別: 男性"), () => SetSex(w, actor, ActorSex.Male));
-            w.AddButton(L("sex_female", "性別: 女性"), () => SetSex(w, actor, ActorSex.Female));
+            w.AddIconButton(L("sex_male", "性別: 男性"),
+                OfficialUi.PathSprite("ui/icons/IconMale"),
+                OfficialUi.IconColor(actor.data.sex == ActorSex.Male, true),
+                OfficialUi.FrameColor(actor.data.sex == ActorSex.Male, false, false),
+                null, () => SetSex(w, actor, ActorSex.Male));
+            w.AddIconButton(L("sex_female", "性別: 女性"),
+                OfficialUi.PathSprite("ui/icons/IconFemale"),
+                OfficialUi.IconColor(actor.data.sex == ActorSex.Female, true),
+                OfficialUi.FrameColor(actor.data.sex == ActorSex.Female, false, false),
+                null, () => SetSex(w, actor, ActorSex.Female));
             w.AddButton(L("sex_none", "性別: なし"), () => SetSex(w, actor, ActorSex.None));
             w.AddTextRow(L("favorite_food", "好物（資源ID、空でなし）"),
                 () => actor.data.favorite_food ?? "",
@@ -361,7 +369,12 @@ namespace AllEditor
                     continue;
                 }
                 ActorTrait captured = trait;
-                w.AddToggleRow(name,
+                bool has = Valid(actor) && actor.hasTrait(captured);
+                w.AddIconToggleRow(name,
+                    OfficialUi.SafeSprite(() => captured.getSprite()),
+                    OfficialUi.IconColor(has, captured.isAvailable()),
+                    OfficialUi.FrameColor(has, false, !captured.can_be_given),
+                    OfficialUi.TraitTooltip(captured),
                     () => Valid(actor) && actor.hasTrait(captured),
                     v => ForceActorTrait(actor, captured, v));
             }
@@ -613,11 +626,34 @@ namespace AllEditor
                     break;
                 }
                 EquipmentAsset captured = asset;
-                w.AddButton(name + " [" + SlotName(asset.equipment_type) + "]", () =>
+                bool equipped = false;
+                if (actor.equipment != null)
                 {
-                    ForceEquipNew(actor, captured, _equipTargetSlot);
-                    w.Rebuild();
-                });
+                    foreach (EquipmentType type in SlotOrder)
+                    {
+                        Item equippedItem = actor.equipment.getSlot(type).getItem();
+                        if (equippedItem != null
+                            && equippedItem.getAsset() == captured)
+                        {
+                            equipped = true;
+                            break;
+                        }
+                    }
+                }
+                w.AddIconButton(name + " [" + SlotName(asset.equipment_type) + "]",
+                    OfficialUi.SafeSprite(() => captured.getSprite()),
+                    OfficialUi.IconColor(equipped, captured.isAvailable()),
+                    OfficialUi.FrameColor(equipped, false, !captured.can_be_given),
+                    OfficialUi.ShowTooltip("equipment_in_editor", new TooltipData
+                    {
+                        item_asset = captured,
+                        is_editor_augmentation_button = true
+                    }),
+                    () =>
+                    {
+                        ForceEquipNew(actor, captured, _equipTargetSlot);
+                        w.Rebuild();
+                    });
             }
         }
 
@@ -648,7 +684,16 @@ namespace AllEditor
                     continue;
                 }
                 ItemModAsset captured = mod;
-                w.AddToggleRow(name,
+                bool hasMod = modTarget.hasMod(captured.id);
+                w.AddIconToggleRow(name,
+                    OfficialUi.SafeSprite(() => captured.getSprite()),
+                    OfficialUi.IconColor(hasMod, captured.isAvailable()),
+                    OfficialUi.FrameColor(hasMod, false, !captured.mod_can_be_given),
+                    OfficialUi.ShowTooltip("normal", new TooltipData
+                    {
+                        tip_name = captured.getLocaleID(),
+                        tip_description = captured.getDescriptionID()
+                    }),
                     () => modTarget.hasMod(captured.id),
                     v => ForceItemMod(actor, modTarget, captured, v));
             }
@@ -866,7 +911,15 @@ namespace AllEditor
                     continue;
                 }
                 string id = asset.id;
-                w.AddNumberRow(name,
+                ResourceAsset capturedRes = asset;
+                w.AddIconNumberRow(name,
+                    // ResourceAsset.path_icon は "ui/Icons/" 前置が要る
+                    // （getSpriteIcon がその形。ドキュメントの直渡しは誤り）
+                    OfficialUi.SafeSprite(() => capturedRes.getSpriteIcon()),
+                    OfficialUi.ShowTooltip("city_resource", new TooltipData
+                    {
+                        resource = capturedRes
+                    }),
                     () => actor.inventory.getResource(id),
                     v => SetInventoryAmount(actor, id, Mathf.Max(0, (int)v)),
                     10f, 0f, 100000f);
@@ -1087,12 +1140,18 @@ namespace AllEditor
                     continue;
                 }
                 CitizenJobAsset captured = job;
-                w.AddButton(job.id, () =>
-                {
-                    actor.data.set(ForcedJobKey, captured.id);
-                    actor.setCitizenJob(captured);
-                    w.Rebuild();
-                });
+                bool currentJob = actor.citizen_job == captured;
+                w.AddIconButton(job.id,
+                    OfficialUi.PathSprite(captured.path_icon),
+                    OfficialUi.IconColor(currentJob, true),
+                    OfficialUi.FrameColor(currentJob, false, false),
+                    null,
+                    () =>
+                    {
+                        actor.data.set(ForcedJobKey, captured.id);
+                        actor.setCitizenJob(captured);
+                        w.Rebuild();
+                    });
             }
             w.AddButton(L("unfix_job", "仕事の固定を解除"), () =>
             {
@@ -1375,7 +1434,15 @@ namespace AllEditor
                     continue;
                 }
                 TTrait captured = trait;
-                w.AddToggleRow(name,
+                bool hasTrait = owner.hasTrait(captured);
+                bool forced = owner.data != null
+                    && (owner.data.hasFlag(MetaPages.ForceTraitPrefix + captured.id)
+                        || owner.data.hasFlag(MetaPages.BlockTraitPrefix + captured.id));
+                w.AddIconToggleRow(name,
+                    OfficialUi.SafeSprite(() => captured.getSprite()),
+                    OfficialUi.IconColor(hasTrait, captured.isAvailable()),
+                    OfficialUi.FrameColor(hasTrait, forced, !captured.can_be_given),
+                    OfficialUi.TraitTooltip(captured),
                     () => owner.hasTrait(captured),
                     v => ForceMetaTrait(owner, captured, v));
             }
@@ -1617,7 +1684,12 @@ namespace AllEditor
                     continue;
                 }
                 ActorTrait captured = trait;
-                w.AddToggleRow(name,
+                bool hasBirth = sub.getActorBirthTraits().hasTrait(captured);
+                w.AddIconToggleRow(name,
+                    OfficialUi.SafeSprite(() => captured.getSprite()),
+                    OfficialUi.IconColor(hasBirth, captured.isAvailable()),
+                    OfficialUi.FrameColor(hasBirth, false, !captured.can_be_given),
+                    OfficialUi.TraitTooltip(captured),
                     () => sub.getActorBirthTraits().hasTrait(captured),
                     v => ForceBirthTrait(sub, captured, v));
             }
@@ -1710,14 +1782,20 @@ namespace AllEditor
                     int capturedLocus = li;
                     bool selected = _geneSubId == sub.id
                         && _geneChromIndex == ci && _geneLocusIndex == li;
-                    w.AddButton((selected ? "● " : "") + "#" + li + " [" + locusLabel + "] "
-                        + TraitName(gene), () =>
-                    {
-                        _geneSubId = sub.id;
-                        _geneChromIndex = capturedChrom;
-                        _geneLocusIndex = capturedLocus;
-                        w.Rebuild();
-                    });
+                    GeneAsset capturedGene = gene;
+                    w.AddIconButton("#" + li + " [" + locusLabel + "] "
+                        + TraitName(gene),
+                        OfficialUi.SafeSprite(() => capturedGene.getSprite()),
+                        OfficialUi.IconColor(selected, capturedGene.isAvailable()),
+                        OfficialUi.FrameColor(selected, false, !capturedGene.can_be_given),
+                        OfficialUi.TraitTooltip(capturedGene),
+                        () =>
+                        {
+                            _geneSubId = sub.id;
+                            _geneChromIndex = capturedChrom;
+                            _geneLocusIndex = capturedLocus;
+                            w.Rebuild();
+                        });
                 }
             }
 
@@ -1779,11 +1857,17 @@ namespace AllEditor
                     continue;
                 }
                 GeneAsset captured = gene;
-                w.AddButton(name, () =>
-                {
-                    ForceSetGene(sub, selectedChrom, _geneLocusIndex, captured);
-                    w.Rebuild();
-                });
+                bool currentGene = selectedChrom.genes[_geneLocusIndex] == captured;
+                w.AddIconButton(name,
+                    OfficialUi.SafeSprite(() => captured.getSprite()),
+                    OfficialUi.IconColor(currentGene, captured.isAvailable()),
+                    OfficialUi.FrameColor(currentGene, false, !captured.can_be_given),
+                    OfficialUi.TraitTooltip(captured),
+                    () =>
+                    {
+                        ForceSetGene(sub, selectedChrom, _geneLocusIndex, captured);
+                        w.Rebuild();
+                    });
             }
         }
 
