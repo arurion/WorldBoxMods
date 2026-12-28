@@ -1186,6 +1186,22 @@ namespace AllEditor
                 onClick, ">", EditorRowButton.ValueColor);
         }
 
+        public bool AddOfficialMetaRow(string kind, NanoObject meta,
+            bool selected, Action onClick)
+        {
+            GameObject row = OfficialMetaListPicker.SpawnPickerRow(
+                _body, kind, meta, selected, _ => onClick?.Invoke(),
+                overrideWidth: PanelWidth);
+            if (row == null)
+            {
+                return false;
+            }
+            // 公式行はスクロールを親へ転送できるようにする
+            OfficialUi.AddScrollable(row);
+            _rowIndex++;
+            return true;
+        }
+
         public void AddIconButton(string label, Sprite icon, Color iconColor,
             Color? frameColor, Action<GameObject> tooltip, Action onClick)
         {

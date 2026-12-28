@@ -1112,33 +1112,7 @@ namespace AllEditor
             w.AddButton(L("citizen_job_list", "仕事を選ぶ（固定）"),
                 () => w.ShowPage("unit_jobs", actor));
 
-            // 所属メタの特徴（他カテゴリも制限無視で付け外し。専用ページで開く）
-            w.AddHeader(L("meta_traits", "所属先の特徴"));
-            if (actor.kingdom != null && actor.isKingdomCiv())
-            {
-                AddMetaTraitButton(w, actor, "kingdom",
-                    L("kingdom_traits", "王国の特徴") + ": " + actor.kingdom.name);
-            }
-            if (actor.culture != null)
-            {
-                AddMetaTraitButton(w, actor, "culture",
-                    L("culture_traits", "文化の特徴") + ": " + actor.culture.name);
-            }
-            if (actor.language != null)
-            {
-                AddMetaTraitButton(w, actor, "language",
-                    L("language_traits", "言語の特徴") + ": " + actor.language.name);
-            }
-            if (actor.religion != null)
-            {
-                AddMetaTraitButton(w, actor, "religion",
-                    L("religion_traits", "宗教の特徴") + ": " + actor.religion.name);
-            }
-            if (actor.clan != null)
-            {
-                AddMetaTraitButton(w, actor, "clan",
-                    L("clan_traits", "氏族の特徴") + ": " + actor.clan.name);
-            }
+            // 所属先の特徴は公式エディタ＋強制トグルへ集約したため置かない
         }
 
         private static void AddAffiliationButton<T>(IEditorUi w, Actor actor,
@@ -1355,6 +1329,23 @@ namespace AllEditor
             w.Rebuild();
         }
 
+        private static string MetaKindOf(NanoObject item)
+        {
+            switch (item)
+            {
+                case Kingdom _: return "kingdom";
+                case City _: return "city";
+                case Culture _: return "culture";
+                case Religion _: return "religion";
+                case Clan _: return "clan";
+                case Language _: return "language";
+                case Subspecies _: return "subspecies";
+                case Army _: return "army";
+                case Family _: return "family";
+                default: return null;
+            }
+        }
+
         private static void AddAffiliationPick<T>(IEditorUi w, Actor actor,
             string title, T current, List<T> candidates,
             Action<T> assign, Action leave) where T : NanoObject
@@ -1381,7 +1372,15 @@ namespace AllEditor
                     break;
                 }
                 T captured = candidate;
-                w.AddButton((candidate == current ? "● " : "") + name, () => assign(captured));
+                // 公式一覧の行（アイコン・名前・ステータス同時表示）。
+                // 取れない場合はテキスト行へ戻す。
+                string kind = MetaKindOf(captured);
+                if (kind == null || !w.AddOfficialMetaRow(kind, captured,
+                        candidate == current, () => assign(captured)))
+                {
+                    w.AddButton((candidate == current ? "● " : "") + name,
+                        () => assign(captured));
+                }
             }
         }
 

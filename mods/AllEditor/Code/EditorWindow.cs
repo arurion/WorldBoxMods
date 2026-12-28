@@ -58,6 +58,10 @@ namespace AllEditor
             object asset = null, Func<Color?> badgeColor = null,
             Action<bool> onAfterToggle = null);
         void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome);
+        // 公式一覧の行プレハブ（バナー・名前・ステータス同時表示）で実体を選ぶ。
+        // プレハブが取れない場合は false を返し、呼び出し側がテキスト行へ戻す。
+        bool AddOfficialMetaRow(string kind, NanoObject meta, bool selected,
+            Action onClick);
         void AddNumberRow(string label, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue);
         void AddTextRow(string label, Func<string> get, Action<string> set);
@@ -446,6 +450,9 @@ namespace AllEditor
                 iconColor, frameColor, asset, badgeColor, onAfterToggle);
         public void AddNavRow(string backLabel, Action onBack, string homeLabel, Action onHome)
             => _panel.AddNavRow(backLabel, onBack, homeLabel, onHome);
+        public bool AddOfficialMetaRow(string kind, NanoObject meta, bool selected,
+            Action onClick)
+            => _panel.AddOfficialMetaRow(kind, meta, selected, onClick);
 
         public void AddNumberRow(string label, Func<float> get, Action<float> set,
             float step = 1f, float min = float.MinValue, float max = float.MaxValue)

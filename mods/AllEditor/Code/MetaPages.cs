@@ -173,6 +173,24 @@ namespace AllEditor
                 });
         }
 
+        private static string MetaKindOf(object item)
+        {
+            switch (item)
+            {
+                case Kingdom _: return "kingdom";
+                case City _: return "city";
+                case Culture _: return "culture";
+                case Religion _: return "religion";
+                case Clan _: return "clan";
+                case Language _: return "language";
+                case Alliance _: return "alliance";
+                case Subspecies _: return "subspecies";
+                case Army _: return "army";
+                case Family _: return "family";
+                default: return null;
+            }
+        }
+
         /// <summary>候補選択リスト。検索で絞り込み、件数が多い場合は先頭 cap 件だけ出す。</summary>
         private static void PickList<T>(IEditorUi w, string header, IEnumerable<T> items,
             Func<T, string> labelOf, Func<T, string> idOf, Func<T, bool> isCurrent,
@@ -206,15 +224,25 @@ namespace AllEditor
                 }
                 T captured = item;
                 string label = labelOf(item);
-                if (isCurrent != null && isCurrent(item))
+                bool current = isCurrent != null && isCurrent(item);
+                if (current)
                 {
                     label += " " + L("alleditor_meta_current", "（現在）");
                 }
-                w.AddButton(label, () =>
+                Action pick = () =>
                 {
                     onPick(captured);
                     w.Rebuild();
-                });
+                };
+                // メタ実体は公式一覧の行（アイコン・名前・ステータス同時表示）。
+                // プレハブが取れない種類・環境ではテキスト行へ戻す。
+                string kind = MetaKindOf(captured);
+                var nano = captured as NanoObject;
+                if (kind == null || nano == null
+                    || !w.AddOfficialMetaRow(kind, nano, current, pick))
+                {
+                    w.AddButton(label, pick);
+                }
                 shown++;
             }
             AddShowMore(w, limitKey, cap, cap, filtered.Count - shown);
@@ -481,7 +509,11 @@ namespace AllEditor
                 {
                     label += " " + L("alleditor_meta_selected_mark", "（選択中）");
                 }
-                w.AddButton(label, () => OpenDetail(w, kind, captured));
+                if (!w.AddOfficialMetaRow(kind, captured, item == selected,
+                        () => OpenDetail(w, kind, captured)))
+                {
+                    w.AddButton(label, () => OpenDetail(w, kind, captured));
+                }
                 shown++;
             }
             AddShowMore(w, limitKey, 200, 200, filtered.Count - shown);
