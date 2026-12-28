@@ -42,10 +42,19 @@ namespace AllEditor
     ///    TraitTools.hasOppositeTraits を false にして自動除去と
     ///    addTrait 側の対立チェックを止め、共存させる。
     ///    traits_to_remove（madness / desire 系の相互除去）も同様に止める。
+    /// 8. 編集マーカー: 個体特性・亜種出生特性の編集で自動付与される
+    ///    「神代の傷痕」（scar_of_divinity）を force 時だけ止め、
+    ///    消しても再付与されないようにする。
+    /// 9. ロケール無し装備のツールチップ: show_in_meta_editor 解除で
+    ///    出てくる has_locales=false の装備（base_attack 等）は
+    ///    getLocaleID() が null を返し、ホバーで ArgumentNullException
+    ///    になるため、タイトルは装備IDで代用する。
     ///
     /// force OFF 時は全パッチが素通りし、アセットフラグも元値へ戻るため
     /// 本体挙動に戻る。例外は「force ON 中に本体UIで付けた特性・装備・
     /// 法則状態」そのもので、これはデータとして残る（意図した編集結果）。
+    /// 9 のツールチップガードだけは常時有効だが、本体が例外になる
+    /// 入力（ロケールID null）でしか働かない。
     /// </summary>
     public static class LockUnlock
     {
@@ -1241,6 +1250,119 @@ namespace AllEditor
                 // ガード自体の失敗で本体を止めない
                 return true;
             }
+        }
+    }
+
+    // ===================================================================
+    // 8. 編集マーカー「神代の傷痕」の自動付与停止
+    // ===================================================================
+
+    /// <summary>
+    /// ActorTraitsEditor / SubspeciesBirthTraitsEditor は
+    /// edited_marker_augmentation が scar_of_divinity（神代の傷痕）で、
+    /// TraitsEditor.onNanoWasModified() が編集のたびに addTrait する。
+    /// force 時は can_be_removed が true になるためクリックで消せるが、
+    /// 直後の onNanoWasModified で再付与され、他の特徴を編集しても付く。
+    /// force 時だけマーカーを null にして自動付与を止める
+    /// （onNanoWasModified 側に null チェックがあることは確認済みで、
+    /// edited_marker_augmentation の参照元もそこだけ）。
+    /// 傷痕自体の付け外しは通常クリックでできる（force 時は
+    /// can_be_given / can_be_removed とも true）。
+    /// 特性レインや再鍛造（Item.reforge）による付与は本体の演出として
+    /// 残す。他のマーカー（王国 geb 等）にも触らない。
+    /// </summary>
+    [HarmonyPatch]
+    internal static class LockUnlockEditedMarkerPatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            Type[] editorTypes =
+            {
+                typeof(ActorTraitsEditor),
+                typeof(SubspeciesBirthTraitsEditor)
+            };
+            foreach (Type editorType in editorTypes)
+            {
+                MethodInfo getter = AccessTools.DeclaredPropertyGetter(
+                    editorType, "edited_marker_augmentation");
+                if (getter != null)
+                {
+                    yield return getter;
+                }
+            }
+        }
+
+        private static void Postfix(ref ActorTrait __result)
+        {
+            if (LockUnlock.Force())
+            {
+                __result = null;
+            }
+        }
+    }
+
+    // ===================================================================
+    // 9. ロケール無し装備のツールチップ
+    // ===================================================================
+
+    /// <summary>
+    /// has_locales=false の装備（base_attack/hands/jaws 等の素手・船武器。
+    /// show_in_meta_editor 解除で本体装備エディタに出てくる）は
+    /// getLocaleID() / getMaterialID() が null を返し、
+    /// ItemTools.getTooltipTitle が Localize(null) →
+    /// LocalizedTextManager.getText(null) → Dictionary.ContainsKey(null) で
+    /// ArgumentNullException になる（ホバーのたび、Player.log で20件）。
+    /// ロケールIDが無い装備はID自体を名前として出し、素材表示は省く。
+    /// Item.getName 経由の表示も同じ経路で直る。
+    /// </summary>
+    [HarmonyPatch(typeof(ItemTools), "getTooltipTitle")]
+    internal static class LockUnlockTooltipTitlePatch
+    {
+        // 本体の out 引数は Harmony では ref で受ける
+        private static bool Prefix(EquipmentAsset pAsset, ref string pName, ref string pMaterial)
+        {
+            if (pAsset == null)
+            {
+                pName = string.Empty;
+                pMaterial = string.Empty;
+                return false;
+            }
+            string localeId = pAsset.getLocaleID();
+            bool hasMaterial = !string.IsNullOrEmpty(pAsset.material)
+                && pAsset.material != "basic";
+            string materialId = hasMaterial ? pAsset.getMaterialID() : null;
+            if (localeId == null || (hasMaterial && materialId == null))
+            {
+                // 素材ロケールが無い場合（MOD装備等）も本体は同じく落ちる
+                pName = localeId != null
+                    ? localeId.Localize()
+                    : pAsset.id ?? string.Empty;
+                pMaterial = materialId != null
+                    ? "(" + LocalizedTextManager.getText(materialId) + ") "
+                    : string.Empty;
+                return false;
+            }
+            return true;
+        }
+    }
+
+    /// <summary>
+    /// getText(null) は本体では必ず ArgumentNullException になるため、
+    /// null キーだけ空文字で返す保険。getTooltipTitle 以外の経路
+    /// （getTranslatedName 等）でロケール無し装備を引いても落ちない。
+    /// 空文字キーや未登録キーは従来どおり本体に任せる。
+    /// </summary>
+    [HarmonyPatch(typeof(LocalizedTextManager), "getText")]
+    internal static class LockUnlockGetTextNullPatch
+    {
+        private static bool Prefix(string pKey, ref string __result)
+        {
+            if (pKey == null)
+            {
+                __result = string.Empty;
+                return false;
+            }
+            return true;
         }
     }
 }
