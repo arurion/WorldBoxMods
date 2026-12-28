@@ -1952,9 +1952,20 @@ namespace AllEditor
         }
     }
 
-    [HarmonyPatch(typeof(Clan), "loadData", new Type[] { typeof(ClanData) })]
+    // Clan には loadData の override が無く、実体は基底の
+    // MetaObjectWithTraits<ClanData, ClanTrait>.loadData。
+    // 属性で typeof(Clan) を指定すると Harmony が対象を解決できず例外になるため、
+    // TargetMethod で閉ジェネリック基底のメソッドを直接返す。
+    [HarmonyPatch]
     internal static class ClanLoadTraitsPatch
     {
+        private static MethodBase TargetMethod()
+        {
+            return typeof(MetaObjectWithTraits<ClanData, ClanTrait>).GetMethod("loadData",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly,
+                null, new[] { typeof(ClanData) }, null);
+        }
+
         private static void Postfix(Clan __instance)
         {
             UnitPages.RestoreForcedMetaTraits(__instance, AssetManager.clan_traits);

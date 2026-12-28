@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using HarmonyLib;
 using NeoModLoader.api;
 using NeoModLoader.General;
@@ -13,13 +14,23 @@ namespace AllEditor
 
         protected override void OnModLoad()
         {
-            try
+            // PatchAll は1件失敗すると残りのパッチも止まるため、
+            // パッチクラス単位で個別に適用し、失敗はそのクラスだけに留める。
+            Harmony harmony = new Harmony(GetDeclaration().UID);
+            foreach (Type type in Assembly.GetExecutingAssembly().GetTypes())
             {
-                new Harmony(GetDeclaration().UID).PatchAll();
-            }
-            catch (Exception e)
-            {
-                LogError("Failed to apply AllEditor patches: " + e);
+                if (type.GetCustomAttributes(typeof(HarmonyPatch), false).Length == 0)
+                {
+                    continue;
+                }
+                try
+                {
+                    harmony.CreateClassProcessor(type).Patch();
+                }
+                catch (Exception e)
+                {
+                    LogError("Failed to apply AllEditor patch " + type.Name + ": " + e);
+                }
             }
 
             try
