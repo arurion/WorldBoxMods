@@ -844,8 +844,8 @@ namespace AllEditor
                 ShowPageOverride(page, target);
                 return;
             }
-            // 一覧・選択系ページは独自ウィンドウ側で開く
-            EditorWindow.OpenDirect(page, target);
+            // 独自メニューは開かない。差し替え先が無い遷移は行わない。
+            return;
         }
 
         internal void ResetSearch()
@@ -1919,109 +1919,30 @@ namespace AllEditor
     }
 
     /// <summary>
-    /// 各本体ウィンドウへのパネル差し込み。
-    /// 配置先はステータス表示部 content_stats の直後（亜種は遺伝子エディタ部
-    /// content_gene_editor の直後を優先、世界法則はスクロール内容の末尾）。
-    /// パネルは配置先セクションが属するタブの tab_elements へ登録し、
-    /// タブ切替に追随して表示・非表示させる（他タブに残らない）。
-    /// 都市は資源・食料欄にも Sandbox 方式の「+」ボタンを置く。
+    /// 旧・各本体ウィンドウへのパネル差し込み。
+    /// 独自メニューは開かない方針のため入口としては使わず、
+    /// 公式画面が無いパラメータの扱いを決めるまで到達不能で残す。
     /// </summary>
     internal static class NativeInject
     {
         /// <summary>
-        /// パネルを差し込む。本物の編集タブ（WindowMetaTab）を作れたら true。
-        /// タブ列が無い画面では従来の折りたたみパネル＋鉛筆ボタン方式になる。
+        /// 旧入口の掃除だけ行う。パネルや編集タブは作らない。
         /// </summary>
         internal static bool Ensure(MonoBehaviour window, string kind)
         {
-            try
+            // 編集タブ／差し込みパネルは入口から外した。
+            // 旧方式で付いた入口が残っていれば掃除だけする。
+            if (window == null)
             {
-                if (window == null)
-                {
-                    return false;
-                }
-                ScrollWindow scrollWindow = window.GetComponentInParent<ScrollWindow>();
-                if (scrollWindow == null)
-                {
-                    return false;
-                }
-                Action<NativePanel> build = panel => BuildFor(panel, window, kind);
-                Transform parent;
-                int siblingIndex;
-                Transform anchor;
-                bool hasAnchor = FindAnchor(scrollWindow, kind,
-                    out parent, out siblingIndex, out anchor);
-                bool hasTabs = scrollWindow.tabs != null
-                    && scrollWindow.tabs.GetComponentsInChildren<WindowMetaTab>(true).Length > 0;
-
-                NativePanel existing = FindPanel(scrollWindow);
-                if (existing != null)
-                {
-                    existing.OnEdited = RefreshNative(window);
-                    bool editorTab = hasTabs
-                        && CreateEditorTab(scrollWindow, existing);
-                    if (!editorTab)
-                    {
-                        RegisterToTab(scrollWindow, existing, anchor);
-                    }
-                    existing.SetBuild(build);
-                    if (kind == "city")
-                    {
-                        EnsureCityPlusButtons(scrollWindow, existing);
-                    }
-                    if (kind == "subspecies")
-                    {
-                        EnsureGeneForceEditButton(scrollWindow, window);
-                    }
-                    return editorTab;
-                }
-
-                if (!hasAnchor)
-                {
-                    return false;
-                }
-                var panelObject = new GameObject(NativePanel.PanelName, typeof(RectTransform));
-                panelObject.transform.SetParent(parent, false);
-                panelObject.transform.localScale = Vector3.one;
-                panelObject.transform.SetSiblingIndex(siblingIndex);
-                var panel = panelObject.AddComponent<NativePanel>();
-                panel.OnEdited = RefreshNative(window);
-                panel.HideHeader = hasTabs;
-                panel.Init(build, startCollapsed: !hasTabs);
-                bool createdTab = hasTabs
-                    && CreateEditorTab(scrollWindow, panel);
-                if (!createdTab)
-                {
-                    if (hasTabs)
-                    {
-                        // タブ化に失敗したら折りたたみヘッダー方式へ戻す
-                        panel.SetHideHeader(false);
-                        if (panel.transform.Find("AllEditorNativeHeader") == null)
-                        {
-                            // ヘッダーは Init 時に作られていないため、
-                            // 次回 Ensure で既存パネルとして拾われても
-                            // 開閉手段が無い。鉛筆ボタン（TogglePanel）で
-                            // 展開できるよう折りたたみだけ解除する
-                            panel.Expand();
-                        }
-                    }
-                    RegisterToTab(scrollWindow, panel, anchor);
-                }
-                if (kind == "city")
-                {
-                    EnsureCityPlusButtons(scrollWindow, panel);
-                }
-                if (kind == "subspecies")
-                {
-                    EnsureGeneForceEditButton(scrollWindow, window);
-                }
-                return createdTab;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[AllEditor] Failed to inject native panel (" + kind + "): " + e);
                 return false;
             }
+            ScrollWindow scrollWindow = window.GetComponentInParent<ScrollWindow>();
+            if (scrollWindow == null)
+            {
+                return false;
+            }
+            WindowButtons.CleanupOfficialWindow(scrollWindow);
+            return true;
         }
 
         /// <summary>
@@ -2206,47 +2127,11 @@ namespace AllEditor
             }
         }
 
-        /// <summary>タブ列の編集ボタンからパネルの開閉を切り替える。無ければ false。</summary>
+        /// <summary>独自パネルは開かない。</summary>
         internal static bool TogglePanel(MonoBehaviour window, string kind)
         {
-            try
-            {
-                ScrollWindow scrollWindow = window != null
-                    ? window.GetComponentInParent<ScrollWindow>() : null;
-                NativePanel panel = scrollWindow != null ? FindPanel(scrollWindow) : null;
-                if (panel == null)
-                {
-                    Ensure(window, kind);
-                    panel = scrollWindow != null ? FindPanel(scrollWindow) : null;
-                    if (panel == null)
-                    {
-                        return false;
-                    }
-                    ShowPanelTab(panel);
-                    panel.Expand();
-                    return true;
-                }
-                if (panel.IsEditorTab)
-                {
-                    ShowPanelTab(panel);
-                    panel.Expand();
-                    return true;
-                }
-                if (!panel.gameObject.activeInHierarchy)
-                {
-                    // 別タブ表示中で隠れている場合は、パネルのタブへ移って展開する
-                    ShowPanelTab(panel);
-                    panel.Expand();
-                    return true;
-                }
-                panel.ToggleCollapsed();
-                return true;
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[AllEditor] Failed to toggle native panel (" + kind + "): " + e);
-                return false;
-            }
+            // 独自パネルは開かない。
+            return false;
         }
 
         private static void ShowPanelTab(NativePanel panel)
@@ -2578,7 +2463,7 @@ namespace AllEditor
     {
         private static void Postfix(WorldLawsWindow __instance)
         {
-            NativeInject.Ensure(__instance, "world");
+            WindowButtons.EnsureForWorld(__instance);
         }
     }
 }

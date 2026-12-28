@@ -8,12 +8,12 @@ using UnityEngine.UI;
 namespace AllEditor
 {
     /// <summary>
-    /// 本体の各詳細ウィンドウ（ユニット・王国・都市・文化・宗教・氏族・
-    /// 言語・亜種・同盟）へ編集パネルを差し込み（NativeInject）、
-    /// あわせてタブ列に「編集」ボタンを追加してパネルの開閉を切り替える。
-    /// パネルを差し込めなかった場合だけ独自ウィンドウの編集ページを開く。
-    /// ボタンは既存タブボタンの複製なので、本体UIの見た目・寸法に馴染む。
-    /// タブ列が無いウィンドウでは背景右上寄りに単独ボタンを置く。
+    /// 本体の各詳細ウィンドウ表示時の入口整理。
+    /// 独自メニューは開かない方針のため、編集タブ・差し込みパネル・
+    /// 鉛筆ボタン・都市「+」・旧遺伝子強制編集ボタンは追加しない。
+    /// 旧方式で付いた入口が残っている場合だけ取り除く。
+    /// 強制編集は公式エディタ画面（LockUnlock / OfficialGeneForce）と
+    /// 表示数値のその場編集（NativeDirect）で行う。
     /// </summary>
     internal static class WindowButtons
     {
@@ -45,6 +45,11 @@ namespace AllEditor
             }
         }
 
+        internal static void EnsureForWorld(WorldLawsWindow window)
+        {
+            Ensure(window, "world");
+        }
+
         private static void Ensure(MonoBehaviour window, string kind)
         {
             try
@@ -58,77 +63,129 @@ namespace AllEditor
                 {
                     return;
                 }
-                // 対象が変わるたびに差し込みパネルの中身を組み直す。
-                // 本物の編集タブ（WindowMetaTab）を作れた場合は
-                // 鉛筆ボタン複製は不要
-                if (NativeInject.Ensure(window, kind))
+                CleanupOfficialWindow(scrollWindow);
+                if (kind == "subspecies")
                 {
-                    // 以前の方式で付けた鉛筆ボタンが残っていたら外す
-                    Transform stale = scrollWindow.transform
-                        .FindRecursive(ButtonName);
-                    if (stale != null)
+                    GeneEditor editor =
+                        scrollWindow.GetComponentInChildren<GeneEditor>(true);
+                    if (editor != null)
                     {
-                        UnityEngine.Object.Destroy(stale.gameObject);
+                        OfficialGeneForce.EnsureEmptyButton(editor);
+                        OfficialGeneForce.EnsureControls(editor);
                     }
-                    return;
-                }
-                if (scrollWindow.transform.FindRecursive(ButtonName) != null)
-                {
-                    return;
-                }
-
-                Action onClick = () => OpenEditor(window, kind);
-                GameObject buttonObject = CreateTabCloneButton(scrollWindow, onClick)
-                    ?? CreateFallbackButton(scrollWindow, onClick);
-                if (buttonObject != null)
-                {
-                    buttonObject.name = ButtonName;
-                    buttonObject.SetActive(true);
                 }
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[AllEditor] Failed to add edit button (" + kind + "): " + e);
+                Debug.LogWarning("[AllEditor] Failed to clean official window ("
+                    + kind + "): " + e);
+            }
+        }
+
+        /// <summary>
+        /// 旧方式の入口（編集タブ・差し込みパネル・鉛筆ボタン・
+        /// 都市「+」・旧遺伝子ボタン）が残っていれば取り除く。
+        /// 新規には何も追加しない。
+        /// </summary>
+        internal static void CleanupOfficialWindow(ScrollWindow scrollWindow)
+        {
+            if (scrollWindow == null)
+            {
+                return;
+            }
+            try
+            {
+                Transform panel = scrollWindow.transform
+                    .FindRecursive(NativePanel.PanelName);
+                WindowMetaTabButtonsContainer container = scrollWindow.tabs;
+                if (container != null)
+                {
+                    WindowMetaTab editorTab = null;
+                    foreach (WindowMetaTab tab in
+                        container.GetComponentsInChildren<WindowMetaTab>(true))
+                    {
+                        if (tab.gameObject.name == "tab_alleditor")
+                        {
+                            editorTab = tab;
+                        }
+                        if (panel != null && tab.tab_elements != null)
+                        {
+                            tab.tab_elements.Remove(panel);
+                        }
+                    }
+                    if (editorTab != null)
+                    {
+                        if (container.getActiveTab() == editorTab)
+                        {
+                            WindowMetaTab fallback = container.tab_default;
+                            if (fallback == null || fallback == editorTab)
+                            {
+                                foreach (WindowMetaTab tab in
+                                    container.GetComponentsInChildren<WindowMetaTab>(true))
+                                {
+                                    if (tab != editorTab)
+                                    {
+                                        fallback = tab;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (fallback != null)
+                            {
+                                container.showTab(fallback);
+                            }
+                        }
+                        FieldInfo tabsField =
+                            typeof(WindowMetaTabButtonsContainer).GetField("_tabs",
+                                BindingFlags.NonPublic | BindingFlags.Instance);
+                        if (tabsField != null
+                            && tabsField.GetValue(container)
+                                is List<WindowMetaTab> tabList)
+                        {
+                            tabList.Remove(editorTab);
+                        }
+                        UnityEngine.Object.Destroy(editorTab.gameObject);
+                        MethodInfo refill =
+                            typeof(WindowMetaTabButtonsContainer).GetMethod(
+                                "refillTabsWithContent",
+                                BindingFlags.NonPublic | BindingFlags.Instance);
+                        refill?.Invoke(container, null);
+                    }
+                }
+                if (panel != null)
+                {
+                    UnityEngine.Object.Destroy(panel.gameObject);
+                }
+
+                var stale = new List<GameObject>();
+                foreach (Transform child in
+                    scrollWindow.GetComponentsInChildren<Transform>(true))
+                {
+                    if (child.name == ButtonName
+                        || child.name == "AllEditorGeneForceEditButton"
+                        || child.name == "AllEditorPlusButton")
+                    {
+                        stale.Add(child.gameObject);
+                    }
+                }
+                foreach (GameObject obj in stale)
+                {
+                    if (obj != null)
+                    {
+                        UnityEngine.Object.Destroy(obj);
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[AllEditor] Failed to clean old entrances: " + e);
             }
         }
 
         private static void OpenEditor(MonoBehaviour window, string kind)
         {
-            try
-            {
-                // 差し込みパネルの開閉が本命。差し込めない場合だけ独自ウィンドウへ
-                if (NativeInject.TogglePanel(window, kind))
-                {
-                    return;
-                }
-                if (kind == "unit")
-                {
-                    Actor actor = SelectedUnit.unit;
-                    if (actor != null && !actor.isRekt())
-                    {
-                        EditorWindow.OpenDirect("unit", actor);
-                    }
-                    return;
-                }
-
-                object target = (window as IMetaWindow)?.getCoreObject();
-                if (target == null)
-                {
-                    return;
-                }
-                if (kind == "subspecies")
-                {
-                    EditorWindow.OpenDirect("subspecies", target);
-                }
-                else
-                {
-                    EditorWindow.OpenDirect("meta:" + kind, target);
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning("[AllEditor] Failed to open editor (" + kind + "): " + e);
-            }
+            // 独自メニューは開かない。旧ボタンが残っていても何もしない。
+            return;
         }
 
         /// <summary>既存タブボタンを複製して編集ボタン化する。タブが無ければ null。</summary>
