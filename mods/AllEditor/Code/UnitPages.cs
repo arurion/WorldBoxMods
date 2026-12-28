@@ -1638,7 +1638,7 @@ namespace AllEditor
         /// fillTraitAssetsFromStringList は対立ペアの片方をランダムに落とすため、
         /// 対立共存分はマーカーに残して loadData 後パッチで復元する。
         /// </summary>
-        public static void ForceMetaTrait<TData, TTrait>(
+        internal static void ForceMetaTrait<TData, TTrait>(
             MetaObjectWithTraits<TData, TTrait> owner, TTrait trait, bool on)
             where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
         {
@@ -2120,7 +2120,7 @@ namespace AllEditor
             GenesChanged(sub);
         }
 
-        internal static void SetLocusType(Subspecies sub, Chromosome chrom, int locus, LocusType type)
+        private static void SetLocusType(Subspecies sub, Chromosome chrom, int locus, LocusType type)
         {
             SetLocusTypeRaw(chrom, locus, type);
             if (type == LocusType.Empty
@@ -2159,7 +2159,7 @@ namespace AllEditor
                 ? LociEmptyField.GetValue(chrom) as List<int> : null;
         }
 
-        internal static void SetLocusTypeRaw(Chromosome chrom, int locus, LocusType type)
+        private static void SetLocusTypeRaw(Chromosome chrom, int locus, LocusType type)
         {
             List<int> amplifiers = LociAmplifiers(chrom);
             List<int> voids = LociEmpty(chrom);
@@ -2340,7 +2340,7 @@ namespace AllEditor
             }
         }
 
-        internal static void GenesChanged(Subspecies sub)
+        private static void GenesChanged(Subspecies sub)
         {
             // 本体 GeneEditor と同じく genesChangedEvent（所属ユニット全回復＋混乱）
             // は重いため、再計算のみ行う。所属ユニットは recalc 内で dirty 化される。

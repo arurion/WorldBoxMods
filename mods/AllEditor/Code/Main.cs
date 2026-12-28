@@ -3,6 +3,7 @@ using System.Reflection;
 using HarmonyLib;
 using NeoModLoader.api;
 using NeoModLoader.General;
+using NeoModLoader.General.UI.Window;
 using UnityEngine;
 
 namespace AllEditor
@@ -32,10 +33,20 @@ namespace AllEditor
                 }
             }
 
-            // 独自メニューは開かない方針のため、EditorWindow は登録しない。
-            // 強制編集は公式エディタ画面（LockUnlock / OfficialGeneForce）と
-            // 表示数値のその場編集（NativeDirect）で行う。公式画面が無い
-            // パラメータのページ群は到達不能のまま残し、扱いは別途決める。
+            try
+            {
+                SingleAutoLayoutWindow<EditorWindow>.CreateWindow(WindowId, "alleditor_title");
+                // ウィンドウ自体のアイコン（ツールバー等）も鉛筆アイコンにする
+                WindowAsset windowAsset = AssetManager.window_library.get(WindowId);
+                if (windowAsset != null)
+                {
+                    windowAsset.icon_path = "alleditor";
+                }
+            }
+            catch (Exception e)
+            {
+                LogError("Failed to create AllEditor window: " + e);
+            }
 
             // 左のウィンドウ一覧はStart済みの場合があるため既存分も直す
             TabLayoutFix.EnsureWindowToolbarExisting();

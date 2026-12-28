@@ -119,7 +119,6 @@ namespace AllEditor
             _panel = panelObject.AddComponent<NativePanel>();
             _panel.HideHeader = true;
             _panel.ShowPageOverride = ShowPage;
-            _panel.OnEdited = Rebuild;
             _panel.Init(panel => BuildPage(panel));
         }
 
@@ -168,9 +167,36 @@ namespace AllEditor
         /// </summary>
         public static void OpenDirect(string page, object target)
         {
-            // 独自メニューは開かない方針。公式画面が無いパラメータの
-            // ページ群は残すが、入口からは外すためここでは何も開かない。
-            return;
+            EditorWindow instance = Instance;
+            if (instance == null)
+            {
+                // 未生成時は遷移先を退避してから生成する。
+                // そのまま showWindow すると本体が Resources の
+                // windows/alleditor_window を探して not_found になる。
+                _pendingPage = page;
+                _pendingTarget = target;
+                try
+                {
+                    SingleAutoLayoutWindow<EditorWindow>.CreateWindow(
+                        Main.WindowId, "alleditor_title");
+                }
+                catch (Exception e)
+                {
+                    Debug.LogWarning("[AllEditor] Failed to create editor window: " + e);
+                }
+                instance = Instance;
+                if (instance == null)
+                {
+                    return;
+                }
+                // Init で pending 適用＋構築済みなので、表示だけ行う
+                instance._suppressEnableRebuild = true;
+                ScrollWindow.showWindow(Main.WindowId);
+                instance._suppressEnableRebuild = false;
+                return;
+            }
+            instance.SetDirectPage(page, target);
+            instance.ShowAndRebuildOnce();
         }
 
         private void ShowAndRebuildOnce()

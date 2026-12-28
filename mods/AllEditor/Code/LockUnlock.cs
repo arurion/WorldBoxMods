@@ -769,250 +769,6 @@ namespace AllEditor
             typeof(LanguageTrait),
             typeof(SubspeciesTrait)
         };
-
-        // ---- 公式特性エディタのクリック結果を強制編集として確定する ----
-
-        internal sealed class EditorClickState
-        {
-            internal bool Force;
-            internal object Editor;
-            internal BaseAugmentationAsset Asset;
-            internal object Owner;
-            internal bool Before;
-            internal bool IsTrait;
-        }
-
-        private static bool OriginalCanBeRemoved(BaseAugmentationAsset asset)
-        {
-            AugOriginal original;
-            if (asset != null && _augOriginals.TryGetValue(asset, out original))
-            {
-                return original.CanBeRemoved;
-            }
-            return asset != null && asset.can_be_removed;
-        }
-
-        private static bool OwnerHasTrait(object owner,
-            BaseAugmentationAsset asset)
-        {
-            if (owner == null || asset == null)
-            {
-                return false;
-            }
-            for (Type type = owner.GetType(); type != null; type = type.BaseType)
-            {
-                MethodInfo method = type.GetMethod("hasTrait",
-                    BindingFlags.Instance | BindingFlags.Public |
-                    BindingFlags.NonPublic | BindingFlags.DeclaredOnly,
-                    null, new[] { asset.GetType() }, null);
-                if (method != null)
-                {
-                    object value = method.Invoke(owner, new object[] { asset });
-                    return value is bool && (bool)value;
-                }
-            }
-            return false;
-        }
-
-        private static object TraitOwnerOf(object editor)
-        {
-            if (editor == null)
-            {
-                return null;
-            }
-            for (Type type = editor.GetType(); type != null; type = type.BaseType)
-            {
-                MethodInfo method = type.GetMethod("getTraitsOwner",
-                    BindingFlags.Instance | BindingFlags.Public |
-                    BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
-                if (method != null)
-                {
-                    return method.Invoke(editor, null);
-                }
-            }
-            return null;
-        }
-
-        private static bool IsMetaTraitOwner(object owner)
-        {
-            for (Type type = owner != null ? owner.GetType() : null;
-                type != null; type = type.BaseType)
-            {
-                if (type.IsGenericType
-                    && type.GetGenericTypeDefinition()
-                        == typeof(MetaObjectWithTraits<,>))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        internal static EditorClickState CaptureEditorClick(object editor,
-            object button)
-        {
-            var state = new EditorClickState
-            {
-                Force = Force(),
-                Editor = editor
-            };
-            if (!state.Force)
-            {
-                return state;
-            }
-            try
-            {
-                SyncAssetFlags();
-                object rain = null;
-                PropertyInfo rainProperty = FindProperty(editor.GetType(),
-                    "rain_editor");
-                if (rainProperty != null)
-                {
-                    rain = rainProperty.GetValue(editor, null);
-                }
-                if (rain is bool && (bool)rain)
-                {
-                    return state;
-                }
-                object augmentationButton = GetFieldValue(button,
-                    "augmentation_button");
-                if (augmentationButton == null)
-                {
-                    return state;
-                }
-                MethodInfo getAsset = augmentationButton.GetType().GetMethod(
-                    "getElementAsset",
-                    BindingFlags.Instance | BindingFlags.Public |
-                    BindingFlags.NonPublic);
-                state.Asset = getAsset != null
-                    ? getAsset.Invoke(augmentationButton, null)
-                        as BaseAugmentationAsset
-                    : null;
-                state.Owner = TraitOwnerOf(editor);
-                if (state.Asset == null || state.Owner == null)
-                {
-                    return state;
-                }
-                state.IsTrait = true;
-                state.Before = OwnerHasTrait(state.Owner, state.Asset);
-            }
-            catch (Exception)
-            {
-                state.IsTrait = false;
-            }
-            return state;
-        }
-
-        private static void ForceApplyTrait(EditorClickState state, bool on)
-        {
-            Actor actor = state.Owner as Actor;
-            ActorTrait actorTrait = state.Asset as ActorTrait;
-            if (actor != null && actorTrait != null)
-            {
-                UnitPages.ForceActorTrait(actor, actorTrait, on);
-                return;
-            }
-            SubspeciesActorBirthTraits birth =
-                state.Owner as SubspeciesActorBirthTraits;
-            if (birth != null && actorTrait != null)
-            {
-                Subspecies sub = SelectedMetas.selected_subspecies;
-                if (sub != null)
-                {
-                    UnitPages.ForceBirthTrait(sub, actorTrait, on);
-                }
-                return;
-            }
-            for (Type type = state.Owner.GetType(); type != null;
-                type = type.BaseType)
-            {
-                if (!type.IsGenericType
-                    || type.GetGenericTypeDefinition()
-                        != typeof(MetaObjectWithTraits<,>))
-                {
-                    continue;
-                }
-                Type[] args = type.GetGenericArguments();
-                MethodInfo method = typeof(UnitPages).GetMethod(
-                    "ForceMetaTrait",
-                    BindingFlags.Static | BindingFlags.Public |
-                    BindingFlags.NonPublic);
-                if (method != null)
-                {
-                    method.MakeGenericMethod(args).Invoke(null,
-                        new object[] { state.Owner, state.Asset, on });
-                }
-                return;
-            }
-        }
-
-        internal static void CompleteEditorClick(EditorClickState state)
-        {
-            if (state == null || !state.Force || !state.IsTrait
-                || state.Asset == null || state.Owner == null)
-            {
-                return;
-            }
-            try
-            {
-                bool intended = !state.Before;
-                bool after = OwnerHasTrait(state.Owner, state.Asset);
-                bool fallback = after != intended;
-                if (fallback)
-                {
-                    // affects_mind + strong_mind 等、公式 addTrait が
-                    // 失敗する条件でも公式画面のクリックで付け外しする。
-                    ForceApplyTrait(state, intended);
-                    after = OwnerHasTrait(state.Owner, state.Asset);
-                }
-                if (after == intended && IsMetaTraitOwner(state.Owner))
-                {
-                    BaseSystemData data = MetaPages.GetDataOf(state.Owner);
-                    if (data != null)
-                    {
-                        if (intended)
-                        {
-                            data.addFlag(MetaPages.ForceTraitPrefix
-                                + state.Asset.id);
-                            data.removeFlag(MetaPages.BlockTraitPrefix
-                                + state.Asset.id);
-                            UnitPages.UpdateForcedTraitMarker(data,
-                                state.Asset.id, true);
-                        }
-                        else
-                        {
-                            data.removeFlag(MetaPages.ForceTraitPrefix
-                                + state.Asset.id);
-                            UnitPages.UpdateForcedTraitMarker(data,
-                                state.Asset.id, false);
-                            if (!OriginalCanBeRemoved(state.Asset))
-                            {
-                                data.addFlag(MetaPages.BlockTraitPrefix
-                                    + state.Asset.id);
-                            }
-                            else
-                            {
-                                data.removeFlag(MetaPages.BlockTraitPrefix
-                                    + state.Asset.id);
-                            }
-                        }
-                    }
-                }
-                if (fallback && after == intended && state.Editor != null)
-                {
-                    MethodInfo reload = state.Editor.GetType().GetMethod(
-                        "reloadButtons",
-                        BindingFlags.Instance | BindingFlags.Public |
-                        BindingFlags.NonPublic);
-                    reload?.Invoke(state.Editor, null);
-                }
-            }
-            catch (Exception e)
-            {
-                Debug.LogWarning(
-                    "[AllEditor] Official trait click completion failed: " + e);
-            }
-        }
     }
 
     // ===================================================================
@@ -1043,33 +799,20 @@ namespace AllEditor
             }
         }
 
-        private static void Prefix(object __instance, object __0,
-            out LockUnlock.EditorClickState __state)
+        private static void Prefix(out bool __state)
         {
-            __state = LockUnlock.CaptureEditorClick(__instance, __0);
-            if (__state.Force)
+            __state = LockUnlock.Force();
+            if (__state)
             {
                 LockUnlock.EditorClickDepth++;
             }
         }
 
-        private static System.Exception Finalizer(
-            LockUnlock.EditorClickState __state,
-            System.Exception __exception)
+        private static System.Exception Finalizer(bool __state, System.Exception __exception)
         {
-            try
+            if (__state)
             {
-                if (__exception == null)
-                {
-                    LockUnlock.CompleteEditorClick(__state);
-                }
-            }
-            finally
-            {
-                if (__state != null && __state.Force)
-                {
-                    LockUnlock.EditorClickDepth--;
-                }
+                LockUnlock.EditorClickDepth--;
             }
             return __exception;
         }
@@ -1611,33 +1354,20 @@ namespace AllEditor
     [HarmonyPatch(typeof(DropsLibrary), "useTraitRain")]
     internal static class LockUnlockTraitRainPatch
     {
-        private static void Prefix(object __instance, object __0,
-            out LockUnlock.EditorClickState __state)
+        private static void Prefix(out bool __state)
         {
-            __state = LockUnlock.CaptureEditorClick(__instance, __0);
-            if (__state.Force)
+            __state = LockUnlock.Force();
+            if (__state)
             {
                 LockUnlock.EditorClickDepth++;
             }
         }
 
-        private static System.Exception Finalizer(
-            LockUnlock.EditorClickState __state,
-            System.Exception __exception)
+        private static System.Exception Finalizer(bool __state, System.Exception __exception)
         {
-            try
+            if (__state)
             {
-                if (__exception == null)
-                {
-                    LockUnlock.CompleteEditorClick(__state);
-                }
-            }
-            finally
-            {
-                if (__state != null && __state.Force)
-                {
-                    LockUnlock.EditorClickDepth--;
-                }
+                LockUnlock.EditorClickDepth--;
             }
             return __exception;
         }
