@@ -1,0 +1,9 @@
+{
+  "alleditor": [
+    {
+      "BoolVal": true,
+      "Id": "force_edit",
+      "Type": "SWITCH"
+    }
+  ]
+}
