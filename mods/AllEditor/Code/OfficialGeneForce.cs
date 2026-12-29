@@ -218,6 +218,32 @@ namespace AllEditor
             }
         }
 
+        /// <summary>
+        /// 強制編集 OFF へ戻したとき、特殊座（増幅・空虚）が選択された
+        /// ままだと本体の候補クリックが通常座化なしに書き込んでしまう
+        /// ため、通常座へ選択を戻す。
+        /// </summary>
+        internal static void ReselectNormalIfSpecial(GeneEditor editor)
+        {
+            try
+            {
+                if (editor == null
+                    || ForceEditState.IsOn(ForceScope.SubspeciesGenes))
+                {
+                    return;
+                }
+                LocusElement selected = SelectedLocus(editor);
+                if (selected != null
+                    && (selected.isAmplifier() || selected.isEmptyLocus()))
+                {
+                    Invoke(editor, "selectFirstNormalLocus");
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
         private static void ConvertVoidIfNeeded(Chromosome chrom, int locus,
             GeneAsset gene)
         {
@@ -385,7 +411,11 @@ namespace AllEditor
                     return;
                 }
                 GeneAsset gene = locus.getGeneAsset();
-                if (gene == null || gene.is_empty
+                // 空虚座・空の増幅座は中身が empty 遺伝子のため、
+                // is_empty で除外するとクリック対象が復活せず
+                // 公式UI上で選択できない（本体 checkSprite が
+                // 特殊座の _gene_button を隠す）。empty でも再表示する。
+                if (gene == null
                     || (!locus.isAmplifier() && !locus.isEmptyLocus()))
                 {
                     return;
@@ -409,7 +439,10 @@ namespace AllEditor
                 button.locusChild(action, locus.locus_index);
                 if (button.image != null)
                 {
-                    button.image.color = Toolbox.color_white;
+                    // empty の特殊座は通常の空座と見分けが付くよう薄くする
+                    button.image.color = gene.is_empty
+                        ? new Color(1f, 1f, 1f, 0.55f)
+                        : Toolbox.color_white;
                 }
                 if (button.locked_bg != null)
                 {

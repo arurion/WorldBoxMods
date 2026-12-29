@@ -147,6 +147,7 @@ namespace AllEditor
                         // OFF へ戻したとき増幅・空虚座のアイコン再表示も消える
                         geneEditor.showGenes(chrom);
                     }
+                    OfficialGeneForce.ReselectNormalIfSpecial(geneEditor);
                     return;
                 }
 
