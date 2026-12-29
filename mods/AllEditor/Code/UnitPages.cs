@@ -251,6 +251,46 @@ namespace AllEditor
                     w.Rebuild();
                 }
             });
+
+            // 適用中のステータス補正デルタ一覧＋個別解除。
+            // 数値ダブルクリックで書けるのは11件だけで、旧版や他経路で
+            // 付いた残り54件分（multiplier_*・scale 等）は確認も解除も
+            // できず、再計算のたびに効き続けて保存にも残っていた。
+            var deltas = new List<KeyValuePair<string, float>>();
+            if (actor.data.custom_data_float != null)
+            {
+                foreach (var pair in actor.data.custom_data_float.dict)
+                {
+                    if (pair.Key.StartsWith(StatPatch.Prefix)
+                        && pair.Value != 0f)
+                    {
+                        deltas.Add(pair);
+                    }
+                }
+            }
+            if (deltas.Count > 0)
+            {
+                w.AddHeader(L("applied_deltas", "適用中の補正")
+                    + " (" + deltas.Count + ")");
+                foreach (var pair in deltas)
+                {
+                    string statId = pair.Key.Substring(
+                        StatPatch.Prefix.Length);
+                    BaseStatAsset asset =
+                        AssetManager.base_stats_library.get(statId);
+                    string name = asset != null
+                        ? StatName(asset) : statId;
+                    string capturedId = statId;
+                    w.AddButton(name + " "
+                        + (pair.Value > 0f ? "+" : "") + Fmt(pair.Value)
+                        + " [" + L("clear_delta", "解除") + "]",
+                        () =>
+                        {
+                            StatPatch.SetDelta(actor, capturedId, 0f);
+                            w.Rebuild();
+                        });
+                }
+            }
         }
 
         private static void SetSex(IEditorUi w, Actor actor, ActorSex sex)
