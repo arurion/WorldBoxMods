@@ -7,7 +7,7 @@ using UnityEngine;
 namespace AllEditor
 {
     /// <summary>
-    /// メタオブジェクト（王国/都市/文化/宗教/氏族/言語/亜種/同盟）と
+    /// メタオブジェクト（王国/都市/文化/宗教/派閥/言語/亜種/同盟）と
     /// ワールド（世界法則・時代・ワールド情報）の編集ページ。
     ///
     /// 強制編集（設定 force_edit、既定 ON）では、通常経路で制限に引っかかる
@@ -16,7 +16,7 @@ namespace AllEditor
     ///   trait_filter 等を、_traits への直接追加 + 再計算で迂回する。
     ///   強制付与/強制除去は custom_data_flags に記録し、ロード時・
     ///   ゲーム側の付け外し時にも Harmony パッチで維持する。
-    /// - 所属付け替え・首都・王・指導者・族長・同盟加入: 候補を全件出し、
+    /// - 所属付け替え・首都・王・領主・派閥長・同盟加入: 候補を全件出し、
     ///   条件を満たさない相手も setter / 直接代入 / pForce 経路で付ける。
     ///   維持用に各種ロック（ゲーム側の付け替えを止める）と
     ///   削除防止（空メタ・単独同盟の自動削除を止める）を用意する。
@@ -304,7 +304,7 @@ namespace AllEditor
                 case "city": return L("alleditor_meta_city", "都市");
                 case "culture": return L("alleditor_meta_culture", "文化");
                 case "religion": return L("alleditor_meta_religion", "宗教");
-                case "clan": return L("alleditor_meta_clan", "氏族");
+                case "clan": return L("alleditor_meta_clan", "派閥");
                 case "language": return L("alleditor_meta_language", "言語");
                 case "subspecies": return L("alleditor_meta_subspecies", "亜種");
                 case "alliance": return L("alleditor_meta_alliance", "同盟");
@@ -697,13 +697,13 @@ namespace AllEditor
                 {
                     case "king": return L("alleditor_meta_king", "王");
                     case "capital": return L("alleditor_meta_capital", "首都");
-                    case "leader": return L("alleditor_meta_leader", "指導者");
-                    case "chief": return L("alleditor_meta_chief", "族長");
+                    case "leader": return L("alleditor_meta_leader", "領主");
+                    case "chief": return L("alleditor_meta_chief", "派閥長");
                     case "kingdom": return L("alleditor_meta_kingdom", "王国");
                     case "culture": return L("alleditor_meta_culture", "文化");
                     case "language": return L("alleditor_meta_language", "言語");
                     case "religion": return L("alleditor_meta_religion", "宗教");
-                    case "royal_clan": return L("alleditor_meta_royal_clan", "王家氏族");
+                    case "royal_clan": return L("alleditor_meta_royal_clan", "王家派閥");
                     case "alliance": return L("alleditor_meta_alliance", "同盟");
                     default: return category;
                 }
@@ -738,11 +738,11 @@ namespace AllEditor
                         case "kingdom":
                             return L("alleditor_meta_kingdom_affiliation", "王・首都・所属・同盟");
                         case "city":
-                            return L("alleditor_meta_city_affiliation", "指導者・所属");
+                            return L("alleditor_meta_city_affiliation", "領主・所属");
                         case "culture":
                             return L("alleditor_meta_parent_culture", "親文化");
                         case "clan":
-                            return L("alleditor_meta_clan_affiliation", "族長・所属");
+                            return L("alleditor_meta_clan_affiliation", "派閥長・所属");
                         default:
                             return L("alleditor_meta_affiliation", "所属");
                     }
@@ -907,7 +907,7 @@ namespace AllEditor
                     ? World.world.clans.get(kingdom.data.royal_clan_id)
                     : null;
                 AddAffiliationSubButton(w, "kingdom", "royal_clan",
-                    L("alleditor_meta_royal_clan", "王家氏族") + ": " + NameOf(royalClanButton), kingdom);
+                    L("alleditor_meta_royal_clan", "王家派閥") + ": " + NameOf(royalClanButton), kingdom);
                 AddAffiliationSubButton(w, "kingdom", "alliance",
                     L("alleditor_meta_alliance", "同盟") + ": " + NameOf(kingdom.getAlliance()), kingdom);
                 return;
@@ -917,7 +917,7 @@ namespace AllEditor
             if (category == "affiliation:king")
             {
                 // 王: 条件（所属・職業・他国の王など）を満たさない相手も強制で付けられる。
-                // 所属は変えないため、他国所属の王・指導者兼任・複数王国の王も維持される
+                // 所属は変えないため、他国所属の王・領主兼任・複数王国の王も維持される
                 // （死亡時は外れる。王ロックでゲーム側の交代・解任を止められる）。
                 w.AddHeader(L("alleditor_meta_king", "王") + ": " + ActorLabel(kingdom.king));
                 FlagToggle(w, kingdom.data, LockKingFlag,
@@ -1023,12 +1023,12 @@ namespace AllEditor
 
             if (category == "affiliation:royal_clan")
             {
-                // 王家氏族（王が替わると王の氏族で上書きされる）
+                // 王家派閥（王が替わると王の派閥で上書きされる）
                 Clan royalClan = kingdom.data.royal_clan_id >= 0
                     ? World.world.clans.get(kingdom.data.royal_clan_id)
                     : null;
-                w.AddLabel(L("alleditor_meta_royal_clan", "王家氏族") + ": " + NameOf(royalClan));
-                PickList(w, L("alleditor_meta_pick_royal_clan", "王家氏族を選ぶ"), AllClans(),
+                w.AddLabel(L("alleditor_meta_royal_clan", "王家派閥") + ": " + NameOf(royalClan));
+                PickList(w, L("alleditor_meta_pick_royal_clan", "王家派閥を選ぶ"), AllClans(),
                     c => NameOf(c), c => c.getID().ToString(), c => c == royalClan,
                     c =>
                     {
@@ -1114,7 +1114,7 @@ namespace AllEditor
                 BuildStatsCommon(w, city);
                 NumberInt(w, L("alleditor_meta_total_food_consumed", "累計食料消費"),
                     () => city.data.total_food_consumed, v => city.data.total_food_consumed = v);
-                NumberInt(w, L("alleditor_meta_total_leaders", "歴代指導者の数"),
+                NumberInt(w, L("alleditor_meta_total_leaders", "歴代領主の数"),
                     () => city.data.total_leaders, v => city.data.total_leaders = v);
                 NumberLong(w, L("alleditor_meta_left", "離脱数"),
                     () => city.data.left, v => city.data.left = v);
@@ -1210,11 +1210,11 @@ namespace AllEditor
                     10f, 0f, 999999f);
                 return;
             }
-            // 指導者・所属（候補一覧は種類ごとの専用ページで開く）
+            // 領主・所属（候補一覧は種類ごとの専用ページで開く）
             if (category == "affiliation")
             {
                 AddAffiliationSubButton(w, "city", "leader",
-                    L("alleditor_meta_leader", "指導者") + ": " + ActorLabel(city.leader), city);
+                    L("alleditor_meta_leader", "領主") + ": " + ActorLabel(city.leader), city);
                 AddAffiliationSubButton(w, "city", "kingdom",
                     L("alleditor_meta_kingdom", "王国") + ": " + NameOf(city.kingdom), city);
                 AddAffiliationSubButton(w, "city", "culture",
@@ -1228,16 +1228,16 @@ namespace AllEditor
             AddSearch(w);
             if (category == "affiliation:leader")
             {
-                // 指導者: 王本人・他都市所属・他国のユニットも強制で付けられる
-                w.AddHeader(L("alleditor_meta_leader", "指導者") + ": " + ActorLabel(city.leader));
+                // 領主: 王本人・他都市所属・他国のユニットも強制で付けられる
+                w.AddHeader(L("alleditor_meta_leader", "領主") + ": " + ActorLabel(city.leader));
                 FlagToggle(w, city.data, LockLeaderFlag,
-                    L("alleditor_meta_lock_leader", "指導者をロック（交代・解任を防止）"));
-                PickActor(w, L("alleditor_meta_pick_leader", "指導者を選ぶ"),
+                    L("alleditor_meta_lock_leader", "領主をロック（交代・解任を防止）"));
+                PickActor(w, L("alleditor_meta_pick_leader", "領主を選ぶ"),
                     ActorCandidates(city.units, city.leader, force),
                     city.leader,
                     actor => WithBypass(() =>
                     {
-                        // 指導者ロック中でも自前編集は通す
+                        // 領主ロック中でも自前編集は通す
                         if (actor == null)
                         {
                             city.removeLeader();
@@ -1403,8 +1403,8 @@ namespace AllEditor
         }
 
         /// <summary>
-        /// 指導者を強制設定する。王本人は setLeader が拒否するため直接代入する
-        /// （職業は王のまま、指導者兼任になる）。所属は変えない。
+        /// 領主を強制設定する。王本人は setLeader が拒否するため直接代入する
+        /// （職業は王のまま、領主兼任になる）。所属は変えない。
         /// </summary>
         private static void ForceSetLeader(City city, Actor actor)
         {
@@ -1503,33 +1503,33 @@ namespace AllEditor
                     () => clan.data.books_written, v => clan.data.books_written = v);
                 return;
             }
-            // 族長・所属（候補一覧は種類ごとの専用ページで開く）
+            // 派閥長・所属（候補一覧は種類ごとの専用ページで開く）
             if (category == "affiliation")
             {
                 AddAffiliationSubButton(w, "clan", "chief",
-                    L("alleditor_meta_chief", "族長") + ": " + ActorLabel(clan.getChief()), clan);
+                    L("alleditor_meta_chief", "派閥長") + ": " + ActorLabel(clan.getChief()), clan);
                 Culture clanCultureButton = clan.data.culture_id >= 0
                     ? World.world.cultures.get(clan.data.culture_id)
                     : null;
                 AddAffiliationSubButton(w, "clan", "culture",
-                    L("alleditor_meta_clan_culture", "氏族の文化") + ": "
+                    L("alleditor_meta_clan_culture", "派閥の文化") + ": "
                     + NameOf(clanCultureButton), clan);
                 return;
             }
             AddSearch(w);
             if (category == "affiliation:chief")
             {
-                // 族長: 氏族外のユニットも強制で付けられる（所属は変えない）
+                // 派閥長: 派閥外のユニットも強制で付けられる（所属は変えない）
                 Actor chief = clan.getChief();
-                w.AddHeader(L("alleditor_meta_chief", "族長") + ": " + ActorLabel(chief));
+                w.AddHeader(L("alleditor_meta_chief", "派閥長") + ": " + ActorLabel(chief));
                 FlagToggle(w, clan.data, LockChiefFlag,
-                    L("alleditor_meta_lock_chief", "族長をロック（交代を防止）"));
-                PickActor(w, L("alleditor_meta_pick_chief", "族長を選ぶ"),
+                    L("alleditor_meta_lock_chief", "派閥長をロック（交代を防止）"));
+                PickActor(w, L("alleditor_meta_pick_chief", "派閥長を選ぶ"),
                     ActorCandidates(clan.units, chief, force),
                     chief,
                     actor => WithBypass(() =>
                     {
-                        // 族長ロック中でも自前編集は通す
+                        // 派閥長ロック中でも自前編集は通す
                         if (actor == null)
                         {
                             clan.setChief(null);
@@ -1545,14 +1545,14 @@ namespace AllEditor
 
             if (category == "affiliation:culture")
             {
-                // 氏族文化: getClanCulture が族長の文化で上書きするためロックで維持する
+                // 派閥文化: getClanCulture が派閥長の文化で上書きするためロックで維持する
                 Culture clanCulture = clan.data.culture_id >= 0
                     ? World.world.cultures.get(clan.data.culture_id)
                     : null;
-                w.AddLabel(L("alleditor_meta_clan_culture", "氏族の文化") + ": " +
+                w.AddLabel(L("alleditor_meta_clan_culture", "派閥の文化") + ": " +
                            NameOf(clanCulture));
                 FlagToggle(w, clan.data, LockClanCultureFlag,
-                    L("alleditor_meta_lock_clan_culture", "氏族の文化をロック"));
+                    L("alleditor_meta_lock_clan_culture", "派閥の文化をロック"));
                 PickCulture(w, clanCulture, culture =>
                 {
                     clan.data.culture_id = culture != null ? culture.getID() : -1;
@@ -2380,7 +2380,7 @@ namespace AllEditor
         }
     }
 
-    /// <summary>氏族文化ロック中は族長の文化で上書きしない。</summary>
+    /// <summary>派閥文化ロック中は派閥長の文化で上書きしない。</summary>
     [HarmonyPatch(typeof(Clan), "getClanCulture")]
     internal static class ClanCultureLockPatch
     {

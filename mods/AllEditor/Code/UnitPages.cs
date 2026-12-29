@@ -130,7 +130,7 @@ namespace AllEditor
                 case UnitProfession.Unit: id = "unit"; fallback = "一般市民"; break;
                 case UnitProfession.Warrior: id = "warrior"; fallback = "戦士"; break;
                 case UnitProfession.King: id = "king"; fallback = "王"; break;
-                case UnitProfession.Leader: id = "leader"; fallback = "指導者"; break;
+                case UnitProfession.Leader: id = "leader"; fallback = "領主"; break;
                 default: id = "nothing"; fallback = "なし"; break;
             }
             return AssetName(L("profession_name_" + id, fallback), id);
@@ -397,27 +397,64 @@ namespace AllEditor
             w.EndTileGrid();
 
             w.AddHeader(L("head_phenotype", "頭・表現型"));
+            // 表現型シェードは PhenotypeAsset.colors[4] の添字で有効範囲は
+            // 0〜3（本体 getRandomPhenotypeShade も 0〜3）。範囲外だと
+            // DynamicColorPixelTool.loadPhenotype が colors[shade] で
+            // IndexOutOfRange になる。インデックスは 1〜登録数で、未知の
+            // 値は default_asset に落ちるが、意味のある範囲に閉じる。
+            // 既に範囲外の値が入っているユニットは、開いた時点で直す。
+            int phenotypeMax = AssetManager.phenotype_library != null
+                ? AssetManager.phenotype_library.list.Count : 0;
+            bool repaired = false;
+            int clampedShade = Mathf.Clamp(actor.data.phenotype_shade, 0, 3);
+            if (clampedShade != actor.data.phenotype_shade)
+            {
+                actor.data.phenotype_shade = clampedShade;
+                repaired = true;
+            }
+            int clampedIndex = Mathf.Clamp(
+                actor.data.phenotype_index, 0, phenotypeMax);
+            if (clampedIndex != actor.data.phenotype_index)
+            {
+                actor.data.phenotype_index = clampedIndex;
+                repaired = true;
+            }
+            // 頭は -1（再抽選）か 0 以上。-2 以下は heads[head] で落ちる。
+            // 上限超えは本体 checkHeadID が 0 に戻す。
+            if (actor.data.head < -1)
+            {
+                actor.data.head = -1;
+                repaired = true;
+            }
+            if (repaired)
+            {
+                actor.clearGraphicsFully();
+            }
             w.AddNumberRow(L("head", "頭スプライト（-1で再抽選）"),
                 () => actor.data.head,
                 v =>
                 {
-                    actor.data.head = (int)v;
+                    actor.data.head = Mathf.Max(-1, (int)v);
                     actor.clearSprites();
                 }, 1f, -1f, 999f);
             w.AddNumberRow(L("phenotype_index", "表現型インデックス"),
                 () => actor.data.phenotype_index,
                 v =>
                 {
-                    actor.data.phenotype_index = Mathf.Max(0, (int)v);
+                    actor.data.phenotype_index = Mathf.Clamp(
+                        (int)v, 0, phenotypeMax);
+                    // インデックス変更時もシェードを有効範囲に保つ
+                    actor.data.phenotype_shade = Mathf.Clamp(
+                        actor.data.phenotype_shade, 0, 3);
                     actor.clearGraphicsFully();
-                }, 1f, 0f, 999f);
-            w.AddNumberRow(L("phenotype_shade", "表現型シェード"),
+                }, 1f, 0f, phenotypeMax);
+            w.AddNumberRow(L("phenotype_shade", "表現型シェード（0〜3）"),
                 () => actor.data.phenotype_shade,
                 v =>
                 {
-                    actor.data.phenotype_shade = Mathf.Max(0, (int)v);
+                    actor.data.phenotype_shade = Mathf.Clamp((int)v, 0, 3);
                     actor.clearGraphicsFully();
-                }, 1f, 0f, 999f);
+                }, 1f, 0f, 3f);
             w.AddButton(L("reroll_phenotype", "表現型を再抽選"), () =>
             {
                 if (Valid(actor) && actor.hasSubspecies())
@@ -1222,7 +1259,7 @@ namespace AllEditor
             AddAffiliationButton(w, actor, "culture", L("culture", "文化"), actor.culture);
             AddAffiliationButton(w, actor, "language", L("language", "言語"), actor.language);
             AddAffiliationButton(w, actor, "religion", L("religion", "宗教"), actor.religion);
-            AddAffiliationButton(w, actor, "clan", L("clan", "氏族"), actor.clan);
+            AddAffiliationButton(w, actor, "clan", L("clan", "派閥"), actor.clan);
             AddAffiliationButton(w, actor, "subspecies", L("subspecies", "亜種"), actor.subspecies);
             AddAffiliationButton(w, actor, "family", L("family", "家族"), actor.family);
             AddAffiliationButton(w, actor, "army", L("army", "軍団"), actor.army);
@@ -1241,9 +1278,9 @@ namespace AllEditor
                 () => { StopWarrior(actor); w.Rebuild(); });
             w.AddButton(L("become_king", "王にする（所属王国の王）"),
                 () => { BecomeKing(actor); w.Rebuild(); });
-            w.AddButton(L("become_leader", "指導者にする（所属都市の指導者）"),
+            w.AddButton(L("become_leader", "領主にする（所属都市の領主）"),
                 () => { BecomeLeader(actor); w.Rebuild(); });
-            w.AddButton(L("become_chief", "族長にする（所属氏族の族長）"),
+            w.AddButton(L("become_chief", "派閥長にする（所属派閥の派閥長）"),
                 () => { if (actor.hasClan()) actor.clan.setChief(actor); w.Rebuild(); });
             w.AddButton(L("become_captain", "軍団長にする"),
                 () => { if (actor.hasArmy()) actor.army.setCaptain(actor); w.Rebuild(); });
@@ -1313,7 +1350,7 @@ namespace AllEditor
                         () => { actor.setReligion(null); AfterAffiliation(w, actor); });
                     break;
                 case "clan":
-                    AddAffiliationPick(w, actor, L("clan", "氏族"),
+                    AddAffiliationPick(w, actor, L("clan", "派閥"),
                         actor.clan, World.world.clans.list,
                         clan => { if (actor.hasClan() && actor.clan != clan) actor.clan.tryForgetChief(actor); actor.setClan(clan); AfterAffiliation(w, actor); },
                         () => { if (actor.hasClan()) actor.clan.tryForgetChief(actor); actor.setClan(null); AfterAffiliation(w, actor); });
@@ -1583,7 +1620,7 @@ namespace AllEditor
                 {
                     if (actor.kingdom != null && actor.kingdom.king == actor)
                     {
-                        // setLeader は「王は指導者になれない」条件で弾くため直接書く
+                        // setLeader は「王は領主になれない」条件で弾くため直接書く
                         actor.city.leader = actor;
                         actor.city.data.leaderID = actor.data.id;
                         actor.city.data.last_leader_id = actor.data.id;
@@ -2217,7 +2254,7 @@ namespace AllEditor
     /// <summary>
     /// 職業固定: マーカーがある間、本体の setProfession を遮断する。
     /// 戦士上限チェック・継承・都市陥落などで職業が剥がされるのを防ぐ。
-    /// 王位・指導者位そのもの（kingdom.king / city.leader）は本体イベントで
+    /// 王位・領主位そのもの（kingdom.king / city.leader）は本体イベントで
     /// 外れることがあるが、職業表示と判定は固定される。
     /// </summary>
     [HarmonyPatch(typeof(Actor), "setProfession")]

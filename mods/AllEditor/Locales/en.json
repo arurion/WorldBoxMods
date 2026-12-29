@@ -44,7 +44,7 @@
   "alleditor_unit_favorite_food": "Favorite food",
   "alleditor_unit_head": "Head sprite (-1 to reroll)",
   "alleditor_unit_phenotype_index": "Phenotype index",
-  "alleditor_unit_phenotype_shade": "Phenotype shade",
+  "alleditor_unit_phenotype_shade": "Phenotype shade (0-3)",
   "alleditor_unit_reroll_phenotype": "Reroll phenotype",
   "alleditor_unit_applied_deltas": "Active modifiers",
   "alleditor_unit_clear_delta": "Remove",

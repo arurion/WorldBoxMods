@@ -44,7 +44,7 @@ namespace AllEditor
     ///    自動除去と addTrait 側の対立チェックを止め、共存させる。
     ///    traits_to_remove（madness / desire 系の相互除去）も同様に止める。
     /// 8. 編集マーカー: 特性エディタ編集で自動付与されるマーカー
-    ///    （個体・亜種出生=scar_of_divinity、亜種=gmo、氏族=geb、
+    ///    （個体・亜種出生=scar_of_divinity、亜種=gmo、派閥=geb、
     ///    文化=ethno_sculpted、言語=divine_encryption、
     ///    宗教=divine_insight）を force 時だけ止め、消しても
     ///    再付与されないようにする。eventGMO() 経由の gmo 付与も止める。
@@ -1078,7 +1078,7 @@ namespace AllEditor
         }
     }
 
-    /// <summary>Plots タブは王・指導者・氏族所属でなくても表示する。</summary>
+    /// <summary>Plots タブは王・領主・派閥所属でなくても表示する。</summary>
     [HarmonyPatch(typeof(UnitWindow), "isPlotsTabAllowed")]
     internal static class LockUnlockPlotsTabPatch
     {
@@ -1157,7 +1157,7 @@ namespace AllEditor
     }
 
     /// <summary>
-    /// 計画の役割条件（王・指導者・氏族員）。エディタクリック中だけ通し、
+    /// 計画の役割条件（王・領主・派閥員）。エディタクリック中だけ通し、
     /// 自律行動（BehTryNewPlot の checkIsPossible）には波及させない。
     /// </summary>
     [HarmonyPatch(typeof(PlotAsset), "canBeDoneByRole")]
@@ -1716,7 +1716,7 @@ namespace AllEditor
     /// 特性エディタは edited_marker_augmentation を持ち、
     /// TraitsEditor.onNanoWasModified() が編集のたびに addTrait する。
     /// 対象は個体・亜種出生（scar_of_divinity 神代の傷痕）、
-    /// 亜種（gmo）、氏族（geb）、文化（ethno_sculpted）、
+    /// 亜種（gmo）、派閥（geb）、文化（ethno_sculpted）、
     /// 言語（divine_encryption）、宗教（divine_insight）の7エディタ
     /// （王国・装備・計画の edited_marker_augmentation は null）。
     /// force 時は can_be_removed が true になるためクリックで消せるが、
