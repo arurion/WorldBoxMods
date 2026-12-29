@@ -62,6 +62,41 @@ namespace AllEditor
             actor.updateStats();
         }
 
+        // 外見変更の反映。clearGraphicsFully はマップ上のスプライト
+        // キャッシュだけを消すため、詳細画面のアバタープレビュー
+        // （UnitAvatarLoader が読み込み時の ActorAvatarData で描く）は
+        // 古いまま残る。本体がアバターを読み直す経路は
+        // UnitWindow.showMainInfo / reloadBanner だけなので、開いている
+        // ユニット画面があれば reloadBanner で読み直させる。
+        private static void RefreshAppearance(Actor actor)
+        {
+            if (!Valid(actor))
+            {
+                return;
+            }
+            actor.clearGraphicsFully();
+            try
+            {
+                if (SelectedUnit.unit != actor)
+                {
+                    return;
+                }
+                foreach (UnitWindow window in
+                    UnityEngine.Object.FindObjectsOfType<UnitWindow>())
+                {
+                    if (window != null && window.gameObject.activeInHierarchy)
+                    {
+                        window.reloadBanner();
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning(
+                    "[AllEditor] RefreshAppearance failed: " + e);
+            }
+        }
+
         private static string Fmt(float value)
         {
             return value.ToString("0.###", CultureInfo.InvariantCulture);
@@ -428,14 +463,14 @@ namespace AllEditor
             }
             if (repaired)
             {
-                actor.clearGraphicsFully();
+                RefreshAppearance(actor);
             }
             w.AddNumberRow(L("head", "頭スプライト（-1で再抽選）"),
                 () => actor.data.head,
                 v =>
                 {
                     actor.data.head = Mathf.Max(-1, (int)v);
-                    actor.clearSprites();
+                    RefreshAppearance(actor);
                 }, 1f, -1f, 999f);
             w.AddNumberRow(L("phenotype_index", "表現型インデックス"),
                 () => actor.data.phenotype_index,
@@ -446,21 +481,21 @@ namespace AllEditor
                     // インデックス変更時もシェードを有効範囲に保つ
                     actor.data.phenotype_shade = Mathf.Clamp(
                         actor.data.phenotype_shade, 0, 3);
-                    actor.clearGraphicsFully();
+                    RefreshAppearance(actor);
                 }, 1f, 0f, phenotypeMax);
             w.AddNumberRow(L("phenotype_shade", "表現型シェード（0〜3）"),
                 () => actor.data.phenotype_shade,
                 v =>
                 {
                     actor.data.phenotype_shade = Mathf.Clamp((int)v, 0, 3);
-                    actor.clearGraphicsFully();
+                    RefreshAppearance(actor);
                 }, 1f, 0f, 3f);
             w.AddButton(L("reroll_phenotype", "表現型を再抽選"), () =>
             {
                 if (Valid(actor) && actor.hasSubspecies())
                 {
                     actor.generatePhenotypeAndShade();
-                    actor.clearGraphicsFully();
+                    RefreshAppearance(actor);
                     w.Rebuild();
                 }
             });
@@ -473,7 +508,7 @@ namespace AllEditor
                 return;
             }
             actor.data.sex = sex;
-            actor.clearGraphicsFully();
+            RefreshAppearance(actor);
             Refresh(actor);
             w.Rebuild();
         }
