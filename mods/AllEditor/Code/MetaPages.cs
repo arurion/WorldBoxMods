@@ -296,13 +296,6 @@ namespace AllEditor
                 });
         }
 
-        // ---- メタ一覧の入口 ----
-
-        private static readonly string[] Kinds =
-        {
-            "kingdom", "city", "culture", "religion", "clan", "language", "subspecies", "alliance"
-        };
-
         private static string KindLabel(string kind)
         {
             switch (kind)
@@ -319,210 +312,10 @@ namespace AllEditor
             }
         }
 
-        private static NanoObject SelectedOf(string kind)
-        {
-            switch (kind)
-            {
-                case "kingdom": return SelectedMetas.selected_kingdom;
-                case "city": return SelectedMetas.selected_city;
-                case "culture": return SelectedMetas.selected_culture;
-                case "religion": return SelectedMetas.selected_religion;
-                case "clan": return SelectedMetas.selected_clan;
-                case "language": return SelectedMetas.selected_language;
-                case "subspecies": return SelectedMetas.selected_subspecies;
-                case "alliance": return SelectedMetas.selected_alliance;
-                default: return null;
-            }
-        }
-
-        private static void OpenDetail(IEditorUi w, string kind, object meta)
-        {
-            if (kind == "subspecies")
-            {
-                // 亜種詳細は UnitPages 側へ委譲する
-                w.ShowPage("subspecies", meta);
-            }
-            else
-            {
-                w.ShowPage("meta:" + kind, meta);
-            }
-        }
-
-        private static List<NanoObject> ListOf(string kind)
-        {
-            var result = new List<NanoObject>();
-            if (World.world == null)
-            {
-                return result;
-            }
-            switch (kind)
-            {
-                case "kingdom":
-                    World.world.kingdoms.checkLists();
-                    foreach (Kingdom k in World.world.kingdoms)
-                    {
-                        if (Alive(k)) result.Add(k);
-                    }
-                    if (ForceEnabled())
-                    {
-                        // 野生・中立等の特殊王国も強制編集の対象に含める
-                        foreach (Kingdom k in World.world.kingdoms_wild)
-                        {
-                            if (Alive(k) && !result.Contains(k)) result.Add(k);
-                        }
-                    }
-                    break;
-                case "city":
-                    World.world.cities.checkLists();
-                    foreach (City c in World.world.cities)
-                    {
-                        if (Alive(c)) result.Add(c);
-                    }
-                    break;
-                case "culture":
-                    World.world.cultures.checkLists();
-                    foreach (Culture c in World.world.cultures)
-                    {
-                        if (Alive(c)) result.Add(c);
-                    }
-                    break;
-                case "religion":
-                    World.world.religions.checkLists();
-                    foreach (Religion r in World.world.religions)
-                    {
-                        if (Alive(r)) result.Add(r);
-                    }
-                    break;
-                case "clan":
-                    World.world.clans.checkLists();
-                    foreach (Clan c in World.world.clans)
-                    {
-                        if (Alive(c)) result.Add(c);
-                    }
-                    break;
-                case "language":
-                    World.world.languages.checkLists();
-                    foreach (Language l in World.world.languages)
-                    {
-                        if (Alive(l)) result.Add(l);
-                    }
-                    break;
-                case "subspecies":
-                    World.world.subspecies.checkLists();
-                    foreach (Subspecies s in World.world.subspecies)
-                    {
-                        if (Alive(s)) result.Add(s);
-                    }
-                    break;
-                case "alliance":
-                    World.world.alliances.checkLists();
-                    foreach (Alliance a in World.world.alliances)
-                    {
-                        if (Alive(a)) result.Add(a);
-                    }
-                    break;
-            }
-            return result;
-        }
-
-        public static void BuildMetaHome(IEditorUi w)
-        {
-            w.AddHeader(L("alleditor_meta_home", "王国・都市・文化など"));
-            if (World.world == null)
-            {
-                w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
-                return;
-            }
-            // 選択中のものを優先表示する
-            bool anySelected = false;
-            foreach (string kind in Kinds)
-            {
-                NanoObject selected = SelectedOf(kind);
-                if (!Alive(selected))
-                {
-                    continue;
-                }
-                anySelected = true;
-                string capturedKind = kind;
-                NanoObject captured = selected;
-                w.AddButton(
-                    L("alleditor_meta_selected", "選択中") + " " + KindLabel(kind) + ": " + NameOf(selected),
-                    () => OpenDetail(w, capturedKind, captured));
-            }
-            if (anySelected)
-            {
-                w.AddLabel("----");
-            }
-            foreach (string kind in Kinds)
-            {
-                string capturedKind = kind;
-                int count = ListOf(kind).Count;
-                w.AddButton(KindLabel(kind) + " (" + count + ")",
-                    () => w.ShowPage("meta_list:" + capturedKind));
-            }
-        }
-
-        public static void BuildMetaList(IEditorUi w, string kind)
-        {
-            w.AddHeader(KindLabel(kind) + L("alleditor_meta_list_suffix", "一覧"));
-            if (World.world == null)
-            {
-                w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
-                return;
-            }
-            AddSearch(w);
-            NanoObject selected = SelectedOf(kind);
-            var items = SortedByName(ListOf(kind), NameOf);
-            // 選択中を先頭へ
-            if (Alive(selected))
-            {
-                items.Remove(selected);
-                items.Insert(0, selected);
-            }
-            var filtered = new List<NanoObject>();
-            foreach (NanoObject item in items)
-            {
-                if (Matches(w, NameOf(item), item.getID().ToString()))
-                {
-                    filtered.Add(item);
-                }
-            }
-            w.AddLabel(filtered.Count + " " + L("alleditor_meta_items", "件"));
-            string limitKey = "meta_list:" + kind;
-            int limit = ListLimit(w, limitKey, 200);
-            int shown = 0;
-            foreach (NanoObject item in filtered)
-            {
-                if (shown >= limit)
-                {
-                    break;
-                }
-                NanoObject captured = item;
-                string label = NameOf(item);
-                var meta = item as IMetaObject;
-                if (meta != null)
-                {
-                    label += " (" + L("alleditor_meta_population", "人口") + " " +
-                             meta.getPopulationPeople() + ")";
-                }
-                if (item == selected)
-                {
-                    label += " " + L("alleditor_meta_selected_mark", "（選択中）");
-                }
-                if (!w.AddOfficialMetaRow(kind, captured, item == selected,
-                        () => OpenDetail(w, kind, captured)))
-                {
-                    w.AddButton(label, () => OpenDetail(w, kind, captured));
-                }
-                shown++;
-            }
-            AddShowMore(w, limitKey, 200, 200, filtered.Count - shown);
-        }
-
-        // ---- 共通カテゴリ（基本 / 累計統計） ----
+        // ---- 共通カテゴリ（基本・保護 / 累計統計） ----
         // 名前・標語・お気に入り・色・旗は本体詳細画面で変更できるため置かない。
 
-        private static void BuildBasic<TData>(IEditorUi w, MetaObject<TData> meta,
+        internal static void BuildBasic<TData>(IEditorUi w, MetaObject<TData> meta,
             string keepAliveLabel = null) where TData : MetaObjectData
         {
             NumberInt(w, L("alleditor_meta_renown", "名声"),
@@ -544,7 +337,7 @@ namespace AllEditor
                 keepAliveLabel ?? L("alleditor_meta_keep_alive", "削除防止（空でも維持）"));
         }
 
-        private static void BuildStatsCommon<TData>(IEditorUi w, MetaObject<TData> meta)
+        internal static void BuildStatsCommon<TData>(IEditorUi w, MetaObject<TData> meta)
             where TData : MetaObjectData
         {
             w.AddHeader(L("alleditor_meta_stats", "累計統計"));
@@ -703,160 +496,6 @@ namespace AllEditor
             }
             meta.traitModifiedEvent();
             return removed;
-        }
-
-        private static bool HasOpposite<TData, TTrait>(
-            MetaObjectWithTraits<TData, TTrait> meta, TTrait trait)
-            where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
-        {
-            if (trait.opposite_traits == null)
-            {
-                return false;
-            }
-            foreach (TTrait opposite in trait.opposite_traits)
-            {
-                if (meta.hasTrait(opposite))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private static void BuildTraits<TData, TTrait>(IEditorUi w,
-            MetaObjectWithTraits<TData, TTrait> meta, AssetLibrary<TTrait> library)
-            where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
-        {
-            w.AddHeader(L("alleditor_meta_traits_forced", "特徴（強制）") + " (" + meta.getTraits().Count + ")");
-            bool force = ForceEnabled();
-            var traits = new List<TTrait>();
-            foreach (TTrait trait in library.list)
-            {
-                if (trait == null || trait.id == null || trait.id.StartsWith("$"))
-                {
-                    continue;
-                }
-                if (Matches(w, trait.getTranslatedName(), trait.id))
-                {
-                    traits.Add(trait);
-                }
-            }
-            traits.Sort((a, b) =>
-            {
-                int byHas = meta.hasTrait(b).CompareTo(meta.hasTrait(a));
-                if (byHas != 0)
-                {
-                    return byHas;
-                }
-                return string.Compare(a.getTranslatedName(), b.getTranslatedName(),
-                    StringComparison.OrdinalIgnoreCase);
-            });
-            string limitKey = "traits:" + typeof(TTrait).Name + ":" + meta.getID();
-            int limit = ListLimit(w, limitKey, 200);
-            var shownTraits = new List<TTrait>();
-            foreach (TTrait trait in traits)
-            {
-                if (shownTraits.Count >= limit)
-                {
-                    break;
-                }
-                shownTraits.Add(trait);
-            }
-            int shown = shownTraits.Count;
-            // 公式カテゴリ分割＋公式ボタン。状態はラベルのマーク文字列
-            // ではなくバッジ色（強制/除去維持=赤、付与/除去不可=警告色、
-            // 未解放=黒）で示す
-            CategoryTiles.AddGrouped(w, shownTraits,
-                trait => trait.getGroup(),
-                trait => meta.hasTrait(trait),
-                (trait, onAfterToggle) =>
-                {
-                TTrait captured = trait;
-                w.AddToggleTile(trait.getTranslatedName(),
-                    OfficialUi.SafeSprite(() => captured.getSprite()),
-                    OfficialUi.TraitTooltip(captured),
-                    () => meta.hasTrait(captured),
-                    v =>
-                    {
-                        if (!Alive(meta))
-                        {
-                            return;
-                        }
-                        if (v)
-                        {
-                            meta.data.removeFlag(BlockTraitPrefix + captured.id);
-                            if (force)
-                            {
-                                // 対立特徴は剥がさず共存させる。制限に当たる場合だけ強制経路。
-                                bool restricted = !captured.can_be_given ||
-                                                  !captured.isAvailable() ||
-                                                  HasOpposite(meta, captured);
-                                var subspecies = meta as Subspecies;
-                                if (subspecies != null)
-                                {
-                                    var subTrait = captured as SubspeciesTrait;
-                                    if (subTrait != null && !subspecies.canAddTrait(subTrait))
-                                    {
-                                        restricted = true;
-                                    }
-                                }
-                                if (restricted)
-                                {
-                                    ForceAddTrait(meta, captured);
-                                }
-                                else if (!meta.addTrait(captured, false))
-                                {
-                                    ForceAddTrait(meta, captured);
-                                }
-                                else
-                                {
-                                    meta.traitModifiedEvent();
-                                }
-                            }
-                            else if (captured.can_be_given && captured.isAvailable())
-                            {
-                                // 通常経路: 本体エディタと同じく対立特徴を外して付ける
-                                if (meta.addTrait(captured, true))
-                                {
-                                    meta.traitModifiedEvent();
-                                }
-                            }
-                        }
-                        else
-                        {
-                            if (force)
-                            {
-                                ForceRemoveTrait(meta, captured);
-                            }
-                            else if (captured.can_be_removed)
-                            {
-                                meta.data.removeFlag(ForceTraitPrefix + captured.id);
-                                if (meta.removeTrait(captured))
-                                {
-                                    meta.traitModifiedEvent();
-                                }
-                            }
-                        }
-                    },
-                    () => OfficialUi.IconColor(meta.hasTrait(captured),
-                        captured.isAvailable()),
-                    () => OfficialUi.FrameColor(meta.hasTrait(captured),
-                        meta.data.hasFlag(ForceTraitPrefix + captured.id)
-                            || meta.data.hasFlag(BlockTraitPrefix + captured.id),
-                        !captured.can_be_given),
-                    asset: captured,
-                    badgeColor: () =>
-                        meta.data.hasFlag(ForceTraitPrefix + captured.id)
-                        || meta.data.hasFlag(BlockTraitPrefix + captured.id)
-                            ? (Color?)EditorRowButton.FrameRemove
-                            : !captured.can_be_given
-                                || !captured.can_be_removed
-                                ? (Color?)EditorRowButton.FrameWarning
-                                : !captured.isAvailable()
-                                    ? (Color?)Color.black : null,
-                    onAfterToggle: onAfterToggle);
-                });
-            AddShowMore(w, limitKey, 200, 200, traits.Count - shown);
         }
 
         // ---- 所属付け替えの候補 ----
@@ -1050,7 +689,7 @@ namespace AllEditor
             }
         }
 
-        private static string CategoryLabel(string kind, string category)
+        internal static string CategoryLabel(string kind, string category)
         {
             if (category != null && category.StartsWith("affiliation:"))
             {
@@ -1078,17 +717,15 @@ namespace AllEditor
                     {
                         case "culture":
                             return L("alleditor_category_keep_alive_template",
-                                "保護・名前テンプレート");
+                                "基本・保護・名前テンプレート");
                         case "alliance":
                             return L("alleditor_category_alliance_keep",
-                                "解散防止・強制同盟タイプ");
+                                "基本・保護・強制同盟タイプ");
                         default:
-                            return L("alleditor_category_keep_alive", "保護・基本設定");
+                            return L("alleditor_category_keep_alive", "基本・保護");
                     }
                 case "stats":
                     return L("alleditor_meta_stats", "累計統計");
-                case "traits":
-                    return L("alleditor_meta_traits_forced", "特徴（強制）");
                 case "resources":
                     return L("alleditor_meta_resources", "資源の在庫");
                 case "food":
@@ -1135,8 +772,6 @@ namespace AllEditor
             {
                 w.AddHeader(KindLabel(kind));
                 w.AddLabel(L("alleditor_meta_invalid", "対象が無効です（消滅した可能性があります）"));
-                w.AddButton(L("alleditor_meta_back_list", "一覧へ戻る"),
-                    () => w.ShowPage("meta_list:" + kind));
                 return;
             }
             w.AddHeader(KindLabel(kind) + ": " + NameOf(nano));
@@ -1195,8 +830,6 @@ namespace AllEditor
             }
             w.AddHeader(KindLabel(kind));
             w.AddLabel(L("alleditor_meta_invalid", "対象が無効です（消滅した可能性があります）"));
-            w.AddButton(L("alleditor_meta_back_list", "一覧へ戻る"),
-                () => w.ShowPage("meta_list:" + kind));
             return true;
         }
 
@@ -1255,12 +888,6 @@ namespace AllEditor
                     () => kingdom.data.moved, v => kingdom.data.moved = v);
                 NumberLong(w, L("alleditor_meta_migrated", "移住数"),
                     () => kingdom.data.migrated, v => kingdom.data.migrated = v);
-                return;
-            }
-            if (category == "traits")
-            {
-                AddSearch(w);
-                BuildTraits(w, kingdom, AssetManager.kingdoms_traits);
                 return;
             }
             // 王・首都・所属・同盟（候補一覧は種類ごとの専用ページで開く）
@@ -1509,8 +1136,17 @@ namespace AllEditor
                 bool foodPage = category == "food";
                 if (!city.hasStorages())
                 {
+                    // 在庫は storage 建物にしか保持できない
+                    // （getResourcesAmount は storages の合計）。
+                    // 任意の建物へ書いても数えられず使えないため、
+                    // 倉庫が建つまでは増やせないことをそのまま出す
                     w.AddLabel(L("alleditor_meta_no_storage",
-                        "倉庫がありません（建物があれば強制で入れます）"));
+                        "倉庫（storage建物）がありません。在庫を保持できないため、倉庫が建つまで増やせません"));
+                }
+                else if (!city.storages.Exists(b => b != null && b.isUsable()))
+                {
+                    w.AddLabel(L("alleditor_meta_storage_unusable",
+                        "倉庫が使用可能でないため、在庫は表示・利用できません（値は倉庫に保持されます）"));
                 }
                 var resources = new List<ResourceAsset>();
                 foreach (ResourceAsset resource in AssetManager.resources.list)
@@ -1545,11 +1181,13 @@ namespace AllEditor
                         OfficialUi.SafeSprite(() => captured.getSpriteIcon()),
                         OfficialUi.IconColor(isSelected, true),
                         OfficialUi.FrameColor(isSelected, false, false),
+                        // tip_description はキー扱いで生の数量を渡すと
+                        // 未登録キー LogError になるため tip_name へ入れる
                         OfficialUi.ShowTooltip("tip", () => new TooltipData
                         {
-                            tip_name = captured.getLocaleID(),
-                            tip_description = city.getResourcesAmount(captured.id)
-                                .ToString()
+                            tip_name = captured.getTranslatedName()
+                                + " (" + captured.id + "): "
+                                + city.getResourcesAmount(captured.id)
                         }),
                         () =>
                         {
@@ -1563,8 +1201,9 @@ namespace AllEditor
                     OfficialUi.SafeSprite(() => sel.getSpriteIcon()),
                     OfficialUi.ShowTooltip("tip", () => new TooltipData
                     {
-                        tip_name = sel.getLocaleID(),
-                        tip_description = city.getResourcesAmount(sel.id).ToString()
+                        tip_name = sel.getTranslatedName()
+                            + " (" + sel.id + "): "
+                            + city.getResourcesAmount(sel.id)
                     }),
                     () => city.getResourcesAmount(sel.id),
                     v => SetCityResource(city, sel, (int)Math.Round(v)),
@@ -1676,9 +1315,34 @@ namespace AllEditor
             }
         }
 
+        // City._storage_version は private で setter が無い。
+        // 直接書き換えた在庫を SelectedCity のキャッシュへ反映させるため
+        // リフレクションで進める（通常経路の add/take は本体が進める）。
+        private static readonly FieldInfo StorageVersionField =
+            FindField(typeof(City), "_storage_version");
+
+        private static void BumpStorageVersion(City city)
+        {
+            if (city == null || StorageVersionField == null)
+            {
+                return;
+            }
+            try
+            {
+                int version = (int)StorageVersionField.GetValue(city);
+                StorageVersionField.SetValue(city, version + 1);
+            }
+            catch (Exception)
+            {
+            }
+        }
+
         /// <summary>
         /// 都市の資源在庫を目標値にする。通常経路で足りない分は
-        /// 倉庫建物へ直接書いて上限・倉庫条件を迂回する。
+        /// 倉庫（storage）建物へ直接書いて上限・使用可否を迂回する。
+        /// storage でない建物へ書いても getResourcesAmount に数えられず
+        /// 利用もできないため、倉庫が無い都市では保持できない。
+        /// 直接書いた場合は _storage_version も進める。
         /// </summary>
         private static void SetCityResource(City city, ResourceAsset resource, int target)
         {
@@ -1702,11 +1366,14 @@ namespace AllEditor
             {
                 return;
             }
-            // 強制経路: 使用可否・上限を無視して倉庫建物（無ければ任意の建物）へ直接書く
+            // 強制経路: 使用可否・上限を無視して倉庫建物へ直接書く。
+            // 使用可能な倉庫を優先し、無ければ任意の倉庫へ書く
+            // （使用可能になった時点で数えられる）。
             Building targetBuilding = null;
             foreach (Building storage in city.storages)
             {
-                if (storage != null && storage.data != null && storage.resources != null)
+                if (storage != null && storage.data != null
+                    && storage.resources != null && storage.isUsable())
                 {
                     targetBuilding = storage;
                     break;
@@ -1714,11 +1381,12 @@ namespace AllEditor
             }
             if (targetBuilding == null)
             {
-                foreach (Building building in city.buildings)
+                foreach (Building storage in city.storages)
                 {
-                    if (building != null && building.data != null && building.resources != null)
+                    if (storage != null && storage.data != null
+                        && storage.resources != null)
                     {
-                        targetBuilding = building;
+                        targetBuilding = storage;
                         break;
                     }
                 }
@@ -1729,7 +1397,9 @@ namespace AllEditor
             }
             int inBuilding = targetBuilding.resources.get(resource.id);
             int rest = target - after;
-            targetBuilding.resources.set(resource.id, Mathf.Max(0, inBuilding + rest));
+            targetBuilding.resources.set(resource.id,
+                Mathf.Max(0, inBuilding + rest));
+            BumpStorageVersion(city);
         }
 
         /// <summary>
@@ -1777,12 +1447,6 @@ namespace AllEditor
                 BuildStatsCommon(w, culture);
                 return;
             }
-            if (category == "traits")
-            {
-                AddSearch(w);
-                BuildTraits(w, culture, AssetManager.culture_traits);
-                return;
-            }
             // 親文化
             AddSearch(w);
             Culture parent = culture.data.parent_culture_id >= 0
@@ -1816,8 +1480,7 @@ namespace AllEditor
                 BuildStatsCommon(w, religion);
                 return;
             }
-            AddSearch(w);
-            BuildTraits(w, religion, AssetManager.religion_traits);
+            w.AddLabel(L("alleditor_meta_invalid", "対象が無効です"));
         }
 
         private static void BuildClan(IEditorUi w, Clan clan, string category)
@@ -1838,12 +1501,6 @@ namespace AllEditor
                 BuildStatsCommon(w, clan);
                 NumberInt(w, L("alleditor_meta_books_written", "書かれた書物の数"),
                     () => clan.data.books_written, v => clan.data.books_written = v);
-                return;
-            }
-            if (category == "traits")
-            {
-                AddSearch(w);
-                BuildTraits(w, clan, AssetManager.clan_traits);
                 return;
             }
             // 族長・所属（候補一覧は種類ごとの専用ページで開く）
@@ -1929,8 +1586,7 @@ namespace AllEditor
                     () => language.data.speakers_lost, v => language.data.speakers_lost = v);
                 return;
             }
-            AddSearch(w);
-            BuildTraits(w, language, AssetManager.language_traits);
+            w.AddLabel(L("alleditor_meta_invalid", "対象が無効です"));
         }
 
         private static void BuildAlliance(IEditorUi w, Alliance alliance, string category)
@@ -2050,12 +1706,12 @@ namespace AllEditor
                 return;
             }
             MapStats stats = World.world.map_stats;
-            // 時代
             WorldAgeManager era = World.world.era_manager;
-            w.AddHeader(L("alleditor_world_era", "時代"));
             WorldAgeAsset currentAge = era != null ? era.getCurrentAge() : null;
-            w.AddLabel(L("alleditor_world_current_era", "現在の時代") + ": " +
-                       (currentAge != null ? EraName(currentAge) : L("alleditor_meta_none", "なし")));
+            // セクション1: 現在の時代（進行の操作）
+            w.AddHeader(L("alleditor_world_current_era", "現在の時代") + ": " +
+                        (currentAge != null ? EraName(currentAge)
+                            : L("alleditor_meta_none", "なし")));
             if (era != null)
             {
                 w.AddToggleRow(L("alleditor_world_era_paused", "時代の進行を一時停止"),
@@ -2075,6 +1731,10 @@ namespace AllEditor
                     w.Rebuild();
                 });
 
+                // セクション2: 時代一覧（行クリックで現在時代にし、
+                // 右端トグルで有効/無効。説明は公式 world_age
+                // ツールチップ側に出る）
+                w.AddHeader(L("alleditor_world_era_list", "時代一覧"));
                 foreach (WorldAgeAsset age in AssetManager.era_library.list)
                 {
                     if (age == null)
@@ -2168,46 +1828,6 @@ namespace AllEditor
             }
         }
 
-        /// <summary>
-        /// 世界法則を切り替える。本体 UI の手順（on_state_enabled → updateCaches →
-        /// on_switch）を再現し、強制編集時は premium / can_turn_off 制限を迂回する。
-        /// </summary>
-        private static bool SetLaw(WorldLawAsset law, bool value)
-        {
-            WorldLaws laws = World.world.world_laws;
-            PlayerOptionData option;
-            if (laws == null || laws.dict == null || !laws.dict.TryGetValue(law.id, out option))
-            {
-                return false;
-            }
-            if (option.boolVal == value)
-            {
-                return true;
-            }
-            if (!ForceEnabled())
-            {
-                if (law.requires_premium && !Config.hasPremium)
-                {
-                    return false;
-                }
-                if (!value && !law.can_turn_off)
-                {
-                    return false;
-                }
-            }
-            bool wasEnabled = option.boolVal;
-            option.boolVal = value;
-            if (value && !wasEnabled && law.on_state_enabled != null)
-            {
-                law.on_state_enabled(option);
-            }
-            laws.updateCaches();
-            if (option.on_switch != null)
-            {
-                option.on_switch(option);
-            }
-            return true;
-        }
     }
 
     // ---- 維持用 Harmony パッチ ----

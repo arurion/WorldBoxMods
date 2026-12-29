@@ -33,10 +33,9 @@ namespace AllEditor
         // 装備ページ: 付与先スロット / 修飾子編集対象アイテムID
         private static EquipmentType? _equipTargetSlot;
         private static long _modTargetItemId = -1L;
-        // 亜種ページ: 選択中の座
-        private static long _geneSubId = -1L;
-        private static int _geneChromIndex = -1;
-        private static int _geneLocusIndex = -1;
+        // インベントリ: ユニットごとに選択中の資源（都市在庫と同型）
+        private static readonly Dictionary<long, string> _selectedInventory =
+            new Dictionary<long, string>();
 
         private static string L(string key, string fallback)
         {
@@ -79,18 +78,89 @@ namespace AllEditor
             return translated + " (" + id + ")";
         }
 
-        private static string TraitName<TTrait>(TTrait trait) where TTrait : BaseTrait<TTrait>
+        // has_locales=false のアセット（修飾子 normal 等）は
+        // getTranslatedName() が getText(null) で落ちるため先に弾く
+        private static string SafeTranslatedName(ItemAsset asset)
         {
-            string name;
+            if (asset == null || !asset.has_locales)
+            {
+                return null;
+            }
             try
             {
-                name = trait.getTranslatedName();
+                return asset.getTranslatedName();
             }
             catch (Exception)
             {
-                name = null;
+                return null;
             }
-            return AssetName(name, trait.id);
+        }
+
+        private static string ModName(ItemModAsset mod)
+        {
+            return mod == null ? "?" : AssetName(SafeTranslatedName(mod), mod.id);
+        }
+
+        // 資源一覧（テンプレート $ 除外、公式 order 順）。好物・インベントリ共用
+        private static List<ResourceAsset> SortedResources()
+        {
+            var resources = new List<ResourceAsset>();
+            foreach (ResourceAsset resource in AssetManager.resources.list)
+            {
+                if (resource != null && resource.id != null
+                    && !resource.id.StartsWith("$"))
+                {
+                    resources.Add(resource);
+                }
+            }
+            resources.Sort((a, b) => a.order.CompareTo(b.order));
+            return resources;
+        }
+
+        // 職業・仕事は本体に翻訳名が無い（ProfessionAsset / CitizenJobAsset は
+        // ILocalizedAsset ではなく、ロケールにも profession_* / citizen_job_* /
+        // job_* キーは無い。本体ツールチップも ID をそのまま出す）。
+        // そのため自前キーで翻訳名＋ID を出す。
+        private static string ProfessionName(UnitProfession profession)
+        {
+            string id;
+            string fallback;
+            switch (profession)
+            {
+                case UnitProfession.Unit: id = "unit"; fallback = "一般市民"; break;
+                case UnitProfession.Warrior: id = "warrior"; fallback = "戦士"; break;
+                case UnitProfession.King: id = "king"; fallback = "王"; break;
+                case UnitProfession.Leader: id = "leader"; fallback = "指導者"; break;
+                default: id = "nothing"; fallback = "なし"; break;
+            }
+            return AssetName(L("profession_name_" + id, fallback), id);
+        }
+
+        private static string JobName(CitizenJobAsset job)
+        {
+            if (job == null)
+            {
+                return L("none", "なし");
+            }
+            string fallback;
+            switch (job.id)
+            {
+                case "builder": fallback = "建築"; break;
+                case "gatherer_bushes": fallback = "茂み採集"; break;
+                case "gatherer_herbs": fallback = "薬草採集"; break;
+                case "gatherer_honey": fallback = "蜂蜜採集"; break;
+                case "farmer": fallback = "農民"; break;
+                case "hunter": fallback = "狩人"; break;
+                case "woodcutter": fallback = "木こり"; break;
+                case "miner": fallback = "採掘"; break;
+                case "miner_deposit": fallback = "鉱床採掘"; break;
+                case "road_builder": fallback = "道路建設"; break;
+                case "cleaner": fallback = "清掃"; break;
+                case "manure_cleaner": fallback = "堆肥清掃"; break;
+                case "attacker": fallback = "攻撃者"; break;
+                default: fallback = job.id; break;
+            }
+            return AssetName(L("job_" + job.id, fallback), job.id);
         }
 
         private static void NoUnit(IEditorUi w)
@@ -115,23 +185,27 @@ namespace AllEditor
                 w.AddLabel(L("no_unit", "ユニットが選択されていません。マップ上でユニットを選択してください。"));
                 return;
             }
-            // カテゴリ一覧だけを置く。表示数値（現在値・能力値・
-            // ステータス補正）は本体詳細画面のダブルクリック編集へ移したため
-            // ここには置かず、表示範囲に無い項目と強制編集だけを残す。
-            // 「その他」は性別・好物・頭・表現型・食事回数・花粉等の受け皿で、
-            // 従来の現在値ページ（BuildCurrent）をそのまま開く。
-            // 特徴・装備は公式エディタ＋上部の強制編集トグルへ集約した。
-            // 鉛筆側に同じ編集を二重に置かない。
+            // カテゴリ一覧だけを置く。案内だけの行は置かず、
+            // 公式エディタへの案内は薄いヒント1行まで。
+            // 特徴は公式エディタ＋上部の強制編集トグルへ集約し、
+            // 装備・修飾子はここ（強制ページ）で扱う。
             w.AddLabel(L("official_editor_hint",
-                "特徴・装備は公式エディタで（上部の強制編集トグル）"));
-            w.AddButton(L("affiliation", "所属・職業"), () => w.ShowPage("unit_affiliation", actor));
-            w.AddButton(L("inventory", "インベントリ"), () => w.ShowPage("unit_inventory", actor));
-            w.AddButton(L("other", "その他（性別・好物・頭・表現型等）"),
+                "特徴は公式エディタで（上部の強制編集トグル）"));
+            w.AddButton(L("current", "現在値・回復"),
                 () => w.ShowPage("unit_current", actor));
+            w.AddButton(L("appearance", "外見・好物"),
+                () => w.ShowPage("unit_appearance", actor));
+            w.AddButton(L("equipment_forced", "装備・修飾子（強制）"),
+                () => w.ShowPage("unit_equipment", actor));
+            w.AddButton(L("affiliation", "所属・職業・仕事"),
+                () => w.ShowPage("unit_affiliation", actor));
+            w.AddButton(L("inventory", "インベントリ"),
+                () => w.ShowPage("unit_inventory", actor));
             if (actor.hasSubspecies())
             {
                 Subspecies sub = actor.subspecies;
-                w.AddButton(L("edit_subspecies", "亜種を編集"), () => w.ShowPage("subspecies", sub));
+                w.AddButton(L("edit_subspecies", "亜種を編集"),
+                    () => w.ShowPage("subspecies", sub));
             }
         }
 
@@ -145,7 +219,17 @@ namespace AllEditor
                 NoUnit(w);
                 return;
             }
-            w.AddHeader(L("current", "現在値") + ": " + actor.getName());
+            w.AddHeader(L("current", "現在値・回復")
+                + ": " + actor.getName());
+            w.AddButton(L("full_restore", "全回復"), () =>
+            {
+                actor.setMaxHealth();
+                actor.setMaxStamina();
+                actor.setMaxMana();
+                actor.setNutrition(actor.getMaxNutrition());
+                actor.setMaxHappiness();
+                w.Rebuild();
+            });
 
             // 現在値は setter 経由（クランプ付き）。最大値はステータス補正側
             w.AddNumberRow(L("health", "体力") + "/" + actor.getMaxHealth(),
@@ -158,16 +242,6 @@ namespace AllEditor
                 () => actor.getHappiness(), v => actor.setHappiness((int)v), 10f, -100f, 100f);
             w.AddNumberRow(L("nutrition", "栄養") + "/" + actor.getMaxNutrition(),
                 () => actor.getNutrition(), v => actor.setNutrition((int)v), 10f, 0f, actor.getMaxNutrition());
-            w.AddButton(L("full_restore", "全回復"), () =>
-            {
-                actor.setMaxHealth();
-                actor.setMaxStamina();
-                actor.setMaxMana();
-                actor.setNutrition(actor.getMaxNutrition());
-                actor.setMaxHappiness();
-                w.Rebuild();
-            });
-
             // 年齢は age_overgrowth で調整（created_time は触らない）
             w.AddNumberRow(L("age", "年齢"),
                 () => actor.getAge(),
@@ -205,52 +279,6 @@ namespace AllEditor
                 () => actor.data.pollen, v => actor.data.pollen = Mathf.Max(0, (int)v), 1f, 0f);
             w.AddNumberRow(L("generation", "世代"),
                 () => actor.data.generation, v => actor.data.generation = Mathf.Max(1, (int)v), 1f, 1f);
-
-            w.AddLabel(L("sex", "性別") + ": " + actor.data.sex);
-            w.AddIconButton(L("sex_male", "性別: 男性"),
-                OfficialUi.PathSprite("ui/icons/IconMale"),
-                OfficialUi.IconColor(actor.data.sex == ActorSex.Male, true),
-                OfficialUi.FrameColor(actor.data.sex == ActorSex.Male, false, false),
-                null, () => SetSex(w, actor, ActorSex.Male));
-            w.AddIconButton(L("sex_female", "性別: 女性"),
-                OfficialUi.PathSprite("ui/icons/IconFemale"),
-                OfficialUi.IconColor(actor.data.sex == ActorSex.Female, true),
-                OfficialUi.FrameColor(actor.data.sex == ActorSex.Female, false, false),
-                null, () => SetSex(w, actor, ActorSex.Female));
-            w.AddButton(L("sex_none", "性別: なし"), () => SetSex(w, actor, ActorSex.None));
-            w.AddTextRow(L("favorite_food", "好物（資源ID、空でなし）"),
-                () => actor.data.favorite_food ?? "",
-                v => actor.data.favorite_food = (v ?? "").Trim());
-            w.AddNumberRow(L("head", "頭スプライト（-1で再抽選）"),
-                () => actor.data.head,
-                v =>
-                {
-                    actor.data.head = (int)v;
-                    actor.clearSprites();
-                }, 1f, -1f, 999f);
-            w.AddNumberRow(L("phenotype_index", "表現型インデックス"),
-                () => actor.data.phenotype_index,
-                v =>
-                {
-                    actor.data.phenotype_index = Mathf.Max(0, (int)v);
-                    actor.clearGraphicsFully();
-                }, 1f, 0f, 999f);
-            w.AddNumberRow(L("phenotype_shade", "表現型シェード"),
-                () => actor.data.phenotype_shade,
-                v =>
-                {
-                    actor.data.phenotype_shade = Mathf.Max(0, (int)v);
-                    actor.clearGraphicsFully();
-                }, 1f, 0f, 999f);
-            w.AddButton(L("reroll_phenotype", "表現型を再抽選"), () =>
-            {
-                if (actor.hasSubspecies())
-                {
-                    actor.generatePhenotypeAndShade();
-                    actor.clearGraphicsFully();
-                    w.Rebuild();
-                }
-            });
 
             // 適用中のステータス補正デルタ一覧＋個別解除。
             // 数値ダブルクリックで書けるのは11件だけで、旧版や他経路で
@@ -293,6 +321,114 @@ namespace AllEditor
             }
         }
 
+        // ---------------------------------------------------------------
+        // 外見・好物（性別・好物・頭・表現型）
+        // ---------------------------------------------------------------
+        public static void BuildAppearance(IEditorUi w, Actor actor)
+        {
+            if (!Valid(actor))
+            {
+                NoUnit(w);
+                return;
+            }
+            w.AddHeader(L("appearance", "外見・好物") + ": " + actor.getName());
+
+            w.AddHeader(L("sex", "性別"));
+            w.AddIconButton(L("sex_male", "性別: 男性"),
+                OfficialUi.PathSprite("ui/icons/IconMale"),
+                OfficialUi.IconColor(actor.data.sex == ActorSex.Male, true),
+                OfficialUi.FrameColor(actor.data.sex == ActorSex.Male, false, false),
+                null, () => SetSex(w, actor, ActorSex.Male));
+            w.AddIconButton(L("sex_female", "性別: 女性"),
+                OfficialUi.PathSprite("ui/icons/IconFemale"),
+                OfficialUi.IconColor(actor.data.sex == ActorSex.Female, true),
+                OfficialUi.FrameColor(actor.data.sex == ActorSex.Female, false, false),
+                null, () => SetSex(w, actor, ActorSex.Female));
+            w.AddButton(L("sex_none", "性別: なし"),
+                () => SetSex(w, actor, ActorSex.None));
+
+            // 好物: 資源アイコン6列グリッド＋なし。生ID手入力は廃止する。
+            // 未登録IDが入っていると favorite_food_asset が null になり
+            // 本体表示（UnitWindow / UnitBarsElement）が落ちるため、
+            // 選択肢は実在する資源だけに閉じる。既存の不正IDは
+            // ここで選び直すか「なし」で直せるよう現在値として出す。
+            string favoriteId = actor.data.favorite_food ?? "";
+            ResourceAsset favorite = string.IsNullOrEmpty(favoriteId)
+                ? null : AssetManager.resources.get(favoriteId);
+            w.AddHeader(L("favorite_food", "好物") + ": "
+                + (favorite != null
+                    ? AssetName(favorite.getTranslatedName(), favorite.id)
+                    : string.IsNullOrEmpty(favoriteId)
+                        ? L("none", "なし")
+                        : favoriteId + " " + L("favorite_food_unknown", "（不明な資源）")));
+            w.AddButton(L("favorite_food_none", "好物: なし"), () =>
+            {
+                if (Valid(actor))
+                {
+                    actor.data.favorite_food = "";
+                }
+                w.Rebuild();
+            });
+            w.BeginTileGrid(6);
+            foreach (ResourceAsset resource in SortedResources())
+            {
+                ResourceAsset captured = resource;
+                bool selected = captured.id == favoriteId;
+                w.AddIconTile(captured.getTranslatedName(),
+                    OfficialUi.SafeSprite(() => captured.getSpriteIcon()),
+                    OfficialUi.IconColor(selected, true),
+                    OfficialUi.FrameColor(selected, false, false),
+                    // tip は tip_name がキーでなければそのまま出す。
+                    // tip_description はキー扱いで未登録だと LogError になる
+                    OfficialUi.ShowTooltip("tip", () => new TooltipData
+                    {
+                        tip_name = AssetName(
+                            captured.getTranslatedName(), captured.id)
+                    }),
+                    () =>
+                    {
+                        if (Valid(actor))
+                        {
+                            actor.data.favorite_food = captured.id;
+                        }
+                        w.Rebuild();
+                    });
+            }
+            w.EndTileGrid();
+
+            w.AddHeader(L("head_phenotype", "頭・表現型"));
+            w.AddNumberRow(L("head", "頭スプライト（-1で再抽選）"),
+                () => actor.data.head,
+                v =>
+                {
+                    actor.data.head = (int)v;
+                    actor.clearSprites();
+                }, 1f, -1f, 999f);
+            w.AddNumberRow(L("phenotype_index", "表現型インデックス"),
+                () => actor.data.phenotype_index,
+                v =>
+                {
+                    actor.data.phenotype_index = Mathf.Max(0, (int)v);
+                    actor.clearGraphicsFully();
+                }, 1f, 0f, 999f);
+            w.AddNumberRow(L("phenotype_shade", "表現型シェード"),
+                () => actor.data.phenotype_shade,
+                v =>
+                {
+                    actor.data.phenotype_shade = Mathf.Max(0, (int)v);
+                    actor.clearGraphicsFully();
+                }, 1f, 0f, 999f);
+            w.AddButton(L("reroll_phenotype", "表現型を再抽選"), () =>
+            {
+                if (Valid(actor) && actor.hasSubspecies())
+                {
+                    actor.generatePhenotypeAndShade();
+                    actor.clearGraphicsFully();
+                    w.Rebuild();
+                }
+            });
+        }
+
         private static void SetSex(IEditorUi w, Actor actor, ActorSex sex)
         {
             if (!Valid(actor))
@@ -303,24 +439,6 @@ namespace AllEditor
             actor.clearGraphicsFully();
             Refresh(actor);
             w.Rebuild();
-        }
-
-        private static void AddAttributeRow(IEditorUi w, Actor actor, string id, string label)
-        {
-            w.AddNumberRow(label + " (" + Fmt(actor.stats[id]) + ")",
-                () => actor.data[id],
-                v =>
-                {
-                    if (v == 0f)
-                    {
-                        actor.data.removeFloat(id);
-                    }
-                    else
-                    {
-                        actor.data.set(id, v);
-                    }
-                    Refresh(actor);
-                }, 1f);
         }
 
         // ---------------------------------------------------------------
@@ -336,115 +454,6 @@ namespace AllEditor
                 name = LocalizedTextManager.getText(key);
             }
             return AssetName(name, asset.id);
-        }
-
-        // ---------------------------------------------------------------
-        // 特徴（個体）: 全116件、制限無視で付け外し
-        // ---------------------------------------------------------------
-        public static void BuildTraits(IEditorUi w, Actor actor)
-        {
-            if (!Valid(actor))
-            {
-                NoUnit(w);
-                return;
-            }
-            w.AddHeader(L("traits_forced", "特徴（強制）") + ": " + actor.getName()
-                + " (" + actor.countTraits() + ")");
-            w.AddLabel(L("force_note", "種族限定・未解放・対立・can_be_given=false 等も無理やり付け外しできます。"));
-            w.AddSearchRow(s => w.Rebuild());
-            var traits = new List<ActorTrait>();
-            foreach (ActorTrait trait in AssetManager.traits.list)
-            {
-                if (w.MatchesSearch(TraitName(trait), trait.id))
-                {
-                    traits.Add(trait);
-                }
-            }
-            // 公式エディタと同じカテゴリ分割＋公式 ActorTraitButton
-            CategoryTiles.AddGrouped(w, traits,
-                trait => trait.getGroup(),
-                trait => Valid(actor) && actor.hasTrait(trait),
-                (trait, onAfterToggle) =>
-                {
-                    ActorTrait captured = trait;
-                    w.AddToggleTile(TraitName(captured),
-                        OfficialUi.SafeSprite(() => captured.getSprite()),
-                        OfficialUi.TraitTooltip(captured),
-                        () => Valid(actor) && actor.hasTrait(captured),
-                        v => ForceActorTrait(actor, captured, v),
-                        () => OfficialUi.IconColor(
-                            Valid(actor) && actor.hasTrait(captured),
-                            captured.isAvailable()),
-                        () => OfficialUi.FrameColor(
-                            Valid(actor) && actor.hasTrait(captured),
-                            false, !captured.can_be_given),
-                        asset: captured,
-                        badgeColor: () => !captured.can_be_given
-                            ? (Color?)EditorRowButton.FrameWarning
-                            : !captured.isAvailable()
-                                ? (Color?)Color.black : null,
-                        onAfterToggle: onAfterToggle);
-                });
-            w.AddButton(L("clear_traits", "特徴をすべて外す"), () =>
-            {
-                if (!Valid(actor))
-                {
-                    return;
-                }
-                foreach (ActorTrait trait in new List<ActorTrait>(actor.getTraits()))
-                {
-                    ForceActorTrait(actor, trait, false);
-                }
-                w.Rebuild();
-            });
-        }
-
-        /// <summary>
-        /// 個体特徴の強制付け外し。
-        /// 通常経路 addTrait の失敗条件は「既所持 / affects_mind かつ strong_mind /
-        /// 対立特徴所持（pRemoveOpposites=false時）」のみで、種族限定・未解放・
-        /// can_be_given 等は本体エディタ側の表示制限に過ぎない。
-        /// 迂回は traits HashSet への直接追加。対立特徴も traits_to_remove も
-        /// 外さず共存させる。保存は prepareForSave が saved_traits へ書き戻し、
-        /// ロードは TraitTools.loadTraits が無条件に全件復元するため維持される。
-        /// 定期的に剥がす処理は本体に無い（治療・神の力等のイベントで外れることはある）。
-        /// </summary>
-        internal static void ForceActorTrait(Actor actor, ActorTrait trait, bool on)
-        {
-            if (!Valid(actor) || trait == null)
-            {
-                return;
-            }
-            if (on)
-            {
-                if (actor.hasTrait(trait))
-                {
-                    return;
-                }
-                if (actor.addTrait(trait))
-                {
-                    return;
-                }
-                // 迂回: 実体へ直接追加（コールバック・dirty は通常経路と同等に実行）
-                actor.traits.Add(trait);
-                try
-                {
-                    trait.action_on_augmentation_add?.Invoke(actor, trait);
-                }
-                catch (Exception)
-                {
-                }
-                actor.clearTraitCache();
-                Refresh(actor);
-            }
-            else
-            {
-                // removeTrait 自体に can_be_removed チェックは無い
-                if (actor.removeTrait(trait))
-                {
-                    Refresh(actor);
-                }
-            }
         }
 
         // ---------------------------------------------------------------
@@ -536,7 +545,8 @@ namespace AllEditor
                 NoUnit(w);
                 return;
             }
-            w.AddHeader(L("equipment_forced", "装備（強制）") + ": " + actor.getName());
+            w.AddHeader(L("equipment_forced", "装備・修飾子（強制）")
+                + ": " + actor.getName());
             if (!actor.asset.use_items)
             {
                 w.AddLabel(L("equipment_forced_note",
@@ -544,26 +554,74 @@ namespace AllEditor
             }
             ActorEquipment equipment = EnsureEquipment(actor);
 
+            // 6スロット: アイコン行（クリックで変更）＋耐久＋変更/修飾子/外す。
+            // 任意の装備を任意のスロットへ入れられる（付与リスト側で
+            // スロット不一致もそのまま置く）。
             foreach (EquipmentType type in SlotOrder)
             {
                 ActorEquipmentSlot slot = equipment.getSlot(type);
                 Item item = slot.getItem();
-                w.AddLabel(SlotName(type) + ": " + ItemName(item)
-                    + (item != null
-                        ? " [" + L("durability", "耐久") + " " + item.getDurabilityString() + "]"
-                            + (item.isCursed() ? " " + L("cursed", "呪い") : "")
-                            + (item.isEternal() ? " " + L("eternal", "不滅") : "")
-                        : ""));
                 EquipmentType capturedType = type;
                 Item capturedItem = item;
-                w.AddButton(L("equip_into", "このスロットへ付与") + ": " + SlotName(type), () =>
+                int modCount = item != null && item.data != null
+                    && item.data.modifiers != null
+                    ? item.data.modifiers.Count : 0;
+                string label = SlotName(type) + ": " + ItemName(item)
+                    + (item != null
+                        ? " [" + L("durability", "耐久") + " "
+                            + item.getDurabilityString() + "]"
+                            + (modCount > 0
+                                ? " [" + L("modifiers", "修飾子") + " "
+                                    + modCount + "]" : "")
+                            + (item.isCursed() ? " " + L("cursed", "呪い") : "")
+                            + (item.isEternal() ? " " + L("eternal", "不滅") : "")
+                        : "");
+                EquipmentAsset itemAsset = item != null ? item.getAsset() : null;
+                w.AddIconButton(label,
+                    itemAsset != null
+                        ? OfficialUi.SafeSprite(() => itemAsset.getSprite())
+                        : null,
+                    OfficialUi.IconColor(item != null, true),
+                    OfficialUi.FrameColor(item != null, false, false),
+                    itemAsset != null
+                        ? OfficialUi.ShowTooltip("equipment_in_editor",
+                            () => new TooltipData
+                            {
+                                item_asset = itemAsset,
+                                is_editor_augmentation_button = true
+                            })
+                        : OfficialUi.ShowTooltip("tip", () => new TooltipData
+                        {
+                            tip_name = SlotName(capturedType) + ": "
+                                + L("empty", "（空）")
+                        }),
+                    () =>
+                    {
+                        _equipTargetSlot = capturedType;
+                        w.ShowPage("unit_equipment_list", actor);
+                    });
+                w.AddButton(L("equip_change", "変更") + ": " + SlotName(type), () =>
                 {
                     _equipTargetSlot = capturedType;
                     w.ShowPage("unit_equipment_list", actor);
                 });
                 if (item != null)
                 {
-                    // 呪い装備も takeAwayItem 直接呼び出しで外せる（canChangeSlot は UI 判定のみ）
+                    w.AddNumberRow(L("durability", "耐久") + ": " + SlotName(type),
+                        () => capturedItem.getDurabilityCurrent(),
+                        v =>
+                        {
+                            capturedItem.data.durability = (int)v;
+                            Refresh(actor);
+                        }, 10f, 0f, 100000f);
+                    w.AddButton(L("edit_mods", "修飾子を編集")
+                        + ": " + SlotName(type), () =>
+                    {
+                        _modTargetItemId = capturedItem.data.id;
+                        w.ShowPage("unit_equipment_mods", actor);
+                    });
+                    // 呪い装備も takeAwayItem 直接呼び出しで外せる
+                    // （canChangeSlot は UI 判定のみ）
                     w.AddButton(L("unequip", "外す") + ": " + SlotName(type), () =>
                     {
                         ForceUnequip(actor, capturedType, false);
@@ -573,18 +631,6 @@ namespace AllEditor
                     {
                         ForceUnequip(actor, capturedType, true);
                         w.Rebuild();
-                    });
-                    w.AddNumberRow(L("durability", "耐久") + ": " + SlotName(type),
-                        () => capturedItem.getDurabilityCurrent(),
-                        v =>
-                        {
-                            capturedItem.data.durability = (int)v;
-                            Refresh(actor);
-                        }, 10f, 0f, 100000f);
-                    w.AddButton(L("edit_mods", "修飾子を編集") + ": " + SlotName(type), () =>
-                    {
-                        _modTargetItemId = capturedItem.data.id;
-                        w.ShowPage("unit_equipment_mods", actor);
                     });
                 }
             }
@@ -623,7 +669,7 @@ namespace AllEditor
             bool tooMany = false;
             foreach (EquipmentAsset asset in AssetManager.items.list)
             {
-                string name = AssetName(asset.getTranslatedName(), asset.id);
+                string name = AssetName(SafeTranslatedName(asset), asset.id);
                 if (!w.MatchesSearch(name, asset.id))
                 {
                     continue;
@@ -661,7 +707,7 @@ namespace AllEditor
                     EquipmentAsset captured = asset;
                     bool equipped = isEquipped(captured);
                     w.AddIconTile(
-                        AssetName(captured.getTranslatedName(), captured.id),
+                        AssetName(SafeTranslatedName(captured), captured.id),
                         OfficialUi.SafeSprite(() => captured.getSprite()),
                         OfficialUi.IconColor(equipped, captured.isAvailable()),
                         OfficialUi.FrameColor(equipped, false,
@@ -705,8 +751,8 @@ namespace AllEditor
                 return;
             }
             w.AddHeader(L("modifiers", "修飾子") + ": " + ItemName(modTarget));
-            w.AddLabel(L("mods_note",
-                "同一 mod_type の重複・mod_can_be_given=false・未解放も無理やり付けられます。"));
+            // 同一 mod_type の重複・mod_can_be_given=false・未解放も
+            // 無理やり付けられる（バッジ色で示す）。説明ラベルは置かない。
             // 現在付いている修飾子の要約（公式表示と同じ「名前＋+の数」）。
             // トグルのたびに再計算してラベルだけ更新する
             Func<string> attachedSummary = () =>
@@ -719,8 +765,7 @@ namespace AllEditor
                         ItemModAsset attachedMod =
                             AssetManager.items_modifiers.get(modId);
                         attached.Add(attachedMod != null
-                            ? AssetName(attachedMod.getTranslatedName(),
-                                    attachedMod.id)
+                            ? ModName(attachedMod)
                                 + new string('+', attachedMod.mod_rank)
                             : modId);
                     }
@@ -757,7 +802,7 @@ namespace AllEditor
             var groupIndex = new Dictionary<string, int>();
             foreach (ItemModAsset mod in AssetManager.items_modifiers.list)
             {
-                string name = AssetName(mod.getTranslatedName(), mod.id);
+                string name = ModName(mod);
                 if (!w.MatchesSearch(name, mod.id)
                     && !w.MatchesSearch(mod.mod_type, mod.mod_type))
                 {
@@ -777,7 +822,7 @@ namespace AllEditor
             {
                 List<ItemModAsset> mods = group.Value;
                 mods.Sort((a, b) => a.mod_rank.CompareTo(b.mod_rank));
-                string groupName = mods[0].getTranslatedName();
+                string groupName = ModName(mods[0]);
                 List<ItemModAsset> groupMods = mods;
                 Func<string> groupCounter = () =>
                 {
@@ -800,10 +845,12 @@ namespace AllEditor
                     w.AddToggleTile(
                         new string('+', captured.mod_rank),
                         OfficialUi.SafeSprite(() => captured.getSprite()),
-                        OfficialUi.ShowTooltip("normal", () => new TooltipData
+                        // normal は getLocaleID が null で通常ツールチップが
+                        // 空になる。tip へ翻訳名＋ID をそのまま出す
+                        // （tip_description はキー扱いなので渡さない）
+                        OfficialUi.ShowTooltip("tip", () => new TooltipData
                         {
-                            tip_name = captured.getLocaleID(),
-                            tip_description = captured.getDescriptionID()
+                            tip_name = ModName(captured)
                         }),
                         () => modTarget.hasMod(captured.id),
                         v => ForceItemMod(actor, modTarget, captured, v),
@@ -904,26 +951,63 @@ namespace AllEditor
         /// <summary>
         /// 修飾子の強制付け外し。addMod の失敗条件は既所持と同一 mod_type のみ。
         /// 迂回は data.modifiers への直接追加（保存形式そのものなので維持される）。
-        /// calculateValues は耐久を最大へ戻してしまうため呼ばず、
-        /// 価値・品質キャッシュの更新は諦めてステータス再計算だけ行う。
+        /// 付け外し後は calculateValues で価値・品質・合計ステータス・
+        /// 攻撃アクションのキャッシュを合わせる。calculateValues は
+        /// 耐久を最大へ戻してしまうため、現在耐久を退避して戻す。
+        /// 未登録の修飾子IDが混ざっている場合は本体の再計算が落ちる
+        /// （mergeStatsWithItem が null の action を引く）ため、
+        /// その場合だけキャッシュ再計算を諦める。
         /// </summary>
         internal static void ForceItemMod(Actor actor, Item item, ItemModAsset mod, bool on)
         {
-            if (!Valid(actor) || item == null || mod == null)
+            if (!Valid(actor) || item == null || item.data == null || mod == null)
             {
                 return;
             }
+            // data.modifiers は readonly な ListPool（null にはならない）
+            bool changed;
             if (on)
             {
-                if (!item.hasMod(mod.id))
+                changed = !item.hasMod(mod.id);
+                if (changed)
                 {
                     item.data.modifiers.Add(mod.id);
                 }
             }
             else
             {
+                changed = false;
                 while (item.data.modifiers.Remove(mod.id))
                 {
+                    changed = true;
+                }
+            }
+            if (!changed)
+            {
+                return;
+            }
+            bool allKnown = item.getAsset() != null;
+            if (allKnown)
+            {
+                foreach (string modId in item.data.modifiers)
+                {
+                    if (AssetManager.items_modifiers.get(modId) == null)
+                    {
+                        allKnown = false;
+                        break;
+                    }
+                }
+            }
+            if (allKnown)
+            {
+                int durability = item.data.durability;
+                try
+                {
+                    item.calculateValues();
+                }
+                finally
+                {
+                    item.data.durability = durability;
                 }
             }
             World.world.items.setDirty();
@@ -1014,21 +1098,9 @@ namespace AllEditor
         }
 
         // ---------------------------------------------------------------
-        // インベントリ（資源39種）
+        // インベントリ（資源。都市在庫と同型: 6列アイコングリッドで選び、
+        // 選択中1件の数値行で即反映＋空にする）
         // ---------------------------------------------------------------
-        private static string AmountLabel()
-        {
-            try
-            {
-                string text = LocalizedTextManager.getText("amount");
-                return string.IsNullOrEmpty(text) ? "amount" : text;
-            }
-            catch (Exception)
-            {
-                return "amount";
-            }
-        }
-
         public static void BuildInventory(IEditorUi w, Actor actor)
         {
             if (!Valid(actor))
@@ -1046,33 +1118,56 @@ namespace AllEditor
                 actor.data.inventory = new ActorBag();
             }
             w.AddHeader(L("inventory", "インベントリ") + ": " + actor.getName());
-            w.AddSearchRow(s => w.Rebuild());
-            foreach (ResourceAsset asset in AssetManager.resources.list)
+            List<ResourceAsset> resources = SortedResources();
+            if (resources.Count == 0)
             {
-                string name = AssetName(asset.getTranslatedName(), asset.id);
-                if (!w.MatchesSearch(name, asset.id))
-                {
-                    continue;
-                }
-                string id = asset.id;
-                ResourceAsset capturedRes = asset;
-                w.AddIconNumberRow(name,
+                w.AddLabel(L("no_candidates", "候補がありません"));
+                return;
+            }
+            string selectedId;
+            _selectedInventory.TryGetValue(actor.data.id, out selectedId);
+            ResourceAsset selected = resources.Find(r => r.id == selectedId)
+                ?? resources[0];
+            w.BeginTileGrid(6);
+            foreach (ResourceAsset resource in resources)
+            {
+                ResourceAsset captured = resource;
+                bool isSelected = captured == selected;
+                w.AddIconTile(captured.getTranslatedName(),
                     // ResourceAsset.path_icon は "ui/Icons/" 前置が要る
-                    // （getSpriteIcon がその形。ドキュメントの直渡しは誤り）
-                    OfficialUi.SafeSprite(() => capturedRes.getSpriteIcon()),
-                    // city_resource は選択中都市の数量を表示するため
-                    // ユニット所持量としては誤り。資源名＋所持量を
-                    // tip で直接出す
+                    // （getSpriteIcon がその形）
+                    OfficialUi.SafeSprite(() => captured.getSpriteIcon()),
+                    OfficialUi.IconColor(isSelected, true),
+                    OfficialUi.FrameColor(isSelected, false, false),
+                    // city_resource は選択中都市の数量を表示するため使わない。
+                    // tip_description はキー扱いで未登録だと LogError に
+                    // なるため、名前＋所持量を tip_name へそのまま入れる
                     OfficialUi.ShowTooltip("tip", () => new TooltipData
                     {
-                        tip_name = capturedRes.getLocaleID(),
-                        tip_description = AmountLabel() + ": "
-                            + actor.inventory.getResource(id)
+                        tip_name = AssetName(
+                                captured.getTranslatedName(), captured.id)
+                            + ": " + actor.inventory.getResource(captured.id)
                     }),
-                    () => actor.inventory.getResource(id),
-                    v => SetInventoryAmount(actor, id, Mathf.Max(0, (int)v)),
-                    10f, 0f, 100000f);
+                    () =>
+                    {
+                        _selectedInventory[actor.data.id] = captured.id;
+                        w.Rebuild();
+                    });
             }
+            w.EndTileGrid();
+            ResourceAsset sel = selected;
+            w.AddIconNumberRow(
+                AssetName(sel.getTranslatedName(), sel.id),
+                OfficialUi.SafeSprite(() => sel.getSpriteIcon()),
+                OfficialUi.ShowTooltip("tip", () => new TooltipData
+                {
+                    tip_name = AssetName(sel.getTranslatedName(), sel.id)
+                        + ": " + actor.inventory.getResource(sel.id)
+                }),
+                () => actor.inventory.getResource(sel.id),
+                v => SetInventoryAmount(actor, sel.id,
+                    Mathf.Max(0, (int)v)),
+                10f, 0f, 100000f);
             w.AddButton(L("clear_inventory", "インベントリを空にする"), () =>
             {
                 if (Valid(actor) && actor.inventory != null)
@@ -1090,6 +1185,10 @@ namespace AllEditor
             if (!Valid(actor))
             {
                 return;
+            }
+            if (actor.data.inventory == null)
+            {
+                actor.data.inventory = new ActorBag();
             }
             int current = actor.inventory.getResource(resourceId);
             if (amount > current)
@@ -1112,11 +1211,12 @@ namespace AllEditor
                 NoUnit(w);
                 return;
             }
-            w.AddHeader(L("affiliation", "所属・職業") + ": " + actor.getName());
-            w.AddLabel(L("affiliation_note",
-                "変換条件（知性・文化特性等）を無視して直接所属を変更できます。"));
+            w.AddHeader(L("affiliation", "所属・職業・仕事")
+                + ": " + actor.getName());
 
-            // 所属先の候補一覧は種類ごとの専用ページで開く（折りたたみは使わない）
+            // 1. 所属（候補一覧は種類ごとの専用ページで開く。
+            //    変換条件を無視して直接変更できる）
+            w.AddHeader(L("affiliation_section", "所属"));
             AddAffiliationButton(w, actor, "city", L("city", "都市"), actor.city);
             AddAffiliationButton(w, actor, "kingdom", L("kingdom", "王国"), actor.kingdom);
             AddAffiliationButton(w, actor, "culture", L("culture", "文化"), actor.culture);
@@ -1127,10 +1227,10 @@ namespace AllEditor
             AddAffiliationButton(w, actor, "family", L("family", "家族"), actor.family);
             AddAffiliationButton(w, actor, "army", L("army", "軍団"), actor.army);
 
-            // 職業（条件無視＋固定マーカーで維持）
-            w.AddHeader(L("profession", "職業") + ": " + actor.getProfession());
-            w.AddLabel(L("profession_note",
-                "設定した職業は固定され、本体の自動変更（戦士上限・継承等）で剥がされません。"));
+            // 2. 職業（条件無視＋固定マーカーで維持。
+            //    本体の自動変更で剥がされない）
+            w.AddHeader(L("profession", "職業") + ": "
+                + ProfessionName(actor.getProfession()));
             w.AddButton(L("profession_nothing", "職業: なし"),
                 () => { SetProfessionForced(actor, UnitProfession.Nothing); w.Rebuild(); });
             w.AddButton(L("profession_unit", "職業: 一般市民"),
@@ -1141,20 +1241,25 @@ namespace AllEditor
                 () => { StopWarrior(actor); w.Rebuild(); });
             w.AddButton(L("become_king", "王にする（所属王国の王）"),
                 () => { BecomeKing(actor); w.Rebuild(); });
-            w.AddButton(L("become_leader", "領主にする（所属都市の領主）"),
+            w.AddButton(L("become_leader", "指導者にする（所属都市の指導者）"),
                 () => { BecomeLeader(actor); w.Rebuild(); });
-            w.AddButton(L("become_chief", "氏族長にする"),
+            w.AddButton(L("become_chief", "族長にする（所属氏族の族長）"),
                 () => { if (actor.hasClan()) actor.clan.setChief(actor); w.Rebuild(); });
             w.AddButton(L("become_captain", "軍団長にする"),
                 () => { if (actor.hasArmy()) actor.army.setCaptain(actor); w.Rebuild(); });
             w.AddButton(L("unfix_profession", "職業の固定を解除"),
                 () => { actor.data.removeString(ForcedProfessionKey); w.Rebuild(); });
 
-            // 仕事（市民仕事。条件無視＋固定マーカーで再割り当てを防ぐ）
-            w.AddHeader(L("citizen_job", "仕事") + ": "
-                + (actor.citizen_job != null ? actor.citizen_job.id : L("none", "なし")));
+            // 3. 仕事（市民仕事。条件無視＋固定マーカーで再割り当てを防ぐ）
+            w.AddHeader(L("citizen_job", "仕事") + ": " + JobName(actor.citizen_job));
             w.AddButton(L("citizen_job_list", "仕事を選ぶ（固定）"),
                 () => w.ShowPage("unit_jobs", actor));
+            w.AddButton(L("unfix_job", "仕事の固定を解除"), () =>
+            {
+                actor.data.removeString(ForcedJobKey);
+                actor.endJob();
+                w.Rebuild();
+            });
 
             // 所属先の特徴は公式エディタ＋強制トグルへ集約したため置かない
         }
@@ -1165,13 +1270,6 @@ namespace AllEditor
             string currentName = current != null ? current.name : L("none", "なし");
             w.AddButton(title + ": " + currentName,
                 () => w.ShowPage("unit_pick:" + key, actor));
-        }
-
-        private static void AddMetaTraitButton(IEditorUi w, Actor actor,
-            string which, string title)
-        {
-            w.AddButton(title + L("forced_suffix", "（強制）"),
-                () => w.ShowPage("unit_meta_traits:" + which, actor));
         }
 
         // 所属先候補の専用ページ（種類ごと）
@@ -1252,26 +1350,28 @@ namespace AllEditor
                 NoUnit(w);
                 return;
             }
-            w.AddHeader(L("citizen_job", "仕事") + ": "
-                + (actor.citizen_job != null ? actor.citizen_job.id : L("none", "なし"))
+            w.AddHeader(L("citizen_job", "仕事") + ": " + JobName(actor.citizen_job)
                 + " / " + actor.getName());
             w.AddSearchRow(s => w.Rebuild());
             w.BeginTileGrid();
             foreach (CitizenJobAsset job in AssetManager.citizen_job_library.list)
             {
-                if (!w.MatchesSearch(job.id, job.id))
+                if (!w.MatchesSearch(JobName(job), job.id))
                 {
                     continue;
                 }
                 CitizenJobAsset captured = job;
                 bool currentJob = actor.citizen_job == captured;
-                w.AddIconTile(job.id,
+                w.AddIconTile(JobName(captured),
                     OfficialUi.PathSprite(captured.path_icon),
                     OfficialUi.IconColor(currentJob, true),
                     OfficialUi.FrameColor(currentJob, false, false),
-                    OfficialUi.ShowTooltip("normal", () => new TooltipData
+                    // 以前は "normal" に tip_name=job.id を渡しており、
+                    // 未登録キーとして LogError（missing text）になっていた。
+                    // tip はキーでなければそのまま表示するので翻訳名＋IDを渡す
+                    OfficialUi.ShowTooltip("tip", () => new TooltipData
                     {
-                        tip_name = captured.id
+                        tip_name = JobName(captured)
                     }),
                     () =>
                     {
@@ -1287,67 +1387,6 @@ namespace AllEditor
                 actor.endJob();
                 w.Rebuild();
             });
-        }
-
-        // 所属先メタ特徴の専用ページ（強制付け外し）
-        public static void BuildAffiliationMetaTraits(IEditorUi w, Actor actor, string which)
-        {
-            if (!Valid(actor))
-            {
-                NoUnit(w);
-                return;
-            }
-            switch (which)
-            {
-                case "kingdom":
-                    if (actor.kingdom != null)
-                    {
-                        w.AddHeader(L("kingdom_traits", "王国の特徴")
-                            + L("forced_suffix", "（強制）") + ": " + actor.kingdom.name);
-                        w.AddSearchRow(s => w.Rebuild());
-                        AddMetaTraitRows(w, actor.kingdom, AssetManager.kingdoms_traits);
-                    }
-                    break;
-                case "culture":
-                    if (actor.culture != null)
-                    {
-                        w.AddHeader(L("culture_traits", "文化の特徴")
-                            + L("forced_suffix", "（強制）") + ": " + actor.culture.name);
-                        w.AddSearchRow(s => w.Rebuild());
-                        AddMetaTraitRows(w, actor.culture, AssetManager.culture_traits);
-                    }
-                    break;
-                case "language":
-                    if (actor.language != null)
-                    {
-                        w.AddHeader(L("language_traits", "言語の特徴")
-                            + L("forced_suffix", "（強制）") + ": " + actor.language.name);
-                        w.AddSearchRow(s => w.Rebuild());
-                        AddMetaTraitRows(w, actor.language, AssetManager.language_traits);
-                    }
-                    break;
-                case "religion":
-                    if (actor.religion != null)
-                    {
-                        w.AddHeader(L("religion_traits", "宗教の特徴")
-                            + L("forced_suffix", "（強制）") + ": " + actor.religion.name);
-                        w.AddSearchRow(s => w.Rebuild());
-                        AddMetaTraitRows(w, actor.religion, AssetManager.religion_traits);
-                    }
-                    break;
-                case "clan":
-                    if (actor.clan != null)
-                    {
-                        w.AddHeader(L("clan_traits", "氏族の特徴")
-                            + L("forced_suffix", "（強制）") + ": " + actor.clan.name);
-                        w.AddSearchRow(s => w.Rebuild());
-                        AddMetaTraitRows(w, actor.clan, AssetManager.clan_traits);
-                    }
-                    break;
-                default:
-                    w.AddLabel(which);
-                    break;
-            }
         }
 
         // 王国が変わる場合に旧王国の king 参照を残さない
@@ -1544,7 +1583,7 @@ namespace AllEditor
                 {
                     if (actor.kingdom != null && actor.kingdom.king == actor)
                     {
-                        // setLeader は「王は領主になれない」条件で弾くため直接書く
+                        // setLeader は「王は指導者になれない」条件で弾くため直接書く
                         actor.city.leader = actor;
                         actor.city.data.leaderID = actor.data.id;
                         actor.city.data.last_leader_id = actor.data.id;
@@ -1567,119 +1606,8 @@ namespace AllEditor
             Refresh(actor);
         }
 
-        // ---------------------------------------------------------------
-        // メタ特徴の強制付け外し（亜種・文化・言語・宗教・氏族・王国共通）
-        // ---------------------------------------------------------------
-        private static void AddMetaTraitRows<TData, TTrait>(IEditorUi w,
-            MetaObjectWithTraits<TData, TTrait> owner,
-            AssetLibrary<TTrait> library)
-            where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
-        {
-            if (owner == null)
-            {
-                return;
-            }
-            var traits = new List<TTrait>();
-            foreach (TTrait trait in library.list)
-            {
-                if (w.MatchesSearch(TraitName(trait), trait.id))
-                {
-                    traits.Add(trait);
-                }
-            }
-            Func<TTrait, bool> isForced = trait => owner.data != null
-                && (owner.data.hasFlag(MetaPages.ForceTraitPrefix + trait.id)
-                    || owner.data.hasFlag(
-                        MetaPages.BlockTraitPrefix + trait.id));
-            CategoryTiles.AddGrouped(w, traits,
-                trait => trait.getGroup(),
-                trait => owner.hasTrait(trait),
-                (trait, onAfterToggle) =>
-                {
-                    TTrait captured = trait;
-                    w.AddToggleTile(TraitName(captured),
-                        OfficialUi.SafeSprite(() => captured.getSprite()),
-                        OfficialUi.TraitTooltip(captured),
-                        () => owner.hasTrait(captured),
-                        v => ForceMetaTrait(owner, captured, v),
-                        () => OfficialUi.IconColor(owner.hasTrait(captured),
-                            captured.isAvailable()),
-                        () => OfficialUi.FrameColor(owner.hasTrait(captured),
-                            isForced(captured), !captured.can_be_given),
-                        asset: captured,
-                        badgeColor: () => isForced(captured)
-                            ? (Color?)EditorRowButton.FrameRemove
-                            : !captured.can_be_given
-                                ? (Color?)EditorRowButton.FrameWarning
-                                : !captured.isAvailable()
-                                    ? (Color?)Color.black : null,
-                        onAfterToggle: onAfterToggle);
-                });
-        }
-
-        /// <summary>
-        /// メタ特徴の強制付け外し。
-        /// 通常経路の失敗条件は「既所持 / 対立特徴所持」に加え、亜種では
-        /// canAddTrait の種族フィルタ（trait_filter_subspecies /
-        /// trait_group_filter_subspecies）。本体エディタはさらに
-        /// can_be_removed / isAvailable / フィルタ表示で制限する。
-        /// 迂回は private な _traits HashSet への直接追加＋再計算。
-        /// 保存は saved_traits へ書き戻されるが、ロード時の
-        /// fillTraitAssetsFromStringList は対立ペアの片方をランダムに落とすため、
-        /// 対立共存分はマーカーに残して loadData 後パッチで復元する。
-        /// </summary>
-        internal static void ForceMetaTrait<TData, TTrait>(
-            MetaObjectWithTraits<TData, TTrait> owner, TTrait trait, bool on)
-            where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
-        {
-            if (owner == null || owner.data == null || trait == null)
-            {
-                return;
-            }
-            HashSet<TTrait> traits = GetMetaTraits(owner);
-            if (traits == null)
-            {
-                return;
-            }
-            if (on)
-            {
-                if (traits.Contains(trait))
-                {
-                    return;
-                }
-                owner.traitModifiedEvent();
-                traits.Add(trait);
-                try
-                {
-                    trait.action_on_augmentation_add?.Invoke(owner, trait);
-                }
-                catch (Exception)
-                {
-                }
-                UpdateForcedTraitMarker(owner.data, trait.id, true);
-                owner.data.addFlag(MetaPages.ForceTraitPrefix + trait.id);
-                owner.data.removeFlag(MetaPages.BlockTraitPrefix + trait.id);
-            }
-            else
-            {
-                if (!traits.Remove(trait))
-                {
-                    return;
-                }
-                try
-                {
-                    trait.action_on_augmentation_remove?.Invoke(owner, trait);
-                }
-                catch (Exception)
-                {
-                }
-                UpdateForcedTraitMarker(owner.data, trait.id, false);
-                owner.data.removeFlag(MetaPages.ForceTraitPrefix + trait.id);
-                if (!trait.can_be_removed) owner.data.addFlag(MetaPages.BlockTraitPrefix + trait.id);
-            }
-            owner.forceRecalcBaseStats();
-        }
-
+        // メタ特徴の強制マーカー維持（ロード復元パッチ用）。
+        // 付け外し自体は公式エディタ＋強制トグル側で行う。
         internal static HashSet<TTrait> GetMetaTraits<TData, TTrait>(
             MetaObjectWithTraits<TData, TTrait> owner)
             where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
@@ -1774,9 +1702,9 @@ namespace AllEditor
         }
 
         // ---------------------------------------------------------------
-        // 亜種
+        // 亜種（基本・保護＋累計統計。特徴・出生特徴・遺伝子は
+        // 公式エディタ＋上部の強制編集トグルへ集約）
         // ---------------------------------------------------------------
-        // 亜種カテゴリ一覧（編集行は各専用ページ側）
         public static void BuildSubspecies(IEditorUi w, Subspecies sub)
         {
             if (!ValidSub(sub))
@@ -1786,288 +1714,14 @@ namespace AllEditor
                 return;
             }
             w.AddHeader(L("subspecies", "亜種") + ": " + sub.name);
-            // 特徴・出生特徴・遺伝子は公式エディタ＋上部の強制編集トグルへ
-            // 集約した。数値は本体画面のダブルクリック編集で変える。
             w.AddLabel(L("official_editor_hint_sub",
                 "特徴・出生特徴・遺伝子は公式エディタで（上部の強制編集トグル）"));
-        }
-
-        private static bool NoSubspecies(IEditorUi w, Subspecies sub)
-        {
-            if (ValidSub(sub))
-            {
-                return false;
-            }
-            w.AddHeader(L("subspecies", "亜種"));
-            w.AddLabel(L("no_subspecies", "亜種が選択されていません。"));
-            return true;
-        }
-
-        // base_stats デルタ（通常 / メタを同一ページに見出しで分ける）
-
-        // 亜種特徴（種族フィルタ・対立・未解放を無視する強制編集）
-        public static void BuildSubspeciesTraits(IEditorUi w, Subspecies sub)
-        {
-            if (NoSubspecies(w, sub))
-            {
-                return;
-            }
-            w.AddHeader(L("sub_traits_forced", "特徴（強制）") + ": " + sub.name
-                + " (" + sub.getTraits().Count + ")");
-            w.AddSearchRow(s => w.Rebuild());
-            AddMetaTraitRows(w, sub, AssetManager.subspecies_traits);
-        }
-
-        // 出生特徴（強制編集）
-        public static void BuildSubspeciesBirthTraits(IEditorUi w, Subspecies sub)
-        {
-            if (NoSubspecies(w, sub))
-            {
-                return;
-            }
-            w.AddHeader(L("birth_traits_forced", "出生特徴（強制）") + ": " + sub.name
-                + " (" + sub.getActorBirthTraits().getTraits().Count + ")");
-            w.AddSearchRow(s => w.Rebuild());
-            var birthTraits = new List<ActorTrait>();
-            foreach (ActorTrait trait in AssetManager.traits.list)
-            {
-                if (w.MatchesSearch(TraitName(trait), trait.id))
-                {
-                    birthTraits.Add(trait);
-                }
-            }
-            CategoryTiles.AddGrouped(w, birthTraits,
-                trait => trait.getGroup(),
-                trait => sub.getActorBirthTraits().hasTrait(trait),
-                (trait, onAfterToggle) =>
-                {
-                    ActorTrait captured = trait;
-                    w.AddToggleTile(TraitName(captured),
-                        OfficialUi.SafeSprite(() => captured.getSprite()),
-                        OfficialUi.TraitTooltip(captured),
-                        () => sub.getActorBirthTraits().hasTrait(captured),
-                        v => ForceBirthTrait(sub, captured, v),
-                        () => OfficialUi.IconColor(
-                            sub.getActorBirthTraits().hasTrait(captured),
-                            captured.isAvailable()),
-                        () => OfficialUi.FrameColor(
-                            sub.getActorBirthTraits().hasTrait(captured),
-                            false, !captured.can_be_given),
-                        asset: captured,
-                        badgeColor: () => !captured.can_be_given
-                            ? (Color?)EditorRowButton.FrameWarning
-                            : !captured.isAvailable()
-                                ? (Color?)Color.black : null,
-                        onAfterToggle: onAfterToggle);
-                });
-        }
-
-        // 遺伝子（強制編集）
-        public static void BuildSubspeciesGenes(IEditorUi w, Subspecies sub)
-        {
-            if (NoSubspecies(w, sub))
-            {
-                return;
-            }
-            w.AddHeader(L("genes_forced", "遺伝子（強制）") + ": " + sub.name);
-            BuildGenes(w, sub);
-        }
-
-        private static void AddSubDeltaRows(IEditorUi w, Subspecies sub, bool meta)
-        {
-            foreach (BaseStatAsset asset in AssetManager.base_stats_library.list)
-            {
-                string id = asset.id;
-                string name = StatName(asset);
-                if (!w.MatchesSearch(name, id))
-                {
-                    continue;
-                }
-                float current = meta ? sub.base_stats_meta[id] : sub.base_stats[id];
-                float step = (asset.show_as_percents || asset.multiplier
-                    || id == "scale" || id == "critical_chance" || id == "damage_range") ? 0.05f : 1f;
-                w.AddNumberRow(name + " =" + Fmt(current),
-                    () => StatPatch.GetSubDelta(sub, id, meta),
-                    v => StatPatch.SetSubDelta(sub, id, meta, v),
-                    step);
-            }
-        }
-
-        /// <summary>
-        /// 出生特徴の強制付け外し。通常経路の失敗条件は既所持と対立特徴のみ。
-        /// 迂回は private な _traits への直接追加。ロード時は
-        /// fillTraitAssetsFromStringList が無条件に全件復元するので維持される。
-        /// </summary>
-        internal static void ForceBirthTrait(Subspecies sub, ActorTrait trait, bool on)
-        {
-            if (!ValidSub(sub) || trait == null)
-            {
-                return;
-            }
-            SubspeciesActorBirthTraits owner = sub.getActorBirthTraits();
-            FieldInfo field = AccessTools.Field(typeof(SubspeciesActorBirthTraits), "_traits");
-            HashSet<ActorTrait> traits = field != null
-                ? field.GetValue(owner) as HashSet<ActorTrait> : null;
-            if (traits == null)
-            {
-                return;
-            }
-            if (on)
-            {
-                traits.Add(trait);
-            }
-            else
-            {
-                traits.Remove(trait);
-            }
-        }
-
-        // ---------------------------------------------------------------
-        // 遺伝子（座選択 → 遺伝子選択の2段階）
-        // ---------------------------------------------------------------
-        private static void BuildGenes(IEditorUi w, Subspecies sub)
-        {
-            w.AddLabel(L("genes_note",
-                "増幅座・空虚座・未解放遺伝子も無理やり置けます。空虚座へ置くと通常座へ変換されます。座を空虚座にすると中の遺伝子は消えます。"));
-
-            for (int ci = 0; ci < sub.nucleus.chromosomes.Count; ci++)
-            {
-                Chromosome chrom = sub.nucleus.chromosomes[ci];
-                Chromosome sizeChrom = chrom;
-                int sizeCi = ci;
-                w.AddLabel(L("chromosome", "染色体") + " " + (ci + 1)
-                    + " (" + chrom.chromosome_type + ", " + chrom.genes.Count + ")");
-                // 染色体サイズ（座数）。本体の格子は横6座固定のため6刻み。
-                // 公式タイプは tiny12 / small18 / medium24 / big30。
-                w.AddNumberRow(L("chromosome_size", "座数（6刻み）"),
-                    () => sizeChrom.genes.Count,
-                    v =>
-                    {
-                        ResizeChromosome(sub, sizeChrom, sizeCi, (int)v);
-                        w.Rebuild();
-                    },
-                    6f, MinLoci, MaxLoci);
-                // 本体の格子と同じ横6座
-                w.BeginTileGrid(6);
-                for (int li = 0; li < chrom.genes.Count; li++)
-                {
-                    GeneAsset gene = chrom.genes[li];
-                    LocusType locus = chrom.getLocusType(li);
-                    int capturedChrom = ci;
-                    int capturedLocus = li;
-                    bool selected = _geneSubId == sub.id
-                        && _geneChromIndex == ci && _geneLocusIndex == li;
-                    GeneAsset capturedGene = gene;
-                    // 座種別はバッジ色（増幅=赤・空虚=灰）で示し、
-                    // ラベルは座番号と遺伝子名だけにする
-                    w.AddIconTile("#" + li,
-                        OfficialUi.SafeSprite(() => capturedGene.getSprite()),
-                        OfficialUi.IconColor(selected, capturedGene.isAvailable()),
-                        OfficialUi.FrameColor(selected, false, !capturedGene.can_be_given),
-                        OfficialUi.TraitTooltip(capturedGene),
-                        () =>
-                        {
-                            _geneSubId = sub.id;
-                            _geneChromIndex = capturedChrom;
-                            _geneLocusIndex = capturedLocus;
-                            w.Rebuild();
-                        },
-                        asset: capturedGene,
-                        badgeColor: locus == LocusType.Amplifier
-                            ? (Color?)EditorRowButton.FrameRemove
-                            : locus == LocusType.Empty
-                                ? (Color?)Color.gray : null);
-                }
-                w.EndTileGrid();
-            }
-
-            // 染色体の追加・削除（通常は不可）
-            w.AddButton(L("add_chromosome", "染色体を追加"), () =>
-            {
-                sub.nucleus.addChromosome(new Chromosome("chromosome_medium", true));
-                GenesChanged(sub);
-                w.Rebuild();
-            });
-            if (sub.nucleus.chromosomes.Count > 1)
-            {
-                w.AddButton(L("remove_chromosome", "最後の染色体を削除"), () =>
-                {
-                    sub.nucleus.chromosomes.RemoveAt(sub.nucleus.chromosomes.Count - 1);
-                    // 選択中だった染色体が消えたら選択も外す。残すと
-                    // 直後に染色体を追加したとき以前の選択座が復活する
-                    if (_geneSubId == sub.id
-                        && _geneChromIndex >= sub.nucleus.chromosomes.Count)
-                    {
-                        _geneChromIndex = -1;
-                        _geneLocusIndex = -1;
-                    }
-                    GenesChanged(sub);
-                    w.Rebuild();
-                });
-            }
-
-            // 選択中の座への遺伝子選択
-            if (_geneSubId != sub.id
-                || _geneChromIndex < 0 || _geneChromIndex >= sub.nucleus.chromosomes.Count)
-            {
-                w.AddLabel(L("select_locus", "座を選んでください。"));
-                return;
-            }
-            Chromosome selectedChrom = sub.nucleus.chromosomes[_geneChromIndex];
-            if (_geneLocusIndex < 0 || _geneLocusIndex >= selectedChrom.genes.Count)
-            {
-                w.AddLabel(L("select_locus", "座を選んでください。"));
-                return;
-            }
-            w.AddHeader(L("selected_locus", "選択中の座") + ": #"
-                + _geneLocusIndex + " " + TraitName(selectedChrom.genes[_geneLocusIndex]));
-
-            // 座種別の強制変換
-            w.AddButton(L("locus_to_standard", "座を通常座にする"),
-                () => { SetLocusType(sub, selectedChrom, _geneLocusIndex, LocusType.Standard); w.Rebuild(); });
-            w.AddButton(L("locus_to_amplifier", "座を増幅座にする"),
-                () => { SetLocusType(sub, selectedChrom, _geneLocusIndex, LocusType.Amplifier); w.Rebuild(); });
-            w.AddButton(L("locus_to_empty", "座を空虚座にする"),
-                () => { SetLocusType(sub, selectedChrom, _geneLocusIndex, LocusType.Empty); w.Rebuild(); });
-            w.AddButton(L("clear_gene", "遺伝子を外す（空にする）"), () =>
-            {
-                GeneAsset empty = AssetManager.gene_library.get("empty");
-                if (empty != null)
-                {
-                    ForceSetGene(sub, selectedChrom, _geneLocusIndex, empty);
-                }
-                w.Rebuild();
-            });
-
-            // 検索は候補グリッド直上（座一覧の上だと対象が分かりにくい）
-            w.AddSearchRow(s => w.Rebuild());
-            w.BeginTileGrid(8);
-            foreach (GeneAsset gene in AssetManager.gene_library.list)
-            {
-                string name = TraitName(gene);
-                if (!w.MatchesSearch(name, gene.id))
-                {
-                    continue;
-                }
-                GeneAsset captured = gene;
-                bool currentGene = selectedChrom.genes[_geneLocusIndex] == captured;
-                w.AddIconTile(name,
-                    OfficialUi.SafeSprite(() => captured.getSprite()),
-                    OfficialUi.IconColor(currentGene, captured.isAvailable()),
-                    OfficialUi.FrameColor(currentGene, false, !captured.can_be_given),
-                    OfficialUi.TraitTooltip(captured),
-                    () =>
-                    {
-                        ForceSetGene(sub, selectedChrom, _geneLocusIndex, captured);
-                        w.Rebuild();
-                    },
-                    asset: captured,
-                    badgeColor: !captured.can_be_given
-                        ? (Color?)EditorRowButton.FrameWarning
-                        : !captured.isAvailable()
-                            ? (Color?)Color.black : null);
-            }
-            w.EndTileGrid();
+            // 名声・年齢・削除防止（MetaPages の共通部品。
+            // 削除防止は MetaKeepAlivePatch が亜種にも効く）
+            w.AddHeader(MetaPages.CategoryLabel("subspecies", "basic"));
+            MetaPages.BuildBasic(w, sub);
+            // 累計統計（見出し込み）
+            MetaPages.BuildStatsCommon(w, sub);
         }
 
         /// <summary>
@@ -2207,11 +1861,6 @@ namespace AllEditor
             {
                 chrom.genes.RemoveRange(loci, chrom.genes.Count - loci);
                 PruneLocusMarkers(chrom, loci);
-                if (_geneSubId == sub.id && _geneChromIndex == chromIndex
-                    && _geneLocusIndex >= loci)
-                {
-                    _geneLocusIndex = -1;
-                }
             }
             else
             {
@@ -2568,7 +2217,7 @@ namespace AllEditor
     /// <summary>
     /// 職業固定: マーカーがある間、本体の setProfession を遮断する。
     /// 戦士上限チェック・継承・都市陥落などで職業が剥がされるのを防ぐ。
-    /// 王位・領主位そのもの（kingdom.king / city.leader）は本体イベントで
+    /// 王位・指導者位そのもの（kingdom.king / city.leader）は本体イベントで
     /// 外れることがあるが、職業表示と判定は固定される。
     /// </summary>
     [HarmonyPatch(typeof(Actor), "setProfession")]
