@@ -862,11 +862,11 @@ namespace AllEditor
                 case "truth": path = "ui/Icons/iconDiplomacy"; break;
                 case "protection": path = "ui/Icons/iconArmor"; break;
                 case "speed": path = "ui/Icons/iconSpeed"; break;
-                case "finesse": path = "ui/Icons/iconCrit"; break;
+                case "finesse": path = "ui/Icons/iconAttackReload"; break;
                 case "health": path = "ui/Icons/iconHealth"; break;
-                case "balance": path = "ui/Icons/iconAttackReload"; break;
+                case "balance": path = "ui/Icons/iconCrit"; break;
                 case "mastery": path = "ui/Icons/iconWarfare"; break;
-                case "knowledge": path = "ui/icons/iconBrain"; break;
+                case "knowledge": path = "ui/Icons/iconKnowledge"; break;
                 case "sharpness": path = "ui/Icons/iconCrystalSword"; break;
                 case "flame": return StatusIcon("burning");
                 case "ice": return StatusIcon("frozen");
