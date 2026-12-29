@@ -115,7 +115,8 @@ namespace AllEditor
             layout.childScaleWidth = false;
             layout.childScaleHeight = false;
             layout.spacing = 2.6f;
-            layout.padding = new RectOffset(0, 0, 10, 10);
+            // 公式詳細画面 Content は padding (0,0,0,10)。上10は NML 既定の残り
+            layout.padding = new RectOffset(0, 0, 0, 10);
 
             var panelObject = new GameObject("AllEditorWindowPanel", typeof(RectTransform));
             panelObject.transform.SetParent(transform, false);
@@ -256,6 +257,18 @@ namespace AllEditor
             _target = target;
             _panel?.ResetSearch();
             Rebuild();
+            ResetScrollToTop();
+        }
+
+        // ページ遷移・戻りでスクロールを先頭へ戻す。本体はウィンドウ
+        // 表示・タブ切替で必ずリセットするが、内部遷移では呼ばれず、
+        // 長いページの下部から遷移すると次ページが途中から表示されて
+        // 上部の「戻る」行が見えなかった。
+        private void ResetScrollToTop()
+        {
+            ScrollWindow scrollWindow =
+                GetComponentInParent<ScrollWindow>();
+            scrollWindow?.resetScroll();
         }
 
         public void Rebuild()
@@ -275,6 +288,7 @@ namespace AllEditor
                     _target = prev.Value;
                     _panel?.ResetSearch();
                     Rebuild();
+                    ResetScrollToTop();
                 };
             }
             // ホームは廃止。戻る先はカテゴリ一覧／対象の詳細画面だけにし、
@@ -387,21 +401,9 @@ namespace AllEditor
                     "ワールドが読み込まれていません"));
                 return;
             }
-            Actor unit = SelectedUnit.unit;
-            if (unit != null && !unit.isRekt())
-            {
-                ui.AddButton(Loc.Get("alleditor_unit", "ユニット編集")
-                    + ": " + unit.getName(), () => ShowPage("unit", unit));
-            }
-            else
-            {
-                ui.AddLabel(Loc.Get("alleditor_unit_unselected",
-                    "ユニット編集（マップ上で選択すると有効）"));
-            }
-            ui.AddButton(Loc.Get("alleditor_meta", "王国・都市・文化など"),
-                () => ShowPage("meta"));
-            ui.AddButton(Loc.Get("alleditor_world", "ワールド編集"),
-                () => ShowPage("world"));
+            // ホーム廃止を成立させるため、ここからは編集へ入らない。
+            // 以前はメタ一覧・ワールド編集へ入れて、種別ごとに残った
+            // 古い選択を「選択中」として並べる経路になっていた。
             ui.AddLabel(Loc.Get("alleditor_home_hint",
                 "通常は各詳細画面の鉛筆タブから開いてください"));
         }

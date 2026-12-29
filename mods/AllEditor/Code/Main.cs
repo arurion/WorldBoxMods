@@ -41,9 +41,12 @@ namespace AllEditor
                 if (windowAsset != null)
                 {
                     windowAsset.icon_path = "alleditor";
-                    // ホーム廃止に伴い左のウィンドウ一覧には出さない。
+                    // window_toolbar_enabled=false は「一覧に出さない」ではなく
+                    // 「表示中に左のウィンドウ一覧（ツールバー）自体を隠す」
+                    // という本体仕様（WindowToolbar.toggleShow）。編集画面から
+                    // 一覧ジャンプができなくなるため true のままにする。
                     // 入口は各詳細画面の鉛筆タブと都市資源・食料欄の「+」だけ。
-                    windowAsset.window_toolbar_enabled = false;
+                    windowAsset.window_toolbar_enabled = true;
                 }
             }
             catch (Exception e)

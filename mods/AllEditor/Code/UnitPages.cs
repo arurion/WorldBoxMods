@@ -105,7 +105,11 @@ namespace AllEditor
         public static void BuildHome(IEditorUi w, Actor target = null)
         {
             w.AddHeader(L("title", "ユニット編集"));
-            Actor actor = Valid(target) ? target : SelectedUnit.unit;
+            // 対象が明示された場合はそれだけを使う。死亡した対象を
+            // 選択中ユニットへ静かに差し替えると、別のユニットを
+            // 編集していることに気づけない。フォールバックは
+            // 対象未指定（詳細画面内パネル）だけ。
+            Actor actor = target != null ? target : SelectedUnit.unit;
             if (!Valid(actor))
             {
                 w.AddLabel(L("no_unit", "ユニットが選択されていません。マップ上でユニットを選択してください。"));

@@ -435,7 +435,11 @@ namespace AllEditor
             }
             TButton button = UnityEngine.Object.Instantiate(prefab, parent);
             button.gameObject.name = "AllEditorOfficialButton";
-            button.transform.localScale = Vector3.one;
+            // プレハブの root scale を保持する。GeneButton は 0.6 で、
+            // 等倍化すると icon が公式18→30へ膨らんで隣と重なる
+            // （prefab 実測: root 34×34 scale0.6、TiltEffect 22.4 scale1.6667）。
+            Vector3 prefabScale = prefab.transform.localScale;
+            button.transform.localScale = prefabScale;
             // エディタ用として扱う（未解放でもツールチップで
             // unlockElement が走らず、アイコン明度が公式規則になる）
             button.is_editor_button = true;
@@ -450,11 +454,10 @@ namespace AllEditor
                 tip.clickAction = null;
                 // TipButton.Awake はプレハブの localScale を
                 // _default_scale に記録し、OnEnable の resetAnimation と
-                // clickAnimation の戻り先に使う。こちらは根を Vector3.one
-                // に置くため、既定スケールも合わせないと再有効化や
-                // ホバーアニメーションでプレハブ寸法へ戻ってしまう
+                // clickAnimation の戻り先に使う。根の scale はプレハブ
+                // 値を保持するので、既定スケールも同じ値に合わせる
                 // （本家 LocusElement も setDefaultScale を呼んでいる）。
-                tip.setDefaultScale(Vector3.one);
+                tip.setDefaultScale(prefabScale);
                 // initTooltip が付けた clickAnimation 付き hoverAction を
                 // アニメーション無しへ差し替える。showTooltip 自身の
                 // DOScale(0.8) と clickAnimation の Tween 競合を切り、
@@ -474,10 +477,11 @@ namespace AllEditor
             // clickAnimation の Tween 競合でスケールが戻らない場合に
             // 備え、ホバー終了・無効化で Tween を止めて等倍へ戻す。
             // clickAnimation は上で外してあるため、復帰はこのガードが担う。
-            if (button.gameObject.GetComponent<OfficialTileHoverGuard>() == null)
-            {
-                button.gameObject.AddComponent<OfficialTileHoverGuard>();
-            }
+            OfficialTileHoverGuard guard =
+                button.gameObject.GetComponent<OfficialTileHoverGuard>()
+                ?? button.gameObject.AddComponent<OfficialTileHoverGuard>();
+            // ホバー終了時の復帰先もプレハブ scale（GeneButton は 0.6）
+            guard.DefaultScale = prefabScale;
             // TipButton.Start が EventTrigger を付けるため、
             // 同じ GameObject へ ScrollableButton を足して
             // ホイール・ドラッグを親 ScrollRect へ転送する
@@ -491,61 +495,28 @@ namespace AllEditor
             };
         }
 
-        private static RectTransform _selectorPrefab;
-        private static bool _selectorPrefabLoaded;
-
         /// <summary>
-        /// 選択枠オーバーレイ。公式 ui/selector プレハブが取れればそれを、
-        /// 取れなければ色付き Image を使う（本体コードに ui/selector の
-        /// 参照は無く、実在は未確認のためフォールバック必須）。
+        /// 選択枠オーバーレイ。公式の選択枠スプライト
+        /// ui/icons/iconSelected（ActorTraitEditorButton/SelectedIcon
+        /// と同じもの）を貼る。以前使っていた ui/selector は
+        /// LayoutGroupExtended のデバッグ用ハイライタで、白円の被りが
+        /// 乗る別物だった（prefab 実物で確認）。
         /// 返り値の Image の color / enabled で状態を表す。
         /// </summary>
         internal static Image CreateSelectionFrame(Transform parent,
             float size, Color? frameColor)
         {
-            Image frame = null;
-            try
-            {
-                if (!_selectorPrefabLoaded)
-                {
-                    _selectorPrefabLoaded = true;
-                    _selectorPrefab = Resources.Load<RectTransform>(
-                        "ui/selector");
-                }
-                if (_selectorPrefab != null)
-                {
-                    RectTransform instance = UnityEngine.Object.Instantiate(
-                        _selectorPrefab, parent);
-                    instance.gameObject.name = "AllEditorSelectionFrame";
-                    frame = instance.GetComponentInChildren<Image>(true);
-                    foreach (Image image in
-                        instance.GetComponentsInChildren<Image>(true))
-                    {
-                        image.raycastTarget = false;
-                    }
-                    var element = instance.gameObject
-                        .GetComponent<LayoutElement>()
-                        ?? instance.gameObject.AddComponent<LayoutElement>();
-                    element.ignoreLayout = true;
-                }
-            }
-            catch (Exception)
-            {
-                frame = null;
-            }
-            if (frame == null)
-            {
-                var frameObject = new GameObject("AllEditorSelectionFrame",
-                    typeof(Image), typeof(LayoutElement));
-                frameObject.transform.SetParent(parent, false);
-                frameObject.transform.localScale = Vector3.one;
-                frameObject.GetComponent<LayoutElement>().ignoreLayout = true;
-                frame = frameObject.GetComponent<Image>();
-                frame.sprite = NativePanel.LoadSprite(
-                    "ui/special/windowInnerSliced");
-                frame.type = Image.Type.Sliced;
-                frame.raycastTarget = false;
-            }
+            var frameObject = new GameObject("AllEditorSelectionFrame",
+                typeof(Image), typeof(LayoutElement));
+            frameObject.transform.SetParent(parent, false);
+            frameObject.transform.localScale = Vector3.one;
+            frameObject.GetComponent<LayoutElement>().ignoreLayout = true;
+            Image frame = frameObject.GetComponent<Image>();
+            frame.sprite = NativePanel.LoadSprite("ui/icons/iconSelected")
+                ?? NativePanel.LoadSprite("ui/special/windowInnerSliced");
+            frame.type = Image.Type.Simple;
+            frame.preserveAspect = false;
+            frame.raycastTarget = false;
             // オーバーレイ根を親全面へ広げる（呼び出し側が寸法を決める）
             Transform root = frame.transform;
             while (root.parent != null && root.parent != parent)

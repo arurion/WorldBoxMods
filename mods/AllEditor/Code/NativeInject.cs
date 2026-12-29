@@ -1198,6 +1198,18 @@ namespace AllEditor
             }
             // 公式行はスクロールを親へ転送できるようにする
             OfficialUi.AddScrollable(row);
+            // 公式一覧（list_window content_list）は行間隔7。
+            // body の spacing は KV行（公式 content_stats は0）に
+            // 合わせてあるため、公式行の後ろにだけ余白を足して
+            // 公式一覧と同じピッチ（王国31→38）にする。
+            var spacer = new GameObject("AllEditorRowSpacer",
+                typeof(RectTransform), typeof(LayoutElement));
+            spacer.transform.SetParent(_body, false);
+            spacer.transform.localScale = Vector3.one;
+            LayoutElement spacerElement =
+                spacer.GetComponent<LayoutElement>();
+            spacerElement.preferredHeight = 7f;
+            spacerElement.minHeight = 7f;
             _rowIndex++;
             return true;
         }
@@ -2476,7 +2488,12 @@ namespace AllEditor
                         Color.white, EditorRowButton.ValueColor, 8,
                         TextAnchor.MiddleCenter, () =>
                     {
-                        City city = SelectedMetas.selected_city;
+                        // 表示中ウィンドウの都市を対象にする。
+                        // SelectedMetas 依存だと他MOD等が選択を変えた
+                        // とき表示と編集対象がずれる。
+                        City city = (scrollWindow as IMetaWindow)
+                            ?.getCoreObject() as City
+                            ?? SelectedMetas.selected_city;
                         if (city != null && !city.isRekt())
                         {
                             EditorWindow.OpenDirect(page, city);
@@ -2489,6 +2506,14 @@ namespace AllEditor
                         }
                     }, framed: true);
                     button.name = "AllEditorPlusButton";
+                    // 何を開くボタンか分かるようツールチップを付ける
+                    TipButton plusTip = button.GetComponent<TipButton>()
+                        ?? button.AddComponent<TipButton>();
+                    plusTip.textOnClick = containerName == "content_food"
+                        ? "alleditor_meta_food"
+                        : "alleditor_meta_resources";
+                    plusTip.textOnClickDescription = "alleditor_edit_description";
+                    plusTip.text_description_2 = "";
                     button.transform.SetParent(container, false);
                     button.transform.localScale = Vector3.one;
                     RectTransform buttonRect = button.GetComponent<RectTransform>();
