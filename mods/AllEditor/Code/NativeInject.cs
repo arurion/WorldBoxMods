@@ -563,6 +563,16 @@ namespace AllEditor
         private Action<string> _searchPending;
         private float _searchDebounceUntil;
         private const float SearchDebounceSeconds = 0.45f;
+        // 再構築の再入防止と、選択操作の遅延。
+        // 入力欄の onEndEdit は EventSystem の選択解除（OnDeselect）
+        // の最中に呼ばれるため、その場で SetSelectedGameObject や
+        // ActivateInputField を呼ぶと Unity が
+        // "Attempting to select while already selecting an object."
+        // を出す。選択操作は LateUpdate（イベント処理の外）へ回す。
+        private bool _rebuilding;
+        private bool _rebuildPending;
+        private bool _pendingSearchFocus;
+        private int _pendingSearchCaret;
         // タイルグリッド（BeginTileGrid〜EndTileGrid の間だけ使う）。
         // 公式 AugmentationCategory（ActorTraitGroup プレハブ実測）:
         // 幅210、Title 高さ15、TraitsGroup は GridLayoutGroupExtended
@@ -683,12 +693,41 @@ namespace AllEditor
             {
                 return;
             }
-            LayoutRebuilder.ForceRebuildLayoutImmediate(GetComponent<RectTransform>());
-            RectTransform parent = transform.parent as RectTransform;
-            if (parent != null)
+            // スクロール内容のルートまで一気に確定させる。パネルと
+            // 直親だけだと ContentSizeFitter の高さが1フレーム遅れ、
+            // 座数を増やした直後にスクロール範囲が跳ねて見える。
+            RectTransform root = GetComponent<RectTransform>();
+            for (Transform current = transform.parent; current != null;
+                current = current.parent)
             {
-                LayoutRebuilder.ForceRebuildLayoutImmediate(parent);
+                ScrollRect scrollRect = current.GetComponent<ScrollRect>();
+                if (scrollRect != null && scrollRect.content != null)
+                {
+                    root = scrollRect.content;
+                    break;
+                }
+                if (current is RectTransform rect)
+                {
+                    root = rect;
+                }
             }
+            LayoutRebuilder.ForceRebuildLayoutImmediate(root);
+        }
+
+        /// <summary>
+        /// 所属スクロールの内容位置。座数追加などで内容が伸びても
+        /// 表示位置が跳ねないよう、再構築前後で保持する。
+        /// ページ遷移・戻りは呼び出し側が後から先頭へ戻す。
+        /// </summary>
+        private RectTransform ScrollContent()
+        {
+            ScrollWindow scrollWindow =
+                GetComponentInParent<ScrollWindow>();
+            if (scrollWindow != null && scrollWindow.scrollRect != null)
+            {
+                return scrollWindow.scrollRect.content;
+            }
+            return null;
         }
 
         internal void Expand()
@@ -800,13 +839,54 @@ namespace AllEditor
             pending.Invoke(_search);
         }
 
+        private void LateUpdate()
+        {
+            // 再構築中に重なった再構築要求は、イベント処理の外で1回だけ実行
+            if (_rebuildPending)
+            {
+                _rebuildPending = false;
+                Rebuild();
+            }
+            if (_pendingSearchFocus)
+            {
+                _pendingSearchFocus = false;
+                if (_searchInput != null && !_searchInput.isFocused)
+                {
+                    _searchInput.ActivateInputField();
+                    _searchInput.caretPosition = Mathf.Clamp(
+                        _pendingSearchCaret, 0, _searchInput.text.Length);
+                }
+            }
+        }
+
         private void OnDisable()
         {
             // 閉じた・切り替えたパネルへ遅れて Rebuild しない
             _searchPending = null;
+            _rebuildPending = false;
+            _pendingSearchFocus = false;
         }
 
         public void Rebuild()
+        {
+            if (_rebuilding)
+            {
+                // 破棄・構築の最中に重なった要求は LateUpdate で1回だけ
+                _rebuildPending = true;
+                return;
+            }
+            _rebuilding = true;
+            try
+            {
+                RebuildNow();
+            }
+            finally
+            {
+                _rebuilding = false;
+            }
+        }
+
+        private void RebuildNow()
         {
             // この再構築が最新の検索文字列を反映するので保留は不要。
             // ページ遷移・対象変更（SetBuild 経由）でも古い保留を残さない
@@ -817,22 +897,22 @@ namespace AllEditor
             }
             bool searchFocused = _searchInput != null && _searchInput.isFocused;
             int searchCaret = searchFocused ? _searchInput.caretPosition : 0;
+            // 内容が伸び縮みしても表示位置が跳ねないよう保持する
+            RectTransform scrollContent = ScrollContent();
+            float scrollY = scrollContent != null
+                ? scrollContent.localPosition.y : 0f;
             if (_body.childCount > 0)
             {
                 // 破棄されるタイルへ PointerExit は来ないため、ホバー中の
                 // ツールチップが残らないよう先に消す（公式タイルの
                 // TipButton には OnDisable が無い）
                 Tooltip.hideTooltipNow();
-                // 破棄対象が選択中（フォーカス残留）なら解除する。
-                // 検索入力中は再構築後に新しい入力欄へ戻す
-                EventSystem eventSystem = EventSystem.current;
-                GameObject selected = eventSystem != null
-                    ? eventSystem.currentSelectedGameObject : null;
-                if (selected != null
-                    && selected.transform.IsChildOf(_body))
-                {
-                    eventSystem.SetSelectedGameObject(null);
-                }
+                // ここで SetSelectedGameObject は呼ばない。入力欄の
+                // onEndEdit 経由で再構築された場合、選択解除の最中
+                // （OnDeselect 内）であり、選択操作を重ねると Unity が
+                // "Attempting to select while already selecting an
+                // object." を出す。選択中オブジェクトの破棄自体は
+                // EventSystem 側で無効として扱われる。
             }
             _tileGrid = null;
             _tileCount = 0;
@@ -878,12 +958,21 @@ namespace AllEditor
                 Debug.LogWarning("[AllEditor] Native panel build failed: " + e);
             }
             RefreshParentLayout();
+            if (scrollContent != null)
+            {
+                // レイアウト確定後に元の表示位置へ戻す（内容が縮んで
+                // 範囲外になった分は ScrollRect が次フレームで寄せる）
+                Vector3 position = scrollContent.localPosition;
+                position.y = Mathf.Max(0f, scrollY);
+                scrollContent.localPosition = position;
+            }
             if (searchFocused && _searchInput != null)
             {
-                // 検索入力中の再構築でフォーカスを失わないよう、新しい入力欄へ戻す
-                _searchInput.ActivateInputField();
-                _searchInput.caretPosition = Mathf.Clamp(searchCaret, 0,
-                    _searchInput.text.Length);
+                // 検索入力中の再構築でフォーカスを失わないよう、新しい
+                // 入力欄へ戻す。選択操作はイベント処理の外（LateUpdate）
+                // で行い、選択解除の最中と重ならないようにする
+                _pendingSearchFocus = true;
+                _pendingSearchCaret = searchCaret;
             }
         }
 

@@ -241,12 +241,7 @@ namespace AllEditor
                 () => w.ShowPage("unit_profession", actor));
             w.AddButton(L("inventory", "インベントリ"),
                 () => w.ShowPage("unit_inventory", actor));
-            if (actor.hasSubspecies())
-            {
-                Subspecies sub = actor.subspecies;
-                w.AddButton(L("edit_subspecies", "亜種を編集"),
-                    () => w.ShowPage("subspecies", sub));
-            }
+            // 亜種の編集は亜種ページ側だけに置く（入口の統一）
         }
 
         // ---------------------------------------------------------------
@@ -2370,47 +2365,8 @@ namespace AllEditor
             }
             w.AddHeader(L("genes", "遺伝子・染色体") + ": " + sub.name);
             var chromosomes = sub.nucleus.chromosomes;
-            for (int i = 0; i < chromosomes.Count; i++)
-            {
-                int index = i;
-                Chromosome chrom = chromosomes[i];
-                w.AddHeader(L("chromosome", "染色体") + " " + (index + 1)
-                    + " (" + chrom.genes.Count + ")");
-                w.BeginTileGrid(6);
-                for (int locus = 0; locus < chrom.genes.Count; locus++)
-                {
-                    int capturedLocus = locus;
-                    GeneAsset gene = chrom.genes[locus];
-                    LocusType type = chrom.getLocusType(locus);
-                    w.AddIconTile(
-                        gene != null ? TraitPages.TraitName(gene) : "?",
-                        gene != null
-                            ? OfficialUi.SafeSprite(() => gene.getSprite())
-                            : null,
-                        type == LocusType.Empty
-                            ? new Color(1f, 1f, 1f, 0.45f) : Color.white,
-                        type == LocusType.Amplifier
-                            ? (Color?)EditorRowButton.FrameWarning
-                            : type == LocusType.Empty
-                                ? (Color?)Color.black : null,
-                        OfficialUi.TraitTooltip(gene),
-                        () =>
-                        {
-                            _geneChromIndex = index;
-                            _geneLocusIndex = capturedLocus;
-                            w.ShowPage("subspecies_gene_pick", sub);
-                        },
-                        asset: gene);
-                }
-                w.EndTileGrid();
-                w.AddNumberRow(L("loci_count", "座数"),
-                    () => chrom.genes.Count,
-                    v =>
-                    {
-                        ResizeChromosome(sub, chrom, index, (int)v);
-                        w.Rebuild();
-                    }, LociPerRow, MinLoci, MaxLoci);
-            }
+            // 染色体の追加・削除と再計算は先頭に置く。グリッドの下に
+            // あると、座数を増やすたびに下へ移動して連打できない。
             w.AddSplitButtons(
                 new[]
                 {
@@ -2446,6 +2402,49 @@ namespace AllEditor
                 GenesChanged(sub);
                 w.Rebuild();
             });
+            for (int i = 0; i < chromosomes.Count; i++)
+            {
+                int index = i;
+                Chromosome chrom = chromosomes[i];
+                w.AddHeader(L("chromosome", "染色体") + " " + (index + 1)
+                    + " (" + chrom.genes.Count + ")");
+                // 座数変更はグリッドの上。増やすとグリッドが下方向へ
+                // 伸びるため、下にあると操作UI自体が下へ逃げてしまう。
+                w.AddNumberRow(L("loci_count", "座数"),
+                    () => chrom.genes.Count,
+                    v =>
+                    {
+                        ResizeChromosome(sub, chrom, index, (int)v);
+                        w.Rebuild();
+                    }, LociPerRow, MinLoci, MaxLoci);
+                w.BeginTileGrid(6);
+                for (int locus = 0; locus < chrom.genes.Count; locus++)
+                {
+                    int capturedLocus = locus;
+                    GeneAsset gene = chrom.genes[locus];
+                    LocusType type = chrom.getLocusType(locus);
+                    w.AddIconTile(
+                        gene != null ? TraitPages.TraitName(gene) : "?",
+                        gene != null
+                            ? OfficialUi.SafeSprite(() => gene.getSprite())
+                            : null,
+                        type == LocusType.Empty
+                            ? new Color(1f, 1f, 1f, 0.45f) : Color.white,
+                        type == LocusType.Amplifier
+                            ? (Color?)EditorRowButton.FrameWarning
+                            : type == LocusType.Empty
+                                ? (Color?)Color.black : null,
+                        OfficialUi.TraitTooltip(gene),
+                        () =>
+                        {
+                            _geneChromIndex = index;
+                            _geneLocusIndex = capturedLocus;
+                            w.ShowPage("subspecies_gene_pick", sub);
+                        },
+                        asset: gene);
+                }
+                w.EndTileGrid();
+            }
         }
 
         public static void BuildSubspeciesGenePick(IEditorUi w,
