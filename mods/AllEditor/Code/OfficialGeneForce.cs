@@ -448,6 +448,26 @@ namespace AllEditor
                 {
                     button.locked_bg.gameObject.SetActive(false);
                 }
+                // 増幅座のエフェクト画像（TiltEffect 配下 amplifier /
+                // amplifier_bad）は GeneButton より手前にあり
+                // raycastTarget=true のため、再表示したボタンの
+                // クリックを塞いでしまう。空虚座にはこの覆いが無いので
+                // 増幅座だけ押せなかった。エフェクトは見た目だけなので
+                // レイキャストを外す（強制 OFF 時も本体は増幅座を
+                // クリック対象にしないため影響はない）。
+                if (locus.effect_amplifier != null)
+                {
+                    locus.effect_amplifier.raycastTarget = false;
+                }
+                if (locus.effect_locus_amplifier_bad != null)
+                {
+                    locus.effect_locus_amplifier_bad.raycastTarget = false;
+                }
+                Button unityButton = button.GetComponent<Button>();
+                if (unityButton != null)
+                {
+                    unityButton.interactable = true;
+                }
             }
             catch (Exception)
             {

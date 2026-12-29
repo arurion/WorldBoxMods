@@ -33,6 +33,9 @@ namespace AllEditor
                 }
             }
 
+            // Sandbox が入っている場合だけ互換ガードを付ける
+            SandboxCompat.TryInstall(harmony);
+
             try
             {
                 SingleAutoLayoutWindow<EditorWindow>.CreateWindow(WindowId, "alleditor_title");
