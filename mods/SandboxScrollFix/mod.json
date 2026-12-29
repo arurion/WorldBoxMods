@@ -1,1 +1,6 @@
-{"RepoUrl":"https://github.com/arurion/WorldBoxMods","author":"arurion","description":"Fixes mouse-wheel scrolling over PowerButtons inside mod windows (e.g. Sandbox menus).","name":"SandboxScrollFix","version":"0.1.0"}
+{
+  "author": "arurion",
+  "description": "Fixes mouse-wheel scrolling over PowerButtons inside mod windows (e.g. Sandbox menus).",
+  "name": "SandboxScrollFix",
+  "version": "0.1.0"
+}
