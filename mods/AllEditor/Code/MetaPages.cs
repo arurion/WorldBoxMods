@@ -1310,8 +1310,12 @@ namespace AllEditor
                 PickActor(w, L("alleditor_meta_pick_king", "王を選ぶ"),
                     ActorCandidates(kingPool, kingdom.king, force),
                     kingdom.king,
-                    actor =>
+                    actor => WithBypass(() =>
                     {
+                        // 王ロック中でも自前編集は通す（ロックは
+                        // ゲーム側の交代・解任を止めるためのもの）。
+                        // バイパス無しだと setKing/removeKing が弾かれ、
+                        // data.kingID だけ書いて保存時に無言で消える。
                         if (actor == null)
                         {
                             kingdom.removeKing();
@@ -1323,7 +1327,7 @@ namespace AllEditor
                             kingdom.data.kingID = actor.getID();
                             kingdom.data.timer_new_king = 0f;
                         }
-                    },
+                    }),
                     true);
                 return;
             }
@@ -1592,8 +1596,9 @@ namespace AllEditor
                 PickActor(w, L("alleditor_meta_pick_leader", "指導者を選ぶ"),
                     ActorCandidates(city.units, city.leader, force),
                     city.leader,
-                    actor =>
+                    actor => WithBypass(() =>
                     {
+                        // 指導者ロック中でも自前編集は通す
                         if (actor == null)
                         {
                             city.removeLeader();
@@ -1602,7 +1607,7 @@ namespace AllEditor
                         {
                             ForceSetLeader(city, actor);
                         }
-                    },
+                    }),
                     true);
                 return;
             }
@@ -1865,8 +1870,9 @@ namespace AllEditor
                 PickActor(w, L("alleditor_meta_pick_chief", "族長を選ぶ"),
                     ActorCandidates(clan.units, chief, force),
                     chief,
-                    actor =>
+                    actor => WithBypass(() =>
                     {
+                        // 族長ロック中でも自前編集は通す
                         if (actor == null)
                         {
                             clan.setChief(null);
@@ -1875,7 +1881,7 @@ namespace AllEditor
                         {
                             clan.setChief(actor);
                         }
-                    },
+                    }),
                     true);
                 return;
             }

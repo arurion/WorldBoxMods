@@ -1084,8 +1084,15 @@ namespace AllEditor
             {
                 case "i_age":
                     get = () => actor.getAge();
-                    set = v => actor.data.age_overgrowth +=
-                        ClampInt(v, 0, 100000) - actor.getAge();
+                    set = v =>
+                    {
+                        actor.data.age_overgrowth +=
+                            ClampInt(v, 0, 100000) - actor.getAge();
+                        // 幼体判定（isBaby）は再計算時にしか切り替わらない。
+                        // 年齢を上げても次回定期更新まで幼体半減が残るため
+                        // ここで再計算する。
+                        RefreshActorStats(actor);
+                    };
                     return true;
                 case "i_kills":
                     get = () => actor.data.kills;

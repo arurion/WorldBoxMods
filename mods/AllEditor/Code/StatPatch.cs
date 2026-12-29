@@ -128,6 +128,13 @@ namespace AllEditor
             {
                 actor.setMaxMana();
             }
+            // 栄養は本体 updateStats のクランプ対象外。亜種 meta
+            // デルタで最大栄養を下げると現在栄養が最大を超えたまま
+            // 残り空腹判定が狂うため、ここで合わせる。
+            if (actor.getNutrition() > actor.getMaxNutrition())
+            {
+                actor.setNutrition(actor.getMaxNutrition());
+            }
             actor.target_scale = actor.stats["scale"];
             if (actor.attack_timer > actor.getAttackCooldown())
             {

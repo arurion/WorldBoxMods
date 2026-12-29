@@ -998,9 +998,12 @@ namespace AllEditor
             LockUnlock.SuppressAvailableDepth++;
         }
 
-        private static void Postfix()
+        // Postfix は本体が例外を投げると走らないため Finalizer で戻す。
+        // 戻し漏れると以後セッション中ずっと isAvailable 強制が死ぬ。
+        private static Exception Finalizer(Exception __exception)
         {
             LockUnlock.SuppressAvailableDepth--;
+            return __exception;
         }
     }
 
@@ -1016,23 +1019,46 @@ namespace AllEditor
     [HarmonyPatch(typeof(BaseAugmentationsEditor), "reloadButtons")]
     internal static class LockUnlockEditorReloadPatch
     {
-        private static void Prefix(BaseAugmentationsEditor __instance, out bool __state)
+        private sealed class ReloadState
         {
-            ForceEditState.PushScope(
-                ForceEditState.ScopeOfEditor(__instance));
-            __state = LockUnlock.PrepareEditorReload(__instance);
+            internal bool Rebuilt;
+            internal bool Popped;
         }
 
-        private static void Postfix(BaseAugmentationsEditor __instance, bool __state)
+        private static void Prefix(BaseAugmentationsEditor __instance,
+            out ReloadState __state)
+        {
+            __state = new ReloadState();
+            ForceEditState.PushScope(
+                ForceEditState.ScopeOfEditor(__instance));
+            __state.Rebuilt = LockUnlock.PrepareEditorReload(__instance);
+        }
+
+        private static void Postfix(BaseAugmentationsEditor __instance,
+            ReloadState __state)
         {
             try
             {
-                LockUnlock.AfterEditorReload(__instance, __state);
+                LockUnlock.AfterEditorReload(__instance, __state.Rebuilt);
             }
             finally
             {
                 ForceEditState.PopScope();
+                __state.Popped = true;
             }
+        }
+
+        // 本体・Prefix が例外を投げると Postfix が走らずスコープが
+        // 1つ残って以後の判定がずれるため、Finalizer でも戻す。
+        private static Exception Finalizer(Exception __exception,
+            ReloadState __state)
+        {
+            if (__state != null && !__state.Popped)
+            {
+                ForceEditState.PopScope();
+                __state.Popped = true;
+            }
+            return __exception;
         }
     }
 
@@ -1439,7 +1465,10 @@ namespace AllEditor
     {
         private static void Prefix(out bool __state)
         {
-            __state = LockUnlock.Force();
+            // config OFF＋個体特性スコープONでもレインが通るよう
+            // スコープを積む（isAvailable 等の判定が Global になる漏れ対策）
+            ForceEditState.PushScope(ForceScope.ActorTraits);
+            __state = ForceEditState.IsOnCurrent();
             if (__state)
             {
                 LockUnlock.EditorClickDepth++;
@@ -1452,6 +1481,85 @@ namespace AllEditor
             {
                 LockUnlock.EditorClickDepth--;
             }
+            ForceEditState.PopScope();
+            return __exception;
+        }
+    }
+
+    /// <summary>装備レインも装備スコープで判定させる。</summary>
+    [HarmonyPatch(typeof(DropsLibrary), "useEquipmentRain")]
+    internal static class LockUnlockEquipmentRainPatch
+    {
+        private static void Prefix()
+        {
+            ForceEditState.PushScope(ForceScope.Equipment);
+        }
+
+        private static System.Exception Finalizer(System.Exception __exception)
+        {
+            ForceEditState.PopScope();
+            return __exception;
+        }
+    }
+
+    /// <summary>
+    /// レイン選択の検証で未解禁分が保存リストから消えるのを防ぐ。
+    /// validateRainData は isAvailable() で除去するため、config OFF＋
+    /// スコープONでは画面を開くだけで選択が永続的に消えていた。
+    /// </summary>
+    [HarmonyPatch]
+    internal static class LockUnlockValidateRainPatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            var seen = new HashSet<MethodBase>();
+            foreach (Type editorType in LockUnlock.EditorTypes)
+            {
+                MethodInfo method = LockUnlock.FindClosedBaseMethod(
+                    editorType, typeof(AugmentationsEditor<,,,,,,>),
+                    "validateRainData");
+                if (method != null && seen.Add(method))
+                {
+                    yield return method;
+                }
+            }
+        }
+
+        private static void Prefix(object __instance)
+        {
+            ForceEditState.PushScope(
+                ForceEditState.ScopeOfEditor(__instance));
+        }
+
+        private static System.Exception Finalizer(System.Exception __exception)
+        {
+            ForceEditState.PopScope();
+            return __exception;
+        }
+    }
+
+    /// <summary>
+    /// 遺伝子ボタンの再描画でも遺伝子スコープで判定させる。
+    /// 積まないと config OFF＋スコープONで未解禁遺伝子が黒表示の
+    /// まま DraggableLayoutElement が無効化され、D&Dだけ死ぬ。
+    /// </summary>
+    [HarmonyPatch]
+    internal static class LockUnlockGeneReloadScopePatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            yield return AccessTools.Method(typeof(GeneEditor), "reloadButtons");
+            yield return AccessTools.Method(typeof(GeneEditor), "loadGeneButtons");
+        }
+
+        private static void Prefix()
+        {
+            ForceEditState.PushScope(ForceScope.SubspeciesGenes);
+        }
+
+        private static System.Exception Finalizer(System.Exception __exception)
+        {
+            ForceEditState.PopScope();
             return __exception;
         }
     }

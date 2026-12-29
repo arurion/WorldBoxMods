@@ -2374,6 +2374,13 @@ namespace AllEditor
             if (!__result && (LockUnlock.Force()
                 || UnitPages.HasAnyEquipment(__instance)))
             {
+                // true を返すと本体（装備の雨・公式エディタ）が
+                // equipment 実体を直接触る。装備不可種族は実体が
+                // 無いことがあるため、ここで保証して NRE を防ぐ。
+                if (__instance.equipment == null)
+                {
+                    __instance.equipment = new ActorEquipment();
+                }
                 __result = true;
             }
         }
@@ -2392,9 +2399,21 @@ namespace AllEditor
             try
             {
                 Actor actor = __result;
-                if (actor == null || pData == null
-                    || pData.saved_items == null || pData.saved_items.Count == 0)
+                if (actor == null || pData == null)
                 {
+                    return;
+                }
+                if (pData.saved_items == null || pData.saved_items.Count == 0)
+                {
+                    // 装備を全て外した戦士は saved_items が空になる。
+                    // equipment=null のまま職業 Warrior が復元されると
+                    // 描画側が equipment.helmet 等を触って落ちるため、
+                    // 実体だけ保証する。
+                    if (actor.equipment == null
+                        && actor.data.profession == UnitProfession.Warrior)
+                    {
+                        actor.equipment = new ActorEquipment();
+                    }
                     return;
                 }
                 Dictionary<long, EquipmentType> marker = UnitPages.ReadEquipMarker(actor);
