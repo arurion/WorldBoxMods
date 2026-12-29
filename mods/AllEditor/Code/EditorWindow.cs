@@ -25,6 +25,21 @@ namespace AllEditor
         // 公式 AugmentationCategory 相当のカテゴリ見出し（色＋num/total）
         Text AddCategoryHeader(string text, string counter, Color color);
         void AddButton(string label, Action onClick);
+        // ツールチップ付きボタン。長いカッコ注記はボタン名に入れずここへ逃がす
+        void AddButton(string label, Action onClick,
+            Action<GameObject> tooltip);
+        // 横並び分割ボタン（性別3択・外す/破棄など）。selected が true の
+        // ものは緑枠、icons は任意（null 要素可）
+        void AddSplitButtons(string[] labels, Action[] onClicks,
+            bool[] selected = null, Sprite[] icons = null);
+        // 修飾子ランク行: アイコン＋系統名＋ランク1..maxRank の小ボタン。
+        // 付与中ランクは緑枠。クリックで onToggle(rank) を呼び、その場で
+        // 枠色を更新する（ページ再構築なし）。rankTooltip は各ランクの
+        // ホバー表示（正式名＋ランク等）
+        void AddRankRow(string label, Sprite icon,
+            Action<GameObject> tooltip, int maxRank,
+            Func<int, bool> isOn, Action<int> onToggle,
+            Func<int, Action<GameObject>> rankTooltip = null);
         // 公式エディタ風行: 公式アイコン＋選択枠色＋公式ツールチップ。
         // tooltip はホバー対象 GameObject を受け取り Tooltip.show を呼ぶ。
         void AddIconButton(string label, Sprite icon, Color iconColor,
@@ -333,6 +348,9 @@ namespace AllEditor
                 case "unit_affiliation":
                     UnitPages.BuildAffiliation(ui, target as Actor);
                     break;
+                case "unit_profession":
+                    UnitPages.BuildProfession(ui, target as Actor);
+                    break;
                 case "unit_inventory":
                     UnitPages.BuildInventory(ui, target as Actor);
                     break;
@@ -347,6 +365,12 @@ namespace AllEditor
                     break;
                 case "subspecies":
                     UnitPages.BuildSubspecies(ui, target as Subspecies);
+                    break;
+                case "subspecies_basic":
+                    UnitPages.BuildSubspeciesBasic(ui, target as Subspecies);
+                    break;
+                case "subspecies_stats":
+                    UnitPages.BuildSubspeciesStats(ui, target as Subspecies);
                     break;
                 case "world":
                     MetaPages.BuildWorld(ui);
@@ -435,15 +459,21 @@ namespace AllEditor
                 case "unit_equipment":
                 case "unit_equipment_list":
                 case "unit_equipment_mods":
-                    return Loc.Get("alleditor_unit_equipment_forced", "装備（強制）");
+                    return Loc.Get("alleditor_unit_equipment_forced", "装備詳細・修飾子");
                 case "unit_affiliation":
-                    return Loc.Get("alleditor_unit_affiliation", "所属・職業");
+                    return Loc.Get("alleditor_unit_affiliation_section", "所属");
+                case "unit_profession":
+                    return Loc.Get("alleditor_unit_profession_job", "職業・仕事");
                 case "unit_inventory":
                     return Loc.Get("alleditor_unit_inventory", "インベントリ");
                 case "unit_jobs":
                     return Loc.Get("alleditor_unit_citizen_job", "仕事");
                 case "subspecies":
                     return Loc.Get("alleditor_unit_subspecies", "亜種");
+                case "subspecies_basic":
+                    return Loc.Get("alleditor_category_keep_alive", "基本・保護");
+                case "subspecies_stats":
+                    return Loc.Get("alleditor_meta_stats", "累計統計");
                 case "world":
                     return Loc.Get("alleditor_world_title", "ワールド編集");
                 case "world_era":
@@ -454,7 +484,7 @@ namespace AllEditor
                 default:
                     if (page.StartsWith("unit_pick:"))
                     {
-                        return Loc.Get("alleditor_unit_affiliation", "所属・職業");
+                        return Loc.Get("alleditor_unit_affiliation_section", "所属");
                     }
                     if (page.StartsWith("meta:"))
                     {
@@ -542,6 +572,18 @@ namespace AllEditor
         public Text AddCategoryHeader(string text, string counter, Color color)
             => _panel.AddCategoryHeader(text, counter, color);
         public void AddButton(string label, Action onClick) => _panel.AddButton(label, onClick);
+        public void AddButton(string label, Action onClick,
+            Action<GameObject> tooltip)
+            => _panel.AddButton(label, onClick, tooltip);
+        public void AddSplitButtons(string[] labels, Action[] onClicks,
+            bool[] selected = null, Sprite[] icons = null)
+            => _panel.AddSplitButtons(labels, onClicks, selected, icons);
+        public void AddRankRow(string label, Sprite icon,
+            Action<GameObject> tooltip, int maxRank,
+            Func<int, bool> isOn, Action<int> onToggle,
+            Func<int, Action<GameObject>> rankTooltip = null)
+            => _panel.AddRankRow(label, icon, tooltip, maxRank, isOn,
+                onToggle, rankTooltip);
         public void AddIconButton(string label, Sprite icon, Color iconColor,
             Color? frameColor, Action<GameObject> tooltip, Action onClick)
             => _panel.AddIconButton(label, icon, iconColor, frameColor, tooltip, onClick);

@@ -529,11 +529,11 @@ namespace AllEditor
 
                 Transform row2 = CreateControlRow(bars.transform);
                 AddControl(row2, editor,
-                    "alleditor_unit_add_chromosome", "染色体を追加",
+                    "alleditor_unit_add_chromosome", "染色体 +",
                     "alleditor_gene_add_chromosome_description",
                     "add_chromosome", 52.5f);
                 AddControl(row2, editor,
-                    "alleditor_unit_remove_chromosome", "最後の染色体を削除",
+                    "alleditor_unit_remove_chromosome", "染色体 -",
                     "alleditor_gene_remove_chromosome_description",
                     "remove_chromosome", 52.5f);
                 AddControl(row2, editor,
@@ -586,6 +586,7 @@ namespace AllEditor
                 EditorRowButton.RowEven, EditorRowButton.LabelColor, 7,
                 TextAnchor.MiddleCenter,
                 () => RunControl(editor, operation),
+                framed: true,
                 tooltip: obj => Tooltip.show(obj, "tip", new TooltipData
                 {
                     tip_name = labelKey,

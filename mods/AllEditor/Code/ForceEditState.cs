@@ -150,15 +150,9 @@ namespace AllEditor
                     return;
                 }
 
-                if (editor is EquipmentEditor)
+                if (editor is EquipmentEditor equipmentEditor)
                 {
-                    // 装備不可種族では OnEnable が早期 return して候補が
-                    // 組み立てられていない場合がある。トグル切替時に
-                    // OnEnable を当て直して表示状態を実値へ同期する
-                    // （Postfix の EnsureToggle は表示更新だけなので再帰しない）。
-                    MethodInfo equipOnEnable = AccessTools.DeclaredMethod(
-                        typeof(EquipmentEditor), "OnEnable");
-                    equipOnEnable?.Invoke(editor, null);
+                    RefreshEquipmentEditor(equipmentEditor);
                     return;
                 }
 
@@ -180,6 +174,121 @@ namespace AllEditor
             catch (Exception e)
             {
                 Debug.LogWarning("[AllEditor] ForceEditState.RefreshEditor failed (" + scope + "): " + e);
+            }
+        }
+
+        /// <summary>
+        /// 装備エディタの表示を強制編集スコープの実値へ同期する。
+        /// 本体 EquipmentEditor.OnEnable は、装備の雨でなければ
+        /// Actor.canEditEquipment()（= asset.use_items）が false の
+        /// とき即 return し、候補ボタンの有効化・基底 OnEnable
+        /// （reloadButtons / checkEnabledGroups / updateStats）を
+        /// 一切行わない（本体ソース確認済み）。canEditEquipment の
+        /// パッチは全体 force_edit か装備所持でしか開かないため、
+        /// スコープ単独 ON の装備不可種族では OnEnable を当て直しても
+        /// 候補が組み立てられず、逆に OFF へ戻すと表示中の候補が
+        /// 古いまま残ってクリックできてしまう。
+        /// その経路だけ本体 OnEnable と同じ手順を手で当てる:
+        /// ON は候補を canEditItem（スコープ ON で全許可）どおり
+        /// 有効化して再描画、OFF は候補を全て隠してグループ・
+        /// カウンターを実値へ戻す。
+        /// </summary>
+        private static void RefreshEquipmentEditor(EquipmentEditor editor)
+        {
+            // まず本体 OnEnable を当て直す（Postfix の EnsureToggle は
+            // 表示更新だけなので再帰しない）。通常種族・装備所持・
+            // 全体 force 時はこれで完結する
+            MethodInfo equipOnEnable = AccessTools.DeclaredMethod(
+                typeof(EquipmentEditor), "OnEnable");
+            equipOnEnable?.Invoke(editor, null);
+
+            if (editor.rain_editor)
+            {
+                return;
+            }
+            Actor actor = SelectedUnit.unit;
+            if (actor == null || actor.canEditEquipment())
+            {
+                return;
+            }
+            // ここから先は本体 OnEnable が早期 return した経路。
+            // hasAugmentation 等が equipment 実体を直接触るため、
+            // canEditEquipment パッチと同じく実体を保証する
+            if (actor.equipment == null)
+            {
+                actor.equipment = new ActorEquipment();
+            }
+            bool on = IsOn(ForceScope.Equipment);
+            var buttons = GetInheritedField(editor,
+                "all_augmentation_buttons")
+                as System.Collections.IEnumerable;
+            if (buttons != null)
+            {
+                foreach (object item in buttons)
+                {
+                    var button = item as EquipmentEditorButton;
+                    if (button == null)
+                    {
+                        continue;
+                    }
+                    bool active = on
+                        && button.augmentation_button != null
+                        && actor.asset.canEditItem(
+                            button.augmentation_button.getElementAsset());
+                    button.gameObject.SetActive(active);
+                }
+            }
+            // 基底 OnEnable 相当: 候補未構築ならここで組み立てられ
+            // （createButton の有効化も canEditItem 判定）、
+            // 選択枠・カウンターが実値へ同期する
+            editor.reloadButtons();
+            if (!on)
+            {
+                // reloadButtons はボタンの表示可否を変えないため、
+                // OFF では構築直後の候補も含めて隠し直す
+                if (buttons != null)
+                {
+                    foreach (object item in buttons)
+                    {
+                        (item as Component)?.gameObject.SetActive(false);
+                    }
+                }
+            }
+            // 空グループを隠す（本体 checkEnabledGroups と同じ判定）
+            InvokeInheritedMethod(editor, "checkEnabledGroups");
+            editor.GetComponentInParent<StatsWindow>()?.updateStats();
+        }
+
+        private static object GetInheritedField(object instance, string name)
+        {
+            for (Type type = instance.GetType(); type != null;
+                type = type.BaseType)
+            {
+                FieldInfo field = type.GetField(name,
+                    BindingFlags.NonPublic | BindingFlags.Instance
+                    | BindingFlags.DeclaredOnly);
+                if (field != null)
+                {
+                    return field.GetValue(instance);
+                }
+            }
+            return null;
+        }
+
+        private static void InvokeInheritedMethod(object instance,
+            string name)
+        {
+            for (Type type = instance.GetType(); type != null;
+                type = type.BaseType)
+            {
+                MethodInfo method = type.GetMethod(name,
+                    BindingFlags.NonPublic | BindingFlags.Instance
+                    | BindingFlags.DeclaredOnly);
+                if (method != null)
+                {
+                    method.Invoke(instance, null);
+                    return;
+                }
             }
         }
     }
@@ -233,7 +342,12 @@ namespace AllEditor
                 row.GetComponent<RectTransform>().sizeDelta =
                     new Vector2(NativePanel.PanelWidth, 18f);
                 Image bg = row.GetComponent<Image>();
-                bg.color = EditorRowButton.RowEven;
+                // 表の縞ではなく、ボタンと同じ windowInnerSliced 枠の
+                // 均一背景。ON の緑強調は UpdateVisual が色で付ける
+                bg.sprite = NativePanel.LoadSprite(
+                    "ui/special/windowInnerSliced");
+                bg.type = Image.Type.Sliced;
+                bg.color = Color.white;
                 bg.raycastTarget = true;
                 var layout = row.AddComponent<HorizontalLayoutGroup>();
                 layout.childControlWidth = true;
@@ -299,7 +413,7 @@ namespace AllEditor
                     UpdateVisual(row, scope, labelText);
                 });
                 row.AddComponent<RowHoverHighlight>()
-                    .Init(bg, EditorRowButton.RowEven);
+                    .Init(bg, Color.white);
                 EditorRowButton.AttachTooltip(row, obj =>
                     Tooltip.show(obj, "tip", new TooltipData
                     {
@@ -323,6 +437,22 @@ namespace AllEditor
             string labelText)
         {
             bool on = ForceEditState.IsOn(scope);
+            // ON 時は枠背景を緑系に強調し、ホバー終了時の復帰色も
+            // 合わせる（ホバー中は #111111 のまま）
+            Image bg = row.GetComponent<Image>();
+            if (bg != null)
+            {
+                if (bg.sprite == null)
+                {
+                    bg.sprite = NativePanel.LoadSprite(
+                        "ui/special/windowInnerSliced");
+                    bg.type = Image.Type.Sliced;
+                }
+                Color normal = on
+                    ? EditorRowButton.FrameSelected : Color.white;
+                bg.color = normal;
+                row.GetComponent<RowHoverHighlight>()?.SetNormal(normal);
+            }
             Transform labelTransform = row.transform.Find("Label");
             Text label = labelTransform != null
                 ? labelTransform.GetComponent<Text>() : null;
@@ -330,7 +460,7 @@ namespace AllEditor
             {
                 label.text = labelText;
                 label.color = on
-                    ? EditorRowButton.ValueColor
+                    ? EditorRowButton.SelectedColor
                     : EditorRowButton.LabelColor;
             }
             // スイッチ見た目も実値へ同期する（外部で状態が変わった場合含む）

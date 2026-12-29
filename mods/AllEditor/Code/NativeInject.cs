@@ -34,6 +34,8 @@ namespace AllEditor
         internal static readonly Color IconUnselected = Toolbox.color_augmentation_unselected;
         internal static readonly Color IconLocked = Toolbox.color_black;
         internal static readonly Color FrameSelected = Toolbox.makeColor("#7FFF75AA");
+        // FrameSelected の不透明版。選択中・ON の文字色に使う
+        internal static readonly Color SelectedColor = Toolbox.makeColor("#7FFF75");
         internal static readonly Color FrameRemove = Toolbox.makeColor("#FF182AAA");
         internal static readonly Color FrameWarning = Toolbox.color_log_warning;
         internal static readonly Color ValueColor = new Color(1f, 0.737f, 0.4f, 1f);
@@ -68,7 +70,7 @@ namespace AllEditor
             Color background, Color textColor, int fontSize, TextAnchor alignment,
             Action onClick, bool framed = false, string suffix = null,
             Sprite icon = null, Color? iconColor = null, Color? frameColor = null,
-            Action<GameObject> tooltip = null)
+            Action<GameObject> tooltip = null, bool? selected = null)
         {
             var obj = new GameObject("AllEditorRowButton", typeof(Image), typeof(Button));
             obj.transform.localScale = Vector3.one;
@@ -97,6 +99,31 @@ namespace AllEditor
             obj.AddComponent<ScrollableButton>();
             var hover = obj.AddComponent<RowHoverHighlight>();
             hover.Init(image, background);
+
+            if (selected.HasValue)
+            {
+                // 選択中（分割ボタンの現在値・付与中ランク等）の緑枠。
+                // windowInnerSliced を FrameSelected で薄く重ね、文字・
+                // アイコンより下に置く。表示切替は呼び出し側が
+                // "AllEditorSelectedFrame" の SetActive で行う
+                var frameObject = new GameObject("AllEditorSelectedFrame",
+                    typeof(Image));
+                frameObject.transform.SetParent(obj.transform, false);
+                frameObject.transform.localScale = Vector3.one;
+                RectTransform frameRect =
+                    frameObject.GetComponent<RectTransform>();
+                frameRect.anchorMin = Vector2.zero;
+                frameRect.anchorMax = Vector2.one;
+                frameRect.offsetMin = Vector2.zero;
+                frameRect.offsetMax = Vector2.zero;
+                Image frame = frameObject.GetComponent<Image>();
+                frame.sprite = NativePanel.LoadSprite(
+                    "ui/special/windowInnerSliced");
+                frame.type = Image.Type.Sliced;
+                frame.color = FrameSelected;
+                frame.raycastTarget = false;
+                frameObject.SetActive(selected.Value);
+            }
 
             var textObject = new GameObject("Text", typeof(Text));
             textObject.transform.SetParent(obj.transform, false);
@@ -306,15 +333,47 @@ namespace AllEditor
         private bool _hovering;
         private bool _selected;
         private bool _pressed;
+        private KeyValueField _kv;
+        // KeyValueField 自身も IPointerEnter/Exit で背景を
+        // highlight_color (#111111) へ差し替え、入場時に捕まえた
+        // _not_highlight_color へ戻す（本体ソース確認済み）。
+        // 同じ行へ両方付けると実行順次第で「入場時にハイライト色を
+        // 通常色として捕まえる」競合が起き、退出後も暗いまま残る。
+        // そのため KV 行では _not_highlight_color を常に通常色へ
+        // 同期し、どちらの順で呼ばれても通常色へ戻るようにする
+        private static readonly System.Reflection.FieldInfo KvNotHighlightField =
+            typeof(KeyValueField).GetField("_not_highlight_color",
+                System.Reflection.BindingFlags.NonPublic
+                | System.Reflection.BindingFlags.Instance);
 
-        internal void Init(Image image, Color normal)
+        internal void Init(Image image, Color normal,
+            KeyValueField kv = null)
         {
             _image = image;
             _normal = normal;
+            _kv = kv;
+            SyncKvNormal();
+        }
+
+        /// <summary>通常色の差し替え（強制編集トグルの ON/OFF 等）。</summary>
+        internal void SetNormal(Color normal)
+        {
+            _normal = normal;
+            SyncKvNormal();
+            RefreshColor();
+        }
+
+        private void SyncKvNormal()
+        {
+            if (_kv != null && KvNotHighlightField != null)
+            {
+                KvNotHighlightField.SetValue(_kv, _normal);
+            }
         }
 
         private void RefreshColor()
         {
+            SyncKvNormal();
             if (_image == null)
             {
                 return;
@@ -469,8 +528,11 @@ namespace AllEditor
     /// 内部は全階層 childControlWidth/Height=true に統一し、各行・各部品は
     /// LayoutElement の申告寸法と実寸（sizeDelta / SetSize）を一致させる。
     /// ContentSizeFitter は使わない（高さは VLG の preferred height で決まる）。
-    /// 行の見た目は本体 KeyValueField（偶数行 #30322B・奇数行透明、
-    /// 高さ13〜18・fontSize8・bestFit4-8、HLG padding L2 R2 spacing1）に合わせる。
+    /// 行の見た目は本体 KeyValueField（fontSize8・bestFit4-8、
+    /// HLG padding L2 R2 spacing1）に合わせ、用途で分ける:
+    /// 数値・情報行だけ偶奇縞（checkOddEvenColor）、メニュー／
+    /// アクションボタンは windowInnerSliced 枠の均一背景（高さ18）＋
+    /// ホバー #111111、見出しは透明背景＋太字白（前に4px余白）。
     /// 赤い SimpleButton は使わず、± 等の小物も本体色の行ボタンにする。
     /// </summary>
     [RequireComponent(typeof(RectTransform))]
@@ -674,10 +736,11 @@ namespace AllEditor
 
         private void BuildHeader()
         {
-            // ヘッダーも公式 KeyValueField 行（フォールバック時は自前行）
-            RowParts parts = CreateRow(transform, 15f, HeaderLabel(),
+            // ヘッダーも公式 KeyValueField 行（フォールバック時は自前行）。
+            // 開閉アクションなのでボタン様式（枠付き均一背景・高さ18）
+            RowParts parts = CreateRow(transform, 18f, HeaderLabel(),
                 EditorIcon.Get(), Color.white, null, null, ToggleCollapsed,
-                null, Color.white, bold: true);
+                null, Color.white, bold: true, style: RowStyle.Button);
             Transform row = parts.Row;
             row.gameObject.name = "AllEditorNativeHeader";
             _headerText = parts.Label;
@@ -691,19 +754,19 @@ namespace AllEditor
                 arrowObject.transform.SetParent(row, false);
                 arrowObject.transform.localScale = Vector3.one;
                 arrowObject.GetComponent<RectTransform>().sizeDelta =
-                    new Vector2(14f, 15f);
+                    new Vector2(14f, 18f);
                 _headerArrowImage = arrowObject.GetComponent<Image>();
                 _headerArrowImage.sprite = arrow;
                 _headerArrowImage.preserveAspect = true;
                 _headerArrowImage.color = EditorRowButton.ValueColor;
                 _headerArrowImage.raycastTarget = false;
-                SetLayout(arrowObject, 14f, 15f);
+                SetLayout(arrowObject, 14f, 18f);
             }
             else
             {
                 _headerArrow = CreateText(row, _collapsed ? "▶" : "▼", 8,
                     TextAnchor.MiddleCenter, EditorRowButton.ValueColor);
-                SetLayout(_headerArrow.gameObject, 14f, 15f);
+                SetLayout(_headerArrow.gameObject, 14f, 18f);
             }
             RebuildHeaderOnly();
         }
@@ -909,11 +972,27 @@ namespace AllEditor
         // ---- 行部品（本体 KeyValueField 風） ----
 
         /// <summary>
-        /// 幅210・指定高さの行。親 VLG（childControlWidth/Height=true）が
-        /// LayoutElement 申告どおりの実寸に置く。背景は偶数行 #30322B・奇数行透明。
-        /// solid=true の行（ボタン行）は奇数行も暗色で塗る（hover 表示のため）。
+        /// 行の用途別スタイル。公式が分けるものを混ぜないための分離:
+        /// Table=数値・情報行（偶奇縞）、Button=メニュー／アクション
+        /// （windowInnerSliced 枠の均一背景）、Header=見出し（透明）。
+        /// 縞の行番号は Table 行だけが消費し、ボタン・見出しを挟んでも
+        /// 表の偶奇がずれない。
         /// </summary>
-        private Transform NewRow(Transform parent, float height, bool solid = false)
+        private enum RowStyle
+        {
+            Table,
+            Button,
+            Header,
+        }
+
+        /// <summary>
+        /// 幅210・指定高さの自前行（KV プレハブが取れない環境用）。
+        /// 親 VLG（childControlWidth/Height=true）が LayoutElement
+        /// 申告どおりの実寸に置く。背景は style で決める。
+        /// tableIndex は Table 行の縞番号（それ以外は未使用）。
+        /// </summary>
+        private Transform NewRow(Transform parent, float height,
+            RowStyle style, int tableIndex)
         {
             var row = new GameObject("AllEditorRow", typeof(RectTransform));
             row.transform.SetParent(parent, false);
@@ -933,17 +1012,42 @@ namespace AllEditor
             element.preferredHeight = height;
             element.minHeight = height;
             var bg = row.AddComponent<Image>();
-            bg.color = solid
-                ? EditorRowButton.RowEven
-                : EditorRowButton.RowBackground(_rowIndex);
-            _rowIndex++;
+            ApplyRowBackground(bg, style, tableIndex);
             bg.raycastTarget = false;
             return row.transform;
         }
 
-        private Transform NewBodyRow(float height, bool solid = false)
+        /// <summary>
+        /// 行背景を style どおりにする。KV プレハブの背景は元々
+        /// windowInnerSliced（Sliced）で、checkOddEvenColor は色だけを
+        /// 差し替える（プレハブ実測・本体ソース確認済み）。ボタン行は
+        /// 白で均一に、見出しは透明にして枠ごと消す。
+        /// </summary>
+        private static void ApplyRowBackground(Image bg, RowStyle style,
+            int tableIndex)
         {
-            return NewRow(_body, height, solid);
+            if (bg == null)
+            {
+                return;
+            }
+            Sprite frame = LoadSprite("ui/special/windowInnerSliced");
+            if (frame != null)
+            {
+                bg.sprite = frame;
+                bg.type = Image.Type.Sliced;
+            }
+            switch (style)
+            {
+                case RowStyle.Button:
+                    bg.color = Color.white;
+                    break;
+                case RowStyle.Header:
+                    bg.color = new Color(0f, 0f, 0f, 0f);
+                    break;
+                default:
+                    bg.color = EditorRowButton.RowBackground(tableIndex);
+                    break;
+            }
         }
 
         private static Text CreateText(Transform parent, string value, int size,
@@ -1003,22 +1107,37 @@ namespace AllEditor
             internal Transform Row;
             internal Text Label;
             internal KeyValueField Kv;
+            // アイコン表示部（KV の icon / フォールバックの枠）。
+            // 戻る矢印の回転など、呼び出し側の後付け調整用
+            internal Transform Icon;
         }
 
         private RowParts CreateRow(Transform parent, float height,
             string label, Sprite icon, Color iconColor, Color? frameColor,
             Action<GameObject> tooltip, Action onClick, string valueText,
-            Color labelColor, bool bold = false, float width = PanelWidth)
+            Color labelColor, bool bold = false, float width = PanelWidth,
+            RowStyle style = RowStyle.Table)
         {
-            int index = _rowIndex++;
+            // 縞番号は表（数値・情報）行だけが消費する
+            int index = style == RowStyle.Table ? _rowIndex++ : -1;
             KeyValueField kv = OfficialUi.CreateKeyValueField(
                 parent, width, height);
             if (kv != null)
             {
-                kv.checkOddEvenColor(index);
+                if (style == RowStyle.Table)
+                {
+                    kv.checkOddEvenColor(index);
+                }
+                else
+                {
+                    ApplyRowBackground(kv.background, style, index);
+                }
                 if (kv.background != null)
                 {
-                    kv.background.raycastTarget = true;
+                    // 見出し等の非操作行はホバー・クリック対象にしない。
+                    // 表行は本体統計行と同じくホバーでハイライトする
+                    kv.background.raycastTarget = style == RowStyle.Table
+                        || onClick != null || tooltip != null;
                 }
                 if (kv.name_text != null)
                 {
@@ -1083,11 +1202,10 @@ namespace AllEditor
                         ?? kv.gameObject.AddComponent<Button>();
                     rootButton.targetGraphic = kv.background;
                     rootButton.transition = Selectable.Transition.None;
-                    rootButton.onClick.AddListener(() =>
-                    {
-                        SoundBox.click();
-                        onClick();
-                    });
+                    // クリック音は RowHoverHighlight（根）と
+                    // OfficialRowBinding（value 上）がそれぞれ鳴らすため、
+                    // ここでは鳴らさない（二重防止）
+                    rootButton.onClick.AddListener(() => onClick());
                 }
                 if (tooltip != null && !hasValue)
                 {
@@ -1105,20 +1223,30 @@ namespace AllEditor
                     }
                     EditorRowButton.AttachTooltip(kv.gameObject, tooltip);
                 }
+                if (onClick != null && kv.background != null)
+                {
+                    // クリック可能行のホバー表示。KV 自身のハイライトと
+                    // 競合しないよう kv を渡して通常色を同期させる
+                    kv.gameObject.AddComponent<RowHoverHighlight>()
+                        .Init(kv.background, kv.background.color, kv);
+                }
                 return new RowParts
                 {
                     Row = kv.transform,
                     Label = kv.name_text,
-                    Kv = kv
+                    Kv = kv,
+                    Icon = icon != null && kv.icon != null
+                        ? kv.icon.transform : null
                 };
             }
 
             // フォールバック: 従来の自前行
-            Transform row = NewRow(parent, height);
-            _rowIndex = index + 1;
+            Transform row = NewRow(parent, height, style, index);
+            Transform iconTransform = null;
             if (icon != null)
             {
-                AddRowIcon(row, icon, iconColor, frameColor, null);
+                iconTransform = AddRowIcon(row, icon, iconColor,
+                    frameColor, null)?.transform;
             }
             Text text = CreateText(row, label, bold ? 9 : 8,
                 TextAnchor.MiddleLeft, labelColor);
@@ -1145,16 +1273,24 @@ namespace AllEditor
                 button.transition = Selectable.Transition.None;
                 if (onClick != null)
                 {
-                    button.onClick.AddListener(() =>
+                    // クリック音は RowHoverHighlight が鳴らす（二重防止）
+                    button.onClick.AddListener(() => onClick());
+                    if (bg != null)
                     {
-                        SoundBox.click();
-                        onClick();
-                    });
+                        row.gameObject.AddComponent<RowHoverHighlight>()
+                            .Init(bg, bg.color);
+                    }
                 }
                 OfficialUi.AddScrollable(row.gameObject);
                 EditorRowButton.AttachTooltip(row.gameObject, tooltip);
             }
-            return new RowParts { Row = row, Label = text, Kv = null };
+            return new RowParts
+            {
+                Row = row,
+                Label = text,
+                Kv = null,
+                Icon = iconTransform
+            };
         }
 
         private static void AddIconFrameOverlay(Transform row, Color frameColor)
@@ -1179,16 +1315,31 @@ namespace AllEditor
         private RowParts CreateBodyRow(float height, string label,
             Sprite icon, Color iconColor, Color? frameColor,
             Action<GameObject> tooltip, Action onClick, string valueText,
-            Color labelColor, bool bold = false)
+            Color labelColor, bool bold = false,
+            RowStyle style = RowStyle.Table)
         {
             return CreateRow(_body, height, label, icon, iconColor,
-                frameColor, tooltip, onClick, valueText, labelColor, bold);
+                frameColor, tooltip, onClick, valueText, labelColor, bold,
+                style: style);
         }
 
         public Text AddHeader(string text)
         {
+            // 見出しは表の縞に入れず、前に4px余白＋透明背景＋太字白で
+            // 区切る（ボタン・表のどちらとも混ぜない）
+            var spacer = new GameObject("AllEditorHeaderSpacer",
+                typeof(RectTransform), typeof(LayoutElement));
+            spacer.transform.SetParent(_body, false);
+            spacer.transform.localScale = Vector3.one;
+            LayoutElement spacerElement =
+                spacer.GetComponent<LayoutElement>();
+            spacerElement.preferredWidth = PanelWidth;
+            spacerElement.minWidth = PanelWidth;
+            spacerElement.preferredHeight = 4f;
+            spacerElement.minHeight = 4f;
             RowParts parts = CreateBodyRow(15f, text, null, Color.white,
-                null, null, null, null, Color.white, bold: true);
+                null, null, null, null, Color.white, bold: true,
+                style: RowStyle.Header);
             return parts.Label;
         }
 
@@ -1240,7 +1391,7 @@ namespace AllEditor
             image.preserveAspect = true;
             image.color = EditorRowButton.ValueColor;
             image.raycastTarget = false;
-            SetLayout(arrowObject, 12f, 15f);
+            SetLayout(arrowObject, 12f, 18f);
         }
 
         public Text AddCategoryHeader(string text, string counter, Color color)
@@ -1289,9 +1440,122 @@ namespace AllEditor
 
         public void AddButton(string label, Action onClick)
         {
-            RowParts parts = CreateBodyRow(15f, label, null, Color.white,
-                null, null, onClick, null, EditorRowButton.ValueColor);
+            AddButton(label, onClick, null);
+        }
+
+        public void AddButton(string label, Action onClick,
+            Action<GameObject> tooltip)
+        {
+            // メニュー／アクションボタンは表の縞に入れず、
+            // windowInnerSliced 枠の均一背景＋ホバーで分ける。
+            // 長い注記はボタン名ではなく tooltip へ逃がす
+            RowParts parts = CreateBodyRow(18f, label, null, Color.white,
+                null, tooltip, onClick, null, EditorRowButton.ValueColor,
+                style: RowStyle.Button);
             AddNavArrow(parts.Row);
+        }
+
+        /// <summary>
+        /// 横並び等分割ボタン（性別3択・外す／破棄など）。
+        /// 各ボタンは枠付き均一背景＋ホバー、selected は緑枠。
+        /// icons は任意（null 配列・null 要素可）。
+        /// </summary>
+        public void AddSplitButtons(string[] labels, Action[] onClicks,
+            bool[] selected = null, Sprite[] icons = null)
+        {
+            if (labels == null || labels.Length == 0)
+            {
+                return;
+            }
+            int count = labels.Length;
+            const float spacing = 2f;
+            float width = (PanelWidth - spacing * (count - 1)) / count;
+            var container = new GameObject("AllEditorSplitButtons",
+                typeof(RectTransform));
+            container.transform.SetParent(_body, false);
+            container.transform.localScale = Vector3.one;
+            container.GetComponent<RectTransform>().sizeDelta =
+                new Vector2(PanelWidth, 18f);
+            var layout = container.AddComponent<HorizontalLayoutGroup>();
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = spacing;
+            layout.padding = new RectOffset(0, 0, 0, 0);
+            SetLayout(container, PanelWidth, 18f);
+            for (int i = 0; i < count; i++)
+            {
+                int index = i;
+                Action onClick = onClicks != null && index < onClicks.Length
+                    ? onClicks[index] : null;
+                Sprite icon = icons != null && index < icons.Length
+                    ? icons[index] : null;
+                bool? isSelected = selected != null
+                    && index < selected.Length
+                    ? selected[index] : (bool?)null;
+                GameObject button = EditorRowButton.Create(
+                    labels[index], width, 18f, Color.white,
+                    EditorRowButton.ValueColor, 8, TextAnchor.MiddleCenter,
+                    onClick, framed: true, icon: icon,
+                    iconColor: Color.white, selected: isSelected);
+                button.transform.SetParent(container.transform, false);
+                SetLayout(button, width, 18f);
+            }
+        }
+
+        /// <summary>
+        /// 修飾子ランク行: アイコン＋系統名（表の縞）＋ランク
+        /// 1..maxRank の小ボタン（幅16・枠付き均一背景＋ホバー）。
+        /// 付与中ランクは緑枠。クリックで onToggle(rank) を呼び、
+        /// ページ再構築なしに全ランクの枠色を実値へ同期する
+        /// （他ランクの付与が外れる場合も追随する）。
+        /// </summary>
+        public void AddRankRow(string label, Sprite icon,
+            Action<GameObject> tooltip, int maxRank,
+            Func<int, bool> isOn, Action<int> onToggle,
+            Func<int, Action<GameObject>> rankTooltip = null)
+        {
+            RowParts parts = CreateBodyRow(18f, label, icon, Color.white,
+                null, tooltip, null, null, EditorRowButton.LabelColor);
+            if (maxRank <= 0 || isOn == null || onToggle == null)
+            {
+                return;
+            }
+            var buttons = new List<GameObject>();
+            Action refreshFrames = () =>
+            {
+                for (int rank = 1; rank <= maxRank; rank++)
+                {
+                    Transform frame = buttons[rank - 1].transform
+                        .Find("AllEditorSelectedFrame");
+                    if (frame != null)
+                    {
+                        frame.gameObject.SetActive(isOn(rank));
+                    }
+                }
+            };
+            for (int rank = 1; rank <= maxRank; rank++)
+            {
+                int captured = rank;
+                GameObject button = EditorRowButton.Create(
+                    captured.ToString(), 16f, 16f, Color.white,
+                    EditorRowButton.ValueColor, 8, TextAnchor.MiddleCenter,
+                    () =>
+                    {
+                        onToggle(captured);
+                        refreshFrames();
+                        OnEdited?.Invoke();
+                    },
+                    framed: true,
+                    tooltip: rankTooltip != null
+                        ? rankTooltip(captured) : null,
+                    selected: isOn(captured));
+                button.transform.SetParent(parts.Row, false);
+                SetLayout(button, 16f, 16f);
+                buttons.Add(button);
+            }
         }
 
         public bool AddOfficialMetaRow(string kind, NanoObject meta,
@@ -1318,27 +1582,28 @@ namespace AllEditor
                 spacer.GetComponent<LayoutElement>();
             spacerElement.preferredHeight = 7f;
             spacerElement.minHeight = 7f;
-            _rowIndex++;
+            // 公式一覧行は表ではないため縞番号を消費しない
             return true;
         }
 
         public void AddIconButton(string label, Sprite icon, Color iconColor,
             Color? frameColor, Action<GameObject> tooltip, Action onClick)
         {
-            RowParts parts = CreateBodyRow(15f, label, icon, iconColor,
+            RowParts parts = CreateBodyRow(18f, label, icon, iconColor,
                 frameColor, tooltip, onClick, null,
-                EditorRowButton.ValueColor);
+                EditorRowButton.ValueColor, style: RowStyle.Button);
             AddNavArrow(parts.Row);
         }
 
         // アイコンだけを公式ツールチップのホバー対象にする小ボタン。
         // フォールバック行用（KV 行では公式 icon を使う）。
-        private void AddRowIcon(Transform row, Sprite icon, Color iconColor,
-            Color? frameColor, Action<GameObject> tooltip)
+        private GameObject AddRowIcon(Transform row, Sprite icon,
+            Color iconColor, Color? frameColor,
+            Action<GameObject> tooltip)
         {
             if (icon == null)
             {
-                return;
+                return null;
             }
             GameObject frame = EditorRowButton.AddIcon(row, icon, iconColor,
                 frameColor, inLayout: true);
@@ -1352,6 +1617,7 @@ namespace AllEditor
                 button.transition = Selectable.Transition.None;
                 EditorRowButton.AttachTooltip(frame, tooltip);
             }
+            return frame;
         }
 
         private void AddSwitch(Transform row, Func<bool> get,
@@ -1473,10 +1739,13 @@ namespace AllEditor
             Action<GameObject> tooltip, Action onClick,
             Func<bool> get, Action<bool> set)
         {
+            // 行クリックで遷移するボタン行（右端トグル付き）なので
+            // 表の縞ではなくボタン様式にする
             RowParts parts = CreateBodyRow(18f, label, icon,
                 iconColor != null ? iconColor() : Color.white,
                 frameColor != null ? frameColor() : null,
-                tooltip, onClick, null, EditorRowButton.ValueColor);
+                tooltip, onClick, null, EditorRowButton.ValueColor,
+                style: RowStyle.Button);
             AddNavArrow(parts.Row);
             AddSwitch(parts.Row, get, set,
                 () => RefreshRowIcon(parts, iconColor, frameColor), null);
@@ -1965,8 +2234,12 @@ namespace AllEditor
             return field;
         }
 
-        /// <summary>戻る行（高さ15）。ホームは廃止したため戻るだけを置く。
-        /// 戻り先が無いページでは行自体を出さない。home 引数は互換用に残す。</summary>
+        /// <summary>
+        /// 戻るボタン（高さ18・枠付き均一背景＋ホバー）。左向き矢印は
+        /// 本体の iconArrowDOWN（SortButton が使う実在スプライト）を
+        /// -90°回して作る。ホームは廃止したため戻るだけを置く。
+        /// 戻り先が無いページでは行自体を出さない。home 引数は互換用に残す。
+        /// </summary>
         public void AddNavRow(string backLabel, Action onBack,
             string homeLabel, Action onHome)
         {
@@ -1974,30 +2247,15 @@ namespace AllEditor
             {
                 return;
             }
-            var container = new GameObject("AllEditorNavRow",
-                typeof(RectTransform));
-            container.transform.SetParent(_body, false);
-            container.transform.localScale = Vector3.one;
-            container.GetComponent<RectTransform>().sizeDelta =
-                new Vector2(PanelWidth, 15f);
-            var layout = container.AddComponent<HorizontalLayoutGroup>();
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = false;
-            layout.childForceExpandHeight = false;
-            layout.childAlignment = TextAnchor.MiddleCenter;
-            layout.spacing = 1f;
-            layout.padding = new RectOffset(2, 2, 0, 0);
-            SetLayout(container, PanelWidth, 15f);
-            int navIndex = _rowIndex;
-            RowParts back = CreateRow(container.transform, 15f, backLabel,
-                null, Color.white, null, null, onBack, null,
-                EditorRowButton.ValueColor, width: 206f);
-            if (back.Label != null)
+            Sprite arrow = EditorRowButton.ArrowSprite();
+            RowParts back = CreateBodyRow(18f, backLabel, arrow,
+                EditorRowButton.ValueColor, null, null, onBack, null,
+                EditorRowButton.ValueColor, style: RowStyle.Button);
+            if (back.Icon != null)
             {
-                back.Label.alignment = TextAnchor.MiddleCenter;
+                // 下向き矢印を時計回りに90度回すと左向きになる
+                back.Icon.localRotation = Quaternion.Euler(0f, 0f, -90f);
             }
-            _rowIndex = navIndex + 1;
         }
 
         public void AddNumberRow(string label, Func<float> get, Action<float> set,
@@ -2720,14 +2978,18 @@ namespace AllEditor
                         }
                     }, framed: true);
                     button.name = "AllEditorPlusButton";
-                    // 何を開くボタンか分かるようツールチップを付ける
-                    TipButton plusTip = button.GetComponent<TipButton>()
-                        ?? button.AddComponent<TipButton>();
-                    plusTip.textOnClick = containerName == "content_food"
+                    // 何を開くボタンか分かるようツールチップを付ける。
+                    // TipButton 直接付与は EventTrigger でスクロールを
+                    // 止めるため、他所と同じ AttachTooltip へ統一する
+                    string tipTitleKey = containerName == "content_food"
                         ? "alleditor_meta_food"
                         : "alleditor_meta_resources";
-                    plusTip.textOnClickDescription = "alleditor_edit_description";
-                    plusTip.text_description_2 = "";
+                    EditorRowButton.AttachTooltip(button, obj =>
+                        Tooltip.show(obj, "tip", new TooltipData
+                        {
+                            tip_name = tipTitleKey,
+                            tip_description = "alleditor_edit_description"
+                        }));
                     button.transform.SetParent(container, false);
                     button.transform.localScale = Vector3.one;
                     RectTransform buttonRect = button.GetComponent<RectTransform>();
