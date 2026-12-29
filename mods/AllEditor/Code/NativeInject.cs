@@ -151,27 +151,8 @@ namespace AllEditor
                     arrowImage.raycastTarget = false;
                     return obj;
                 }
-                var suffixObject = new GameObject("Suffix", typeof(Text));
-                suffixObject.transform.SetParent(obj.transform, false);
-                suffixObject.transform.localScale = Vector3.one;
-                RectTransform suffixRect = suffixObject.GetComponent<RectTransform>();
-                suffixRect.anchorMin = Vector2.zero;
-                suffixRect.anchorMax = Vector2.one;
-                suffixRect.offsetMin = new Vector2(2f, 0f);
-                suffixRect.offsetMax = new Vector2(-2f, 0f);
-                Text suffixText = suffixObject.GetComponent<Text>();
-                suffixText.font = LocalizedTextManager.current_font;
-                suffixText.fontSize = fontSize;
-                suffixText.resizeTextForBestFit = true;
-                suffixText.resizeTextMinSize = 5;
-                suffixText.resizeTextMaxSize = fontSize;
-                suffixText.alignment = TextAnchor.MiddleRight;
-                suffixText.supportRichText = false;
-                suffixText.horizontalOverflow = HorizontalWrapMode.Overflow;
-                suffixText.verticalOverflow = VerticalWrapMode.Truncate;
-                suffixText.color = textColor;
-                suffixText.text = suffix;
-                suffixText.raycastTarget = false;
+                // 矢印スプライトが取れない環境では何も出さない
+                // （テキスト「>」は廃止。遷移可否は行色でも分かる）
             }
             return obj;
         }
@@ -474,11 +455,12 @@ namespace AllEditor
     }
 
     /// <summary>
-    /// 本体ウィンドウへ直接差し込むカテゴリ一覧パネル。
-    /// 各詳細ウィンドウのステータス表示部（content_stats）の直後に
-    /// AllEditor セクションを挿入するが、パネル内にはカテゴリボタン一覧
-    /// だけを置き、編集行そのものは置かない（統計表示を押し流さないため）。
-    /// カテゴリを選ぶと独自ウィンドウ（EditorWindow）の専用ページが開く。
+    /// 本体ウィンドウへ直接差し込む編集パネル。
+    /// 鉛筆タブ（tab_alleditor）内ではカテゴリ一覧⇄専用ページ⇄ピッカーを
+    /// このパネル内で完結させ、独自ウィンドウへは飛ばない。ページ構築は
+    /// EditorWindow.BuildPage と共通化し、履歴・戻る・検索リセット・
+    /// スクロール先頭をここで持つ。独自ウィンドウは左一覧から開かれた
+    /// 場合とタブ列が無い画面でのフォールバックに退避する。
     /// 独自ウィンドウ側も同じ NativePanel を行部品として使う（IEditorUi）。
     ///
     /// 寸法の決め方（プレハブ実物 docs/prefab-structure.md 準拠）:
@@ -498,7 +480,13 @@ namespace AllEditor
         internal const float PanelWidth = 210f;
 
         private Transform _body;
+        // ルート（カテゴリ一覧）の構築。ページ遷移中は _page 側を構築する
         private Action<NativePanel> _build;
+        private string _page;
+        private object _target;
+        // ルートは page=null で積む
+        private readonly Stack<KeyValuePair<string, object>> _history =
+            new Stack<KeyValuePair<string, object>>();
         private string _search = "";
         private bool _collapsed;
         private int _rowIndex;
@@ -608,8 +596,14 @@ namespace AllEditor
 
         internal void SetBuild(Action<NativePanel> build)
         {
-            // ウィンドウ再表示（OnEnable→Ensure）で検索文字列を消さない
+            // ウィンドウ再表示（OnEnable→Ensure）。対象が変わっている
+            // 可能性があるため、深いページに居てもルート（カテゴリ一覧）へ
+            // 戻し、履歴と検索もリセットする
             _build = build;
+            _page = null;
+            _target = null;
+            _history.Clear();
+            ResetSearch();
             Rebuild();
         }
 
@@ -820,7 +814,15 @@ namespace AllEditor
             }
             try
             {
-                _build(this);
+                if (_page != null)
+                {
+                    EditorWindow.BuildPage(this, _page, _target,
+                        _history.Count > 0 ? (Action)GoBack : null);
+                }
+                else
+                {
+                    _build(this);
+                }
             }
             catch (Exception e)
             {
@@ -844,8 +846,58 @@ namespace AllEditor
                 ShowPageOverride(page, target);
                 return;
             }
-            // 一覧・選択系ページは独自ウィンドウ側で開く
-            EditorWindow.OpenDirect(page, target);
+            if (!IsEditorTab)
+            {
+                // タブ列が無い画面の折りたたみパネルでは完結させず、
+                // 独自ウィンドウへ退避する
+                EditorWindow.OpenDirect(page, target);
+                return;
+            }
+            // 鉛筆タブ内で完結させる。現在地（ルートは page=null）を積む
+            _history.Push(new KeyValuePair<string, object>(_page, _target));
+            _page = page;
+            _target = target;
+            ResetSearch();
+            Rebuild();
+            ResetScrollToTop();
+        }
+
+        /// <summary>
+        /// 外部入口（都市「+」等）から鉛筆タブ内の専用ページを直接開く。
+        /// 戻る先はルート（カテゴリ一覧）だけにし、以前の深い履歴は捨てる。
+        /// タブ切替自体は呼び出し側が公式作法（container.showTab）で行う。
+        /// </summary>
+        internal void OpenPage(string page, object target)
+        {
+            _history.Clear();
+            _history.Push(new KeyValuePair<string, object>(null, null));
+            _page = page;
+            _target = target;
+            ResetSearch();
+            Expand();
+            Rebuild();
+            ResetScrollToTop();
+        }
+
+        private void GoBack()
+        {
+            if (_history.Count == 0)
+            {
+                return;
+            }
+            var prev = _history.Pop();
+            _page = prev.Key;
+            _target = prev.Value;
+            ResetSearch();
+            Rebuild();
+            ResetScrollToTop();
+        }
+
+        private void ResetScrollToTop()
+        {
+            ScrollWindow scrollWindow =
+                GetComponentInParent<ScrollWindow>();
+            scrollWindow?.resetScroll();
         }
 
         internal void ResetSearch()
@@ -1037,9 +1089,20 @@ namespace AllEditor
                         onClick();
                     });
                 }
-                else if (tooltip != null && !hasValue)
+                if (tooltip != null && !hasValue)
                 {
-                    // value 非表示行は行全体をホバー対象にする
+                    // value 非表示行（遷移矢印・スイッチ・説明ラベル等）は
+                    // value ボタンのホバーが使えないため行全体を対象にする。
+                    // AttachTooltip は Button 必須なので、クリック無し行にも
+                    // 空の根ボタンを付ける（クリック音・遷移は付けない）。
+                    if (kv.gameObject.GetComponent<Button>() == null)
+                    {
+                        Button hoverButton =
+                            kv.gameObject.AddComponent<Button>();
+                        hoverButton.targetGraphic = kv.background;
+                        hoverButton.transition =
+                            Selectable.Transition.None;
+                    }
                     EditorRowButton.AttachTooltip(kv.gameObject, tooltip);
                 }
                 return new RowParts
@@ -1136,6 +1199,50 @@ namespace AllEditor
             return parts.Label;
         }
 
+        /// <summary>
+        /// 説明ラベル。長い説明は行に常時出さず、ホバーの公式ツールチップ
+        /// （tip）へ逃がす。text は行に見える短い見出し、キーは本体が
+        /// TooltipData として翻訳するロケールキー。
+        /// </summary>
+        public void AddDescriptionLabel(string text,
+            string tooltipTitleKey, string tooltipDescriptionKey)
+        {
+            CreateBodyRow(13f, text, null, Color.white, null,
+                obj => Tooltip.show(obj, "tip", new TooltipData
+                {
+                    tip_name = tooltipTitleKey,
+                    tip_description = tooltipDescriptionKey
+                }),
+                null, null, EditorRowButton.LabelColor);
+        }
+
+        /// <summary>
+        /// 遷移行の右端矢印。テキスト「>」ではなく本体の矢印スプライト
+        /// （iconArrowDOWN）を右向きに回し、公式の値色で出す。
+        /// スプライトが取れない環境では何も出さない。
+        /// </summary>
+        private static void AddNavArrow(Transform row)
+        {
+            Sprite arrow = EditorRowButton.ArrowSprite();
+            if (arrow == null || row == null)
+            {
+                return;
+            }
+            var arrowObject = new GameObject("AllEditorNavArrow",
+                typeof(Image));
+            arrowObject.transform.SetParent(row, false);
+            arrowObject.transform.localScale = Vector3.one;
+            RectTransform rect = arrowObject.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(10f, 10f);
+            rect.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            Image image = arrowObject.GetComponent<Image>();
+            image.sprite = arrow;
+            image.preserveAspect = true;
+            image.color = EditorRowButton.ValueColor;
+            image.raycastTarget = false;
+            SetLayout(arrowObject, 12f, 15f);
+        }
+
         public Text AddCategoryHeader(string text, string counter, Color color)
         {
             // 公式 AugmentationCategory の Title 実測:
@@ -1182,8 +1289,9 @@ namespace AllEditor
 
         public void AddButton(string label, Action onClick)
         {
-            CreateBodyRow(15f, label, null, Color.white, null, null,
-                onClick, ">", EditorRowButton.ValueColor);
+            RowParts parts = CreateBodyRow(15f, label, null, Color.white,
+                null, null, onClick, null, EditorRowButton.ValueColor);
+            AddNavArrow(parts.Row);
         }
 
         public bool AddOfficialMetaRow(string kind, NanoObject meta,
@@ -1217,8 +1325,10 @@ namespace AllEditor
         public void AddIconButton(string label, Sprite icon, Color iconColor,
             Color? frameColor, Action<GameObject> tooltip, Action onClick)
         {
-            CreateBodyRow(15f, label, icon, iconColor, frameColor, tooltip,
-                onClick, ">", EditorRowButton.ValueColor);
+            RowParts parts = CreateBodyRow(15f, label, icon, iconColor,
+                frameColor, tooltip, onClick, null,
+                EditorRowButton.ValueColor);
+            AddNavArrow(parts.Row);
         }
 
         // アイコンだけを公式ツールチップのホバー対象にする小ボタン。
@@ -1247,20 +1357,72 @@ namespace AllEditor
         private void AddSwitch(Transform row, Func<bool> get,
             Action<bool> set, Action refresh, Action<bool> onAfterToggle)
         {
-            var toggle = APrefab<NeoModLoader.General.UI.Prefabs.SwitchButton>.Instantiate(row);
-            toggle.transform.localScale = Vector3.one;
-            toggle.Setup(get(), () =>
+            CreateSwitch(row, get, value =>
             {
-                set(!get());
+                set(value);
                 refresh?.Invoke();
                 onAfterToggle?.Invoke(get());
                 OnEdited?.Invoke();
             });
-            // SwitchButton は実寸 50×18 のまま置く（圧縮すると内部が崩れる）。
+        }
+
+        /// <summary>
+        /// 公式スイッチ風トグル（NML SwitchButton: iconOn/iconOff＋
+        /// short_on/short_off、実寸50×18）。NML の Setup はコールバック後に
+        /// 無条件で見た目を反転するため、set が失敗（実値が変わらない）
+        /// 場合に見た目だけ反転してしまう。ここでは Setup のリスナーを
+        /// 差し替え、クリック後は get() の実値でアイコン・文字を同期する。
+        /// 強制編集トグル（ForceToggleUi）とも共用する。
+        /// </summary>
+        internal static GameObject CreateSwitch(Transform parent,
+            Func<bool> get, Action<bool> set)
+        {
+            var toggle = APrefab<NeoModLoader.General.UI.Prefabs.SwitchButton>.Instantiate(parent);
+            toggle.transform.localScale = Vector3.one;
+            // TipButton は Start で EventTrigger を付け、ホイール／ドラッグを
+            // 行で止めてしまうため外す（ツールチップは行側で出す）
+            TipButton tip = toggle.GetComponent<TipButton>();
+            if (tip != null)
+            {
+                UnityEngine.Object.DestroyImmediate(tip);
+            }
+            Action sync = () =>
+            {
+                bool value = get();
+                if (toggle.icon != null)
+                {
+                    toggle.icon.sprite = LoadSprite(value
+                        ? "ui/icons/iconOn" : "ui/icons/iconOff");
+                }
+                if (toggle.text != null)
+                {
+                    toggle.text.text = Loc.Get(value
+                        ? "short_on" : "short_off", value ? "ON" : "OFF");
+                }
+            };
+            toggle.Setup(get(), () => { });
+            if (toggle.button != null)
+            {
+                toggle.button.onClick.RemoveAllListeners();
+                toggle.button.onClick.AddListener(() =>
+                {
+                    set(!get());
+                    // set 失敗時は実値のまま見た目が戻る
+                    sync();
+                });
+            }
+            sync();
+            // 実寸 50×18 のまま置く（圧縮すると内部が崩れる）。
             // 本体 TabToggleGeneric は選択専用（click が Selected で止まる）
             // ＋PowerButton の副作用があるため真偽トグルには使わない
             toggle.GetComponent<RectTransform>().sizeDelta = new Vector2(50f, 18f);
             SetLayout(toggle.gameObject, 50f, 18f);
+            // スイッチ上でもホイール／ドラッグを親 ScrollRect へ転送する
+            if (toggle.GetComponent<ScrollableButton>() == null)
+            {
+                toggle.gameObject.AddComponent<ScrollableButton>();
+            }
+            return toggle.gameObject;
         }
 
         private static void RefreshRowIcon(RowParts parts,
@@ -1314,7 +1476,8 @@ namespace AllEditor
             RowParts parts = CreateBodyRow(18f, label, icon,
                 iconColor != null ? iconColor() : Color.white,
                 frameColor != null ? frameColor() : null,
-                tooltip, onClick, ">", EditorRowButton.ValueColor);
+                tooltip, onClick, null, EditorRowButton.ValueColor);
+            AddNavArrow(parts.Row);
             AddSwitch(parts.Row, get, set,
                 () => RefreshRowIcon(parts, iconColor, frameColor), null);
         }
@@ -1849,13 +2012,27 @@ namespace AllEditor
         {
             RowParts parts = CreateBodyRow(15f, label, null, Color.white,
                 null, null, null, null, EditorRowButton.LabelColor);
+            // ラベル幅は文字数から見積もって可変にし、残りを入力欄へ回す。
+            // 固定60だと長いラベル（好物・名前テンプレート等）が潰れ、
+            // 短いラベルでは入力欄が無駄に狭くなっていた。
+            // 行内寸は padding(2,2)・spacing1 を引いた205。
+            float labelWidth = 44f;
+            if (!string.IsNullOrEmpty(label))
+            {
+                float estimated = 4f;
+                foreach (char c in label)
+                {
+                    estimated += c > 0xFF ? 8f : 4.5f;
+                }
+                labelWidth = Mathf.Clamp(estimated, 44f, 108f);
+            }
             if (parts.Label != null)
             {
                 SetLayout(parts.Kv != null
                     ? parts.Label.transform.parent.gameObject
-                    : parts.Label.gameObject, 60f, 15f);
+                    : parts.Label.gameObject, labelWidth, 15f);
             }
-            CreateInput(parts.Row, 145f, get() ?? "", value =>
+            CreateInput(parts.Row, 205f - labelWidth, get() ?? "", value =>
             {
                 set(value ?? "");
                 OnEdited?.Invoke();
@@ -2161,10 +2338,34 @@ namespace AllEditor
                     }
                     tab.tab_elements?.Remove(panel.transform);
                 }
-                editorTab.tab_elements = new List<Transform>
+                // 対象名・バナー（header_top / alliance_top）は公式の
+                // 全タブが tab_elements に含めている（仕様書56 §2）。
+                // 鉛筆タブでも維持するため含める。ただし既存タブの
+                // tab_elements に載っているものだけ（unit の header_top は
+                // どのタブにも載らず常時表示なので、載せると他タブで消える）。
+                // hideAllTabContent→選択タブ要素の有効化という公式手順
+                // なので、他タブと共有しても表示は競合しない。
+                var elements = new List<Transform>();
+                foreach (WindowMetaTab tab in
+                    container.GetComponentsInChildren<WindowMetaTab>(true))
                 {
-                    panel.transform
-                };
+                    if (tab == editorTab || tab.tab_elements == null)
+                    {
+                        continue;
+                    }
+                    foreach (Transform element in tab.tab_elements)
+                    {
+                        if (element != null
+                            && (element.name == "header_top"
+                                || element.name == "alliance_top")
+                            && !elements.Contains(element))
+                        {
+                            elements.Add(element);
+                        }
+                    }
+                }
+                elements.Add(panel.transform);
+                editorTab.tab_elements = elements;
                 editorTab.container = container;
                 // 複製された永続リスナーを捨て、公式と同じ
                 // container.showTab だけにする
@@ -2362,6 +2563,7 @@ namespace AllEditor
                 }
                 panel.TabTarget = target;
                 panel.TabContainer = container;
+                panel.IsEditorTab = false;
                 // 登録前にタブ切替が済んでいた場合に備え、現在のタブへ同期する
                 WindowMetaTab active = container.getActiveTab();
                 panel.gameObject.SetActive(active == target);
@@ -2436,9 +2638,10 @@ namespace AllEditor
         }
 
         /// <summary>
-        /// パネル内はカテゴリ一覧だけを構築する。編集行は置かず、
-        /// カテゴリ選択で独自ウィンドウの専用ページへ遷移する
-        /// （NativePanel.ShowPage → EditorWindow.OpenDirect）。
+        /// ルート（カテゴリ一覧）を構築する。カテゴリ選択後の専用ページ・
+        /// ピッカーは鉛筆タブ内で完結する（NativePanel.ShowPage）。
+        /// 対象はウィンドウ表示時点のものを閉じ込め、再表示時に
+        /// SetBuild でルートへ戻して組み直す。
         /// </summary>
         private static void BuildFor(NativePanel panel, MonoBehaviour window, string kind)
         {
@@ -2465,7 +2668,8 @@ namespace AllEditor
         /// 都市ウィンドウの資源・食料欄へ「+」ボタンを右上オーバーレイで置く。
         /// 本体の content_grid は移動しない（構造変更の影響を避ける）。
         /// ignoreLayout でレイアウト計算から外し、container 右上へ固定する。
-        /// 押すと独自ウィンドウの資源・食料在庫ページへ直接飛ぶ。
+        /// 押すと都市ウィンドウの鉛筆タブへ切り替わり、その中で
+        /// 資源・食料在庫ページが開く（タブ無し時だけ独自ウィンドウ）。
         /// </summary>
         private static void EnsureCityPlusButtons(ScrollWindow scrollWindow, NativePanel panel)
         {
@@ -2490,19 +2694,29 @@ namespace AllEditor
                     {
                         // 表示中ウィンドウの都市を対象にする。
                         // SelectedMetas 依存だと他MOD等が選択を変えた
-                        // とき表示と編集対象がずれる。
+                        // とき表示と編集対象がずれる。パネルもクリック
+                        // 時点のものを引き直す（再生成で古い参照を掴まない）。
                         City city = (scrollWindow as IMetaWindow)
                             ?.getCoreObject() as City
                             ?? SelectedMetas.selected_city;
-                        if (city != null && !city.isRekt())
+                        NativePanel current = FindPanel(scrollWindow) ?? panel;
+                        if (city != null && !city.isRekt()
+                            && current != null && current.IsEditorTab)
+                        {
+                            // 公式作法: container.showTab(tab) が
+                            // hideAllTabContent→要素有効化→resetScroll を行う
+                            ShowPanelTab(current);
+                            current.OpenPage(page, city);
+                        }
+                        else if (city != null && !city.isRekt())
                         {
                             EditorWindow.OpenDirect(page, city);
                         }
-                        else
+                        else if (current != null)
                         {
-                            ShowPanelTab(panel);
-                            panel.Expand();
-                            panel.Rebuild();
+                            ShowPanelTab(current);
+                            current.Expand();
+                            current.Rebuild();
                         }
                     }, framed: true);
                     button.name = "AllEditorPlusButton";

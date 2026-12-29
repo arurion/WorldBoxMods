@@ -150,6 +150,18 @@ namespace AllEditor
                     return;
                 }
 
+                if (editor is EquipmentEditor)
+                {
+                    // 装備不可種族では OnEnable が早期 return して候補が
+                    // 組み立てられていない場合がある。トグル切替時に
+                    // OnEnable を当て直して表示状態を実値へ同期する
+                    // （Postfix の EnsureToggle は表示更新だけなので再帰しない）。
+                    MethodInfo equipOnEnable = AccessTools.DeclaredMethod(
+                        typeof(EquipmentEditor), "OnEnable");
+                    equipOnEnable?.Invoke(editor, null);
+                    return;
+                }
+
                 if (editor is BaseAugmentationsEditor augEditor)
                 {
                     augEditor.reloadButtons();
@@ -181,7 +193,18 @@ namespace AllEditor
     {
         private const string ButtonNamePrefix = "AllEditorForceToggle_";
 
-        internal static void EnsureToggle(
+        internal static string ToggleName(ForceScope scope)
+        {
+            return ButtonNamePrefix + scope;
+        }
+
+        /// <summary>
+        /// 「強制編集 [ON/OFFスイッチ]」行を置く。見た目は公式スイッチ
+        /// （NativePanel.CreateSwitch: iconOn/iconOff＋short_on/short_off）
+        /// に統一し、行全体のホバーで公式ツールチップを出す。
+        /// ラベル部分のクリックでも切り替わる。
+        /// </summary>
+        internal static GameObject EnsureToggle(
             Transform container,
             int siblingIndex,
             ForceScope scope,
@@ -190,68 +213,141 @@ namespace AllEditor
         {
             try
             {
-                if (container == null) return;
+                if (container == null) return null;
 
-                string name = ButtonNamePrefix + scope;
+                string name = ToggleName(scope);
                 Transform existing = container.Find(name);
                 if (existing != null)
                 {
+                    // 配置順を毎回当て直す（遺伝子画面の操作バー等と
+                    // siblingIndex が競合しても順序が崩れないように）
+                    existing.SetSiblingIndex(Mathf.Clamp(
+                        siblingIndex, 0, container.childCount - 1));
                     UpdateVisual(existing.gameObject, scope, labelText);
-                    return;
+                    return existing.gameObject;
                 }
 
-                GameObject buttonObj = EditorRowButton.Create(
-                    BuildLabel(labelText, ForceEditState.IsOn(scope)),
-                    NativePanel.PanelWidth,
-                    15f,
-                    EditorRowButton.RowEven,
-                    EditorRowButton.ValueColor,
-                    8,
-                    TextAnchor.MiddleLeft,
-                    () =>
+                var row = new GameObject(name, typeof(Image), typeof(Button));
+                row.transform.SetParent(container, false);
+                row.transform.localScale = Vector3.one;
+                row.GetComponent<RectTransform>().sizeDelta =
+                    new Vector2(NativePanel.PanelWidth, 18f);
+                Image bg = row.GetComponent<Image>();
+                bg.color = EditorRowButton.RowEven;
+                bg.raycastTarget = true;
+                var layout = row.AddComponent<HorizontalLayoutGroup>();
+                layout.childControlWidth = true;
+                layout.childControlHeight = true;
+                layout.childForceExpandWidth = false;
+                layout.childForceExpandHeight = false;
+                layout.childAlignment = TextAnchor.MiddleLeft;
+                layout.spacing = 1f;
+                layout.padding = new RectOffset(2, 2, 0, 0);
+                var element = row.AddComponent<LayoutElement>();
+                element.preferredWidth = NativePanel.PanelWidth;
+                element.minWidth = NativePanel.PanelWidth;
+                element.preferredHeight = 18f;
+                element.minHeight = 18f;
+
+                Sprite pencil = EditorIcon.Get();
+                if (pencil != null)
+                {
+                    GameObject icon = EditorRowButton.AddIcon(
+                        row.transform, pencil, Color.white, null,
+                        inLayout: true);
+                    var iconElement = icon.AddComponent<LayoutElement>();
+                    iconElement.preferredWidth = 14f;
+                    iconElement.minWidth = 14f;
+                    iconElement.preferredHeight = 14f;
+                    iconElement.minHeight = 14f;
+                }
+
+                var labelObject = new GameObject("Label", typeof(Text));
+                labelObject.transform.SetParent(row.transform, false);
+                labelObject.transform.localScale = Vector3.one;
+                Text label = labelObject.GetComponent<Text>();
+                label.font = LocalizedTextManager.current_font;
+                label.fontSize = 8;
+                label.resizeTextForBestFit = true;
+                label.resizeTextMinSize = 5;
+                label.resizeTextMaxSize = 8;
+                label.alignment = TextAnchor.MiddleLeft;
+                label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                label.verticalOverflow = VerticalWrapMode.Truncate;
+                label.raycastTarget = false;
+                var labelElement = labelObject.AddComponent<LayoutElement>();
+                labelElement.preferredWidth = 10f;
+                labelElement.minWidth = 0f;
+                labelElement.flexibleWidth = 1f;
+                labelElement.preferredHeight = 18f;
+                labelElement.minHeight = 18f;
+
+                NativePanel.CreateSwitch(row.transform,
+                    () => ForceEditState.IsOn(scope),
+                    value =>
                     {
-                        ForceEditState.Toggle(scope, editor);
-                        Transform current = container.Find(name);
-                        if (current != null)
-                        {
-                            UpdateVisual(current.gameObject, scope, labelText);
-                        }
-                    },
-                    icon: EditorIcon.Get());
+                        ForceEditState.Set(scope, value, editor);
+                        UpdateVisual(row, scope, labelText);
+                    });
 
-                buttonObj.name = name;
-                buttonObj.transform.SetParent(container, false);
-                buttonObj.transform.localScale = Vector3.one;
-                buttonObj.transform.SetSiblingIndex(Mathf.Clamp(siblingIndex, 0, container.childCount - 1));
+                Button button = row.GetComponent<Button>();
+                button.targetGraphic = bg;
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(() =>
+                {
+                    ForceEditState.Toggle(scope, editor);
+                    UpdateVisual(row, scope, labelText);
+                });
+                row.AddComponent<RowHoverHighlight>()
+                    .Init(bg, EditorRowButton.RowEven);
+                EditorRowButton.AttachTooltip(row, obj =>
+                    Tooltip.show(obj, "tip", new TooltipData
+                    {
+                        tip_name = "alleditor_force_edit",
+                        tip_description = "alleditor_force_edit_description"
+                    }));
 
-                var layout = buttonObj.GetComponent<LayoutElement>()
-                    ?? buttonObj.AddComponent<LayoutElement>();
-                layout.preferredWidth = NativePanel.PanelWidth;
-                layout.minWidth = NativePanel.PanelWidth;
-                layout.preferredHeight = 15f;
-                layout.minHeight = 15f;
-
-                UpdateVisual(buttonObj, scope, labelText);
+                row.transform.SetSiblingIndex(Mathf.Clamp(
+                    siblingIndex, 0, container.childCount - 1));
+                UpdateVisual(row, scope, labelText);
+                return row;
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[AllEditor] ForceToggleUi.EnsureToggle failed (" + scope + "): " + e);
+                return null;
             }
         }
 
-        private static string BuildLabel(string baseLabel, bool on)
-        {
-            return baseLabel + ": " + (on ? "ON" : "OFF");
-        }
-
-        private static void UpdateVisual(GameObject buttonObj, ForceScope scope, string baseLabel)
+        private static void UpdateVisual(GameObject row, ForceScope scope,
+            string labelText)
         {
             bool on = ForceEditState.IsOn(scope);
-            Text text = buttonObj.GetComponentInChildren<Text>(true);
-            if (text != null)
+            Transform labelTransform = row.transform.Find("Label");
+            Text label = labelTransform != null
+                ? labelTransform.GetComponent<Text>() : null;
+            if (label != null)
             {
-                text.text = BuildLabel(baseLabel, on);
-                text.color = on ? new Color(1f, 0.78f, 0.35f, 1f) : EditorRowButton.LabelColor;
+                label.text = labelText;
+                label.color = on
+                    ? EditorRowButton.ValueColor
+                    : EditorRowButton.LabelColor;
+            }
+            // スイッチ見た目も実値へ同期する（外部で状態が変わった場合含む）
+            var toggle = row.GetComponentInChildren<
+                NeoModLoader.General.UI.Prefabs.SwitchButton>(true);
+            if (toggle != null)
+            {
+                if (toggle.icon != null)
+                {
+                    toggle.icon.sprite = NativePanel.LoadSprite(on
+                        ? "ui/icons/iconOn" : "ui/icons/iconOff");
+                }
+                if (toggle.text != null)
+                {
+                    toggle.text.text = Loc.Get(on
+                        ? "short_on" : "short_off", on ? "ON" : "OFF");
+                }
             }
         }
     }
@@ -297,7 +393,7 @@ namespace AllEditor
                 1,
                 ForceScope.SubspeciesGenes,
                 __instance,
-                Loc.Get("alleditor_force_edit_genes", "遺伝子を強制編集する"));
+                Loc.Get("alleditor_force_edit", "強制編集"));
         }
     }
 
@@ -312,12 +408,73 @@ namespace AllEditor
             Transform container = scrollWindow != null
                 ? scrollWindow.transform_content : null;
             if (container == null) return;
-            ForceToggleUi.EnsureToggle(
+            GameObject toggle = ForceToggleUi.EnsureToggle(
                 container,
                 0,
                 ForceScope.WorldLaws,
                 __instance,
-                Loc.Get("alleditor_force_edit", "強制編集する"));
+                Loc.Get("alleditor_force_edit", "強制編集"));
+            if (toggle == null || scrollWindow.tabs == null) return;
+
+            // トグルは Main タブ内のみ表示する。Content 直下に置いた
+            // ままでは tab_elements 外となり全タブ（鉛筆含む）に出るため、
+            // content_main を含むタブ（Main）の tab_elements へ登録し、
+            // 他タブからは外す。表示制御は公式のタブ切替に任せる。
+            WindowMetaTabButtonsContainer tabs = scrollWindow.tabs;
+            WindowMetaTab mainTab = null;
+            foreach (WindowMetaTab tab in
+                tabs.GetComponentsInChildren<WindowMetaTab>(true))
+            {
+                if (tab.tab_elements == null) continue;
+                foreach (Transform element in tab.tab_elements)
+                {
+                    if (element != null && element.name == "content_main")
+                    {
+                        mainTab = tab;
+                        break;
+                    }
+                }
+                if (mainTab != null) break;
+            }
+            if (mainTab == null) return;
+            foreach (WindowMetaTab tab in
+                tabs.GetComponentsInChildren<WindowMetaTab>(true))
+            {
+                if (tab != mainTab)
+                {
+                    tab.tab_elements?.Remove(toggle.transform);
+                }
+            }
+            if (mainTab.tab_elements == null)
+            {
+                mainTab.tab_elements = new List<Transform>();
+            }
+            if (!mainTab.tab_elements.Contains(toggle.transform))
+            {
+                mainTab.tab_elements.Add(toggle.transform);
+            }
+            toggle.SetActive(tabs.getActiveTab() == mainTab);
+        }
+    }
+
+    /// <summary>
+    /// 装備不可種族でも強制編集トグルを表示する。EquipmentEditor.OnEnable は
+    /// canEditEquipment() が false だと早期 return し、基底
+    /// BaseAugmentationsEditor.OnEnable の Postfix（通常のトグル配置）へ
+    /// 届かないため、具象側にも Postfix を置く。配置済みなら表示更新だけ。
+    /// </summary>
+    [HarmonyPatch(typeof(EquipmentEditor), "OnEnable")]
+    internal static class ForceToggleEquipmentEditorPatch
+    {
+        private static void Postfix(EquipmentEditor __instance)
+        {
+            if (__instance == null) return;
+            ForceToggleUi.EnsureToggle(
+                __instance.transform,
+                0,
+                ForceScope.Equipment,
+                __instance,
+                Loc.Get("alleditor_force_edit", "強制編集"));
         }
     }
 
@@ -336,7 +493,7 @@ namespace AllEditor
                 0,
                 scope,
                 __instance,
-                Loc.Get("alleditor_force_edit", "強制編集する"));
+                Loc.Get("alleditor_force_edit", "強制編集"));
         }
     }
 }

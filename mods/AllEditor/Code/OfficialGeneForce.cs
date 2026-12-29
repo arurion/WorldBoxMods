@@ -12,7 +12,7 @@ namespace AllEditor
     /// <summary>
     /// 公式 GeneEditor の中だけで遺伝子の強制編集を完結させる。
     /// 独自ページへ遷移せず、公式の座・遺伝子候補・ドラッグ操作を
-    /// 「遺伝子を強制編集する」トグル ON 中だけ制限なしにする。
+    /// 「強制編集」トグル ON 中だけ制限なしにする。
     ///
     /// 公式画面の壁と対処:
     /// - 空遺伝子ボタンが無い: 候補先頭へ empty を1個追加する
@@ -25,7 +25,7 @@ namespace AllEditor
     /// - genesChangedEvent / eventGMO の全回復・混乱・マーカー:
     ///   公式画面の編集経路では止め、再計算だけ行う
     /// - 座種別変換・染色体追加/削除・座数変更:
-    ///   公式画面タイトル直下の1行ボタンで操作する
+    ///   公式画面タイトル→トグル直下の2段操作バーで操作する
     /// </summary>
     internal static class OfficialGeneForce
     {
@@ -438,6 +438,34 @@ namespace AllEditor
                 ? editor.transform.parent : editor.transform;
         }
 
+        /// <summary>
+        /// 操作バーの配置順を「タイトル → 強制編集トグル → 操作バー」に
+        /// 固定する。トグルと操作バーが同じ siblingIndex=1 を取り合うと
+        /// 生成順で並びが入れ替わるため、毎回アンカー基準で当て直す。
+        /// </summary>
+        private static void PlaceControls(Transform container,
+            Transform controls)
+        {
+            Transform toggle = container.Find(
+                ForceToggleUi.ToggleName(ForceScope.SubspeciesGenes));
+            Transform anchor = toggle;
+            if (anchor == null)
+            {
+                foreach (Transform child in container)
+                {
+                    if (child.name.StartsWith("tab_title_container"))
+                    {
+                        anchor = child;
+                        break;
+                    }
+                }
+            }
+            int index = anchor != null
+                ? anchor.GetSiblingIndex() + 1 : 1;
+            controls.SetSiblingIndex(Mathf.Clamp(
+                index, 0, container.childCount - 1));
+        }
+
         internal static void EnsureControls(GeneEditor editor)
         {
             try
@@ -459,37 +487,65 @@ namespace AllEditor
                 if (existing != null)
                 {
                     existing.gameObject.SetActive(true);
+                    PlaceControls(container, existing);
                     return;
                 }
 
-                var row = new GameObject("AllEditorGeneForceControls",
+                // 2段操作バー: 1段目=選択中座の種別変換、2段目=染色体・座数。
+                // ON 時のみ表示し、各ボタンにロケールキー＋ツールチップを付ける。
+                var bars = new GameObject("AllEditorGeneForceControls",
                     typeof(RectTransform));
-                row.transform.SetParent(container, false);
-                row.transform.localScale = Vector3.one;
-                row.transform.SetSiblingIndex(Mathf.Min(1, container.childCount - 1));
-                RectTransform rowRect = row.GetComponent<RectTransform>();
-                rowRect.sizeDelta = new Vector2(NativePanel.PanelWidth, 15f);
-                var layout = row.AddComponent<HorizontalLayoutGroup>();
-                layout.childControlWidth = true;
-                layout.childControlHeight = true;
-                layout.childForceExpandWidth = false;
-                layout.childForceExpandHeight = false;
-                layout.childAlignment = TextAnchor.MiddleCenter;
-                layout.spacing = 0f;
-                layout.padding = new RectOffset(0, 0, 0, 0);
-                var rowElement = row.AddComponent<LayoutElement>();
-                rowElement.preferredWidth = NativePanel.PanelWidth;
-                rowElement.minWidth = NativePanel.PanelWidth;
-                rowElement.preferredHeight = 15f;
-                rowElement.minHeight = 15f;
+                bars.transform.SetParent(container, false);
+                bars.transform.localScale = Vector3.one;
+                bars.GetComponent<RectTransform>().sizeDelta =
+                    new Vector2(NativePanel.PanelWidth, 30f);
+                var barsLayout = bars.AddComponent<VerticalLayoutGroup>();
+                barsLayout.childControlWidth = true;
+                barsLayout.childControlHeight = true;
+                barsLayout.childForceExpandWidth = true;
+                barsLayout.childForceExpandHeight = false;
+                barsLayout.childAlignment = TextAnchor.UpperCenter;
+                barsLayout.spacing = 0f;
+                barsLayout.padding = new RectOffset(0, 0, 0, 0);
+                var barsElement = bars.AddComponent<LayoutElement>();
+                barsElement.preferredWidth = NativePanel.PanelWidth;
+                barsElement.minWidth = NativePanel.PanelWidth;
+                barsElement.preferredHeight = 30f;
+                barsElement.minHeight = 30f;
 
-                AddControl(row.transform, editor, "通常", "standard");
-                AddControl(row.transform, editor, "増幅", "amplifier");
-                AddControl(row.transform, editor, "空虚", "void");
-                AddControl(row.transform, editor, "染色体+", "add_chromosome");
-                AddControl(row.transform, editor, "染色体-", "remove_chromosome");
-                AddControl(row.transform, editor, "座数-6", "resize_down");
-                AddControl(row.transform, editor, "座数+6", "resize_up");
+                Transform row1 = CreateControlRow(bars.transform);
+                AddControl(row1, editor,
+                    "alleditor_unit_locus_standard", "通常座",
+                    "alleditor_gene_locus_standard_description",
+                    "standard", 70f);
+                AddControl(row1, editor,
+                    "alleditor_unit_locus_amplifier", "増幅座",
+                    "alleditor_gene_locus_amplifier_description",
+                    "amplifier", 70f);
+                AddControl(row1, editor,
+                    "alleditor_unit_locus_empty", "空虚座",
+                    "alleditor_gene_locus_empty_description",
+                    "void", 70f);
+
+                Transform row2 = CreateControlRow(bars.transform);
+                AddControl(row2, editor,
+                    "alleditor_unit_add_chromosome", "染色体を追加",
+                    "alleditor_gene_add_chromosome_description",
+                    "add_chromosome", 52.5f);
+                AddControl(row2, editor,
+                    "alleditor_unit_remove_chromosome", "最後の染色体を削除",
+                    "alleditor_gene_remove_chromosome_description",
+                    "remove_chromosome", 52.5f);
+                AddControl(row2, editor,
+                    "alleditor_gene_resize_down", "座数-6",
+                    "alleditor_gene_resize_down_description",
+                    "resize_down", 52.5f);
+                AddControl(row2, editor,
+                    "alleditor_gene_resize_up", "座数+6",
+                    "alleditor_gene_resize_up_description",
+                    "resize_up", 52.5f);
+
+                PlaceControls(container, bars.transform);
             }
             catch (Exception e)
             {
@@ -497,19 +553,50 @@ namespace AllEditor
             }
         }
 
-        private static void AddControl(Transform parent, GeneEditor editor,
-            string label, string operation)
+        private static Transform CreateControlRow(Transform parent)
         {
-            GameObject button = EditorRowButton.Create(label, 30f, 15f,
+            var row = new GameObject("AllEditorGeneForceControlRow",
+                typeof(RectTransform));
+            row.transform.SetParent(parent, false);
+            row.transform.localScale = Vector3.one;
+            row.GetComponent<RectTransform>().sizeDelta =
+                new Vector2(NativePanel.PanelWidth, 15f);
+            var layout = row.AddComponent<HorizontalLayoutGroup>();
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.spacing = 0f;
+            layout.padding = new RectOffset(0, 0, 0, 0);
+            var element = row.AddComponent<LayoutElement>();
+            element.preferredWidth = NativePanel.PanelWidth;
+            element.minWidth = NativePanel.PanelWidth;
+            element.preferredHeight = 15f;
+            element.minHeight = 15f;
+            return row.transform;
+        }
+
+        private static void AddControl(Transform parent, GeneEditor editor,
+            string labelKey, string labelFallback, string descriptionKey,
+            string operation, float width)
+        {
+            GameObject button = EditorRowButton.Create(
+                Loc.Get(labelKey, labelFallback), width, 15f,
                 EditorRowButton.RowEven, EditorRowButton.LabelColor, 7,
                 TextAnchor.MiddleCenter,
-                () => RunControl(editor, operation));
+                () => RunControl(editor, operation),
+                tooltip: obj => Tooltip.show(obj, "tip", new TooltipData
+                {
+                    tip_name = labelKey,
+                    tip_description = descriptionKey
+                }));
             button.name = "AllEditorGeneForce_" + operation;
             button.transform.SetParent(parent, false);
             button.transform.localScale = Vector3.one;
             var element = button.AddComponent<LayoutElement>();
-            element.preferredWidth = 30f;
-            element.minWidth = 30f;
+            element.preferredWidth = width;
+            element.minWidth = width;
             element.preferredHeight = 15f;
             element.minHeight = 15f;
         }

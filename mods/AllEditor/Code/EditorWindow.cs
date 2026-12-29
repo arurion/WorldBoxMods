@@ -17,6 +17,11 @@ namespace AllEditor
         // 返り値の Text はトグル後のカウンター・要約更新に使う
         Text AddHeader(string text);
         Text AddLabel(string text);
+        // 説明文を常時表示せず、行ホバーの公式ツールチップへ逃がす説明ラベル。
+        // titleKey / descriptionKey はロケールキー（TooltipData.tip_name /
+        // tip_description として本体が翻訳する）。
+        void AddDescriptionLabel(string text, string tooltipTitleKey,
+            string tooltipDescriptionKey);
         // 公式 AugmentationCategory 相当のカテゴリ見出し（色＋num/total）
         Text AddCategoryHeader(string text, string counter, Color color);
         void AddButton(string label, Action onClick);
@@ -291,56 +296,57 @@ namespace AllEditor
                     ResetScrollToTop();
                 };
             }
+            UpdateTitle();
+            BuildPage(ui, _page, _target, onBack);
+        }
+
+        /// <summary>
+        /// ページルーティングの共通実装。独自ウィンドウ（フォールバック）と
+        /// 本体ウィンドウの鉛筆タブ内パネル（NativePanel）の両方から使う。
+        /// 履歴・戻る・検索リセット・スクロール先頭は呼び出し側が持ち、
+        /// ここは「戻る行＋ページ本体」だけを構築する。
+        /// </summary>
+        internal static void BuildPage(IEditorUi ui, string page,
+            object target, Action onBack)
+        {
             // ホームは廃止。戻る先はカテゴリ一覧／対象の詳細画面だけにし、
             // どこから来たか分からなくなる経路を作らない。
             ui.AddNavRow(Loc.Get("alleditor_back", "戻る"), onBack, null, null);
 
-            switch (_page)
+            switch (page)
             {
                 case "home":
                     BuildHome(ui);
                     break;
                 case "unit":
-                    UnitPages.BuildHome(ui, _target as Actor);
+                    UnitPages.BuildHome(ui, target as Actor);
                     break;
                 case "unit_current":
-                    UnitPages.BuildCurrent(ui, _target as Actor);
+                    UnitPages.BuildCurrent(ui, target as Actor);
                     break;
-                case "unit_traits":
-                    UnitPages.BuildTraits(ui, _target as Actor);
+                case "unit_appearance":
+                    UnitPages.BuildAppearance(ui, target as Actor);
                     break;
                 case "unit_equipment":
-                    UnitPages.BuildEquipment(ui, _target as Actor);
+                    UnitPages.BuildEquipment(ui, target as Actor);
                     break;
                 case "unit_affiliation":
-                    UnitPages.BuildAffiliation(ui, _target as Actor);
+                    UnitPages.BuildAffiliation(ui, target as Actor);
                     break;
                 case "unit_inventory":
-                    UnitPages.BuildInventory(ui, _target as Actor);
+                    UnitPages.BuildInventory(ui, target as Actor);
                     break;
                 case "unit_equipment_list":
-                    UnitPages.BuildEquipmentList(ui, _target as Actor);
+                    UnitPages.BuildEquipmentList(ui, target as Actor);
                     break;
                 case "unit_equipment_mods":
-                    UnitPages.BuildEquipmentMods(ui, _target as Actor);
+                    UnitPages.BuildEquipmentMods(ui, target as Actor);
                     break;
                 case "unit_jobs":
-                    UnitPages.BuildJobs(ui, _target as Actor);
+                    UnitPages.BuildJobs(ui, target as Actor);
                     break;
                 case "subspecies":
-                    UnitPages.BuildSubspecies(ui, _target as Subspecies);
-                    break;
-                case "subspecies_traits":
-                    UnitPages.BuildSubspeciesTraits(ui, _target as Subspecies);
-                    break;
-                case "subspecies_birth_traits":
-                    UnitPages.BuildSubspeciesBirthTraits(ui, _target as Subspecies);
-                    break;
-                case "subspecies_genes":
-                    UnitPages.BuildSubspeciesGenes(ui, _target as Subspecies);
-                    break;
-                case "meta":
-                    MetaPages.BuildMetaHome(ui);
+                    UnitPages.BuildSubspecies(ui, target as Subspecies);
                     break;
                 case "world":
                     MetaPages.BuildWorld(ui);
@@ -352,47 +358,167 @@ namespace AllEditor
                     MetaPages.BuildWorldInfo(ui);
                     break;
                 default:
-                    if (_page.StartsWith("meta_list:"))
+                    if (page != null && page.StartsWith("meta:"))
                     {
-                        MetaPages.BuildMetaList(ui, _page.Substring("meta_list:".Length));
-                    }
-                    else if (_page.StartsWith("meta:"))
-                    {
-                        string[] parts = _page.Split(':');
+                        string[] parts = page.Split(':');
                         if (parts.Length >= 3)
                         {
                             // 所属サブページは meta:kind:affiliation:sub 形式
                             string category = string.Join(":",
                                 parts, 2, parts.Length - 2);
-                            MetaPages.BuildMetaCategory(ui, parts[1], category, _target);
+                            MetaPages.BuildMetaCategory(ui, parts[1], category, target);
+                        }
+                        else if (parts.Length == 2)
+                        {
+                            MetaPages.BuildMetaDetail(ui, parts[1], target);
                         }
                         else
                         {
-                            MetaPages.BuildMetaDetail(ui, parts[1], _target);
+                            ui.AddLabel(page);
                         }
                     }
-                    else if (_page.StartsWith("unit_pick:"))
+                    else if (page != null && page.StartsWith("unit_pick:"))
                     {
-                        UnitPages.BuildAffiliationPick(ui, _target as Actor,
-                            _page.Substring("unit_pick:".Length));
-                    }
-                    else if (_page.StartsWith("unit_meta_traits:"))
-                    {
-                        UnitPages.BuildAffiliationMetaTraits(ui, _target as Actor,
-                            _page.Substring("unit_meta_traits:".Length));
+                        UnitPages.BuildAffiliationPick(ui, target as Actor,
+                            page.Substring("unit_pick:".Length));
                     }
                     else
                     {
-                        ui.AddLabel(_page);
+                        // 削除済み死にルート（unit_traits / unit_meta_traits:* /
+                        // subspecies_traits・birth_traits・genes / meta /
+                        // meta_list:*）もここへ落ちる。Build* 本体の削除は別担当。
+                        ui.AddLabel(page ?? "");
                     }
                     break;
             }
         }
 
+        /// <summary>ページ別タイトル（独自ウィンドウのフォールバック表示用）。</summary>
+        private void UpdateTitle()
+        {
+            try
+            {
+                ScrollWindow scrollWindow =
+                    GetComponentInParent<ScrollWindow>();
+                if (scrollWindow == null || scrollWindow.titleText == null)
+                {
+                    return;
+                }
+                string pageTitle = PageTitle(_page);
+                string title = pageTitle == null
+                    ? Loc.Get("alleditor_title", "AllEditor")
+                    : Loc.Get("alleditor_title", "AllEditor")
+                        + " - " + pageTitle;
+                // LocalizedText のキーは元のままにし、表示文字列だけ差し替える。
+                // 言語切替でキー側へ戻っても、次の Rebuild で当て直される。
+                scrollWindow.titleText.text = title;
+            }
+            catch (Exception)
+            {
+                // タイトル表示の失敗で編集自体は止めない
+            }
+        }
+
+        private static string PageTitle(string page)
+        {
+            switch (page)
+            {
+                case null:
+                case "home":
+                    return null;
+                case "unit":
+                    return Loc.Get("alleditor_unit_title", "ユニット編集");
+                case "unit_current":
+                    return Loc.Get("alleditor_unit_current", "現在値");
+                case "unit_appearance":
+                    return Loc.Get("alleditor_unit_appearance", "外見");
+                case "unit_equipment":
+                case "unit_equipment_list":
+                case "unit_equipment_mods":
+                    return Loc.Get("alleditor_unit_equipment_forced", "装備（強制）");
+                case "unit_affiliation":
+                    return Loc.Get("alleditor_unit_affiliation", "所属・職業");
+                case "unit_inventory":
+                    return Loc.Get("alleditor_unit_inventory", "インベントリ");
+                case "unit_jobs":
+                    return Loc.Get("alleditor_unit_citizen_job", "仕事");
+                case "subspecies":
+                    return Loc.Get("alleditor_unit_subspecies", "亜種");
+                case "world":
+                    return Loc.Get("alleditor_world_title", "ワールド編集");
+                case "world_era":
+                    return Loc.Get("alleditor_world_era", "時代");
+                case "world_info":
+                    return Loc.Get("alleditor_world_info",
+                        "ワールド名・説明・プレイヤー名・気分");
+                default:
+                    if (page.StartsWith("unit_pick:"))
+                    {
+                        return Loc.Get("alleditor_unit_affiliation", "所属・職業");
+                    }
+                    if (page.StartsWith("meta:"))
+                    {
+                        string[] parts = page.Split(':');
+                        if (parts.Length >= 2)
+                        {
+                            string kind = Loc.Get(
+                                "alleditor_meta_" + parts[1], parts[1]);
+                            if (parts.Length >= 3)
+                            {
+                                string category = string.Join(":",
+                                    parts, 2, parts.Length - 2);
+                                return kind + " / "
+                                    + CategoryTitle(parts[1], category);
+                            }
+                            return kind;
+                        }
+                    }
+                    return page;
+            }
+        }
+
+        // MetaPages.CategoryLabel と同じキー対応（タイトル用に最小限複製）
+        private static string CategoryTitle(string kind, string category)
+        {
+            if (category.StartsWith("affiliation:"))
+            {
+                string sub = category.Substring("affiliation:".Length);
+                return Loc.Get("alleditor_meta_" + sub, sub);
+            }
+            switch (category)
+            {
+                case "basic":
+                    if (kind == "culture")
+                    {
+                        return Loc.Get(
+                            "alleditor_category_keep_alive_template",
+                            "基本・保護・名前テンプレート");
+                    }
+                    if (kind == "alliance")
+                    {
+                        return Loc.Get(
+                            "alleditor_category_alliance_keep",
+                            "解散防止・強制同盟タイプ");
+                    }
+                    return Loc.Get("alleditor_category_keep_alive",
+                        "基本・保護");
+                case "members":
+                    return Loc.Get(
+                        "alleditor_meta_alliance_members_category",
+                        "加盟・離脱");
+                case "affiliation":
+                    return Loc.Get("alleditor_meta_" + kind
+                        + "_affiliation",
+                        Loc.Get("alleditor_meta_affiliation", "所属"));
+                default:
+                    return Loc.Get("alleditor_meta_" + category, category);
+            }
+        }
+
         // ホームは廃止した。左のウィンドウ一覧から開かれた場合の受け皿で、
-        // 対象が選ばれているものだけを出し、未選択の項目は押せる形にしない。
-        // 本来の入口は各詳細画面の鉛筆タブと都市資源・食料欄の「+」。
-        private void BuildHome(IEditorUi ui)
+        // ここからは編集へ入らない。本来の入口は各詳細画面の鉛筆タブと
+        // 都市資源・食料欄の「+」。
+        private static void BuildHome(IEditorUi ui)
         {
             ui.AddHeader(Loc.Get("alleditor_title", "AllEditor"));
             if (World.world == null)
@@ -401,9 +527,6 @@ namespace AllEditor
                     "ワールドが読み込まれていません"));
                 return;
             }
-            // ホーム廃止を成立させるため、ここからは編集へ入らない。
-            // 以前はメタ一覧・ワールド編集へ入れて、種別ごとに残った
-            // 古い選択を「選択中」として並べる経路になっていた。
             ui.AddLabel(Loc.Get("alleditor_home_hint",
                 "通常は各詳細画面の鉛筆タブから開いてください"));
         }
@@ -412,6 +535,10 @@ namespace AllEditor
 
         public Text AddHeader(string text) => _panel.AddHeader(text);
         public Text AddLabel(string text) => _panel.AddLabel(text);
+        public void AddDescriptionLabel(string text, string tooltipTitleKey,
+            string tooltipDescriptionKey)
+            => _panel.AddDescriptionLabel(text, tooltipTitleKey,
+                tooltipDescriptionKey);
         public Text AddCategoryHeader(string text, string counter, Color color)
             => _panel.AddCategoryHeader(text, counter, color);
         public void AddButton(string label, Action onClick) => _panel.AddButton(label, onClick);
