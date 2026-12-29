@@ -119,6 +119,16 @@ namespace AllEditor
     {
         private static NativeDirectOverlay _current;
 
+        // Escape キャンセルで閉じたフレーム。本体の HotkeyLibrary は
+        // InputField のキャンセル処理より後に同フレームで Escape を
+        // 拾うことがあるため、そのフレームだけ escapeAction を止める
+        private static int _lastCanceledFrame = -1;
+
+        internal static bool ShouldSuppressEscape()
+        {
+            return _current != null || Time.frameCount == _lastCanceledFrame;
+        }
+
         private NativeDirectBinding _binding;
         private InputField _field;
         private bool _finished;
@@ -192,6 +202,9 @@ namespace AllEditor
             field.onEndEdit.AddListener(overlay.OnEndEdit);
             obj.transform.SetAsLastSibling();
 
+            // ダブルクリックの単クリック側で出たツールチップを入力欄に
+            // 被せない（hideTooltip の遅延非表示ではなく即時）
+            Tooltip.hideTooltipNow();
             field.ActivateInputField();
             // そのまま打ち替えられるよう全選択する
             field.selectionAnchorPosition = 0;
@@ -229,6 +242,10 @@ namespace AllEditor
             }
             string text = _field != null ? _field.text : null;
             bool canceled = _field != null && _field.wasCanceled;
+            if (canceled)
+            {
+                _lastCanceledFrame = Time.frameCount;
+            }
             if (_field != null)
             {
                 _field.onEndEdit.RemoveAllListeners();
@@ -239,9 +256,12 @@ namespace AllEditor
             }
             Destroy(gameObject);
             if (commit && !canceled
-                && NativeDirect.TryParseValue(text, out double value))
+                && NativeDirect.TryParseValue(text, out double value)
+                && NativeDirect.ApplyAndRefresh(_binding, value))
             {
-                NativeDirect.ApplyAndRefresh(_binding, value);
+                // 本体ボタンと同じ確定フィードバック（アイコンの
+                // テキスト拡縮は再描画後の RefreshRoutine 側）
+                SoundBox.click();
             }
         }
     }
@@ -514,7 +534,8 @@ namespace AllEditor
                 && !double.IsNaN(value) && !double.IsInfinity(value);
         }
 
-        internal static void ApplyAndRefresh(NativeDirectBinding binding,
+        /// <returns>実際に書き込めた場合だけ true（確定音の判定用）。</returns>
+        internal static bool ApplyAndRefresh(NativeDirectBinding binding,
             double value)
         {
             try
@@ -525,19 +546,34 @@ namespace AllEditor
                         out Func<string> initialOverride)
                     || set == null)
                 {
-                    return;
+                    return false;
                 }
                 set(value);
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[AllEditor] Native direct apply failed: " + e);
-                return;
+                return false;
             }
             if (binding.Window != null
                 && binding.Window.gameObject.activeInHierarchy)
             {
                 binding.Window.StartCoroutine(RefreshRoutine(binding));
+            }
+            else
+            {
+                AnimateIcon(binding);
+            }
+            return true;
+        }
+
+        private static void AnimateIcon(NativeDirectBinding binding)
+        {
+            // text が無いアイコンは _default_text_scale が未初期化
+            // （zero）のまま拡縮して消えてしまうため対象外
+            if (binding.Icon != null && binding.Icon.text != null)
+            {
+                binding.Icon.textScaleAnimation();
             }
         }
 
@@ -560,6 +596,9 @@ namespace AllEditor
                     unitWindow.showMainInfo();
                 }
                 RefreshIconDirect(binding);
+                // setValue 側の checkDestroyTween で拡縮 Tween が
+                // 止められないよう、再描画が済んでから拡縮する
+                AnimateIcon(binding);
                 if (binding.Source == NativeDirectSource.Row
                     || (binding.Id == "i_age" && binding.Kind != "unit"))
                 {
@@ -1332,6 +1371,23 @@ namespace AllEditor
             {
                 NativeDirect.ScanWindow(window, kind);
             }
+        }
+    }
+
+    /// <summary>
+    /// 入力中の Escape は入力キャンセルだけにし、本体ウィンドウを
+    /// 閉じさせない。HotkeyLibrary.checkHotKeyActions は入力中
+    /// （isInputActive）と入力終了直後のフレームを自前で弾くが、
+    /// InputField のキャンセル処理とホットキー判定の実行順によっては
+    /// 同フレームで escapeAction へ届くため、オーバーレイ表示中と
+    /// キャンセルしたフレームだけ明示的に止める。
+    /// </summary>
+    [HarmonyPatch(typeof(HotkeyLibrary), "escapeAction")]
+    internal static class NativeDirectEscapePatch
+    {
+        private static bool Prefix()
+        {
+            return !NativeDirectOverlay.ShouldSuppressEscape();
         }
     }
 }

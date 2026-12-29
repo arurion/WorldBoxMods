@@ -13,10 +13,14 @@ namespace AllEditor
     /// 1. AugmentationButton.initTooltip() が TipButton.setHoverAction(showTooltip)
     ///    を pAddAnimation=true（既定）で呼ぶため、showTooltip() 自身の
     ///    DOScale(0.8f) と clickAnimation() の DOScale(_default_scale) が
-    ///    同一フレームで競合する。pAddAnimation=false で後者を外し、
-    ///    ホバー終了時の復帰は OfficialTileHoverGuard が担う。
-    /// 2. OfficialUi.CreateAugmentationButton() で Instantiate() 後に
-    ///    tip.setDefaultScale(Vector3.one) を呼んでいないため _default_scale がズレる。
+    ///    同一フレームで競合する。pAddAnimation=false で後者を外す。
+    /// 2. showTooltip() のスケール操作は既定スケール相対ではなく絶対値
+    ///    （localScale=(1,1,1) → DOScale(0.8f)）。GeneButton の既定は
+    ///    プレハブ実測 0.6、LocusElement の既定は 0.8 のため、前者は
+    ///    ホバーで拡大して 0.8 に固着し、後者は一瞬 1.0 へ跳ねる。
+    ///    ツールチップ表示自体は本体に任せ、スケールだけ Postfix で
+    ///    既定へ戻して Tween を止める（_tooltip_enabled=false のとき
+    ///    本体は何もしないため、その場合は触らない）。
     /// 3. 公式 Button の Navigation.Automatic / Transition が未解除のため
     ///    EventSystem.currentSelectedGameObject に選択状態が張り付く。
     ///
@@ -105,10 +109,69 @@ namespace AllEditor
                     tip.setDefaultScale(__instance.transform.localScale);
                     tip.setHoverAction(__instance.showTooltip, false);
                 }
+                // showTooltip Postfix の復帰先と、PointerExit が来ないまま
+                // プールへ戻された場合の後始末用ガード（GeneButton 側と同等）
+                var guard = __instance.GetComponent<OfficialUi.OfficialTileHoverGuard>()
+                    ?? __instance.gameObject.AddComponent<OfficialUi.OfficialTileHoverGuard>();
+                guard.DefaultScale = __instance.transform.localScale;
             }
             catch (Exception e)
             {
                 Debug.LogWarning("[AllEditor] LocusElementFocusFixPatch failed: " + e);
+            }
+        }
+    }
+
+    /// <summary>
+    /// AugmentationButton&lt;GeneAsset&gt;.showTooltip() の絶対値スケール
+    /// （localScale=1 → DOScale(0.8f)）を、遺伝子系ボタン
+    /// （GeneButton 既定0.6 / LocusElement 既定0.8）では無効化する。
+    /// ツールチップ表示・未解禁の unlockElement 等は本体処理のまま。
+    /// 本体は _tooltip_enabled=false のとき何もしないため、その場合は
+    /// スケールにも触らない（座内 GeneButton の disableTooltip 経路）。
+    /// clickAnimation が hoverAction に残っていた場合も、この Postfix の
+    /// 後に走る clickAnimation の戻り先は _default_scale なので固着しない。
+    /// </summary>
+    [HarmonyPatch(typeof(AugmentationButton<GeneAsset>), "showTooltip")]
+    internal static class GeneShowTooltipScaleFixPatch
+    {
+        private static readonly AccessTools.FieldRef<AugmentationButton<GeneAsset>, bool>
+            TooltipEnabledRef =
+                AccessTools.FieldRefAccess<AugmentationButton<GeneAsset>, bool>(
+                    "_tooltip_enabled");
+        private static readonly AccessTools.FieldRef<TipButton, Vector3>
+            TipDefaultScaleRef =
+                AccessTools.FieldRefAccess<TipButton, Vector3>("_default_scale");
+
+        private static void Postfix(AugmentationButton<GeneAsset> __instance)
+        {
+            if (__instance == null) return;
+            try
+            {
+                if (!TooltipEnabledRef(__instance)) return;
+                var guard = __instance.GetComponent<OfficialUi.OfficialTileHoverGuard>();
+                if (guard != null)
+                {
+                    guard.RestoreScale();
+                    return;
+                }
+                // ガード未付与の経路（生成直後等）は TipButton の
+                // 既定スケールへ戻す。既定が未初期化（zero）なら触らない
+                TipButton tip = __instance.GetComponent<TipButton>();
+                if (tip != null)
+                {
+                    Vector3 defaultScale = TipDefaultScaleRef(tip);
+                    if (defaultScale != Vector3.zero)
+                    {
+                        OfficialUi.OfficialTileHoverGuard.KillTweens(
+                            __instance.transform);
+                        __instance.transform.localScale = defaultScale;
+                    }
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[AllEditor] GeneShowTooltipScaleFixPatch failed: " + e);
             }
         }
     }

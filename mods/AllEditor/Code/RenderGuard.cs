@@ -97,7 +97,8 @@ namespace AllEditor
                         return resource;
                     }
                 }
-                else if (actor.hasTask() && actor.ai != null && actor.ai.task != null)
+                // hasTask() 自体が ai を無条件参照するため null 判定を先に
+                else if (actor.ai != null && actor.hasTask() && actor.ai.task != null)
                 {
                     UnitHandToolAsset tool = actor.ai.task.cached_hand_tool_asset;
                     if (tool != null)
@@ -207,12 +208,15 @@ namespace AllEditor
                     || !HandSpriteGuard.HasDrawableSprites(data.item_renderer))
                 {
                     AvatarFields.ShowItem(__instance) = false;
+                    // 前回表示のアイテム画像が有効なまま残らないようにする
+                    AvatarFields.HideItemImage(__instance);
                     return false;
                 }
             }
             catch (Exception)
             {
                 AvatarFields.ShowItem(__instance) = false;
+                AvatarFields.HideItemImage(__instance);
                 return false;
             }
             return true;
@@ -322,6 +326,7 @@ namespace AllEditor
                 if (AvatarFields.ShowItem(__instance))
                 {
                     if (!HandSpriteGuard.HasDrawableSprites(data.item_renderer)
+                        || (data.asset != null && data.asset.has_override_sprite)
                         || (data.item_renderer.is_animated
                             && AvatarFields.ItemSprites(__instance).Count == 0)
                         || (AvatarFields.Animated(__instance)
@@ -450,8 +455,14 @@ namespace AllEditor
                     || !HandSpriteGuard.HasDrawableSprites(data.item_renderer)
                     || image == null
                     || image.sprite == null
-                    || (isAnimation && data.asset.has_override_avatar_frames)
-                    || (!isAnimation && AnimationContainerRef(loader) == null);
+                    // showStatic は has_override_sprite だと sprite=null の
+                    // まま dict_frame_data[sprite.name] を引いて落ち、
+                    // showAnimation もコンテナ未生成（override 種では
+                    // load がコンテナを作らない）だと同じ辞書引きで落ちる。
+                    // 強制装備で手持ちが付いた override 種でも例外にしない
+                    || data.asset.has_override_sprite
+                    || AnimationContainerRef(loader) == null
+                    || (isAnimation && data.asset.has_override_avatar_frames);
                 if (undrawable)
                 {
                     ShowItemRef(loader) = false;

@@ -39,8 +39,9 @@ namespace AllEditor
     ///    （CursedSacrifice.isWorldReadyForCURSE）を外し、ON/OFF の副作用は
     ///    本体クリック経路（on_state_enabled / on_switch）に任せる。
     /// 7. 反対特性: エディタクリック中（と特性レイン適用中）だけ
-    ///    TraitTools.hasOppositeTraits を false にして自動除去と
-    ///    addTrait 側の対立チェックを止め、共存させる。
+    ///    TraitTools.hasOppositeTraits（複数形・1引数）と
+    ///    hasOppositeTrait（単数形・全オーバーロード）を false にして
+    ///    自動除去と addTrait 側の対立チェックを止め、共存させる。
     ///    traits_to_remove（madness / desire 系の相互除去）も同様に止める。
     /// 8. 編集マーカー: 特性エディタ編集で自動付与されるマーカー
     ///    （個体・亜種出生=scar_of_divinity、亜種=gmo、氏族=geb、
@@ -86,10 +87,15 @@ namespace AllEditor
         /// 本体エディタのクリック処理中（特性レイン適用中を含む）の深度。
         /// 反対特性・亜種フィルタ・計画役割の迂回をこの範囲に限定し、
         /// シミュレーション側の通常付与には波及させないための目印。
+        /// クリック処理はメインスレッドだが、addTrait / isAvailable 等は
+        /// 並行ジョブからも呼ばれ得るため、深度はスレッドごとに分ける
+        /// （メイン側の深度が並行側の通常付与へ漏れないようにする）。
         /// </summary>
+        [ThreadStatic]
         internal static int EditorClickDepth;
 
         /// <summary>unlock() 実行中は isAvailable の強制 true を抑止する深度。</summary>
+        [ThreadStatic]
         internal static int SuppressAvailableDepth;
 
         /// <summary>
@@ -1159,7 +1165,7 @@ namespace AllEditor
     {
         private static void Postfix(ref bool __result)
         {
-            if (ForceEditState.IsOn(ForceScope.Plots) && LockUnlock.EditorClickDepth > 0)
+            if (LockUnlock.EditorClickDepth > 0 && ForceEditState.IsOn(ForceScope.Plots))
             {
                 __result = true;
             }
@@ -1249,7 +1255,9 @@ namespace AllEditor
     {
         private static void Postfix(ref bool __result)
         {
-            if (ForceEditState.IsOnCurrent() && LockUnlock.EditorClickDepth > 0)
+            // 深度を先に見る: 並行ジョブ側では深度0で短絡し、
+            // スコープスタック（メインスレッド管理）へ触れない
+            if (LockUnlock.EditorClickDepth > 0 && ForceEditState.IsOnCurrent())
             {
                 __result = true;
             }
@@ -1304,8 +1312,10 @@ namespace AllEditor
     /// <summary>
     /// エディタクリック中（特性レイン適用中を含む）だけ
     /// hasOppositeTraits を false にする。これで TraitsEditor の
-    /// 反対特性自動除去ループ、レイン選択リストからの除去、
-    /// addTrait 側の対立チェック（hasOppositeTrait 経由）が同時に止まる。
+    /// 反対特性自動除去ループ（metaAugmentationClick /
+    /// rainAugmentationClick が opposite_traits を直接回す箇所は
+    /// この判定でゲートされている）、レイン選択リストからの除去、
+    /// removeOppositeTraits が同時に止まる。
     /// ロード時の fillTraitAssetsFromStringList はこの範囲外のため、
     /// 共存させた対立ペアは再ロードで片方が落ち得る
     /// （AllEditor 独自ページの強制マーカー経由なら復元される）。
@@ -1315,6 +1325,8 @@ namespace AllEditor
     {
         private static IEnumerable<MethodBase> TargetMethods()
         {
+            // 複数形は1引数のジェネリック版だけが実在する
+            // （TraitTools.cs。2引数版は無い）
             MethodInfo definition = typeof(TraitTools).GetMethod("hasOppositeTraits",
                 BindingFlags.Public | BindingFlags.Static);
             if (definition == null)
@@ -1329,7 +1341,53 @@ namespace AllEditor
 
         private static void Postfix(ref bool __result)
         {
-            if (__result && ForceEditState.IsOnCurrent() && LockUnlock.EditorClickDepth > 0)
+            if (__result && LockUnlock.EditorClickDepth > 0
+                && ForceEditState.IsOnCurrent())
+            {
+                __result = false;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 単数形 hasOppositeTrait の全オーバーロード
+    /// （ジェネリック版・ActorTrait 専用版・ID 文字列版）も同じ条件で
+    /// false にする。本体実装は内部で複数形を呼ぶため通常は上の
+    /// パッチだけで足りるが、addTrait 側の対立チェック
+    /// （Actor / MetaObjectWithTraits / SubspeciesActorBirthTraits の
+    /// hasOppositeTrait 経由）が複数形パッチの空振り・インライン化に
+    /// 左右されないよう、入口側でも止める。
+    /// </summary>
+    [HarmonyPatch]
+    internal static class LockUnlockHasOppositeTraitPatch
+    {
+        private static IEnumerable<MethodBase> TargetMethods()
+        {
+            foreach (MethodInfo method in typeof(TraitTools).GetMethods(
+                BindingFlags.Public | BindingFlags.Static))
+            {
+                if (method.Name != "hasOppositeTrait")
+                {
+                    continue;
+                }
+                if (method.IsGenericMethodDefinition)
+                {
+                    foreach (Type traitType in LockUnlock.TraitTypes)
+                    {
+                        yield return method.MakeGenericMethod(traitType);
+                    }
+                }
+                else
+                {
+                    yield return method;
+                }
+            }
+        }
+
+        private static void Postfix(ref bool __result)
+        {
+            if (__result && LockUnlock.EditorClickDepth > 0
+                && ForceEditState.IsOnCurrent())
             {
                 __result = false;
             }
@@ -1360,8 +1418,8 @@ namespace AllEditor
         /// <summary>退避を開始したら true（対応する Release が必要）。</summary>
         internal static bool Acquire(ActorTrait pTrait)
         {
-            if (!ForceEditState.IsOnCurrent() || LockUnlock.EditorClickDepth <= 0
-                || pTrait == null)
+            if (LockUnlock.EditorClickDepth <= 0 || pTrait == null
+                || !ForceEditState.IsOnCurrent())
             {
                 return false;
             }

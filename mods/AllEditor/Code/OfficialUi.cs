@@ -291,7 +291,7 @@ namespace AllEditor
                 RestoreScale();
             }
 
-            private void RestoreScale()
+            internal void RestoreScale()
             {
                 KillTweens(transform);
                 transform.localScale = DefaultScale;
@@ -303,7 +303,7 @@ namespace AllEditor
             /// DOTween.Kill(object, bool) を呼ぶ。見つからなければ
             /// スケール復帰だけ行う（Tween は 0.1 秒で終わる）。
             /// </summary>
-            private static void KillTweens(Transform target)
+            internal static void KillTweens(Transform target)
             {
                 try
                 {

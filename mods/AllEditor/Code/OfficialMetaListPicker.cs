@@ -240,6 +240,16 @@ namespace AllEditor
 
                 btn.interactable = false;
                 btn.onClick = new Button.ButtonClickedEvent();
+                // interactable=false でも Graphic のレイキャストは残り、
+                // 子ボタン（バナー等）の範囲だけ親行クリックが届かなくなる。
+                // BannerGeneric.Start が後から clickAction を足しても
+                // 押せないよう、見た目を残したままレイキャストを切る
+                Graphic[] graphics = btn.GetComponentsInChildren<Graphic>(true);
+                foreach (Graphic g in graphics)
+                {
+                    if (g != null)
+                        g.raycastTarget = false;
+                }
             }
         }
 
