@@ -767,19 +767,12 @@ namespace AllEditor
                 NoUnit(w);
                 return;
             }
+            // 一覧は「選択したスロットへ付ける」専用。通常の本来スロット
+            // 着脱は公式「装備」タブ側にあるため入口を増やさない
             w.AddHeader(L("equip_list", "装備一覧から付与")
                 + (_equipTargetSlot.HasValue
-                    ? " → " + SlotName(_equipTargetSlot.Value)
-                    : "（" + L("equip_own_slot", "本来のスロットへ") + "）")
+                    ? " → " + SlotName(_equipTargetSlot.Value) : "")
                 + ": " + actor.getName());
-            if (_equipTargetSlot.HasValue)
-            {
-                w.AddButton(L("equip_own_slot", "本来のスロットへ"), () =>
-                {
-                    _equipTargetSlot = null;
-                    w.Rebuild();
-                });
-            }
             w.AddSearchRow(s => w.Rebuild());
             var assets = new List<EquipmentAsset>();
             bool tooMany = false;
@@ -921,6 +914,16 @@ namespace AllEditor
                 return;
             }
             Item modTarget = FindEquippedItem(actor, _modTargetItemId);
+            BuildItemMods(w, modTarget, actor);
+        }
+
+        /// <summary>
+        /// アイテム直接指定の修飾子編集（装備中・倉庫・アイテム詳細で共用）。
+        /// actor は装備者の再計算用で、無ければ null 可。
+        /// </summary>
+        internal static void BuildItemMods(IEditorUi w, Item modTarget,
+            Actor actor)
+        {
             if (modTarget == null)
             {
                 w.AddHeader(L("modifiers", "修飾子"));
@@ -1048,7 +1051,8 @@ namespace AllEditor
                             ItemModAsset mod = byRank(rank);
                             return mod != null
                                 ? Tip(ModName(mod)
-                                    + new string('+', mod.mod_rank))
+                                    + new string('+', mod.mod_rank)
+                                    + ModStatSummary(mod))
                                 : null;
                         });
                 }
@@ -1069,7 +1073,8 @@ namespace AllEditor
                         OfficialUi.FrameColor(
                             modTarget.hasMod(captured.id),
                             false, !captured.mod_can_be_given),
-                        Tip(ModName(captured)),
+                        Tip(ModName(captured)
+                            + ModStatSummary(captured)),
                         () => modTarget.hasMod(captured.id),
                         v =>
                         {
@@ -1084,6 +1089,43 @@ namespace AllEditor
                             false, !captured.mod_can_be_given));
                 }
             }
+        }
+
+        /// <summary>
+        /// 修飾子の実際の加算値を「\nステータス名 +値」形式で返す。
+        /// %表示・視覚倍率は BaseStatAsset の指定に従う。
+        /// </summary>
+        internal static string ModStatSummary(ItemModAsset mod)
+        {
+            if (mod == null || mod.base_stats == null)
+            {
+                return "";
+            }
+            var lines = new List<string>();
+            foreach (BaseStatsContainer entry in mod.base_stats.getList())
+            {
+                if (entry == null || entry.value == 0f)
+                {
+                    continue;
+                }
+                BaseStatAsset asset =
+                    AssetManager.base_stats_library.get(entry.id);
+                string name = asset != null ? StatName(asset) : entry.id;
+                float shown = entry.value;
+                if (asset != null)
+                {
+                    shown *= asset.tooltip_multiply_for_visual_number;
+                    if (asset.show_as_percents)
+                    {
+                        shown *= 100f;
+                    }
+                }
+                lines.Add(name + " " + (shown > 0f ? "+" : "")
+                    + Fmt(shown)
+                    + (asset != null && asset.show_as_percents ? "%" : ""));
+            }
+            return lines.Count > 0
+                ? "\n" + string.Join("\n", lines) : "";
         }
 
         private static Item FindEquippedItem(Actor actor, long itemId)
@@ -1169,7 +1211,7 @@ namespace AllEditor
         /// </summary>
         internal static void ForceItemMod(Actor actor, Item item, ItemModAsset mod, bool on)
         {
-            if (!Valid(actor) || item == null || item.data == null || mod == null)
+            if (item == null || item.data == null || mod == null)
             {
                 return;
             }
@@ -1220,7 +1262,10 @@ namespace AllEditor
                 }
             }
             World.world.items.setDirty();
-            Refresh(actor);
+            if (Valid(actor))
+            {
+                Refresh(actor);
+            }
         }
 
         // 装備配置マーカー（itemId:Slot;...）。ロード復元用

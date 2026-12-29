@@ -572,6 +572,8 @@ namespace AllEditor
         // SelectedIcon はセル+4 の 23×23。ラベル・ID は出さず、
         // 名前はホバーの公式ツールチップで見る。
         private Transform _tileGrid;
+        // 表カード箱（連続する Table 行を1つの枠に包む）
+        private Transform _tableCard;
         private int _tileColumns = 9;
         private int _tileCount;
         private float _tileCell = 19f;
@@ -614,24 +616,6 @@ namespace AllEditor
             layout.spacing = 0f;
             layout.padding = new RectOffset(0, 0, 0, 0);
 
-            // 背景はレイアウト対象外の全面ストレッチ子にする
-            // （パネル根に Image を置くと preferred height 計算に sprite 寸法が混ざる）
-            var bgObject = new GameObject("AllEditorNativeBackground",
-                typeof(Image), typeof(LayoutElement));
-            bgObject.transform.SetParent(transform, false);
-            bgObject.transform.localScale = Vector3.one;
-            RectTransform bgRect = bgObject.GetComponent<RectTransform>();
-            bgRect.anchorMin = Vector2.zero;
-            bgRect.anchorMax = Vector2.one;
-            bgRect.offsetMin = Vector2.zero;
-            bgRect.offsetMax = Vector2.zero;
-            bgObject.GetComponent<LayoutElement>().ignoreLayout = true;
-            Image bg = bgObject.GetComponent<Image>();
-            bg.sprite = LoadSprite("ui/special/windowInnerSliced");
-            bg.type = Image.Type.Sliced;
-            bg.color = Color.white; // 本体 content_stats と同じ
-            bg.raycastTarget = false;
-
             if (!HideHeader)
             {
                 BuildHeader();
@@ -648,7 +632,7 @@ namespace AllEditor
             bodyLayout.childForceExpandWidth = true;
             bodyLayout.childForceExpandHeight = false;
             bodyLayout.childAlignment = TextAnchor.UpperCenter;
-            bodyLayout.spacing = 0f;
+            bodyLayout.spacing = 3f;
             bodyLayout.padding = new RectOffset(0, 0, 0, 0);
             _body = bodyObject.transform;
             _body.gameObject.SetActive(!_collapsed);
@@ -852,6 +836,7 @@ namespace AllEditor
             }
             _tileGrid = null;
             _tileCount = 0;
+            _tableCard = null;
             for (int i = _body.childCount - 1; i >= 0; i--)
             {
                 Transform child = _body.GetChild(i);
@@ -1318,25 +1303,71 @@ namespace AllEditor
             Color labelColor, bool bold = false,
             RowStyle style = RowStyle.Table)
         {
-            return CreateRow(_body, height, label, icon, iconColor,
+            // 表（数値・情報）行は連続分を1つのカード箱に包み、
+            // ボタン・見出しはカード外の独立ブロックにする
+            // （公式 ActorTraitGroup の Title＋箱と同じ構造）。
+            Transform parent = style == RowStyle.Table
+                ? EnsureTableCard() : _body;
+            if (style != RowStyle.Table)
+            {
+                _tableCard = null;
+            }
+            return CreateRow(parent, height, label, icon, iconColor,
                 frameColor, tooltip, onClick, valueText, labelColor, bold,
                 style: style);
         }
 
+        private Transform EnsureTableCard()
+        {
+            if (_tableCard != null)
+            {
+                return _tableCard;
+            }
+            _rowIndex = 0;
+            var card = new GameObject("AllEditorTableCard",
+                typeof(RectTransform));
+            card.transform.SetParent(_body, false);
+            card.transform.localScale = Vector3.one;
+            card.GetComponent<RectTransform>().sizeDelta =
+                new Vector2(PanelWidth, 0f);
+            var layout = card.AddComponent<VerticalLayoutGroup>();
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.spacing = 0f;
+            layout.padding = new RectOffset(0, 0, 0, 0);
+            // 背景はレイアウト対象外のストレッチ子（根に Image を置くと
+            // preferred height にスプライト寸法が混ざる）
+            var bgObject = new GameObject("AllEditorTableCardBackground",
+                typeof(Image), typeof(LayoutElement));
+            bgObject.transform.SetParent(card.transform, false);
+            bgObject.transform.localScale = Vector3.one;
+            RectTransform bgRect = bgObject.GetComponent<RectTransform>();
+            bgRect.anchorMin = Vector2.zero;
+            bgRect.anchorMax = Vector2.one;
+            bgRect.offsetMin = Vector2.zero;
+            bgRect.offsetMax = Vector2.zero;
+            bgObject.GetComponent<LayoutElement>().ignoreLayout = true;
+            Image bg = bgObject.GetComponent<Image>();
+            bg.sprite = LoadSprite("ui/special/windowInnerSliced");
+            bg.type = Image.Type.Sliced;
+            bg.color = Color.white;
+            bg.raycastTarget = false;
+            _tableCard = card.transform;
+            return _tableCard;
+        }
+
+        private void CloseTableCard()
+        {
+            _tableCard = null;
+        }
+
         public Text AddHeader(string text)
         {
-            // 見出しは表の縞に入れず、前に4px余白＋透明背景＋太字白で
-            // 区切る（ボタン・表のどちらとも混ぜない）
-            var spacer = new GameObject("AllEditorHeaderSpacer",
-                typeof(RectTransform), typeof(LayoutElement));
-            spacer.transform.SetParent(_body, false);
-            spacer.transform.localScale = Vector3.one;
-            LayoutElement spacerElement =
-                spacer.GetComponent<LayoutElement>();
-            spacerElement.preferredWidth = PanelWidth;
-            spacerElement.minWidth = PanelWidth;
-            spacerElement.preferredHeight = 4f;
-            spacerElement.minHeight = 4f;
+            // 見出しはカード外の独立テキスト（透明背景＋太字白）。
+            // 前後の余白は Body の spacing=3 が担う
             RowParts parts = CreateBodyRow(15f, text, null, Color.white,
                 null, null, null, null, Color.white, bold: true,
                 style: RowStyle.Header);
@@ -1396,6 +1427,7 @@ namespace AllEditor
 
         public Text AddCategoryHeader(string text, string counter, Color color)
         {
+            CloseTableCard();
             // 公式 AugmentationCategory の Title 実測:
             // 幅210・高さ15（LayoutElement preferredHeight=15）、
             // 見出しは中央・カテゴリ色・fontSize5 bestFit1-9、
@@ -1463,6 +1495,7 @@ namespace AllEditor
         public void AddSplitButtons(string[] labels, Action[] onClicks,
             bool[] selected = null, Sprite[] icons = null)
         {
+            CloseTableCard();
             if (labels == null || labels.Length == 0)
             {
                 return;
@@ -1561,6 +1594,7 @@ namespace AllEditor
         public bool AddOfficialMetaRow(string kind, NanoObject meta,
             bool selected, Action onClick)
         {
+            CloseTableCard();
             GameObject row = OfficialMetaListPicker.SpawnPickerRow(
                 _body, kind, meta, selected, _ => onClick?.Invoke(),
                 overrideWidth: PanelWidth);
@@ -1580,8 +1614,9 @@ namespace AllEditor
             spacer.transform.localScale = Vector3.one;
             LayoutElement spacerElement =
                 spacer.GetComponent<LayoutElement>();
-            spacerElement.preferredHeight = 7f;
-            spacerElement.minHeight = 7f;
+            // Body spacing=3 が前後に付くため 3+1+3=7 で公式ピッチ維持
+            spacerElement.preferredHeight = 1f;
+            spacerElement.minHeight = 1f;
             // 公式一覧行は表ではないため縞番号を消費しない
             return true;
         }
@@ -1824,6 +1859,7 @@ namespace AllEditor
 
         public void BeginTileGrid(int columns = 9)
         {
+            CloseTableCard();
             _tileColumns = Mathf.Clamp(columns, 1, 9);
             float cell;
             Vector2 spacing;
