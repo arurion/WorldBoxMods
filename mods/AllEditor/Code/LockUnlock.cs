@@ -1846,14 +1846,18 @@ namespace AllEditor
     /// getText(null) は本体では必ず ArgumentNullException になるため、
     /// null キーだけ空文字で返す保険。getTooltipTitle 以外の経路
     /// （getTranslatedName 等）でロケール無し装備を引いても落ちない。
-    /// 空文字キーや未登録キーは従来どおり本体に任せる。
+    /// 空文字キーも同じく空文字で返す。本体は空キーに対して
+    /// LogError("missing text: ") を出し、LogHandler が起動のたびに
+    /// エラーコンソールを自動表示してしまうため。キー未設定の
+    /// LocalizedText が更新された場合などに起こる。
+    /// 未登録キーは従来どおり本体に任せる。
     /// </summary>
     [HarmonyPatch(typeof(LocalizedTextManager), "getText")]
     internal static class LockUnlockGetTextNullPatch
     {
         private static bool Prefix(string pKey, ref string __result)
         {
-            if (pKey == null)
+            if (string.IsNullOrEmpty(pKey))
             {
                 __result = string.Empty;
                 return false;
