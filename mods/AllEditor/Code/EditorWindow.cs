@@ -339,6 +339,12 @@ namespace AllEditor
                 case "unit_current":
                     UnitPages.BuildCurrent(ui, target as Actor);
                     break;
+                case "unit_stats":
+                    UnitPages.BuildUnitStats(ui, target as Actor);
+                    break;
+                case "unit_traits":
+                    UnitPages.BuildUnitTraits(ui, target as Actor);
+                    break;
                 case "unit_appearance":
                     UnitPages.BuildAppearance(ui, target as Actor);
                     break;
@@ -371,6 +377,23 @@ namespace AllEditor
                     break;
                 case "subspecies_stats":
                     UnitPages.BuildSubspeciesStats(ui, target as Subspecies);
+                    break;
+                case "subspecies_deltas":
+                    UnitPages.BuildSubspeciesDeltas(ui, target as Subspecies);
+                    break;
+                case "subspecies_traits":
+                    UnitPages.BuildSubspeciesTraits(ui, target as Subspecies);
+                    break;
+                case "subspecies_birth_traits":
+                    UnitPages.BuildSubspeciesBirthTraits(ui,
+                        target as Subspecies);
+                    break;
+                case "subspecies_genes":
+                    UnitPages.BuildSubspeciesGenes(ui, target as Subspecies);
+                    break;
+                case "subspecies_gene_pick":
+                    UnitPages.BuildSubspeciesGenePick(ui,
+                        target as Subspecies);
                     break;
                 case "world":
                     MetaPages.BuildWorld(ui);
@@ -408,9 +431,7 @@ namespace AllEditor
                     }
                     else
                     {
-                        // 削除済み死にルート（unit_traits / unit_meta_traits:* /
-                        // subspecies_traits・birth_traits・genes / meta /
-                        // meta_list:*）もここへ落ちる。Build* 本体の削除は別担当。
+                        // 未知ページはラベル表示に落とす
                         ui.AddLabel(page ?? "");
                     }
                     break;
@@ -453,7 +474,11 @@ namespace AllEditor
                 case "unit":
                     return Loc.Get("alleditor_unit_title", "ユニット編集");
                 case "unit_current":
-                    return Loc.Get("alleditor_unit_current", "現在値");
+                    return Loc.Get("alleditor_unit_current", "基本・現在値・回復");
+                case "unit_stats":
+                    return Loc.Get("alleditor_unit_stats_delta", "ステータス補正");
+                case "unit_traits":
+                    return Loc.Get("alleditor_unit_traits_forced", "特徴（強制）");
                 case "unit_appearance":
                     return Loc.Get("alleditor_unit_appearance", "外見");
                 case "unit_equipment":
@@ -474,6 +499,16 @@ namespace AllEditor
                     return Loc.Get("alleditor_category_keep_alive", "基本・保護");
                 case "subspecies_stats":
                     return Loc.Get("alleditor_meta_stats", "累計統計");
+                case "subspecies_deltas":
+                    return Loc.Get("alleditor_unit_stats_delta", "ステータス補正");
+                case "subspecies_traits":
+                    return Loc.Get("alleditor_unit_traits_forced", "特徴（強制）");
+                case "subspecies_birth_traits":
+                    return Loc.Get("alleditor_unit_birth_traits_forced",
+                        "出生特徴（強制）");
+                case "subspecies_genes":
+                case "subspecies_gene_pick":
+                    return Loc.Get("alleditor_unit_genes", "遺伝子・染色体");
                 case "world":
                     return Loc.Get("alleditor_world_title", "ワールド編集");
                 case "world_era":

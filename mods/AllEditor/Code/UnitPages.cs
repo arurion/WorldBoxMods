@@ -225,8 +225,12 @@ namespace AllEditor
             }
             // カテゴリ一覧だけを置く。案内ラベルは置かない
             // （特徴は公式エディタ＋強制トグルへ集約済み）。
-            w.AddButton(L("current", "現在値・回復"),
+            w.AddButton(L("current", "基本・現在値・回復"),
                 () => w.ShowPage("unit_current", actor));
+            w.AddButton(L("stats_delta", "ステータス補正"),
+                () => w.ShowPage("unit_stats", actor));
+            w.AddButton(L("traits_forced", "特徴（強制）"),
+                () => w.ShowPage("unit_traits", actor));
             w.AddButton(L("appearance", "外見・好物"),
                 () => w.ShowPage("unit_appearance", actor));
             w.AddButton(L("equipment_forced", "装備詳細・修飾子"),
@@ -255,8 +259,21 @@ namespace AllEditor
                 NoUnit(w);
                 return;
             }
-            w.AddHeader(L("current", "現在値・回復")
+            w.AddHeader(L("current", "基本・現在値・回復")
                 + ": " + actor.getName());
+            w.AddTextRow(L("name", "名前"),
+                () => actor.getName(),
+                v =>
+                {
+                    string name = (v ?? "").Trim();
+                    if (name.Length == 0)
+                    {
+                        return;
+                    }
+                    actor.data.custom_name = true;
+                    actor.setName(name);
+                    w.Rebuild();
+                });
             w.AddButton(L("full_restore", "全回復"), () =>
             {
                 actor.setMaxHealth();
@@ -358,6 +375,77 @@ namespace AllEditor
             w.AddNumberRow(L("generation", "世代"),
                 () => actor.data.generation, v => actor.data.generation = Mathf.Max(1, (int)v), 1f, 1f);
 
+        }
+
+        // ---------------------------------------------------------------
+        // ステータス補正（全65件）・特徴（強制）
+        // ---------------------------------------------------------------
+        public static void BuildUnitStats(IEditorUi w, Actor actor)
+        {
+            if (!Valid(actor))
+            {
+                NoUnit(w);
+                return;
+            }
+            w.AddHeader(L("stats_delta", "ステータス補正")
+                + ": " + actor.getName());
+            TraitPages.BuildStatDeltas(w,
+                id => StatPatch.GetDelta(actor, id),
+                (id, v) => StatPatch.SetDelta(actor, id, v),
+                asset => !asset.used_only_for_civs);
+        }
+
+        public static void BuildUnitTraits(IEditorUi w, Actor actor)
+        {
+            if (!Valid(actor))
+            {
+                NoUnit(w);
+                return;
+            }
+            w.AddHeader(L("traits_forced", "特徴（強制）")
+                + ": " + actor.getName());
+            if (actor.traits.Count > 0)
+            {
+                w.AddButton(L("clear_traits", "特徴をすべて外す")
+                    + " (" + actor.traits.Count + ")", () =>
+                {
+                    foreach (ActorTrait trait
+                        in new List<ActorTrait>(actor.traits))
+                    {
+                        actor.removeTrait(trait);
+                    }
+                    Refresh(actor);
+                    w.Rebuild();
+                });
+            }
+            TraitPages.BuildTraitTiles(w, AssetManager.traits.list,
+                trait => actor.traits.Contains(trait),
+                (trait, on) =>
+                {
+                    if (on)
+                    {
+                        // 対立・strong_mind・traits_to_remove を迂回して
+                        // 直接入れる（副作用は本体 addTrait と同じ順序）
+                        if (actor.traits.Add(trait))
+                        {
+                            try
+                            {
+                                trait.action_on_augmentation_add
+                                    ?.Invoke(actor, trait);
+                            }
+                            catch (Exception)
+                            {
+                            }
+                            actor.setStatsDirty();
+                            actor.clearTraitCache();
+                        }
+                    }
+                    else
+                    {
+                        actor.removeTrait(trait);
+                    }
+                    Refresh(actor);
+                });
         }
 
         // ---------------------------------------------------------------
@@ -2074,10 +2162,18 @@ namespace AllEditor
                 return;
             }
             w.AddHeader(L("subspecies", "亜種") + ": " + sub.name);
-            // 他メタと同じカテゴリ一覧。特徴・出生特徴・遺伝子は
-            // 公式エディタ＋上部の強制編集トグルへ集約済み。
-            w.AddButton(MetaPages.CategoryLabel("subspecies", "basic"),
+            // 鉛筆タブ内で亜種のなんでも編集できるカテゴリ一覧
+            // （公式エディタ＋強制トグル経路も従来どおり残る）
+            w.AddButton(L("sub_basic", "基本・色・保護"),
                 () => w.ShowPage("subspecies_basic", sub));
+            w.AddButton(L("stats_delta", "ステータス補正"),
+                () => w.ShowPage("subspecies_deltas", sub));
+            w.AddButton(L("traits_forced", "特徴（強制）"),
+                () => w.ShowPage("subspecies_traits", sub));
+            w.AddButton(L("birth_traits_forced", "出生特徴（強制）"),
+                () => w.ShowPage("subspecies_birth_traits", sub));
+            w.AddButton(L("genes", "遺伝子・染色体"),
+                () => w.ShowPage("subspecies_genes", sub));
             w.AddButton(MetaPages.CategoryLabel("subspecies", "stats"),
                 () => w.ShowPage("subspecies_stats", sub));
         }
@@ -2090,8 +2186,59 @@ namespace AllEditor
                 w.AddLabel(L("no_subspecies", "亜種が選択されていません。"));
                 return;
             }
-            w.AddHeader(MetaPages.CategoryLabel("subspecies", "basic")
+            w.AddHeader(L("sub_basic", "基本・色・保護")
                 + ": " + sub.name);
+            w.AddTextRow(L("name", "名前"),
+                () => sub.name,
+                v =>
+                {
+                    string name = (v ?? "").Trim();
+                    if (name.Length == 0)
+                    {
+                        return;
+                    }
+                    sub.data.custom_name = true;
+                    sub.setName(name);
+                    w.Rebuild();
+                });
+            // 色（公式カスタマイズと同じライブラリ。updateColor が
+            // キャッシュを落とすため data 直接書きはしない）
+            var colors = AssetManager.subspecies_colors_library.list;
+            if (colors != null && colors.Count > 0)
+            {
+                w.AddNumberRow(L("color_id", "色"),
+                    () => sub.data.color_id,
+                    v =>
+                    {
+                        int index = Mathf.Clamp((int)v, 0,
+                            colors.Count - 1);
+                        sub.updateColor(colors[index]);
+                        w.Rebuild();
+                    }, 1f, 0f, colors.Count - 1);
+            }
+            int bannerMax = 11;
+            try
+            {
+                bannerMax = AssetManager.subspecies_banners_library
+                    .getCurrentAsset().backgrounds.Count - 1;
+            }
+            catch (Exception)
+            {
+            }
+            w.AddNumberRow(L("banner_background", "バナー背景"),
+                () => sub.data.banner_background_id,
+                v => sub.data.banner_background_id =
+                    Mathf.Clamp((int)v, 0, Math.Max(0, bannerMax)),
+                1f, 0f, Math.Max(0, bannerMax));
+            w.AddNumberRow(L("skin_id", "スキン"),
+                () => sub.data.skin_id,
+                v => sub.data.skin_id = Mathf.Max(0, (int)v), 1f, 0f);
+            w.AddNumberRow(L("generation", "世代"),
+                () => sub.data.generation,
+                v => sub.data.generation = Mathf.Max(1, (int)v), 1f, 1f);
+            w.AddNumberRow(L("mutation_count", "変異数"),
+                () => sub.data.mutation,
+                v => sub.data.mutation = Mathf.Max(0, (int)v), 1f, 0f);
             // 名声・年齢・削除防止（MetaPages の共通部品。
             // 削除防止は MetaKeepAlivePatch が亜種にも効く）
             MetaPages.BuildBasic(w, sub);
@@ -2107,6 +2254,285 @@ namespace AllEditor
             }
             // 累計統計（見出し込み）
             MetaPages.BuildStatsCommon(w, sub);
+        }
+
+        public static void BuildSubspeciesDeltas(IEditorUi w, Subspecies sub)
+        {
+            if (!ValidSub(sub))
+            {
+                w.AddHeader(L("subspecies", "亜種"));
+                w.AddLabel(L("no_subspecies", "亜種が選択されていません。"));
+                return;
+            }
+            w.AddHeader(L("stats_delta", "ステータス補正")
+                + ": " + sub.name);
+            // base（所属ユニットへマージ）と meta（亜種側の読み手のみ）
+            // を分ける。meta 側は読み手のある項目だけ有効表示にする
+            w.AddHeader(L("sub_delta_base", "基本ステータス補正"));
+            TraitPages.BuildStatDeltas(w,
+                id => StatPatch.GetSubDelta(sub, id, false),
+                (id, v) => StatPatch.SetSubDelta(sub, id, false, v),
+                asset => !asset.used_only_for_civs);
+            w.AddHeader(L("sub_delta_meta", "メタ補正"));
+            TraitPages.BuildStatDeltas(w,
+                id => StatPatch.GetSubDelta(sub, id, true),
+                (id, v) => StatPatch.SetSubDelta(sub, id, true, v),
+                asset => SubMetaEffective.Contains(asset.id));
+        }
+
+        // meta 側 base_stats_meta に読み手がある項目（本体ソース確認済み）
+        private static readonly HashSet<string> SubMetaEffective =
+            new HashSet<string>
+            {
+                "mutation", "maturation", "limit_population",
+                "age_adult", "age_breeding", "max_nutrition",
+                "construction_speed",
+            };
+
+        public static void BuildSubspeciesTraits(IEditorUi w, Subspecies sub)
+        {
+            if (!ValidSub(sub))
+            {
+                w.AddHeader(L("subspecies", "亜種"));
+                w.AddLabel(L("no_subspecies", "亜種が選択されていません。"));
+                return;
+            }
+            w.AddHeader(L("traits_forced", "特徴（強制）")
+                + ": " + sub.name);
+            TraitPages.BuildTraitTiles(w,
+                AssetManager.subspecies_traits.list,
+                trait => sub.hasTrait(trait),
+                (trait, on) =>
+                {
+                    if (on)
+                    {
+                        MetaPages.ForceAddTrait(sub, trait);
+                    }
+                    else
+                    {
+                        MetaPages.ForceRemoveTrait(sub, trait);
+                    }
+                });
+        }
+
+        public static void BuildSubspeciesBirthTraits(IEditorUi w,
+            Subspecies sub)
+        {
+            if (!ValidSub(sub))
+            {
+                w.AddHeader(L("subspecies", "亜種"));
+                w.AddLabel(L("no_subspecies", "亜種が選択されていません。"));
+                return;
+            }
+            w.AddHeader(L("birth_traits_forced", "出生特徴（強制）")
+                + ": " + sub.name);
+            var birth = sub.getActorBirthTraits();
+            TraitPages.BuildTraitTiles(w, AssetManager.traits.list,
+                trait => birth != null && birth.hasTrait(trait),
+                (trait, on) =>
+                {
+                    if (birth == null)
+                    {
+                        return;
+                    }
+                    if (on)
+                    {
+                        // 対立・traits_to_remove を迂回して直接入れる
+                        var set = MetaPages.GetTraitSet(birth)
+                            as HashSet<ActorTrait>;
+                        if (set != null)
+                        {
+                            set.Add(trait);
+                        }
+                        else
+                        {
+                            birth.addTrait(trait);
+                        }
+                    }
+                    else
+                    {
+                        birth.removeTrait(trait);
+                    }
+                });
+        }
+
+        // 遺伝子・染色体（鉛筆内）。座タイル選択→遺伝子候補・座種別変換
+        private static int _geneChromIndex;
+        private static int _geneLocusIndex;
+
+        public static void BuildSubspeciesGenes(IEditorUi w, Subspecies sub)
+        {
+            if (!ValidSub(sub))
+            {
+                w.AddHeader(L("subspecies", "亜種"));
+                w.AddLabel(L("no_subspecies", "亜種が選択されていません。"));
+                return;
+            }
+            w.AddHeader(L("genes", "遺伝子・染色体") + ": " + sub.name);
+            var chromosomes = sub.nucleus.chromosomes;
+            for (int i = 0; i < chromosomes.Count; i++)
+            {
+                int index = i;
+                Chromosome chrom = chromosomes[i];
+                w.AddHeader(L("chromosome", "染色体") + " " + (index + 1)
+                    + " (" + chrom.genes.Count + ")");
+                w.BeginTileGrid(6);
+                for (int locus = 0; locus < chrom.genes.Count; locus++)
+                {
+                    int capturedLocus = locus;
+                    GeneAsset gene = chrom.genes[locus];
+                    LocusType type = chrom.getLocusType(locus);
+                    w.AddIconTile(
+                        gene != null ? TraitPages.TraitName(gene) : "?",
+                        gene != null
+                            ? OfficialUi.SafeSprite(() => gene.getSprite())
+                            : null,
+                        type == LocusType.Empty
+                            ? new Color(1f, 1f, 1f, 0.45f) : Color.white,
+                        type == LocusType.Amplifier
+                            ? (Color?)EditorRowButton.FrameWarning
+                            : type == LocusType.Empty
+                                ? (Color?)Color.black : null,
+                        OfficialUi.TraitTooltip(gene),
+                        () =>
+                        {
+                            _geneChromIndex = index;
+                            _geneLocusIndex = capturedLocus;
+                            w.ShowPage("subspecies_gene_pick", sub);
+                        },
+                        asset: gene);
+                }
+                w.EndTileGrid();
+                w.AddNumberRow(L("loci_count", "座数"),
+                    () => chrom.genes.Count,
+                    v =>
+                    {
+                        ResizeChromosome(sub, chrom, index, (int)v);
+                        w.Rebuild();
+                    }, LociPerRow, MinLoci, MaxLoci);
+            }
+            w.AddSplitButtons(
+                new[]
+                {
+                    L("chromosome_add", "染色体 +"),
+                    L("chromosome_remove", "染色体 -"),
+                },
+                new Action[]
+                {
+                    () =>
+                    {
+                        chromosomes.Add(new Chromosome(
+                            NearestChromosomeType(18), true));
+                        GenesChanged(sub);
+                        w.Rebuild();
+                    },
+                    () =>
+                    {
+                        if (chromosomes.Count > 1)
+                        {
+                            chromosomes.RemoveAt(chromosomes.Count - 1);
+                            GenesChanged(sub);
+                            w.Rebuild();
+                        }
+                    },
+                });
+            w.AddButton(L("genes_recalc", "強制再計算"), () =>
+            {
+                foreach (Chromosome chrom in chromosomes)
+                {
+                    chrom.setDirty();
+                    chrom.recalculate();
+                }
+                GenesChanged(sub);
+                w.Rebuild();
+            });
+        }
+
+        public static void BuildSubspeciesGenePick(IEditorUi w,
+            Subspecies sub)
+        {
+            if (!ValidSub(sub))
+            {
+                w.AddHeader(L("subspecies", "亜種"));
+                w.AddLabel(L("no_subspecies", "亜種が選択されていません。"));
+                return;
+            }
+            var chromosomes = sub.nucleus.chromosomes;
+            if (_geneChromIndex < 0
+                || _geneChromIndex >= chromosomes.Count)
+            {
+                w.AddLabel(L("empty", "（空）"));
+                return;
+            }
+            Chromosome chrom = chromosomes[_geneChromIndex];
+            if (_geneLocusIndex < 0
+                || _geneLocusIndex >= chrom.genes.Count)
+            {
+                w.AddLabel(L("empty", "（空）"));
+                return;
+            }
+            int locus = _geneLocusIndex;
+            GeneAsset current = chrom.genes[locus];
+            w.AddHeader(L("genes", "遺伝子・染色体") + " "
+                + (_geneChromIndex + 1) + "-" + (locus + 1) + ": "
+                + (current != null ? TraitPages.TraitName(current) : "?"));
+            LocusType type = chrom.getLocusType(locus);
+            w.AddSplitButtons(
+                new[]
+                {
+                    L("locus_standard", "通常座"),
+                    L("locus_amplifier", "増幅座"),
+                    L("locus_empty", "空虚座"),
+                },
+                new Action[]
+                {
+                    () => { SetLocusType(sub, chrom, locus,
+                        LocusType.Standard); w.Rebuild(); },
+                    () => { SetLocusType(sub, chrom, locus,
+                        LocusType.Amplifier); w.Rebuild(); },
+                    () => { SetLocusType(sub, chrom, locus,
+                        LocusType.Empty); w.Rebuild(); },
+                },
+                new[]
+                {
+                    type == LocusType.Standard,
+                    type == LocusType.Amplifier,
+                    type == LocusType.Empty,
+                });
+            w.AddSearchRow(s => w.Rebuild());
+            var genes = new List<GeneAsset>();
+            foreach (GeneAsset gene in AssetManager.gene_library.list)
+            {
+                if (gene != null && w.MatchesSearch(
+                    TraitPages.TraitName(gene), gene.id))
+                {
+                    genes.Add(gene);
+                }
+            }
+            CategoryTiles.AddGrouped(w, genes,
+                gene => gene.getGroup(),
+                gene => gene == current,
+                (gene, _) =>
+                {
+                    GeneAsset captured = gene;
+                    w.AddIconTile(TraitPages.TraitName(captured),
+                        OfficialUi.SafeSprite(() => captured.getSprite()),
+                        OfficialUi.IconColor(captured == current,
+                            captured.isAvailable()),
+                        OfficialUi.FrameColor(captured == current,
+                            false, !captured.can_be_given),
+                        OfficialUi.TraitTooltip(captured),
+                        () =>
+                        {
+                            ForceSetGene(sub, chrom, locus, captured);
+                            w.Rebuild();
+                        },
+                        asset: captured,
+                        badgeColor: !captured.can_be_given
+                            ? (Color?)EditorRowButton.FrameWarning
+                            : !captured.isAvailable()
+                                ? (Color?)Color.black : null);
+                });
         }
 
         /// <summary>
