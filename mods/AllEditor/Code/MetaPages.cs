@@ -187,6 +187,9 @@ namespace AllEditor
                 case Subspecies _: return "subspecies";
                 case Army _: return "army";
                 case Family _: return "family";
+                case War _: return "war";
+                case Plot _: return "plot";
+                case Item _: return "item";
                 default: return null;
             }
         }
@@ -308,16 +311,23 @@ namespace AllEditor
                 case "language": return L("alleditor_meta_language", "言語");
                 case "subspecies": return L("alleditor_meta_subspecies", "亜種");
                 case "alliance": return L("alleditor_meta_alliance", "同盟");
+                case "army": return L("alleditor_meta_army", "軍団");
+                case "family": return L("alleditor_meta_family", "家族");
+                case "war": return L("alleditor_meta_war", "戦争");
+                case "plot": return L("alleditor_meta_plot", "陰謀");
+                case "item": return L("alleditor_meta_item", "アイテム");
                 default: return kind;
             }
         }
 
         // ---- 共通カテゴリ（基本・保護 / 累計統計） ----
-        // 名前・標語・お気に入り・色・旗は本体詳細画面で変更できるため置かない。
+        // 鉛筆タブ内でその対象のなんでも編集できるよう、名前・標語・
+        // 色・バナーもここに置く（公式詳細画面側の経路も残る）。
 
         internal static void BuildBasic<TData>(IEditorUi w, MetaObject<TData> meta,
             string keepAliveLabel = null) where TData : MetaObjectData
         {
+            BuildNameRow(w, meta);
             NumberInt(w, L("alleditor_meta_renown", "名声"),
                 () => meta.data.renown,
                 v => meta.data.renown = v,
@@ -335,6 +345,84 @@ namespace AllEditor
                 1f, 0, 1000000);
             FlagToggle(w, meta.data, KeepAliveFlag,
                 keepAliveLabel ?? L("alleditor_meta_keep_alive", "削除防止（空でも維持）"));
+        }
+
+        internal static void BuildNameRow<TData>(IEditorUi w,
+            MetaObject<TData> meta) where TData : MetaObjectData
+        {
+            w.AddTextRow(L("alleditor_meta_name", "名前"),
+                () => meta.name ?? "",
+                v =>
+                {
+                    string name = (v ?? "").Trim();
+                    if (name.Length == 0)
+                    {
+                        return;
+                    }
+                    meta.data.custom_name = true;
+                    meta.setName(name);
+                    w.Rebuild();
+                });
+        }
+
+        private static void BuildMottoRow(IEditorUi w,
+            Func<string> get, Action<string> set)
+        {
+            w.AddTextRow(L("alleditor_meta_motto", "標語"),
+                () => get() ?? "", v => set(v ?? ""));
+        }
+
+        private static void BuildColorRow<TData>(IEditorUi w,
+            MetaObject<TData> meta, List<ColorAsset> colors)
+            where TData : MetaObjectData
+        {
+            if (colors == null || colors.Count == 0)
+            {
+                return;
+            }
+            NumberInt(w, L("alleditor_meta_color", "色"),
+                () => meta.data.color_id,
+                v =>
+                {
+                    int index = Math.Max(0,
+                        Math.Min(colors.Count - 1, v));
+                    meta.updateColor(colors[index]);
+                    w.Rebuild();
+                }, 1f, 0, colors.Count - 1);
+        }
+
+        private static void BuildBannerRows(IEditorUi w,
+            GenericBannerLibrary library,
+            Func<int> getBackground, Action<int> setBackground,
+            Func<int> getIcon, Action<int> setIcon)
+        {
+            int backgroundMax = 0;
+            int iconMax = 0;
+            try
+            {
+                BannerAsset asset = library.getCurrentAsset();
+                backgroundMax = Math.Max(0, asset.backgrounds.Count - 1);
+                iconMax = Math.Max(0, asset.icons.Count - 1);
+            }
+            catch (Exception)
+            {
+            }
+            if (getBackground != null)
+            {
+                NumberInt(w,
+                    L("alleditor_meta_banner_background", "バナー背景"),
+                    getBackground,
+                    v => setBackground(Math.Max(0,
+                        Math.Min(backgroundMax, v))),
+                    1f, 0, backgroundMax);
+            }
+            if (getIcon != null)
+            {
+                NumberInt(w, L("alleditor_meta_banner_icon", "バナーアイコン"),
+                    getIcon,
+                    v => setIcon(Math.Max(0, Math.Min(iconMax, v))),
+                    1f, 0, iconMax);
+            }
         }
 
         internal static void BuildStatsCommon<TData>(IEditorUi w, MetaObject<TData> meta)
@@ -667,23 +755,35 @@ namespace AllEditor
         /// </summary>
         private static string[] CategoriesOf(string kind)
         {
+            // 鉛筆タブ内でその対象のなんでも編集できる構成。
+            // 累計統計は末尾、都市は資源と食料を分ける。
             switch (kind)
             {
-                // 特徴は公式エディタ＋強制トグルへ集約し鉛筆から外す。
-                // 累計統計は末尾。都市は資源と食料を分ける。
                 case "kingdom":
-                    return new[] { "affiliation", "basic", "stats" };
+                    return new[] { "basic", "affiliation", "diplomacy",
+                        "traits", "stats" };
                 case "city":
-                    return new[] { "resources", "food", "affiliation", "basic", "stats" };
+                    return new[] { "resources", "food", "storage_equipment",
+                        "affiliation", "basic", "stats" };
                 case "culture":
-                    return new[] { "affiliation", "basic", "stats" };
+                    return new[] { "basic", "affiliation", "traits", "stats" };
                 case "religion":
                 case "language":
-                    return new[] { "basic", "stats" };
+                    return new[] { "basic", "traits", "stats" };
                 case "clan":
-                    return new[] { "affiliation", "basic", "stats" };
+                    return new[] { "basic", "affiliation", "traits", "stats" };
                 case "alliance":
-                    return new[] { "members", "basic", "stats" };
+                    return new[] { "basic", "members", "stats" };
+                case "army":
+                    return new[] { "basic", "members", "stats" };
+                case "family":
+                    return new[] { "basic", "members", "stats" };
+                case "war":
+                    return new[] { "basic", "members", "stats" };
+                case "plot":
+                    return new[] { "basic", "members", "stats" };
+                case "item":
+                    return new[] { "basic", "mods" };
                 default:
                     return new string[0];
             }
@@ -722,7 +822,8 @@ namespace AllEditor
                             return L("alleditor_category_alliance_keep",
                                 "基本・保護・強制同盟タイプ");
                         default:
-                            return L("alleditor_category_keep_alive", "基本・保護");
+                            return L("alleditor_category_keep_alive",
+                                "基本・旗・保護");
                     }
                 case "stats":
                     return L("alleditor_meta_stats", "累計統計");
@@ -731,7 +832,32 @@ namespace AllEditor
                 case "food":
                     return L("alleditor_meta_food", "食料の在庫");
                 case "members":
-                    return L("alleditor_meta_alliance_members_category", "加盟・離脱");
+                    switch (kind)
+                    {
+                        case "army":
+                            return L("alleditor_meta_army_members",
+                                "隊長・所属員");
+                        case "family":
+                            return L("alleditor_meta_family_members",
+                                "家長・所属員");
+                        case "war":
+                            return L("alleditor_meta_war_members",
+                                "攻防・停戦");
+                        case "plot":
+                            return L("alleditor_meta_plot_members",
+                                "進行・支援者");
+                        default:
+                            return L("alleditor_meta_alliance_members_category",
+                                "加盟・離脱");
+                    }
+                case "traits":
+                    return L("alleditor_meta_traits", "特徴（強制）");
+                case "diplomacy":
+                    return L("alleditor_meta_diplomacy", "外交・戦争");
+                case "storage_equipment":
+                    return L("alleditor_meta_storage_equipment", "倉庫装備");
+                case "mods":
+                    return L("alleditor_meta_item_mods", "修飾子");
                 case "affiliation":
                     switch (kind)
                     {
@@ -815,6 +941,21 @@ namespace AllEditor
                 case "alliance":
                     BuildAlliance(w, meta as Alliance, category);
                     break;
+                case "army":
+                    BuildArmy(w, meta as Army, category);
+                    break;
+                case "family":
+                    BuildFamily(w, meta as Family, category);
+                    break;
+                case "war":
+                    BuildWar(w, meta as War, category);
+                    break;
+                case "plot":
+                    BuildPlot(w, meta as Plot, category);
+                    break;
+                case "item":
+                    BuildItem(w, meta as Item, category);
+                    break;
                 default:
                     w.AddLabel(L("alleditor_meta_invalid", "対象が無効です"));
                     break;
@@ -858,6 +999,26 @@ namespace AllEditor
             UnitPages.BuildSubspecies(w, subspecies);
         }
 
+        private static void BuildMetaTraits<TData, TTrait>(IEditorUi w,
+            MetaObjectWithTraits<TData, TTrait> meta,
+            IEnumerable<TTrait> assets)
+            where TData : MetaObjectData where TTrait : BaseTrait<TTrait>
+        {
+            TraitPages.BuildTraitTiles(w, assets,
+                trait => meta.hasTrait(trait),
+                (trait, on) =>
+                {
+                    if (on)
+                    {
+                        ForceAddTrait(meta, trait);
+                    }
+                    else
+                    {
+                        ForceRemoveTrait(meta, trait);
+                    }
+                });
+        }
+
         private static void BuildKingdom(IEditorUi w, Kingdom kingdom, string category)
         {
             if (Invalid(w, kingdom, "kingdom"))
@@ -873,6 +1034,26 @@ namespace AllEditor
                     w.AddLabel(L("alleditor_meta_wild_kingdom", "野生・特殊王国です"));
                 }
                 BuildBasic(w, kingdom);
+                BuildMottoRow(w, () => kingdom.data.motto,
+                    v => kingdom.data.motto = v);
+                BuildColorRow(w, kingdom,
+                    AssetManager.kingdom_colors_library.list);
+                BuildBannerRows(w, AssetManager.kingdom_banners_library,
+                    () => kingdom.data.banner_background_id,
+                    v => kingdom.data.banner_background_id = v,
+                    () => kingdom.data.banner_icon_id,
+                    v => kingdom.data.banner_icon_id = v);
+                return;
+            }
+            if (category == "traits")
+            {
+                BuildMetaTraits(w, kingdom,
+                    AssetManager.kingdoms_traits.list);
+                return;
+            }
+            if (category == "diplomacy")
+            {
+                BuildKingdomDiplomacy(w, kingdom);
                 return;
             }
             if (category == "stats")
@@ -1107,6 +1288,11 @@ namespace AllEditor
             if (category == "basic")
             {
                 BuildBasic(w, city);
+                return;
+            }
+            if (category == "storage_equipment")
+            {
+                BuildCityStorageEquipment(w, city);
                 return;
             }
             if (category == "stats")
@@ -1437,6 +1623,13 @@ namespace AllEditor
             if (category == "basic")
             {
                 BuildBasic(w, culture);
+                BuildColorRow(w, culture,
+                    AssetManager.culture_colors_library.list);
+                BuildBannerRows(w, AssetManager.culture_banners_library,
+                    () => culture.data.banner_decor_id,
+                    v => culture.data.banner_decor_id = v,
+                    () => culture.data.banner_element_id,
+                    v => culture.data.banner_element_id = v);
                 w.AddTextRow(L("alleditor_meta_name_template", "名前テンプレート集合ID"),
                     () => culture.data.name_template_set ?? "",
                     v => culture.data.name_template_set = v ?? "");
@@ -1445,6 +1638,12 @@ namespace AllEditor
             if (category == "stats")
             {
                 BuildStatsCommon(w, culture);
+                return;
+            }
+            if (category == "traits")
+            {
+                BuildMetaTraits(w, culture,
+                    AssetManager.culture_traits.list);
                 return;
             }
             // 親文化
@@ -1473,11 +1672,24 @@ namespace AllEditor
             if (category == "basic")
             {
                 BuildBasic(w, religion);
+                BuildColorRow(w, religion,
+                    AssetManager.religion_colors_library.list);
+                BuildBannerRows(w, AssetManager.religion_banners_library,
+                    () => religion.data.banner_background_id,
+                    v => religion.data.banner_background_id = v,
+                    () => religion.data.banner_icon_id,
+                    v => religion.data.banner_icon_id = v);
                 return;
             }
             if (category == "stats")
             {
                 BuildStatsCommon(w, religion);
+                return;
+            }
+            if (category == "traits")
+            {
+                BuildMetaTraits(w, religion,
+                    AssetManager.religion_traits.list);
                 return;
             }
             w.AddLabel(L("alleditor_meta_invalid", "対象が無効です"));
@@ -1494,6 +1706,20 @@ namespace AllEditor
             if (category == "basic")
             {
                 BuildBasic(w, clan);
+                BuildMottoRow(w, () => clan.data.motto,
+                    v => clan.data.motto = v);
+                BuildColorRow(w, clan,
+                    AssetManager.clan_colors_library.list);
+                BuildBannerRows(w, AssetManager.clan_banners_library,
+                    () => clan.data.banner_background_id,
+                    v => clan.data.banner_background_id = v,
+                    () => clan.data.banner_icon_id,
+                    v => clan.data.banner_icon_id = v);
+                return;
+            }
+            if (category == "traits")
+            {
+                BuildMetaTraits(w, clan, AssetManager.clan_traits.list);
                 return;
             }
             if (category == "stats")
@@ -1571,6 +1797,19 @@ namespace AllEditor
             if (category == "basic")
             {
                 BuildBasic(w, language);
+                BuildColorRow(w, language,
+                    AssetManager.languages_colors_library.list);
+                BuildBannerRows(w, AssetManager.language_banners_library,
+                    () => language.data.banner_background_id,
+                    v => language.data.banner_background_id = v,
+                    () => language.data.banner_icon_id,
+                    v => language.data.banner_icon_id = v);
+                return;
+            }
+            if (category == "traits")
+            {
+                BuildMetaTraits(w, language,
+                    AssetManager.language_traits.list);
                 return;
             }
             if (category == "stats")
@@ -1602,6 +1841,19 @@ namespace AllEditor
                 // 解散防止は基本カテゴリの削除防止と同一フラグなので1つだけ置く
                 BuildBasic(w, alliance,
                     L("alleditor_meta_alliance_keep", "解散防止（単独でも維持）"));
+                BuildMottoRow(w, () => alliance.data.motto,
+                    v => alliance.data.motto = v);
+                BuildColorRow(w, alliance,
+                    AssetManager.kingdom_colors_library.list);
+                NumberInt(w,
+                    L("alleditor_meta_banner_background", "バナー背景"),
+                    () => alliance.data.banner_background_id,
+                    v => alliance.data.banner_background_id =
+                        Math.Max(0, v), 1f, 0, 999);
+                NumberInt(w, L("alleditor_meta_banner_icon", "バナーアイコン"),
+                    () => alliance.data.banner_icon_id,
+                    v => alliance.data.banner_icon_id = Math.Max(0, v),
+                    1f, 0, 999);
                 w.AddToggleRow(L("alleditor_meta_alliance_forced", "強制同盟タイプ"),
                     () => alliance.data.alliance_type == AllianceType.Forced,
                     v => alliance.setType(v ? AllianceType.Forced : AllianceType.Normal));
@@ -1647,6 +1899,587 @@ namespace AllEditor
                 false, null);
         }
 
+        // ---- 外交・戦争（王国） ----
+
+        private static void BuildKingdomDiplomacy(IEditorUi w, Kingdom kingdom)
+        {
+            AddSearch(w);
+            var wars = new List<War>();
+            foreach (War war in kingdom.getWars())
+            {
+                if (war != null && !war.hasEnded())
+                {
+                    wars.Add(war);
+                }
+            }
+            w.AddHeader(L("alleditor_meta_wars_current", "参加中の戦争")
+                + " (" + wars.Count + ")");
+            if (wars.Count == 0)
+            {
+                w.AddLabel(L("alleditor_meta_none", "なし"));
+            }
+            foreach (War war in wars)
+            {
+                War captured = war;
+                w.AddButton(NameOf(war) + " "
+                    + L("alleditor_meta_war_leave", "（離脱）"), () =>
+                {
+                    captured.leaveWar(kingdom);
+                    w.Rebuild();
+                });
+                w.AddButton(NameOf(war) + " "
+                    + L("alleditor_meta_war_peace", "（停戦）"), () =>
+                {
+                    World.world.wars.endWar(captured, WarWinner.Peace);
+                    w.Rebuild();
+                });
+            }
+            // 宣戦布告（通常戦争タイプ）。既に戦争中・自国は候補から外す
+            var candidates = AllKingdoms(false).FindAll(k =>
+                k != kingdom && !World.world.wars.isInWarWith(kingdom, k));
+            PickList(w, L("alleditor_meta_declare_war", "宣戦布告する"),
+                candidates,
+                k => NameOf(k), k => k.getID().ToString(), k => false,
+                k =>
+                {
+                    WarTypeAsset type =
+                        AssetManager.war_types_library.get("normal")
+                        ?? (AssetManager.war_types_library.list.Count > 0
+                            ? AssetManager.war_types_library.list[0]
+                            : null);
+                    if (type == null)
+                    {
+                        return;
+                    }
+                    MethodInfo startWar = typeof(DiplomacyManager).GetMethod(
+                        "startWar",
+                        BindingFlags.Instance | BindingFlags.NonPublic
+                        | BindingFlags.Public);
+                    if (startWar != null)
+                    {
+                        startWar.Invoke(World.world.diplomacy,
+                            new object[] { kingdom, k, type, true });
+                    }
+                    else
+                    {
+                        World.world.wars.newWar(kingdom, k, type);
+                    }
+                },
+                false, null);
+        }
+
+        // ---- 都市倉庫装備 ----
+
+        private static void BuildCityStorageEquipment(IEditorUi w, City city)
+        {
+            if (city.data.equipment == null)
+            {
+                city.data.equipment = new CityEquipment();
+            }
+            CityEquipment storage = city.data.equipment;
+            w.AddHeader(L("alleditor_meta_storage_equipment", "倉庫装備")
+                + " (" + storage.countItems() + ")");
+            AddSearch(w);
+            foreach (List<long> list in storage.getAllEquipmentLists())
+            {
+                foreach (long itemId in new List<long>(list))
+                {
+                    Item item = World.world.items.get(itemId);
+                    if (item == null || item.data == null)
+                    {
+                        continue;
+                    }
+                    Item captured = item;
+                    List<long> capturedList = list;
+                    string label = UnitPages.ItemName(captured);
+                    if (!Matches(w, label, captured.data.asset_id))
+                    {
+                        continue;
+                    }
+                    w.AddButton(label + " "
+                        + L("alleditor_meta_storage_remove", "（取り除く）"),
+                        () =>
+                        {
+                            capturedList.Remove(captured.data.id);
+                            captured.clearCity();
+                            w.Rebuild();
+                        });
+                    w.AddButton(label + " "
+                        + L("alleditor_meta_item_mods", "修飾子"), () =>
+                    {
+                        w.ShowPage("meta:item:mods", captured);
+                    });
+                }
+            }
+            // 装備を追加（生成して倉庫へ。上限は迂回する）
+            w.AddHeader(L("alleditor_meta_storage_add", "装備を追加"));
+            var assets = new List<EquipmentAsset>();
+            foreach (EquipmentAsset asset in AssetManager.items.list)
+            {
+                if (Matches(w, asset.id, asset.id))
+                {
+                    assets.Add(asset);
+                }
+                if (assets.Count >= 300)
+                {
+                    break;
+                }
+            }
+            CategoryTiles.AddGrouped(w, assets,
+                asset => asset.getGroup(), asset => false,
+                (asset, _) =>
+                {
+                    EquipmentAsset captured = asset;
+                    w.AddIconTile(captured.id,
+                        OfficialUi.SafeSprite(() => captured.getSprite()),
+                        OfficialUi.IconColor(false, captured.isAvailable()),
+                        OfficialUi.FrameColor(false, false,
+                            !captured.can_be_given),
+                        OfficialUi.ShowTooltip("equipment_in_editor",
+                            () => new TooltipData
+                            {
+                                item_asset = captured,
+                                is_editor_augmentation_button = true
+                            }),
+                        () =>
+                        {
+                            Item item = World.world.items.generateItem(
+                                captured, city.kingdom, city.name, 1,
+                                null, 0, true);
+                            if (item != null)
+                            {
+                                storage.addItem(city, item);
+                            }
+                            w.Rebuild();
+                        },
+                        asset: captured);
+                });
+        }
+
+        // ---- 軍団 ----
+
+        private static void BuildArmy(IEditorUi w, Army army, string category)
+        {
+            if (Invalid(w, army, "army"))
+            {
+                return;
+            }
+            CategoryHeader(w, "army", category, army);
+            if (category == "basic")
+            {
+                BuildBasic(w, army);
+                w.AddLabel(L("alleditor_meta_city", "都市") + ": "
+                    + NameOf(army.getCity()));
+                w.AddLabel(L("alleditor_meta_kingdom", "王国") + ": "
+                    + NameOf(army.getKingdom()));
+                w.AddButton(L("alleditor_meta_army_disband", "軍団を解散"),
+                    () =>
+                    {
+                        army.disband();
+                        w.Rebuild();
+                    });
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, army);
+                return;
+            }
+            // 隊長・所属員
+            AddSearch(w);
+            Actor captain = army.getCaptain();
+            w.AddHeader(L("alleditor_meta_captain", "隊長") + ": "
+                + ActorLabel(captain));
+            PickActor(w, L("alleditor_meta_pick_captain", "隊長を選ぶ"),
+                ActorCandidates(army.units, captain, ForceEnabled()),
+                captain,
+                actor =>
+                {
+                    if (actor == null)
+                    {
+                        army.setCaptain(null);
+                    }
+                    else if (Alive(actor))
+                    {
+                        // 所属外はロードで復元されないため所属ごと移す
+                        if (actor.army != army)
+                        {
+                            actor.setArmy(army);
+                        }
+                        army.setCaptain(actor);
+                    }
+                },
+                true);
+            w.AddHeader(L("alleditor_meta_members", "所属員")
+                + " (" + army.units.Count + ")");
+            foreach (Actor unit in new List<Actor>(army.units))
+            {
+                if (!Alive(unit))
+                {
+                    continue;
+                }
+                Actor captured = unit;
+                w.AddButton(ActorLabel(unit) + " "
+                    + L("alleditor_meta_member_remove", "（外す）"), () =>
+                {
+                    captured.setArmy(null);
+                    w.Rebuild();
+                });
+            }
+        }
+
+        // ---- 家族 ----
+
+        private static void BuildFamily(IEditorUi w, Family family,
+            string category)
+        {
+            if (Invalid(w, family, "family"))
+            {
+                return;
+            }
+            CategoryHeader(w, "family", category, family);
+            if (category == "basic")
+            {
+                BuildBasic(w, family);
+                BuildColorRow(w, family,
+                    AssetManager.families_colors_library.list);
+                BuildBannerRows(w, AssetManager.family_banners_library,
+                    () => family.data.banner_background_id,
+                    v => family.data.banner_background_id = v,
+                    () => family.data.banner_frame_id,
+                    v => family.data.banner_frame_id = v);
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, family);
+                return;
+            }
+            // 家長・所属員
+            AddSearch(w);
+            Actor alpha = family.getAlpha();
+            w.AddHeader(L("alleditor_meta_alpha", "家長") + ": "
+                + ActorLabel(alpha));
+            PickActor(w, L("alleditor_meta_pick_alpha", "家長を選ぶ"),
+                ActorCandidates(family.units, alpha, ForceEnabled()),
+                alpha,
+                actor =>
+                {
+                    if (actor != null && Alive(actor))
+                    {
+                        if (actor.family != family)
+                        {
+                            actor.setFamily(family);
+                        }
+                        MethodInfo setAlpha = FindMethod(
+                            typeof(Family), "setAlpha");
+                        if (setAlpha != null)
+                        {
+                            setAlpha.Invoke(family,
+                                new object[] { actor, true });
+                        }
+                        else
+                        {
+                            family.data.alpha_id = actor.getID();
+                        }
+                    }
+                },
+                false);
+            w.AddHeader(L("alleditor_meta_members", "所属員")
+                + " (" + family.units.Count + ")");
+            foreach (Actor unit in new List<Actor>(family.units))
+            {
+                if (!Alive(unit))
+                {
+                    continue;
+                }
+                Actor captured = unit;
+                w.AddButton(ActorLabel(unit) + " "
+                    + L("alleditor_meta_member_remove", "（外す）"), () =>
+                {
+                    captured.setFamily(null);
+                    w.Rebuild();
+                });
+            }
+        }
+
+        private static MethodInfo FindMethod(Type type, string name)
+        {
+            for (Type t = type; t != null; t = t.BaseType)
+            {
+                MethodInfo method = t.GetMethod(name,
+                    BindingFlags.Instance | BindingFlags.Public
+                    | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
+                if (method != null)
+                {
+                    return method;
+                }
+            }
+            return null;
+        }
+
+        // ---- 戦争 ----
+
+        private static void BuildWar(IEditorUi w, War war, string category)
+        {
+            if (Invalid(w, war, "war"))
+            {
+                return;
+            }
+            CategoryHeader(w, "war", category, war);
+            if (category == "basic")
+            {
+                BuildBasic(w, war);
+                w.AddLabel(L("alleditor_meta_war_type", "戦争種別") + ": "
+                    + (war.data.war_type ?? ""));
+                NumberInt(w, L("alleditor_meta_dead_attackers", "攻側戦死数"),
+                    () => war.data.dead_attackers,
+                    v => war.data.dead_attackers = v);
+                NumberInt(w, L("alleditor_meta_dead_defenders", "防側戦死数"),
+                    () => war.data.dead_defenders,
+                    v => war.data.dead_defenders = v);
+                w.AddTextRow(
+                    L("alleditor_meta_started_by", "開始者"),
+                    () => war.data.started_by_actor_name ?? "",
+                    v => war.data.started_by_actor_name = v ?? "");
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, war);
+                return;
+            }
+            // 攻防・停戦
+            AddSearch(w);
+            bool ended = war.hasEnded();
+            if (ended)
+            {
+                w.AddLabel(L("alleditor_meta_war_ended", "終了した戦争です"));
+            }
+            BuildWarSide(w, war, true, ended);
+            BuildWarSide(w, war, false, ended);
+            if (!ended)
+            {
+                w.AddHeader(L("alleditor_meta_war_end", "戦争を終わらせる"));
+                w.AddSplitButtons(
+                    new[]
+                    {
+                        L("alleditor_meta_war_peace", "停戦"),
+                        L("alleditor_meta_war_attackers_win", "攻側勝利"),
+                        L("alleditor_meta_war_defenders_win", "防側勝利"),
+                    },
+                    new Action[]
+                    {
+                        () => { World.world.wars.endWar(war,
+                            WarWinner.Peace); w.Rebuild(); },
+                        () => { World.world.wars.endWar(war,
+                            WarWinner.Attackers); w.Rebuild(); },
+                        () => { World.world.wars.endWar(war,
+                            WarWinner.Defenders); w.Rebuild(); },
+                    });
+            }
+        }
+
+        private static void BuildWarSide(IEditorUi w, War war,
+            bool attackers, bool ended)
+        {
+            var members = new List<Kingdom>();
+            foreach (Kingdom kingdom in attackers
+                ? war.getAttackers() : war.getDefenders())
+            {
+                if (Alive(kingdom))
+                {
+                    members.Add(kingdom);
+                }
+            }
+            w.AddHeader(L(attackers
+                    ? "alleditor_meta_attackers" : "alleditor_meta_defenders",
+                    attackers ? "攻側" : "防側")
+                + " (" + members.Count + ")");
+            foreach (Kingdom member in members)
+            {
+                Kingdom captured = member;
+                w.AddButton(NameOf(member)
+                    + (ended ? "" : " "
+                        + L("alleditor_meta_war_leave", "（離脱）")), () =>
+                {
+                    if (!ended)
+                    {
+                        war.leaveWar(captured);
+                        w.Rebuild();
+                    }
+                });
+            }
+            if (ended)
+            {
+                return;
+            }
+            // 反対陣営・参加済みは候補から外す（両陣営所属を作らない）
+            var candidates = AllKingdoms(false).FindAll(k =>
+                !war.hasKingdom(k));
+            PickList(w, L(attackers
+                    ? "alleditor_meta_join_attackers"
+                    : "alleditor_meta_join_defenders",
+                    attackers ? "攻側へ加える" : "防側へ加える"),
+                candidates,
+                k => NameOf(k), k => k.getID().ToString(), k => false,
+                k =>
+                {
+                    if (attackers)
+                    {
+                        war.joinAttackers(k);
+                    }
+                    else
+                    {
+                        war.joinDefenders(k);
+                    }
+                },
+                false, null);
+        }
+
+        // ---- 陰謀 ----
+
+        private static void BuildPlot(IEditorUi w, Plot plot, string category)
+        {
+            if (Invalid(w, plot, "plot"))
+            {
+                return;
+            }
+            CategoryHeader(w, "plot", category, plot);
+            if (category == "basic")
+            {
+                BuildBasic(w, plot);
+                w.AddLabel(L("alleditor_meta_plot_type", "陰謀種別") + ": "
+                    + (plot.data.plot_type_id ?? ""));
+                w.AddToggleRow(L("alleditor_meta_plot_forced", "強制フラグ"),
+                    () => plot.data.forced,
+                    v => plot.data.forced = v);
+                float max = plot.getProgressMax();
+                w.AddNumberRow(L("alleditor_meta_plot_progress", "進行度"),
+                    () => plot.data.progress_current,
+                    v =>
+                    {
+                        float value = Math.Max(0f, Math.Min(max, v));
+                        // 現在値と目標の両方を書かないと戻される
+                        plot.data.progress_current = value;
+                        plot.progress_target = value;
+                    }, 1f, 0f, max);
+                w.AddSplitButtons(
+                    new[]
+                    {
+                        L("alleditor_meta_plot_finish", "完了（効果なし）"),
+                        L("alleditor_meta_plot_cancel", "中止"),
+                    },
+                    new Action[]
+                    {
+                        () => { plot.finishPlot(PlotState.Finished,
+                            plot.getAuthor()); w.Rebuild(); },
+                        () => { plot.finishPlot(PlotState.Cancelled,
+                            plot.getAuthor()); w.Rebuild(); },
+                    });
+                return;
+            }
+            if (category == "stats")
+            {
+                BuildStatsCommon(w, plot);
+                return;
+            }
+            // 進行・支援者
+            AddSearch(w);
+            Actor author = plot.getAuthor();
+            w.AddLabel(L("alleditor_meta_plot_author", "作者") + ": "
+                + ActorLabel(author));
+            w.AddLabel(L("alleditor_meta_plot_supporters", "支援者数")
+                + ": " + plot.getSupporters());
+            var supporters = new List<Actor>();
+            foreach (Actor unit in World.world.units)
+            {
+                if (Alive(unit) && unit.plot == plot)
+                {
+                    supporters.Add(unit);
+                }
+            }
+            foreach (Actor supporter in supporters)
+            {
+                Actor captured = supporter;
+                w.AddButton(ActorLabel(supporter) + " "
+                    + L("alleditor_meta_member_remove", "（外す）"), () =>
+                {
+                    captured.leavePlot();
+                    w.Rebuild();
+                });
+            }
+            PickActor(w, L("alleditor_meta_plot_add_supporter",
+                    "支援者を加える"),
+                ActorCandidates(World.world.units, null, ForceEnabled()),
+                null,
+                actor =>
+                {
+                    if (Alive(actor))
+                    {
+                        actor.setPlot(plot);
+                    }
+                },
+                false);
+        }
+
+        // ---- アイテム ----
+
+        private static void BuildItem(IEditorUi w, Item item, string category)
+        {
+            if (item == null || item.data == null)
+            {
+                w.AddHeader(KindLabel("item"));
+                w.AddLabel(L("alleditor_meta_invalid",
+                    "対象が無効です（消滅した可能性があります）"));
+                return;
+            }
+            w.AddHeader(KindLabel("item") + ": " + UnitPages.ItemName(item)
+                + " / " + CategoryLabel("item", category));
+            if (category == "mods")
+            {
+                UnitPages.BuildItemMods(w, item, null);
+                return;
+            }
+            w.AddTextRow(L("alleditor_meta_name", "名前"),
+                () => item.name ?? "",
+                v =>
+                {
+                    string name = (v ?? "").Trim();
+                    if (name.Length == 0)
+                    {
+                        return;
+                    }
+                    item.data.custom_name = true;
+                    item.setName(name);
+                    w.Rebuild();
+                });
+            NumberInt(w, L("alleditor_meta_item_durability", "耐久"),
+                () => item.data.durability,
+                v => item.data.durability = Math.Max(0,
+                    Math.Min(item.getDurabilityMax(), v)),
+                1f, 0, Math.Max(1, item.getDurabilityMax()));
+            NumberInt(w, L("alleditor_meta_item_kills", "キル数"),
+                () => item.data.kills, v => item.data.kills = v);
+            w.AddToggleRow(L("alleditor_meta_favorite", "お気に入り"),
+                () => item.isFavorite(),
+                v => item.setFavorite(v));
+            w.AddToggleRow(
+                L("alleditor_meta_created_by_player", "プレイヤー作成"),
+                () => item.data.created_by_player,
+                v => item.data.created_by_player = v);
+            w.AddTextRow(L("alleditor_meta_item_by", "製作者"),
+                () => item.data.by ?? "",
+                v => item.data.by = v ?? "");
+            w.AddTextRow(L("alleditor_meta_item_from", "出身"),
+                () => item.data.from ?? "",
+                v => item.data.from = v ?? "");
+            w.AddLabel(L("alleditor_meta_item_asset", "種別") + ": "
+                + (item.data.asset_id ?? ""));
+            w.AddLabel(L("alleditor_meta_item_material", "素材") + ": "
+                + (item.data.material ?? ""));
+        }
+
         // ---- ワールドページ（カテゴリ一覧 → カテゴリ専用ページ） ----
 
         /// <summary>カテゴリ一覧だけを置く（世界法則画面内パネルと共用）。</summary>
@@ -1658,8 +2491,11 @@ namespace AllEditor
                 w.AddLabel(L("alleditor_meta_no_world", "ワールドが読み込まれていません"));
                 return;
             }
-            // 強制法則はロック解除で本体の世界法則画面から操作できる
-            // ようになったため置かず、時代とワールド情報だけを残す。
+            // 世界法則は本体画面のトグルで操作する。ここでは強制可否だけ置く
+            w.AddToggleRow(
+                L("alleditor_world_laws_force", "世界法則の強制編集"),
+                () => ForceEditState.IsOn(ForceScope.WorldLaws),
+                v => ForceEditState.Set(ForceScope.WorldLaws, v));
             w.AddButton(L("alleditor_world_era", "時代"),
                 () => w.ShowPage("world_era"));
             w.AddButton(L("alleditor_world_info", "ワールド名・説明・プレイヤー名・気分"),
@@ -1697,6 +2533,10 @@ namespace AllEditor
             w.AddTextRow(L("alleditor_world_player_mood", "プレイヤーの気分"),
                 () => stats.player_mood ?? "",
                 v => stats.player_mood = v ?? "");
+            NumberLong(w, L("alleditor_world_population", "人口"),
+                () => stats.population, v => stats.population = v);
+            NumberLong(w, L("alleditor_world_deaths", "総死亡数"),
+                () => stats.deaths, v => stats.deaths = v);
         }
 
         public static void BuildWorldEra(IEditorUi w)
@@ -2083,7 +2923,8 @@ namespace AllEditor
             {
                 typeof(KingdomData), typeof(CityData), typeof(CultureData),
                 typeof(ReligionData), typeof(ClanData), typeof(LanguageData),
-                typeof(SubspeciesData), typeof(AllianceData)
+                typeof(SubspeciesData), typeof(AllianceData),
+                typeof(FamilyData)
             };
             foreach (Type dataType in dataTypes)
             {
@@ -2095,12 +2936,17 @@ namespace AllEditor
                     yield return method;
                 }
             }
-            // City は基底を呼ばない override のため個別に当てる
-            MethodInfo cityMethod = typeof(City).GetMethod("isReadyForRemoval",
-                BindingFlags.Instance | BindingFlags.Public | BindingFlags.DeclaredOnly);
-            if (cityMethod != null)
+            // City / Army は基底を条件付きでしか呼ばない override のため
+            // 個別に当てる
+            foreach (Type owner in new[] { typeof(City), typeof(Army) })
             {
-                yield return cityMethod;
+                MethodInfo method = owner.GetMethod("isReadyForRemoval",
+                    BindingFlags.Instance | BindingFlags.Public
+                    | BindingFlags.DeclaredOnly);
+                if (method != null)
+                {
+                    yield return method;
+                }
             }
         }
 

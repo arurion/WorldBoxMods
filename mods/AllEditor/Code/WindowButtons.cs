@@ -30,6 +30,11 @@ namespace AllEditor
                 { typeof(LanguageWindow), "language" },
                 { typeof(SubspeciesWindow), "subspecies" },
                 { typeof(AllianceWindow), "alliance" },
+                { typeof(ArmyWindow), "army" },
+                { typeof(FamilyWindow), "family" },
+                { typeof(WarWindow), "war" },
+                { typeof(PlotWindow), "plot" },
+                { typeof(ItemWindow), "item" },
             };
 
         internal static void EnsureForUnit(UnitWindow window)
@@ -329,6 +334,11 @@ namespace AllEditor
                 typeof(WindowMetaGeneric<Language, LanguageData>),
                 typeof(WindowMetaGeneric<Subspecies, SubspeciesData>),
                 typeof(WindowMetaGeneric<Alliance, AllianceData>),
+                typeof(WindowMetaGeneric<Army, ArmyData>),
+                typeof(WindowMetaGeneric<Family, FamilyData>),
+                typeof(WindowMetaGeneric<War, WarData>),
+                typeof(WindowMetaGeneric<Plot, PlotData>),
+                typeof(WindowMetaGeneric<Item, ItemData>),
             };
             foreach (Type type in closedTypes)
             {

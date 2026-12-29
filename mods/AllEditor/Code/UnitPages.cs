@@ -685,7 +685,7 @@ namespace AllEditor
             }
         }
 
-        private static string ItemName(Item item)
+        internal static string ItemName(Item item)
         {
             if (item == null)
             {
