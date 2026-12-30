@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Mở khóa tất cả",
+  "unlock_achievements": "Mở khóa thành tích",
+  "unlock_achievements Description": "Mở khóa tất cả thành tích khi bắt đầu trò chơi.\nLưu ý: tùy chọn này cũng mở khóa các thành tích Steam tương ứng.",
+  "unlock_linked_achievements": "Mở khóa thành tích liên kết",
+  "unlock_linked_achievements Description": "Chỉ được dùng khi \"Mở khóa thành tích\" bị tắt. Chỉ mở khóa các thành tích cần thiết cho các danh mục đã bật bên dưới, để các đặc điểm, trang bị, gen, đơn vị và âm mưu liên kết với thành tích trở nên khả dụng.\nLưu ý: tùy chọn này cũng mở khóa các thành tích Steam tương ứng. Nếu tùy chọn này cũng bị tắt, các mục liên kết với thành tích sẽ vẫn bị khóa.",
+  "unlock_traits": "Mở khóa đặc điểm",
+  "unlock_traits Description": "Mở khóa tất cả đặc điểm (đơn vị, nền văn hóa, ngôn ngữ, phân loài, phe phái, vương quốc, tôn giáo). Đặc điểm liên kết với thành tích cũng cần thành tích tương ứng (xem ở trên).",
+  "unlock_equipment": "Mở khóa trang bị",
+  "unlock_equipment Description": "Mở khóa tất cả vũ khí và giáp. Trang bị liên kết với thành tích cũng cần thành tích tương ứng (xem ở trên).",
+  "unlock_genes": "Mở khóa gen",
+  "unlock_genes Description": "Mở khóa tất cả gen. Gen liên kết với thành tích cũng cần thành tích tương ứng (xem ở trên).",
+  "unlock_actors": "Mở khóa đơn vị",
+  "unlock_actors Description": "Mở khóa tất cả đơn vị trong cửa sổ kiến thức. Đơn vị liên kết với thành tích cũng cần thành tích tương ứng (xem ở trên).",
+  "unlock_plots": "Mở khóa âm mưu",
+  "unlock_plots Description": "Mở khóa tất cả âm mưu. Âm mưu liên kết với thành tích cũng cần thành tích tương ứng (xem ở trên)."
+}

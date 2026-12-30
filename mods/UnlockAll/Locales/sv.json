@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Lås upp allt",
+  "unlock_achievements": "Lås upp prestationer",
+  "unlock_achievements Description": "Lås upp alla prestationer när spelet startar.\nObs: detta låser också upp motsvarande Steam-prestationer.",
+  "unlock_linked_achievements": "Lås upp kopplade prestationer",
+  "unlock_linked_achievements Description": "Används endast när \"Lås upp prestationer\" är avstängt. Låser bara upp de prestationer som krävs för de aktiverade kategorierna nedan, så att egenskaper, utrustning, gener, trupper och tomter som är kopplade till prestationer blir tillgängliga.\nObs: detta låser också upp motsvarande Steam-prestationer. Om detta också är avstängt förblir prestationskopplade poster låsta.",
+  "unlock_traits": "Lås upp egenskaper",
+  "unlock_traits Description": "Lås upp alla egenskaper (trupper, kultur, språk, underart, klan, kungarike, religion). Egenskaper som är kopplade till prestationer kräver också sin prestation (se ovan).",
+  "unlock_equipment": "Lås upp utrustning",
+  "unlock_equipment Description": "Lås upp alla vapen och rusning. Utrustning som är kopplad till prestationer kräver också sin prestation (se ovan).",
+  "unlock_genes": "Lås upp gener",
+  "unlock_genes Description": "Lås upp alla gener. Gener som är kopplade till prestationer kräver också sin prestation (se ovan).",
+  "unlock_actors": "Lås upp trupper",
+  "unlock_actors Description": "Lås upp alla trupper i kunskapsfönstret. Trupper som är kopplade till prestationer kräver också sin prestation (se ovan).",
+  "unlock_plots": "Lås upp tomter",
+  "unlock_plots Description": "Lås upp alla tomter. Tomter som är kopplade till prestationer kräver också sin prestation (se ovan)."
+}

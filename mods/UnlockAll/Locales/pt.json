@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Desbloquear Tudo",
+  "unlock_achievements": "Desbloquear Conquistas",
+  "unlock_achievements Description": "Desbloqueia todas as conquistas ao iniciar o jogo.\nNota: isto também desbloqueia as conquistas correspondentes da Steam.",
+  "unlock_linked_achievements": "Desbloquear Conquistas Ligadas",
+  "unlock_linked_achievements Description": "Só é utilizado quando \"Desbloquear Conquistas\" está desativado. Desbloqueia apenas as conquistas exigidas pelas categorias ativadas abaixo, para que características, equipamento, genes, unidades e enredos ligados a conquistas fiquem disponíveis.\nNota: isto também desbloqueia as conquistas correspondentes da Steam. Se isto também estiver desativado, as entradas ligadas a conquistas permanecem bloqueadas.",
+  "unlock_traits": "Desbloquear Características",
+  "unlock_traits Description": "Desbloqueia todas as características (unidade, cultura, linguagem, subespécie, clã, reino, religião). As características ligadas a conquistas também precisam da respetiva conquista (ver acima).",
+  "unlock_equipment": "Desbloquear Equipamento",
+  "unlock_equipment Description": "Desbloqueia todas as armas e armaduras. O equipamento ligado a conquistas também precisa da respetiva conquista (ver acima).",
+  "unlock_genes": "Desbloquear Genes",
+  "unlock_genes Description": "Desbloqueia todos os genes. Os genes ligados a conquistas também precisam da respetiva conquista (ver acima).",
+  "unlock_actors": "Desbloquear Unidades",
+  "unlock_actors Description": "Desbloqueia todas as unidades na janela de conhecimento. As unidades ligadas a conquistas também precisam da respetiva conquista (ver acima).",
+  "unlock_plots": "Desbloquear Enredos",
+  "unlock_plots Description": "Desbloqueia todos os enredos. Os enredos ligados a conquistas também precisam da respetiva conquista (ver acima)."
+}

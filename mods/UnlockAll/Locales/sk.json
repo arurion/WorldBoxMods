@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Odomknúť Všetko",
+  "unlock_achievements": "Odomknúť Úspechy",
+  "unlock_achievements Description": "Odomkne všetky úspechy pri spustení hry.\nPoznámka: toto odomkne aj zodpovedajúce úspechy na Steame.",
+  "unlock_linked_achievements": "Odomknúť Prepojené Úspechy",
+  "unlock_linked_achievements Description": "Používa sa len vtedy, keď je „Odomknúť Úspechy“ vypnuté. Odomkne len úspechy vyžadované povolenými kategóriami nižšie, aby sa vlastnosti, vybavenie, gény, jednotky a sprisahania prepojené s úspechmi stali dostupnými.\nPoznámka: toto odomkne aj zodpovedajúce úspechy na Steame. Ak je aj toto vypnuté, položky prepojené s úspechmi zostanú zamknuté.",
+  "unlock_traits": "Odomknúť Vlastnosti",
+  "unlock_traits Description": "Odomkne všetky vlastnosti (jednotka, kultúra, jazyk, poddruhy, klan, kráľovstvo, náboženstvo). Vlastnosti prepojené s úspechmi potrebujú aj svoj úspech (pozri vyššie).",
+  "unlock_equipment": "Odomknúť Vybavenie",
+  "unlock_equipment Description": "Odomkne všetky zbrane a brnenie. Vybavenie prepojené s úspechmi potrebuje aj svoj úspech (pozri vyššie).",
+  "unlock_genes": "Odomknúť Gény",
+  "unlock_genes Description": "Odomkne všetky gény. Gény prepojené s úspechmi potrebujú aj svoj úspech (pozri vyššie).",
+  "unlock_actors": "Odomknúť Jednotky",
+  "unlock_actors Description": "Odomkne všetky jednotky v okne vedomostí. Jednotky prepojené s úspechmi potrebujú aj svoj úspech (pozri vyššie).",
+  "unlock_plots": "Odomknúť Sprisahania",
+  "unlock_plots Description": "Odomkne všetky sprisahania. Sprisahania prepojené s úspechmi potrebujú aj svoj úspech (pozri vyššie)."
+}

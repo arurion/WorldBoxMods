@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Desbloquear todo",
+  "unlock_achievements": "Desbloquear logros",
+  "unlock_achievements Description": "Desbloquea todos los logros al iniciar el juego.\nNota: esto también desbloquea los logros correspondientes de Steam.",
+  "unlock_linked_achievements": "Desbloquear logros vinculados",
+  "unlock_linked_achievements Description": "Solo se usa cuando «Desbloquear logros» está desactivado. Desbloquea solo los logros necesarios para las categorías activadas abajo, para que los rasgos, el equipamiento, los genes, las unidades y las tramas vinculados a logros estén disponibles.\nNota: esto también desbloquea los logros correspondientes de Steam. Si esta opción también está desactivada, las entradas vinculadas a logros seguirán bloqueadas.",
+  "unlock_traits": "Desbloquear rasgos",
+  "unlock_traits Description": "Desbloquea todos los rasgos (unidad, cultura, idioma, subespecies, dinastía, reino, religión). Los rasgos vinculados a logros también necesitan su logro (ver arriba).",
+  "unlock_equipment": "Desbloquear equipamiento",
+  "unlock_equipment Description": "Desbloquea todas las armas y la armadura. El equipamiento vinculado a logros también necesita su logro (ver arriba).",
+  "unlock_genes": "Desbloquear genes",
+  "unlock_genes Description": "Desbloquea todos los genes. Los genes vinculados a logros también necesitan su logro (ver arriba).",
+  "unlock_actors": "Desbloquear unidades",
+  "unlock_actors Description": "Desbloquea todas las unidades en la ventana de conocimiento. Las unidades vinculadas a logros también necesitan su logro (ver arriba).",
+  "unlock_plots": "Desbloquear tramas",
+  "unlock_plots Description": "Desbloquea todas las tramas. Las tramas vinculadas a logros también necesitan su logro (ver arriba)."
+}

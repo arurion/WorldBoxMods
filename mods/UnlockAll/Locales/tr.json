@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Tümünün Kilidini Aç",
+  "unlock_achievements": "Başarımların Kilidini Aç",
+  "unlock_achievements Description": "Oyun başladığında tüm başarımların kilidini açar.\nNot: bu, ilgili Steam başarımlarının kilidini de açar.",
+  "unlock_linked_achievements": "Bağlantılı Başarımların Kilidini Aç",
+  "unlock_linked_achievements Description": "Yalnızca \"Başarımların Kilidini Aç\" kapalıyken kullanılır. Yalnızca aşağıda etkinleştirilen kategorilerin gerektirdiği başarımların kilidini açar; böylece başarıma bağlı özellikler, ekipman, genler, birimler ve komplolar kullanılabilir hale gelir.\nNot: bu, ilgili Steam başarımlarının kilidini de açar. Bu da kapalıysa, başarıma bağlı girdiler kilitli kalır.",
+  "unlock_traits": "Özelliklerin Kilidini Aç",
+  "unlock_traits Description": "Tüm özelliklerin (birim, kültür, dil, alt türler, klan, krallık, din) kilidini açar. Başarıma bağlı özellikler, ilgili başarıma da ihtiyaç duyar (yukarıya bakın).",
+  "unlock_equipment": "Ekipmanın Kilidini Aç",
+  "unlock_equipment Description": "Tüm silah ve zırhların kilidini açar. Başarıma bağlı ekipman, ilgili başarıma da ihtiyaç duyar (yukarıya bakın).",
+  "unlock_genes": "Genlerin Kilidini Aç",
+  "unlock_genes Description": "Tüm genlerin kilidini açar. Başarıma bağlı genler, ilgili başarıma da ihtiyaç duyar (yukarıya bakın).",
+  "unlock_actors": "Birimlerin Kilidini Aç",
+  "unlock_actors Description": "Bilgi penceresindeki tüm birimlerin kilidini açar. Başarıma bağlı birimler, ilgili başarıma da ihtiyaç duyar (yukarıya bakın).",
+  "unlock_plots": "Komploların Kilidini Aç",
+  "unlock_plots Description": "Tüm komploların kilidini açar. Başarıma bağlı komplolar, ilgili başarıma da ihtiyaç duyar (yukarıya bakın)."
+}

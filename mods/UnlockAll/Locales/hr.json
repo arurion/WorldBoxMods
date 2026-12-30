@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Otključaj Sve",
+  "unlock_achievements": "Otključaj Dostignuća",
+  "unlock_achievements Description": "Otključava sva dostignuća pri pokretanju igre.\nNapomena: ovo otključava i odgovarajuća Steam dostignuća.",
+  "unlock_linked_achievements": "Otključaj Povezana Dostignuća",
+  "unlock_linked_achievements Description": "Koristi se samo kada je „Otključaj Dostignuća” isključeno. Otključava samo dostignuća koja zahtijevaju dolje omogućene kategorije, tako da osobine, oprema, geni, jedinice i zavjere povezani s dostignućima postanu dostupni.\nNapomena: ovo otključava i odgovarajuća Steam dostignuća. Ako je i ovo isključeno, stavke povezane s dostignućima ostaju zaključane.",
+  "unlock_traits": "Otključaj Osobine",
+  "unlock_traits Description": "Otključava sve osobine (jedinica, kultura, jezik, podvrsta, klan, kraljevstvo, religija). Osobine povezane s dostignućima također trebaju svoje dostignuće (vidi gore).",
+  "unlock_equipment": "Otključaj Opremu",
+  "unlock_equipment Description": "Otključava svo oružje i oklop. Oprema povezana s dostignućima također treba svoje dostignuće (vidi gore).",
+  "unlock_genes": "Otključaj Gene",
+  "unlock_genes Description": "Otključava sve gene. Geni povezani s dostignućima također trebaju svoje dostignuće (vidi gore).",
+  "unlock_actors": "Otključaj Jedinice",
+  "unlock_actors Description": "Otključava sve jedinice u prozoru znanja. Jedinice povezane s dostignućima također trebaju svoje dostignuće (vidi gore).",
+  "unlock_plots": "Otključaj Zavjere",
+  "unlock_plots Description": "Otključava sve zavjere. Zavjere povezane s dostignućima također trebaju svoje dostignuće (vidi gore)."
+}

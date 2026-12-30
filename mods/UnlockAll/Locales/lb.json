@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Alles fräischalten",
+  "unlock_achievements": "Leeschtungen fräischalten",
+  "unlock_achievements Description": "All Leeschtungen beim Spillstart fräischalten.\nHinweis: dëst schalt och déi entspriechend Steam-Leeschtungen fräi.",
+  "unlock_linked_achievements": "Verbonnen Leeschtungen fräischalten",
+  "unlock_linked_achievements Description": "Gëtt nëmme benotzt, wann \"Leeschtungen fräischalten\" ausgeschalt ass. Schalt nëmmen déi Leeschtungen fräi, déi fir déi aktivéiert Kategorien hei ënnendrënner gebraucht ginn, sou datt Eegeschaften, Ausrüstung, Genen, Eenheeten a Komplotter, déi mat Leeschtungen verbonne sinn, disponibel ginn.\nHinweis: dëst schalt och déi entspriechend Steam-Leeschtungen fräi. Wann dëst och ausgeschalt ass, bleiwen Leeschtungs-verbonnen Entréeën gespaart.",
+  "unlock_traits": "Eegeschaften fräischalten",
+  "unlock_traits Description": "All Eegeschaften (Eenheet, Kultur, Sprooch, Ënneraart, Clan, Kinnekräich, Relioun) fräischalten. Eegeschaften, déi mat Leeschtungen verbonne sinn, brauchen och hir Leeschtung (kuckt uewen).",
+  "unlock_equipment": "Ausrüstung fräischalten",
+  "unlock_equipment Description": "All Waffen a Rüstung fräischalten. Ausrüstung, déi mat Leeschtungen verbonne ass, brauch och hir Leeschtung (kuckt uewen).",
+  "unlock_genes": "Genen fräischalten",
+  "unlock_genes Description": "All Genen fräischalten. Genen, déi mat Leeschtungen verbonne sinn, brauchen och hir Leeschtung (kuckt uewen).",
+  "unlock_actors": "Eenheeten fräischalten",
+  "unlock_actors Description": "All Eenheeten am Wëssensfënster fräischalten. Eenheeten, déi mat Leeschtungen verbonne sinn, brauchen och hir Leeschtung (kuckt uewen).",
+  "unlock_plots": "Komplotter fräischalten",
+  "unlock_plots Description": "All Komplotter fräischalten. Komplotter, déi mat Leeschtungen verbonne sinn, brauchen och hir Leeschtung (kuckt uewen)."
+}

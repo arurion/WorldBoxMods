@@ -2,14 +2,16 @@
   "unlock_all": "Unlock All",
   "unlock_achievements": "Unlock Achievements",
   "unlock_achievements Description": "Unlock all achievements on game start.\nNote: this also unlocks the corresponding Steam achievements.",
+  "unlock_linked_achievements": "Unlock Linked Achievements",
+  "unlock_linked_achievements Description": "Only used when \"Unlock Achievements\" is off. Unlocks just the achievements required by the enabled categories below, so achievement-linked traits, equipment, genes, units and plots become available.\nNote: this also unlocks the corresponding Steam achievements. If this is off too, achievement-linked entries stay locked.",
   "unlock_traits": "Unlock Traits",
-  "unlock_traits Description": "Unlock all traits (creature, culture, language, subspecies, clan, kingdom, religion).",
+  "unlock_traits Description": "Unlock all traits (unit, culture, language, subspecies, clan, kingdom, religion). Achievement-linked traits also need their achievement (see above).",
   "unlock_equipment": "Unlock Equipment",
-  "unlock_equipment Description": "Unlock all weapons and armor.",
+  "unlock_equipment Description": "Unlock all weapons and armor. Achievement-linked equipment also needs its achievement (see above).",
   "unlock_genes": "Unlock Genes",
-  "unlock_genes Description": "Unlock all genes.",
-  "unlock_actors": "Unlock Creatures",
-  "unlock_actors Description": "Unlock all creatures in the knowledge window.",
+  "unlock_genes Description": "Unlock all genes. Achievement-linked genes also need their achievement (see above).",
+  "unlock_actors": "Unlock Units",
+  "unlock_actors Description": "Unlock all units in the knowledge window. Achievement-linked units also need their achievement (see above).",
   "unlock_plots": "Unlock Plots",
-  "unlock_plots Description": "Unlock all plots."
+  "unlock_plots Description": "Unlock all plots. Achievement-linked plots also need their achievement (see above)."
 }

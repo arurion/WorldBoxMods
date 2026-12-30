@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Deblochează Tot",
+  "unlock_achievements": "Deblochează Realizări",
+  "unlock_achievements Description": "Deblochează toate realizările la pornirea jocului.\nNotă: aceasta deblochează și realizările Steam corespunzătoare.",
+  "unlock_linked_achievements": "Deblochează Realizări Legate",
+  "unlock_linked_achievements Description": "Folosit doar când „Deblochează Realizări” este dezactivat. Deblochează doar realizările cerute de categoriile activate de mai jos, astfel încât trăsăturile, echipamentul, genele, unitățile și comploturile legate de realizări să devină disponibile.\nNotă: aceasta deblochează și realizările Steam corespunzătoare. Dacă și aceasta este dezactivată, intrările legate de realizări rămân blocate.",
+  "unlock_traits": "Deblochează Trăsături",
+  "unlock_traits Description": "Deblochează toate trăsăturile (unitate, cultura, limbă, subspecie, clan, regat, religie). Trăsăturile legate de realizări au nevoie și de realizarea lor (vezi mai sus).",
+  "unlock_equipment": "Deblochează Echipament",
+  "unlock_equipment Description": "Deblochează toate armele și armura. Echipamentul legat de realizări are nevoie și de realizarea sa (vezi mai sus).",
+  "unlock_genes": "Deblochează Gene",
+  "unlock_genes Description": "Deblochează toate genele. Genele legate de realizări au nevoie și de realizarea lor (vezi mai sus).",
+  "unlock_actors": "Deblochează Unități",
+  "unlock_actors Description": "Deblochează toate unitățile din fereastra de cunoștințe. Unitățile legate de realizări au nevoie și de realizarea lor (vezi mai sus).",
+  "unlock_plots": "Deblochează Comploturi",
+  "unlock_plots Description": "Deblochează toate comploturile. Comploturile legate de realizări au nevoie și de realizarea lor (vezi mai sus)."
+}

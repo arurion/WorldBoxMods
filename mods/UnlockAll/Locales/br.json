@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Desbloquear tudo",
+  "unlock_achievements": "Desbloquear conquistas",
+  "unlock_achievements Description": "Desbloqueia todas as conquistas ao iniciar o jogo.\nObservação: isso também desbloqueia as conquistas correspondentes da Steam.",
+  "unlock_linked_achievements": "Desbloquear conquistas vinculadas",
+  "unlock_linked_achievements Description": "Usado apenas quando \"Desbloquear conquistas\" está desativado. Desbloqueia apenas as conquistas necessárias para as categorias ativadas abaixo, para que traços, equipamento, genes, unidades e planos vinculados a conquistas fiquem disponíveis.\nObservação: isso também desbloqueia as conquistas correspondentes da Steam. Se esta opção também estiver desativada, as entradas vinculadas a conquistas continuarão bloqueadas.",
+  "unlock_traits": "Desbloquear traços",
+  "unlock_traits Description": "Desbloqueia todos os traços (unidade, cultura, idioma, subespécie, clã, reino, religião). Traços vinculados a conquistas também precisam da sua conquista (veja acima).",
+  "unlock_equipment": "Desbloquear equipamento",
+  "unlock_equipment Description": "Desbloqueia todo o armamento e a armadura. Equipamento vinculado a conquistas também precisa da sua conquista (veja acima).",
+  "unlock_genes": "Desbloquear genes",
+  "unlock_genes Description": "Desbloqueia todos os genes. Genes vinculados a conquistas também precisam da sua conquista (veja acima).",
+  "unlock_actors": "Desbloquear unidades",
+  "unlock_actors Description": "Desbloqueia todas as unidades na janela de conhecimento. Unidades vinculadas a conquistas também precisam da sua conquista (veja acima).",
+  "unlock_plots": "Desbloquear planos",
+  "unlock_plots Description": "Desbloqueia todos os planos. Planos vinculados a conquistas também precisam da sua conquista (veja acima)."
+}

@@ -1,0 +1,17 @@
+{
+  "unlock_all": "I-unlock ang Lahat",
+  "unlock_achievements": "I-unlock ang Mga bagay na nakamit",
+  "unlock_achievements Description": "I-unlock ang lahat ng mga bagay na nakamit sa pagsisimula ng laro.\nPaalala: i-unlock din nito ang katumbas na mga bagay na nakamit sa Steam.",
+  "unlock_linked_achievements": "I-unlock ang Mga Kaugnay na Bagay na Nakamit",
+  "unlock_linked_achievements Description": "Ginagamit lamang kapag naka-off ang \"I-unlock ang Mga bagay na nakamit\". I-unlock lamang nito ang mga bagay na nakamit na kinakailangan ng mga pinaganang kategorya sa ibaba, upang maging available ang katangian, kagamitan, gene, yunit, at sabwatan na kaugnay ng mga bagay na nakamit.\nPaalala: i-unlock din nito ang katumbas na mga bagay na nakamit sa Steam. Kung naka-off din ito, mananatiling naka-lock ang mga entry na kaugnay ng mga bagay na nakamit.",
+  "unlock_traits": "I-unlock ang Katangian",
+  "unlock_traits Description": "I-unlock ang lahat ng katangian (yunit, kultura, wika, sub-espesye, angkan, kaharian, relihiyon). Kailangan din ng katangian na kaugnay ng mga bagay na nakamit ang bagay na nakamit nito (tingnan sa itaas).",
+  "unlock_equipment": "I-unlock ang Kagamitan",
+  "unlock_equipment Description": "I-unlock ang lahat ng mga sandata at baluti. Kailangan din ng kagamitan na kaugnay ng mga bagay na nakamit ang bagay na nakamit nito (tingnan sa itaas).",
+  "unlock_genes": "I-unlock ang Gene",
+  "unlock_genes Description": "I-unlock ang lahat ng gene. Kailangan din ng gene na kaugnay ng mga bagay na nakamit ang bagay na nakamit nito (tingnan sa itaas).",
+  "unlock_actors": "I-unlock ang Yunit",
+  "unlock_actors Description": "I-unlock ang lahat ng yunit sa window ng kaalaman. Kailangan din ng yunit na kaugnay ng mga bagay na nakamit ang bagay na nakamit nito (tingnan sa itaas).",
+  "unlock_plots": "I-unlock ang Sabwatan",
+  "unlock_plots Description": "I-unlock ang lahat ng sabwatan. Kailangan din ng sabwatan na kaugnay ng mga bagay na nakamit ang bagay na nakamit nito (tingnan sa itaas)."
+}

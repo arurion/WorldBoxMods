@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Minden Feloldása",
+  "unlock_achievements": "Mérföldkövek Feloldása",
+  "unlock_achievements Description": "Feloldja az összes mérföldkövet a játék indításakor.\nMegjegyzés: ez a megfelelő Steam mérföldköveket is feloldja.",
+  "unlock_linked_achievements": "Kapcsolódó Mérföldkövek Feloldása",
+  "unlock_linked_achievements Description": "Csak akkor használatos, ha a „Mérföldkövek Feloldása” ki van kapcsolva. Csak az alább engedélyezett kategóriák által megkövetelt mérföldköveket oldja fel, hogy a mérföldkövekhez kapcsolódó tulajdonságok, felszerelés, gének, egységek és tervek elérhetővé váljanak.\nMegjegyzés: ez a megfelelő Steam mérföldköveket is feloldja. Ha ez is ki van kapcsolva, a mérföldkövekhez kapcsolódó bejegyzések zárolva maradnak.",
+  "unlock_traits": "Tulajdonságok Feloldása",
+  "unlock_traits Description": "Feloldja az összes tulajdonságot (egység, kultúra, nyelv, alfajok, klán, királyság, vallás). A mérföldkövekhez kapcsolódó tulajdonságoknak a mérföldkövükre is szükségük van (lásd fent).",
+  "unlock_equipment": "Felszerelés Feloldása",
+  "unlock_equipment Description": "Feloldja az összes fegyvert és páncélt. A mérföldkövekhez kapcsolódó felszerelésnek a mérföldkövére is szüksége van (lásd fent).",
+  "unlock_genes": "Gének Feloldása",
+  "unlock_genes Description": "Feloldja az összes gént. A mérföldkövekhez kapcsolódó géneknek a mérföldkövükre is szükségük van (lásd fent).",
+  "unlock_actors": "Egységek Feloldása",
+  "unlock_actors Description": "Feloldja a tudásablakban lévő összes egységet. A mérföldkövekhez kapcsolódó egységeknek a mérföldkövükre is szükségük van (lásd fent).",
+  "unlock_plots": "Tervek Feloldása",
+  "unlock_plots Description": "Feloldja az összes tervet. A mérföldkövekhez kapcsolódó terveknek a mérföldkövükre is szükségük van (lásd fent)."
+}

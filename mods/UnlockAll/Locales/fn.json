@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Avaa kaikki",
+  "unlock_achievements": "Avaa saavutukset",
+  "unlock_achievements Description": "Avaa kaikki saavutukset pelin alkaessa.\nHuomautus: tämä avaa myös vastaavat Steam-saavutukset.",
+  "unlock_linked_achievements": "Avaa linkitetyt saavutukset",
+  "unlock_linked_achievements Description": "Käytetään vain, kun \"Avaa saavutukset\" on pois päältä. Avaa vain alla olevien käytössä olevien luokkien vaatimat saavutukset, joten saavutuksiin linkitetyt ominaisuudet, varusteet, geenit, yksiköt ja juonet tulevat saataville.\nHuomautus: tämä avaa myös vastaavat Steam-saavutukset. Jos tämäkin on pois päältä, saavutuksiin linkitetyt kohteet pysyvät lukittuina.",
+  "unlock_traits": "Avaa ominaisuudet",
+  "unlock_traits Description": "Avaa kaikki ominaisuudet (yksikkö, kulttuuri, kieli, alalaji, klaani, kuningaskunta, uskonto). Saavutuksiin linkitetyt ominaisuudet tarvitsevat myös saavutuksensa (katso yllä).",
+  "unlock_equipment": "Avaa varusteet",
+  "unlock_equipment Description": "Avaa kaikki aseet ja haarniska. Saavutuksiin linkitetyt varusteet tarvitsevat myös saavutuksensa (katso yllä).",
+  "unlock_genes": "Avaa geenit",
+  "unlock_genes Description": "Avaa kaikki geenit. Saavutuksiin linkitetyt geenit tarvitsevat myös saavutuksensa (katso yllä).",
+  "unlock_actors": "Avaa yksiköt",
+  "unlock_actors Description": "Avaa kaikki yksiköt tietoikkunassa. Saavutuksiin linkitetyt yksiköt tarvitsevat myös saavutuksensa (katso yllä).",
+  "unlock_plots": "Avaa juonet",
+  "unlock_plots Description": "Avaa kaikki juonet. Saavutuksiin linkitetyt juonet tarvitsevat myös saavutuksensa (katso yllä)."
+}

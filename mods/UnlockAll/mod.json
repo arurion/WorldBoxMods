@@ -1,6 +1,6 @@
 {
   "author": "arurion",
-  "description": "Unlocks all achievements, traits, equipment, genes, creatures and plots on game start.",
+  "description": "Unlocks all achievements, traits, equipment, genes, units and plots on game start.",
   "name": "UnlockAll",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

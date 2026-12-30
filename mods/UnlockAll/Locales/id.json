@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Buka Semua",
+  "unlock_achievements": "Buka Pencapaian",
+  "unlock_achievements Description": "Buka semua pencapaian saat permainan dimulai.\nCatatan: ini juga membuka pencapaian Steam yang terkait.",
+  "unlock_linked_achievements": "Buka Pencapaian Terkait",
+  "unlock_linked_achievements Description": "Hanya digunakan saat \"Buka Pencapaian\" nonaktif. Hanya membuka pencapaian yang diperlukan oleh kategori yang diaktifkan di bawah ini, sehingga sifat, perlengkapan, gen, unit, dan konspirasi yang terkait dengan pencapaian menjadi tersedia.\nCatatan: ini juga membuka pencapaian Steam yang terkait. Jika ini juga nonaktif, entri yang terkait dengan pencapaian tetap terkunci.",
+  "unlock_traits": "Buka Sifat",
+  "unlock_traits Description": "Buka semua sifat (unit, budaya, bahasa, subspesies, klan, kerajaan, agama). Sifat yang terkait dengan pencapaian juga memerlukan pencapaiannya (lihat di atas).",
+  "unlock_equipment": "Buka Perlengkapan",
+  "unlock_equipment Description": "Buka semua senjata dan baju zirah. Perlengkapan yang terkait dengan pencapaian juga memerlukan pencapaiannya (lihat di atas).",
+  "unlock_genes": "Buka Gen",
+  "unlock_genes Description": "Buka semua gen. Gen yang terkait dengan pencapaian juga memerlukan pencapaiannya (lihat di atas).",
+  "unlock_actors": "Buka Unit",
+  "unlock_actors Description": "Buka semua unit di jendela pengetahuan. Unit yang terkait dengan pencapaian juga memerlukan pencapaiannya (lihat di atas).",
+  "unlock_plots": "Buka Konspirasi",
+  "unlock_plots Description": "Buka semua konspirasi. Konspirasi yang terkait dengan pencapaian juga memerlukan pencapaiannya (lihat di atas)."
+}

@@ -1,0 +1,17 @@
+{
+  "unlock_all": "解鎖全部",
+  "unlock_achievements": "解鎖遊戲成就",
+  "unlock_achievements Description": "在遊戲開始時解鎖所有遊戲成就。\n注意：這也會解鎖對應的 Steam 遊戲成就。",
+  "unlock_linked_achievements": "解鎖關聯遊戲成就",
+  "unlock_linked_achievements Description": "僅在「解鎖遊戲成就」關閉時使用。只解鎖下方已啟用類別所需的遊戲成就，讓與遊戲成就關聯的特質、裝備、基因、單位和陰謀變得可用。\n注意：這也會解鎖對應的 Steam 遊戲成就。如果此項也關閉，與遊戲成就關聯的項目將保持鎖定。",
+  "unlock_traits": "解鎖特質",
+  "unlock_traits Description": "解鎖所有特質（單位、文化、語言、亞種、氏族、王國、宗教）。與遊戲成就關聯的特質還需要其對應遊戲成就（見上）。",
+  "unlock_equipment": "解鎖裝備",
+  "unlock_equipment Description": "解鎖所有武器和裝甲。與遊戲成就關聯的裝備還需要其對應遊戲成就（見上）。",
+  "unlock_genes": "解鎖基因",
+  "unlock_genes Description": "解鎖所有基因。與遊戲成就關聯的基因還需要其對應遊戲成就（見上）。",
+  "unlock_actors": "解鎖單位",
+  "unlock_actors Description": "解鎖知識視窗中的所有單位。與遊戲成就關聯的單位還需要其對應遊戲成就（見上）。",
+  "unlock_plots": "解鎖陰謀",
+  "unlock_plots Description": "解鎖所有陰謀。與遊戲成就關聯的陰謀還需要其對應遊戲成就（見上）。"
+}

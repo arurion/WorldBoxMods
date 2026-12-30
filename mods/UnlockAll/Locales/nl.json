@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Alles Ontgrendelen",
+  "unlock_achievements": "Prestaties Ontgrendelen",
+  "unlock_achievements Description": "Ontgrendelt alle prestaties bij het starten van het spel.\nOpmerking: dit ontgrendelt ook de bijbehorende Steam-prestaties.",
+  "unlock_linked_achievements": "Gekoppelde Prestaties Ontgrendelen",
+  "unlock_linked_achievements Description": "Alleen gebruikt wanneer \"Prestaties Ontgrendelen\" uit staat. Ontgrendelt alleen de prestaties die vereist zijn door de hieronder ingeschakelde categorieën, zodat aan prestaties gekoppelde eigenschappen, uitrusting, genen, eenheden en complotten beschikbaar worden.\nOpmerking: dit ontgrendelt ook de bijbehorende Steam-prestaties. Als dit ook uit staat, blijven aan prestaties gekoppelde vermeldingen vergrendeld.",
+  "unlock_traits": "Eigenschappen Ontgrendelen",
+  "unlock_traits Description": "Ontgrendelt alle eigenschappen (eenheid, cultuur, taal, ondersoort, clan, koninkrijk, religie). Aan prestaties gekoppelde eigenschappen hebben ook hun prestatie nodig (zie hierboven).",
+  "unlock_equipment": "Uitrusting Ontgrendelen",
+  "unlock_equipment Description": "Ontgrendelt alle wapens en bepantsering. Aan prestaties gekoppelde uitrusting heeft ook de bijbehorende prestatie nodig (zie hierboven).",
+  "unlock_genes": "Genen Ontgrendelen",
+  "unlock_genes Description": "Ontgrendelt alle genen. Aan prestaties gekoppelde genen hebben ook hun prestatie nodig (zie hierboven).",
+  "unlock_actors": "Eenheden Ontgrendelen",
+  "unlock_actors Description": "Ontgrendelt alle eenheden in het kennisvenster. Aan prestaties gekoppelde eenheden hebben ook hun prestatie nodig (zie hierboven).",
+  "unlock_plots": "Complotten Ontgrendelen",
+  "unlock_plots Description": "Ontgrendelt alle complotten. Aan prestaties gekoppelde complotten hebben ook hun prestatie nodig (zie hierboven)."
+}

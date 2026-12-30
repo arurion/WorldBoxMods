@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Lås alt op",
+  "unlock_achievements": "Lås præstationer op",
+  "unlock_achievements Description": "Lås alle præstationer op ved spilstart.\nBemærk: dette låser også de tilsvarende Steam-præstationer op.",
+  "unlock_linked_achievements": "Lås tilknyttede præstationer op",
+  "unlock_linked_achievements Description": "Bruges kun, når \"Lås præstationer op\" er slået fra. Låser kun de præstationer op, som de aktiverede kategorier nedenfor kræver, så egenskaber, udstyr, gener, enheder og sammensværgelser, der er knyttet til præstationer, bliver tilgængelige.\nBemærk: dette låser også de tilsvarende Steam-præstationer op. Hvis dette også er slået fra, forbliver præstationsknyttede poster låst.",
+  "unlock_traits": "Lås egenskaber op",
+  "unlock_traits Description": "Lås alle egenskaber op (enhed, kultur, sprog, underart, klan, kongerige, religion). Egenskaber knyttet til præstationer kræver også deres præstation (se ovenfor).",
+  "unlock_equipment": "Lås udstyr op",
+  "unlock_equipment Description": "Lås alle våben og rustning op. Udstyr knyttet til præstationer kræver også dets præstation (se ovenfor).",
+  "unlock_genes": "Lås gener op",
+  "unlock_genes Description": "Lås alle gener op. Gener knyttet til præstationer kræver også deres præstation (se ovenfor).",
+  "unlock_actors": "Lås enheder op",
+  "unlock_actors Description": "Lås alle enheder op i vidensvinduet. Enheder knyttet til præstationer kræver også deres præstation (se ovenfor).",
+  "unlock_plots": "Lås sammensværgelser op",
+  "unlock_plots Description": "Lås alle sammensværgelser op. Sammensværgelser knyttet til præstationer kræver også deres præstation (se ovenfor)."
+}

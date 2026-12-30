@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Tout Débloquer",
+  "unlock_achievements": "Débloquer les Réalisations",
+  "unlock_achievements Description": "Débloque toutes les réalisations au démarrage du jeu.\nRemarque : cela débloque aussi les réalisations Steam correspondantes.",
+  "unlock_linked_achievements": "Débloquer les Réalisations Liées",
+  "unlock_linked_achievements Description": "Utilisé uniquement lorsque « Débloquer les Réalisations » est désactivé. Débloque uniquement les réalisations requises par les catégories activées ci-dessous, afin que les caractéristiques, l'équipement, les gènes, les unités et les intrigues liés aux réalisations deviennent disponibles.\nRemarque : cela débloque aussi les réalisations Steam correspondantes. Si ceci est aussi désactivé, les entrées liées aux réalisations restent verrouillées.",
+  "unlock_traits": "Débloquer les Caractéristiques",
+  "unlock_traits Description": "Débloque toutes les caractéristiques (unité, culture, langue, sous-espèces, clan, royaume, religion). Les caractéristiques liées aux réalisations nécessitent aussi leur réalisation (voir ci-dessus).",
+  "unlock_equipment": "Débloquer l'Équipement",
+  "unlock_equipment Description": "Débloque toutes les armes et armures. L'équipement lié aux réalisations nécessite aussi sa réalisation (voir ci-dessus).",
+  "unlock_genes": "Débloquer les Gènes",
+  "unlock_genes Description": "Débloque tous les gènes. Les gènes liés aux réalisations nécessitent aussi leur réalisation (voir ci-dessus).",
+  "unlock_actors": "Débloquer les Unités",
+  "unlock_actors Description": "Débloque toutes les unités dans la fenêtre des connaissances. Les unités liées aux réalisations nécessitent aussi leur réalisation (voir ci-dessus).",
+  "unlock_plots": "Débloquer les Intrigues",
+  "unlock_plots Description": "Débloque toutes les intrigues. Les intrigues liées aux réalisations nécessitent aussi leur réalisation (voir ci-dessus)."
+}

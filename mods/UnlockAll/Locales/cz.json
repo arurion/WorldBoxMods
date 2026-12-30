@@ -1,0 +1,17 @@
+{
+  "unlock_all": "解锁全部",
+  "unlock_achievements": "解锁成就",
+  "unlock_achievements Description": "在游戏开始时解锁所有成就。\n注意：这也会解锁相应的 Steam 成就。",
+  "unlock_linked_achievements": "解锁关联成就",
+  "unlock_linked_achievements Description": "仅在“解锁成就”关闭时使用。只解锁下方已启用类别所需的成就，从而使与成就关联的特质、装备、基因、单位和谋划可用。\n注意：这也会解锁相应的 Steam 成就。如果此项也关闭，与成就关联的条目将保持锁定。",
+  "unlock_traits": "解锁特质",
+  "unlock_traits Description": "解锁所有特质（单位、文化、语言、亚种、氏族、王国、宗教）。与成就关联的特质还需要其对应成就（见上）。",
+  "unlock_equipment": "解锁装备",
+  "unlock_equipment Description": "解锁所有武器和装甲。与成就关联的装备还需要其对应成就（见上）。",
+  "unlock_genes": "解锁基因",
+  "unlock_genes Description": "解锁所有基因。与成就关联的基因还需要其对应成就（见上）。",
+  "unlock_actors": "解锁单位",
+  "unlock_actors Description": "解锁知识窗口中的所有单位。与成就关联的单位还需要其对应成就（见上）。",
+  "unlock_plots": "解锁谋划",
+  "unlock_plots Description": "解锁所有谋划。与成就关联的谋划还需要其对应成就（见上）。"
+}

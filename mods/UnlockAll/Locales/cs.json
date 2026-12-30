@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Odemknout Vše",
+  "unlock_achievements": "Odemknout Úspěchy",
+  "unlock_achievements Description": "Odemkne všechny úspěchy při spuštění hry.\nPoznámka: toto odemkne i odpovídající úspěchy na Steamu.",
+  "unlock_linked_achievements": "Odemknout Propojené Úspěchy",
+  "unlock_linked_achievements Description": "Používá se pouze tehdy, když je „Odemknout Úspěchy“ vypnuté. Odemkne pouze úspěchy vyžadované povolenými kategoriemi níže, aby se vlastnosti, vybavení, geny, jednotky a spiknutí propojená s úspěchy stala dostupnými.\nPoznámka: toto odemkne i odpovídající úspěchy na Steamu. Pokud je i toto vypnuté, položky propojené s úspěchy zůstanou zamčené.",
+  "unlock_traits": "Odemknout Vlastnosti",
+  "unlock_traits Description": "Odemkne všechny vlastnosti (jednotka, kultura, jazyk, poddruh, klan, království, náboženství). Vlastnosti propojené s úspěchy potřebují i svůj úspěch (viz výše).",
+  "unlock_equipment": "Odemknout Vybavení",
+  "unlock_equipment Description": "Odemkne všechny zbraně a zbroj. Vybavení propojené s úspěchy potřebuje i svůj úspěch (viz výše).",
+  "unlock_genes": "Odemknout Geny",
+  "unlock_genes Description": "Odemkne všechny geny. Geny propojené s úspěchy potřebují i svůj úspěch (viz výše).",
+  "unlock_actors": "Odemknout Jednotky",
+  "unlock_actors Description": "Odemkne všechny jednotky v okně znalostí. Jednotky propojené s úspěchy potřebují i svůj úspěch (viz výše).",
+  "unlock_plots": "Odemknout Spiknutí",
+  "unlock_plots Description": "Odemkne všechna spiknutí. Spiknutí propojená s úspěchy potřebují i svůj úspěch (viz výše)."
+}

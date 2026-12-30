@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Odblokuj wszystko",
+  "unlock_achievements": "Odblokuj osiągnięcia",
+  "unlock_achievements Description": "Odblokuj wszystkie osiągnięcia przy uruchomieniu gry.\nUwaga: odblokowuje to również odpowiednie osiągnięcia Steam.",
+  "unlock_linked_achievements": "Odblokuj powiązane osiągnięcia",
+  "unlock_linked_achievements Description": "Używane tylko, gdy „Odblokuj osiągnięcia” jest wyłączone. Odblokowuje tylko osiągnięcia wymagane przez włączone poniżej kategorie, dzięki czemu cechy, wyposażenie, geny, stworzenia i wykresy powiązane z osiągnięciami stają się dostępne.\nUwaga: odblokowuje to również odpowiednie osiągnięcia Steam. Jeśli ta opcja również jest wyłączona, wpisy powiązane z osiągnięciami pozostają zablokowane.",
+  "unlock_traits": "Odblokuj cechy",
+  "unlock_traits Description": "Odblokuj wszystkie cechy (stworzeń, kultury, języka, podgatunku, klanu, królestwa, religii). Cechy powiązane z osiągnięciami wymagają również swojego osiągnięcia (patrz wyżej).",
+  "unlock_equipment": "Odblokuj wyposażenie",
+  "unlock_equipment Description": "Odblokuj całą broń i zbroję. Wyposażenie powiązane z osiągnięciami wymaga również swojego osiągnięcia (patrz wyżej).",
+  "unlock_genes": "Odblokuj geny",
+  "unlock_genes Description": "Odblokuj wszystkie geny. Geny powiązane z osiągnięciami wymagają również swojego osiągnięcia (patrz wyżej).",
+  "unlock_actors": "Odblokuj stworzenia",
+  "unlock_actors Description": "Odblokuj wszystkie stworzenia w oknie wiedzy. Stworzenia powiązane z osiągnięciami wymagają również swojego osiągnięcia (patrz wyżej).",
+  "unlock_plots": "Odblokuj wykresy",
+  "unlock_plots Description": "Odblokuj wszystkie wykresy. Wykresy powiązane z osiągnięciami wymagają również swojego osiągnięcia (patrz wyżej)."
+}

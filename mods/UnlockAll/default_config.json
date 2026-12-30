@@ -6,6 +6,11 @@
       "Type": "SWITCH"
     },
     {
+      "BoolVal": false,
+      "Id": "unlock_linked_achievements",
+      "Type": "SWITCH"
+    },
+    {
       "BoolVal": true,
       "Id": "unlock_traits",
       "Type": "SWITCH"

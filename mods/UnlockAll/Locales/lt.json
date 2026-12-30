@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Atrakinti viską",
+  "unlock_achievements": "Atrakinti pasiekimus",
+  "unlock_achievements Description": "Atrakinti visus pasiekimus žaidimo pradžioje.\nPastaba: taip taip pat atrakinami atitinkami Steam pasiekimai.",
+  "unlock_linked_achievements": "Atrakinti susijusius pasiekimus",
+  "unlock_linked_achievements Description": "Naudojama tik tada, kai „Atrakinti pasiekimus“ išjungta. Atrakinami tik tie pasiekimai, kurių reikia toliau įjungtoms kategorijoms, todėl su pasiekimais susijusios savybės, įranga, genai, vienetai ir sąmokslai tampa prieinami.\nPastaba: taip taip pat atrakinami atitinkami Steam pasiekimai. Jei tai taip pat išjungta, su pasiekimais susiję įrašai lieka užrakinti.",
+  "unlock_traits": "Atrakinti savybes",
+  "unlock_traits Description": "Atrakinti visas savybes (vienetas, kultūra, kalba, podrūšis, klanas, karalystė, religija). Su pasiekimais susijusioms savybėms taip pat reikia jų pasiekimo (žr. aukščiau).",
+  "unlock_equipment": "Atrakinti įrangą",
+  "unlock_equipment Description": "Atrakinti visus ginklus ir šarvus. Su pasiekimais susijusiai įrangai taip pat reikia jos pasiekimo (žr. aukščiau).",
+  "unlock_genes": "Atrakinti genus",
+  "unlock_genes Description": "Atrakinti visus genus. Su pasiekimais susijusiems genams taip pat reikia jų pasiekimo (žr. aukščiau).",
+  "unlock_actors": "Atrakinti vienetus",
+  "unlock_actors Description": "Atrakinti visus vienetus žinių lange. Su pasiekimais susijusiems vienetams taip pat reikia jų pasiekimo (žr. aukščiau).",
+  "unlock_plots": "Atrakinti sąmokslus",
+  "unlock_plots Description": "Atrakinti visus sąmokslus. Su pasiekimais susijusiems sąmokslams taip pat reikia jų pasiekimo (žr. aukščiau)."
+}

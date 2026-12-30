@@ -1,0 +1,17 @@
+{
+  "unlock_all": "Lås opp alt",
+  "unlock_achievements": "Lås opp prestasjoner",
+  "unlock_achievements Description": "Lås opp alle prestasjoner ved spillstart.\nMerk: dette låser også opp de tilsvarende Steam-prestasjonene.",
+  "unlock_linked_achievements": "Lås opp tilknyttede prestasjoner",
+  "unlock_linked_achievements Description": "Brukes bare når «Lås opp prestasjoner» er slått av. Låser bare opp prestasjonene som kreves av de aktiverte kategoriene nedenfor, slik at egenskaper, utstyr, gener, enheter og konspirasjoner knyttet til prestasjoner blir tilgjengelige.\nMerk: dette låser også opp de tilsvarende Steam-prestasjonene. Hvis dette også er slått av, forblir prestasjonsknyttede oppføringer låst.",
+  "unlock_traits": "Lås opp egenskaper",
+  "unlock_traits Description": "Lås opp alle egenskaper (enhet, kultur, språk, underart, klan, kongerike, religion). Egenskaper knyttet til prestasjoner krever også prestasjonen sin (se ovenfor).",
+  "unlock_equipment": "Lås opp utstyr",
+  "unlock_equipment Description": "Lås opp alle våpen og rustning. Utstyr knyttet til prestasjoner krever også prestasjonen sin (se ovenfor).",
+  "unlock_genes": "Lås opp gener",
+  "unlock_genes Description": "Lås opp alle gener. Gener knyttet til prestasjoner krever også prestasjonen sin (se ovenfor).",
+  "unlock_actors": "Lås opp enheter",
+  "unlock_actors Description": "Lås opp alle enheter i kunnskapsvinduet. Enheter knyttet til prestasjoner krever også prestasjonen sin (se ovenfor).",
+  "unlock_plots": "Lås opp konspirasjoner",
+  "unlock_plots Description": "Lås opp alle konspirasjoner. Konspirasjoner knyttet til prestasjoner krever også prestasjonen sin (se ovenfor)."
+}
