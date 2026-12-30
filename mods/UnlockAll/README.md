@@ -2,6 +2,8 @@
 
 WorldBox用NeoModLoader MOD。ゲーム起動時（MOD読み込み時と、全MOD初期化後の再実行時）に、未解放の要素を解放します。
 
+> **注意: 解放は永続化されます。** MODを外しても解放状態は戻りません。元に戻したい場合は、導入前に進行データ（`worldboxProgress`）のバックアップを取ってください。実績を解放すると、対応するSteam実績も解放されます。
+
 ## 機能
 
 以下を解放し、進行データ（`worldboxProgress`）へ保存します。既に解放済みのものはそのままです。
@@ -45,7 +47,20 @@ NMLのMOD設定画面でカテゴリごとにON/OFFできます。
 
 本体の対応言語38言語すべてに対応しています（en / de / pl / cz / ch / ko / ja / th / vn / ru / ua / by / es / br / pt / fr / it / ro / hr / tr / gr / ka / sk / cs / hu / nl / id / sv / no / da / fa / ar / he / fn / ph / hi / lb / lt）。カテゴリ名は公式ロケールの用語に合わせています。
 
+## 必要環境
+
+- WorldBox 0.51.2で動作確認
+- NeoModLoader v1.2.1以降推奨
+
 ## 導入方法
+
+### Steam Workshop（配布予定）
+
+1. NeoModLoaderを初回のみ手動で導入してください（手順はNeoModLoaderのWorkshopページを参照）。
+2. ゲーム設定のExperimental Modeを有効にしてください。
+3. UnlockAllのWorkshopアイテムを購読してください（URLは公開後に追記します）。購読後はSteam経由で自動更新されます。
+
+### 手動
 
 NeoModLoaderを導入し、ゲーム設定のExperimental Modeを有効にしたうえで、このフォルダをWorldBoxフォルダ直下の `Mods` フォルダへコピーしてください。
 

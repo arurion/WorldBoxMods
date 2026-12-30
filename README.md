@@ -4,7 +4,8 @@ arurionのWorldBox用MOD置き場。NeoModLoaderが必要です。
 
 ## MOD一覧
 
-- [UnlockAll](mods/UnlockAll/) — 実績・特徴・装備・遺伝子・生物・計画をすべて解放
+- [UnlockAll](mods/UnlockAll/) — 実績・特性・装備・遺伝子・生命・計画書を起動時に解放（カテゴリ別ON/OFF、公式38言語対応）
+- [AnarchyMod](mods/AnarchyMod/) — 建物と植物を同じタイルに重ねて置けるようにする配置ルール緩和（建造物コンストラクタ・種類別取り壊し付き）
 - [SandboxScrollFix](mods/SandboxScrollFix/) — Sandbox等のメニューでボタン上でもホイールスクロールが効くようにする修正
 - [DebugLocale](mods/DebugLocale/) — デバッグ項目199件の日本語訳と説明（ツールチップ）
 - [AllEditor](mods/AllEditor/) — ユニット・亜種・王国/都市・文化/宗教/氏族/言語・世界法則など全パラメータのエディタ（本体画面のダブルクリック編集・鉛筆タブ内完結のカテゴリ編集・公式エディタ画面ごとの強制編集トグル付き。都市の資源と食料は別カテゴリ）
@@ -15,7 +16,10 @@ arurionのWorldBox用MOD置き場。NeoModLoaderが必要です。
 
 ## 導入方法
 
-MODフォルダをWorldBoxフォルダ直下の `Mods` フォルダへコピーしてください。
+NeoModLoaderを導入し、ゲーム設定のExperimental Modeを有効にしてください。
+
+- Steam Workshop: UnlockAllはWorkshopでも配布予定です（URLは公開後に追記します）。購読すると自動で更新されます。
+- 手動: MODフォルダをWorldBoxフォルダ直下の `Mods` フォルダへコピーしてください。UnlockAllは[Releases](https://github.com/arurion/WorldBoxMods/releases)からZIPでも入手できます。
 
 ## ライセンス
 
