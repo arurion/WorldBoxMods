@@ -54,11 +54,11 @@ NMLのMOD設定画面でカテゴリごとにON/OFFできます。
 
 ## 導入方法
 
-### Steam Workshop（配布予定）
+### Steam Workshop
 
 1. NeoModLoaderを初回のみ手動で導入してください（手順はNeoModLoaderのWorkshopページを参照）。
 2. ゲーム設定のExperimental Modeを有効にしてください。
-3. UnlockAllのWorkshopアイテムを購読してください（URLは公開後に追記します）。購読後はSteam経由で自動更新されます。
+3. [UnlockAllのWorkshopアイテム](https://steamcommunity.com/sharedfiles/filedetails/?id=3866337553)を購読してください。購読後はSteam経由で自動更新されます。
 
 ### 手動
 
