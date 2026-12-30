@@ -4,6 +4,7 @@ using NeoModLoader.General;
 using NeoModLoader.General.UI.Tab;
 using NeoModLoader.General.UI.Window;
 using NeoModLoader.General.UI.Window.Layout;
+using NeoModLoader.General.UI.Window.Utils.Extensions;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -42,20 +43,31 @@ namespace AnarchyMod
 
         internal static void Init()
         {
-            BuildSelectorWindow.CreateWindow(BuildWindowId, "anarchy_build_tool");
-            DemolishSelectorWindow.CreateWindow(DemolishWindowId, "anarchy_demolish_tool");
+            // 1件失敗しても残りのウィンドウ・ボタン・タブまで止めない
+            TryInit(() => BuildSelectorWindow.CreateWindow(
+                BuildWindowId, "anarchy_build_tool"));
+            TryInit(() => DemolishSelectorWindow.CreateWindow(
+                DemolishWindowId, "anarchy_demolish_tool"));
 
-            PowerButton buildButton = PowerButtonCreator.CreateWindowButton(
-                "anarchy_build_tool", BuildWindowId, Icon("ui/Icons/iconCity"));
-            PowerButton demolishButton = PowerButtonCreator.CreateWindowButton(
-                "anarchy_demolish_tool", DemolishWindowId, Icon("ui/Icons/iconAxe"));
+            PowerButton buildButton = null;
+            PowerButton demolishButton = null;
+            TryInit(() => buildButton = PowerButtonCreator.CreateWindowButton(
+                "anarchy_build_tool", BuildWindowId, Icon("ui/Icons/iconCity")));
+            TryInit(() => demolishButton = PowerButtonCreator.CreateWindowButton(
+                "anarchy_demolish_tool", DemolishWindowId, Icon("ui/Icons/iconAxe")));
             try
             {
                 PowersTab tab = TabManager.CreateTab("anarchy", "anarchy_tab",
                     "anarchy_tab_description", Icon("ui/Icons/iconCity"));
                 tab.SetLayout(new List<string> { "anarchy_tools" });
-                tab.AddPowerButton("anarchy_tools", buildButton);
-                tab.AddPowerButton("anarchy_tools", demolishButton);
+                if (buildButton != null)
+                {
+                    tab.AddPowerButton("anarchy_tools", buildButton);
+                }
+                if (demolishButton != null)
+                {
+                    tab.AddPowerButton("anarchy_tools", demolishButton);
+                }
                 tab.UpdateLayout();
             }
             catch (Exception)
@@ -64,9 +76,27 @@ namespace AnarchyMod
                 PowersTab other = PowerButtonCreator.GetTab("other");
                 if (other != null)
                 {
-                    PowerButtonCreator.AddButtonToTab(buildButton, other);
-                    PowerButtonCreator.AddButtonToTab(demolishButton, other);
+                    if (buildButton != null)
+                    {
+                        PowerButtonCreator.AddButtonToTab(buildButton, other);
+                    }
+                    if (demolishButton != null)
+                    {
+                        PowerButtonCreator.AddButtonToTab(demolishButton, other);
+                    }
                 }
+            }
+        }
+
+        private static void TryInit(Action action)
+        {
+            try
+            {
+                action();
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[AnarchyMod] Failed to init tool part: " + e);
             }
         }
 
@@ -84,7 +114,14 @@ namespace AnarchyMod
             {
                 // フォールバックへ
             }
-            return SpriteTextureLoader.getSprite("ui/icons/iconQuestionMark");
+            try
+            {
+                return SpriteTextureLoader.getSprite("ui/icons/iconQuestionMark");
+            }
+            catch (Exception)
+            {
+                return null;
+            }
         }
 
         /// <summary>選択肢に出す建物アセット（テンプレートを除く）。</summary>
@@ -355,9 +392,13 @@ namespace AnarchyMod
 
         protected override void Init()
         {
-            _grid = BeginSubGroup<AutoGridLayoutGroup, GridLayoutGroup>();
+            // BeginSubGroup は ContentSizeFitter を付けないため、そのまま
+            // AutoGridLayoutGroup.Setup を呼ぶと fitter 参照でNREになる
+            // （Setup はプレハブ側に fitter がある前提）。NML自身の
+            // BeginGridGroup 拡張は fitter を足してから設定する正規経路。
             // 公式PowerButton実寸32x32、間隔3、6列で幅207（内容幅210に収まる）
-            _grid.Setup(6, GridLayoutGroup.Constraint.FixedColumnCount,
+            _grid = this.BeginGridGroup(6,
+                GridLayoutGroup.Constraint.FixedColumnCount,
                 default(Vector2), new Vector2(32f, 32f), new Vector2(3f, 3f));
         }
 
@@ -368,6 +409,10 @@ namespace AnarchyMod
 
         private void RebuildIfNeeded()
         {
+            if (_grid == null)
+            {
+                return;
+            }
             List<BuildingAsset> assets = AnarchyTools.SelectableAssets();
             if (_builtAssetCount == assets.Count)
             {
