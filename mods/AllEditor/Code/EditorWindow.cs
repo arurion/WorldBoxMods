@@ -93,6 +93,27 @@ namespace AllEditor
     }
 
     /// <summary>
+    /// ページ履歴の1エントリ。ScrollY はそのページを離れた時点の
+    /// スクロール位置（Content の localPosition.y）で、戻る時に復元する。
+    /// 直接開いた場合の親ページなど、離れた位置が無いエントリは 0
+    /// （先頭へ戻る従来挙動）。鉛筆タブ内（NativePanel）と独自
+    /// ウィンドウ（EditorWindow）の両履歴で共用する。
+    /// </summary>
+    internal struct EditorHistoryEntry
+    {
+        internal readonly string Page;
+        internal readonly object Target;
+        internal readonly float ScrollY;
+
+        internal EditorHistoryEntry(string page, object target, float scrollY)
+        {
+            Page = page;
+            Target = target;
+            ScrollY = scrollY;
+        }
+    }
+
+    /// <summary>
     /// カテゴリ専用ページ用の独自ウィンドウ。
     /// 詳細画面内パネル（カテゴリ一覧）からカテゴリを選ぶとここで開く。
     ///
@@ -113,8 +134,8 @@ namespace AllEditor
         private NativePanel _panel;
         private string _page = "home";
         private object _target;
-        private readonly Stack<KeyValuePair<string, object>> _history =
-            new Stack<KeyValuePair<string, object>>();
+        private readonly Stack<EditorHistoryEntry> _history =
+            new Stack<EditorHistoryEntry>();
         // Instance 未生成のまま OpenDirect された場合の遷移先退避
         private static string _pendingPage;
         private static object _pendingTarget;
@@ -178,8 +199,9 @@ namespace AllEditor
             string parent = ParentPage(page);
             if (parent != null)
             {
-                // 戻るボタンでカテゴリ一覧へ帰れるようにする
-                _history.Push(new KeyValuePair<string, object>(parent, target));
+                // 戻るボタンでカテゴリ一覧へ帰れるようにする。
+                // 離れた位置は無いので先頭（0）へ戻す
+                _history.Push(new EditorHistoryEntry(parent, target, 0f));
             }
             _page = page;
             _target = target;
@@ -272,7 +294,9 @@ namespace AllEditor
 
         public void ShowPage(string page, object target = null)
         {
-            _history.Push(new KeyValuePair<string, object>(_page, _target));
+            // 離れるページのスクロール位置を履歴へ残し、戻る時に復元する
+            _history.Push(new EditorHistoryEntry(_page, _target,
+                _panel != null ? _panel.CaptureScrollY() : 0f));
             _page = page;
             _target = target;
             _panel?.ResetSearch();
@@ -280,12 +304,18 @@ namespace AllEditor
             ResetScrollToTop();
         }
 
-        // ページ遷移・戻りでスクロールを先頭へ戻す。本体はウィンドウ
+        // 進む遷移ではスクロールを先頭へ戻す。本体はウィンドウ
         // 表示・タブ切替で必ずリセットするが、内部遷移では呼ばれず、
         // 長いページの下部から遷移すると次ページが途中から表示されて
-        // 上部の「戻る」行が見えなかった。
+        // 上部の「戻る」行が見えなかった。戻る遷移は履歴に残した
+        // 離れた位置へ復元する（NativePanel.RestoreScrollY）。
         private void ResetScrollToTop()
         {
+            if (_panel != null)
+            {
+                _panel.ResetScrollToTop();
+                return;
+            }
             ScrollWindow scrollWindow =
                 GetComponentInParent<ScrollWindow>();
             scrollWindow?.resetScroll();
@@ -303,12 +333,20 @@ namespace AllEditor
             {
                 onBack = () =>
                 {
-                    var prev = _history.Pop();
-                    _page = prev.Key;
-                    _target = prev.Value;
+                    EditorHistoryEntry prev = _history.Pop();
+                    _page = prev.Page;
+                    _target = prev.Target;
                     _panel?.ResetSearch();
                     Rebuild();
-                    ResetScrollToTop();
+                    // 先頭ではなく、そのページを離れた位置へ戻す
+                    if (_panel != null)
+                    {
+                        _panel.RestoreScrollY(prev.ScrollY);
+                    }
+                    else
+                    {
+                        ResetScrollToTop();
+                    }
                 };
             }
             UpdateTitle();
@@ -318,7 +356,7 @@ namespace AllEditor
         /// <summary>
         /// ページルーティングの共通実装。独自ウィンドウ（フォールバック）と
         /// 本体ウィンドウの鉛筆タブ内パネル（NativePanel）の両方から使う。
-        /// 履歴・戻る・検索リセット・スクロール先頭は呼び出し側が持ち、
+        /// 履歴・戻る・検索リセット・スクロール位置は呼び出し側が持ち、
         /// ここは「戻る行＋ページ本体」だけを構築する。
         /// </summary>
         internal static void BuildPage(IEditorUi ui, string page,

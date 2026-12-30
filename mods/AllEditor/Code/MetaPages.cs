@@ -177,6 +177,7 @@ namespace AllEditor
         {
             switch (item)
             {
+                case Actor _: return "unit";
                 case Kingdom _: return "kingdom";
                 case City _: return "city";
                 case Culture _: return "culture";
@@ -205,7 +206,13 @@ namespace AllEditor
             var filtered = new List<T>();
             foreach (T item in items)
             {
-                if (Matches(w, labelOf(item), idOf(item)))
+                // 名前だけでなく行に同時表示される関連名（所属・
+                // 王/領主/派閥長・亜種・職業等）でも絞り込めるようにする
+                var nanoItem = item as NanoObject;
+                if (Matches(w, labelOf(item), idOf(item))
+                    || (nanoItem != null && Matches(w,
+                        OfficialMetaListPicker.SearchLabel(nanoItem),
+                        idOf(item))))
                 {
                     filtered.Add(item);
                 }
@@ -252,6 +259,61 @@ namespace AllEditor
             if (filtered.Count == 0 && !allowNone)
             {
                 w.AddLabel(L("alleditor_meta_no_candidates", "候補がありません"));
+            }
+        }
+
+        /// <summary>
+        /// 実体1件の行。公式一覧行（バナー/アバター・名前・ステータス
+        /// 同時表示）を優先し、プレハブが取れない場合だけテキスト行へ
+        /// 戻す。クリック動作は呼び出し側の onClick のまま。
+        /// </summary>
+        private static void AddEntityRow(IEditorUi w, NanoObject meta,
+            string fallbackLabel, Action onClick)
+        {
+            string kind = MetaKindOf(meta);
+            if (kind == null || meta == null
+                || !w.AddOfficialMetaRow(kind, meta, false, onClick))
+            {
+                w.AddButton(fallbackLabel, onClick);
+            }
+        }
+
+        /// <summary>
+        /// 所属員・加盟王国等の実体一覧行。公式行で出し、検索
+        /// （関連名含む）で絞り込み、公式行はアバター描画が重いため
+        /// 先頭60件まで（PickList の初期上限と同じ）に留める。
+        /// </summary>
+        private static void AddMemberRows<T>(IEditorUi w,
+            IEnumerable<T> members, Func<T, string> fallbackLabelOf,
+            Action<T> onClick) where T : NanoObject
+        {
+            int shown = 0;
+            int total = 0;
+            foreach (T member in members)
+            {
+                if (!Alive(member)
+                    || !Matches(w,
+                        OfficialMetaListPicker.SearchLabel(member),
+                        member.getID().ToString()))
+                {
+                    continue;
+                }
+                total++;
+                if (shown >= 60)
+                {
+                    continue;
+                }
+                T captured = member;
+                AddEntityRow(w, captured, fallbackLabelOf(captured),
+                    () => onClick(captured));
+                shown++;
+            }
+            if (total > shown)
+            {
+                w.AddLabel(string.Format(
+                    L("alleditor_meta_list_truncated",
+                        "他 {0} 件は検索で絞り込んでください"),
+                    total - shown));
             }
         }
 
@@ -740,8 +802,14 @@ namespace AllEditor
         private static void PickActor(IEditorUi w, string header, List<Actor> candidates,
             Actor current, Action<Actor> onPick, bool allowNone)
         {
+            // 行は公式ユニット行（アバター・名前・HP・年齢/レベル/キル
+            // ＋亜種/職業/役職・所属・名声のサブ行）。ラベルは検索と
+            // プレハブ未取得時のテキスト行フォールバック用
             PickList(w, header, candidates,
-                a => ActorLabel(a), a => a.getID().ToString(), a => a == current,
+                a => a.getName() + " / "
+                    + OfficialMetaListPicker.ActorInfoLabel(a)
+                    + " / Lv" + a.level,
+                a => a.getID().ToString(), a => a == current,
                 a => WithBypass(() => onPick(a)),
                 allowNone, () => WithBypass(() => onPick(null)));
         }
@@ -1866,24 +1934,23 @@ namespace AllEditor
             }
             // 加盟・離脱
             AddSearch(w);
-            w.AddHeader(L("alleditor_meta_alliance_members", "加盟王国"));
+            w.AddHeader(L("alleditor_meta_alliance_members", "加盟王国")
+                + " " + L("alleditor_meta_click_leave_hint",
+                    "（クリックで離脱）"));
             var members = SortedByName(
                 alliance.kingdoms_list.FindAll(k => Alive(k)), NameOf);
             if (members.Count == 0)
             {
                 w.AddLabel(L("alleditor_meta_no_members", "加盟王国がありません"));
             }
-            foreach (Kingdom member in members)
-            {
-                Kingdom captured = member;
-                w.AddButton(NameOf(member) + " " +
-                            L("alleditor_meta_alliance_leave", "（離脱させる）"),
-                    () =>
-                    {
-                        WithBypass(() => alliance.leave(captured));
-                        w.Rebuild();
-                    });
-            }
+            AddMemberRows(w, members,
+                member => NameOf(member) + " "
+                    + L("alleditor_meta_alliance_leave", "（離脱させる）"),
+                member =>
+                {
+                    WithBypass(() => alliance.leave(member));
+                    w.Rebuild();
+                });
             var candidates = AllKingdoms(force).FindAll(k => !alliance.hasKingdom(k));
             if (!force)
             {
@@ -1913,21 +1980,33 @@ namespace AllEditor
                 }
             }
             w.AddHeader(L("alleditor_meta_wars_current", "参加中の戦争")
-                + " (" + wars.Count + ")");
+                + " (" + wars.Count + ") "
+                + L("alleditor_meta_click_leave_hint",
+                    "（クリックで離脱）"));
             if (wars.Count == 0)
             {
                 w.AddLabel(L("alleditor_meta_none", "なし"));
             }
             foreach (War war in wars)
             {
-                War captured = war;
-                w.AddButton(NameOf(war) + " "
-                    + L("alleditor_meta_war_leave", "（離脱）"), () =>
+                if (!Matches(w,
+                        OfficialMetaListPicker.SearchLabel(war),
+                        war.getID().ToString()))
                 {
-                    captured.leaveWar(kingdom);
-                    w.Rebuild();
-                });
-                w.AddButton(NameOf(war) + " "
+                    continue;
+                }
+                War captured = war;
+                // 公式戦争行（攻防バナー・人口/軍勢/死者・期間等）。
+                // クリックで離脱、停戦は別ボタンに残す
+                AddEntityRow(w, captured,
+                    NameOf(captured) + " "
+                        + L("alleditor_meta_war_leave", "（離脱）"),
+                    () =>
+                    {
+                        captured.leaveWar(kingdom);
+                        w.Rebuild();
+                    });
+                w.AddButton(NameOf(captured) + " "
                     + L("alleditor_meta_war_peace", "（停戦）"), () =>
                 {
                     World.world.wars.endWar(captured, WarWinner.Peace);
@@ -2111,21 +2190,17 @@ namespace AllEditor
                 },
                 true);
             w.AddHeader(L("alleditor_meta_members", "所属員")
-                + " (" + army.units.Count + ")");
-            foreach (Actor unit in new List<Actor>(army.units))
-            {
-                if (!Alive(unit))
+                + " (" + army.units.Count + ") "
+                + L("alleditor_meta_click_remove_hint",
+                    "（クリックで外す）"));
+            AddMemberRows(w, new List<Actor>(army.units),
+                unit => ActorLabel(unit) + " "
+                    + L("alleditor_meta_member_remove", "（外す）"),
+                unit =>
                 {
-                    continue;
-                }
-                Actor captured = unit;
-                w.AddButton(ActorLabel(unit) + " "
-                    + L("alleditor_meta_member_remove", "（外す）"), () =>
-                {
-                    captured.setArmy(null);
+                    unit.setArmy(null);
                     w.Rebuild();
                 });
-            }
         }
 
         // ---- 家族 ----
@@ -2186,21 +2261,17 @@ namespace AllEditor
                 },
                 false);
             w.AddHeader(L("alleditor_meta_members", "所属員")
-                + " (" + family.units.Count + ")");
-            foreach (Actor unit in new List<Actor>(family.units))
-            {
-                if (!Alive(unit))
+                + " (" + family.units.Count + ") "
+                + L("alleditor_meta_click_remove_hint",
+                    "（クリックで外す）"));
+            AddMemberRows(w, new List<Actor>(family.units),
+                unit => ActorLabel(unit) + " "
+                    + L("alleditor_meta_member_remove", "（外す）"),
+                unit =>
                 {
-                    continue;
-                }
-                Actor captured = unit;
-                w.AddButton(ActorLabel(unit) + " "
-                    + L("alleditor_meta_member_remove", "（外す）"), () =>
-                {
-                    captured.setFamily(null);
+                    unit.setFamily(null);
                     w.Rebuild();
                 });
-            }
         }
 
         private static MethodInfo FindMethod(Type type, string name)
@@ -2295,21 +2366,22 @@ namespace AllEditor
             w.AddHeader(L(attackers
                     ? "alleditor_meta_attackers" : "alleditor_meta_defenders",
                     attackers ? "攻側" : "防側")
-                + " (" + members.Count + ")");
-            foreach (Kingdom member in members)
-            {
-                Kingdom captured = member;
-                w.AddButton(NameOf(member)
+                + " (" + members.Count + ")"
+                + (ended ? "" : " "
+                    + L("alleditor_meta_click_leave_hint",
+                        "（クリックで離脱）")));
+            AddMemberRows(w, members,
+                member => NameOf(member)
                     + (ended ? "" : " "
-                        + L("alleditor_meta_war_leave", "（離脱）")), () =>
+                        + L("alleditor_meta_war_leave", "（離脱）")),
+                member =>
                 {
                     if (!ended)
                     {
-                        war.leaveWar(captured);
+                        war.leaveWar(member);
                         w.Rebuild();
                     }
                 });
-            }
             if (ended)
             {
                 return;
@@ -2390,7 +2462,9 @@ namespace AllEditor
             w.AddLabel(L("alleditor_meta_plot_author", "作者") + ": "
                 + ActorLabel(author));
             w.AddLabel(L("alleditor_meta_plot_supporters", "支援者数")
-                + ": " + plot.getSupporters());
+                + ": " + plot.getSupporters() + " "
+                + L("alleditor_meta_click_remove_hint",
+                    "（クリックで外す）"));
             var supporters = new List<Actor>();
             foreach (Actor unit in World.world.units)
             {
@@ -2399,16 +2473,14 @@ namespace AllEditor
                     supporters.Add(unit);
                 }
             }
-            foreach (Actor supporter in supporters)
-            {
-                Actor captured = supporter;
-                w.AddButton(ActorLabel(supporter) + " "
-                    + L("alleditor_meta_member_remove", "（外す）"), () =>
+            AddMemberRows(w, supporters,
+                supporter => ActorLabel(supporter) + " "
+                    + L("alleditor_meta_member_remove", "（外す）"),
+                supporter =>
                 {
-                    captured.leavePlot();
+                    supporter.leavePlot();
                     w.Rebuild();
                 });
-            }
             PickActor(w, L("alleditor_meta_plot_add_supporter",
                     "支援者を加える"),
                 ActorCandidates(World.world.units, null, ForceEnabled()),

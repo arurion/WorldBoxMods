@@ -518,7 +518,8 @@ namespace AllEditor
     /// 鉛筆タブ（tab_alleditor）内ではカテゴリ一覧⇄専用ページ⇄ピッカーを
     /// このパネル内で完結させ、独自ウィンドウへは飛ばない。ページ構築は
     /// EditorWindow.BuildPage と共通化し、履歴・戻る・検索リセット・
-    /// スクロール先頭をここで持つ。独自ウィンドウは左一覧から開かれた
+    /// スクロール位置（進む=先頭、戻る=離れた位置）をここで持つ。
+    /// 独自ウィンドウは左一覧から開かれた
     /// 場合とタブ列が無い画面でのフォールバックに退避する。
     /// 独自ウィンドウ側も同じ NativePanel を行部品として使う（IEditorUi）。
     ///
@@ -546,9 +547,13 @@ namespace AllEditor
         private Action<NativePanel> _build;
         private string _page;
         private object _target;
-        // ルートは page=null で積む
-        private readonly Stack<KeyValuePair<string, object>> _history =
-            new Stack<KeyValuePair<string, object>>();
+        // ルートは page=null で積む。各エントリはそのページを離れた
+        // 時点のスクロール位置を持ち、戻る時に復元する
+        private readonly Stack<EditorHistoryEntry> _history =
+            new Stack<EditorHistoryEntry>();
+        // 戻りで復元するスクロール位置。遷移直後に1回当て、レイアウトが
+        // 1フレーム遅れて確定した場合に備えて LateUpdate でもう1回当てる
+        private float? _pendingScrollY;
         private string _search = "";
         private bool _collapsed;
         private int _rowIndex;
@@ -659,6 +664,7 @@ namespace AllEditor
             _page = null;
             _target = null;
             _history.Clear();
+            _pendingScrollY = null;
             ResetSearch();
             Rebuild();
         }
@@ -717,7 +723,8 @@ namespace AllEditor
         /// <summary>
         /// 所属スクロールの内容位置。座数追加などで内容が伸びても
         /// 表示位置が跳ねないよう、再構築前後で保持する。
-        /// ページ遷移・戻りは呼び出し側が後から先頭へ戻す。
+        /// ページ遷移は呼び出し側が後から上書きする
+        /// （進む=先頭、戻る=履歴に残した離れた位置）。
         /// </summary>
         private RectTransform ScrollContent()
         {
@@ -847,6 +854,16 @@ namespace AllEditor
                 _rebuildPending = false;
                 Rebuild();
             }
+            if (_pendingScrollY.HasValue)
+            {
+                // 戻り位置の再適用。遷移直後の適用時点でコンテンツ高さが
+                // 未確定だと範囲外として寄せられる場合があるため、
+                // レイアウト確定後の LateUpdate でもう1回当てる。
+                // 再構築保留があった場合は上の Rebuild の後になる
+                float scrollY = _pendingScrollY.Value;
+                _pendingScrollY = null;
+                ApplyScrollY(scrollY);
+            }
             if (_pendingSearchFocus)
             {
                 _pendingSearchFocus = false;
@@ -865,6 +882,7 @@ namespace AllEditor
             _searchPending = null;
             _rebuildPending = false;
             _pendingSearchFocus = false;
+            _pendingScrollY = null;
         }
 
         public void Rebuild()
@@ -990,8 +1008,10 @@ namespace AllEditor
                 EditorWindow.OpenDirect(page, target);
                 return;
             }
-            // 鉛筆タブ内で完結させる。現在地（ルートは page=null）を積む
-            _history.Push(new KeyValuePair<string, object>(_page, _target));
+            // 鉛筆タブ内で完結させる。現在地（ルートは page=null）と
+            // 現在のスクロール位置を積み、戻る時にその位置へ復元する
+            _history.Push(new EditorHistoryEntry(_page, _target,
+                CaptureScrollY()));
             _page = page;
             _target = target;
             ResetSearch();
@@ -1007,7 +1027,8 @@ namespace AllEditor
         internal void OpenPage(string page, object target)
         {
             _history.Clear();
-            _history.Push(new KeyValuePair<string, object>(null, null));
+            // ルートを離れた位置は無いので先頭（0）へ戻す
+            _history.Push(new EditorHistoryEntry(null, null, 0f));
             _page = page;
             _target = target;
             ResetSearch();
@@ -1022,19 +1043,90 @@ namespace AllEditor
             {
                 return;
             }
-            var prev = _history.Pop();
-            _page = prev.Key;
-            _target = prev.Value;
+            EditorHistoryEntry prev = _history.Pop();
+            _page = prev.Page;
+            _target = prev.Target;
             ResetSearch();
             Rebuild();
-            ResetScrollToTop();
+            // 先頭ではなく、そのページを離れた位置へ戻す
+            // （下の方の座を編集して戻っても同じ位置に戻れる）
+            RestoreScrollY(prev.ScrollY);
         }
 
-        private void ResetScrollToTop()
+        /// <summary>
+        /// 現在のスクロール位置（Content の localPosition.y、0=先頭）。
+        /// ページを離れる時に履歴エントリへ残す。
+        /// </summary>
+        internal float CaptureScrollY()
+        {
+            RectTransform scrollContent = ScrollContent();
+            return scrollContent != null
+                ? Mathf.Max(0f, scrollContent.localPosition.y)
+                : 0f;
+        }
+
+        /// <summary>
+        /// 戻り遷移で、履歴に残した離れた位置へスクロールを復元する。
+        /// Rebuild の再構築時保持（離れるページの位置）が先に走るため、
+        /// 必ず Rebuild の後に呼ぶ。レイアウト確定後に当てることと、
+        /// 確定が1フレーム遅れた場合の再適用（LateUpdate）まで持つ。
+        /// 独自ウィンドウ（EditorWindow）の戻りからも使う。
+        /// </summary>
+        internal void RestoreScrollY(float scrollY)
+        {
+            _pendingScrollY = Mathf.Max(0f, scrollY);
+            ApplyScrollY(_pendingScrollY.Value);
+        }
+
+        private void ApplyScrollY(float scrollY)
         {
             ScrollWindow scrollWindow =
                 GetComponentInParent<ScrollWindow>();
-            scrollWindow?.resetScroll();
+            if (scrollWindow == null || scrollWindow.scrollRect == null
+                || scrollWindow.scrollRect.content == null)
+            {
+                return;
+            }
+            // コンテンツ高さが未確定のまま当てると ScrollRect の
+            // 範囲判定（Clamped）で寄せられてしまうため、先に
+            // スクロール内容ルートまでレイアウトを確定させる
+            RefreshParentLayout();
+            RectTransform content = scrollWindow.scrollRect.content;
+            RectTransform viewport = scrollWindow.scrollRect.viewport != null
+                ? scrollWindow.scrollRect.viewport
+                : scrollWindow.scrollRect.GetComponent<RectTransform>();
+            // 戻り先が縮んでいた場合（座数減少等）は末尾へ寄せる。
+            // Content は anchor/pivot とも上端で、localPosition.y の
+            // 範囲は 0〜コンテンツ高さ−ビューポート高さ
+            float maxScrollY = viewport != null
+                ? Mathf.Max(0f, content.rect.height - viewport.rect.height)
+                : scrollY;
+            Vector3 position = content.localPosition;
+            position.y = Mathf.Clamp(scrollY, 0f, maxScrollY);
+            content.localPosition = position;
+            // 遷移前の慣性で復元位置から流れないようにする
+            scrollWindow.scrollRect.velocity = Vector2.zero;
+        }
+
+        /// <summary>
+        /// 進む遷移でスクロールを先頭へ戻す（従来挙動）。
+        /// 保留中の戻り位置復元があれば取り消す。
+        /// 独自ウィンドウ（EditorWindow）の進む遷移からも使う。
+        /// </summary>
+        internal void ResetScrollToTop()
+        {
+            _pendingScrollY = null;
+            ScrollWindow scrollWindow =
+                GetComponentInParent<ScrollWindow>();
+            if (scrollWindow == null)
+            {
+                return;
+            }
+            scrollWindow.resetScroll();
+            if (scrollWindow.scrollRect != null)
+            {
+                scrollWindow.scrollRect.velocity = Vector2.zero;
+            }
         }
 
         internal void ResetSearch()

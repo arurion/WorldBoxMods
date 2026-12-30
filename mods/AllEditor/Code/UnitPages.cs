@@ -174,6 +174,50 @@ namespace AllEditor
             return AssetName(L("profession_name_" + id, fallback), id);
         }
 
+        // 役職アイコン。ProfessionAsset 自体にアイコン欄は無いため、
+        // 本体が役職表示に使う公式アイコンを流用する（パスは本体ソースで
+        // 裏取り済み）:
+        //   王 iconKings（KingdomWindow / CityWindow の king 行、
+        //     HappinessLibrary become_king）
+        //   領主 iconLeaders（CityWindow の leader 行、
+        //     HappinessLibrary become_leader）
+        //   戦士 iconWarriors（HistoryDataLibrary army_attackers）
+        //   一般市民 iconPopulationCiv（文明人口の公式アイコン。
+        //     市民職業専用のアイコンは本体に無い）
+        //   派閥長 iconClan（ClanWindow の clan_chief_title 行が
+        //     このアイコンで派閥長を表示する）
+        //   軍団長 iconCaptain（ArmyWindow の captain 行。
+        //     StatsRowsContainer.showStatRow が "ui/Icons/" + 名前で解決）
+        // なし（Nothing）に対応する公式アイコンは無いため付けない。
+        private static string ProfessionIconPath(UnitProfession profession)
+        {
+            switch (profession)
+            {
+                case UnitProfession.Unit:
+                    return "ui/Icons/iconPopulationCiv";
+                case UnitProfession.Warrior:
+                    return "ui/Icons/iconWarriors";
+                case UnitProfession.King:
+                    return "ui/Icons/iconKings";
+                case UnitProfession.Leader:
+                    return "ui/Icons/iconLeaders";
+                default:
+                    return null;
+            }
+        }
+
+        // 役職ボタン（公式アイコン付き。現在その役職なら選択枠＋白アイコン）
+        private static void AddRoleButton(IEditorUi w, string label,
+            string iconPath, bool selected, Action<GameObject> tooltip,
+            Action onClick)
+        {
+            w.AddIconButton(label,
+                OfficialUi.PathSprite(iconPath),
+                OfficialUi.IconColor(selected, true),
+                OfficialUi.FrameColor(selected, false, false),
+                tooltip, onClick);
+        }
+
         private static string JobName(CitizenJobAsset job)
         {
             if (job == null)
@@ -1584,26 +1628,43 @@ namespace AllEditor
                 + ProfessionName(actor.getProfession())
                 + (professionFixed
                     ? " " + L("fixed_mark", "（固定中）") : ""));
+            UnitProfession profession = actor.getProfession();
+            // なし だけ公式アイコンが無いので通常ボタン
             w.AddButton(L("profession_nothing", "職業: なし"),
                 () => { SetProfessionForced(actor, UnitProfession.Nothing); w.Rebuild(); });
-            w.AddButton(L("profession_unit", "職業: 一般市民"),
+            AddRoleButton(w, L("profession_unit", "職業: 一般市民"),
+                ProfessionIconPath(UnitProfession.Unit),
+                profession == UnitProfession.Unit, null,
                 () => { SetProfessionForced(actor, UnitProfession.Unit); w.Rebuild(); });
-            w.AddButton(L("become_warrior", "戦士にする"),
-                () => { BecomeWarrior(actor); w.Rebuild(); },
+            AddRoleButton(w, L("become_warrior", "戦士にする"),
+                ProfessionIconPath(UnitProfession.Warrior),
+                profession == UnitProfession.Warrior,
                 Tip(L("become_warrior_tip",
-                    "上限・性別制限を無視して戦士にします")));
-            w.AddButton(L("stop_warrior", "戦士をやめる"),
+                    "上限・性別制限を無視して戦士にします")),
+                () => { BecomeWarrior(actor); w.Rebuild(); });
+            AddRoleButton(w, L("stop_warrior", "戦士をやめる"),
+                ProfessionIconPath(UnitProfession.Warrior),
+                false, null,
                 () => { StopWarrior(actor); w.Rebuild(); });
-            w.AddButton(L("become_king", "王にする"),
-                () => { BecomeKing(actor); w.Rebuild(); },
-                Tip(L("become_king_tip", "所属王国の王にします")));
-            w.AddButton(L("become_leader", "領主にする"),
-                () => { BecomeLeader(actor); w.Rebuild(); },
-                Tip(L("become_leader_tip", "所属都市の領主にします")));
-            w.AddButton(L("become_chief", "派閥長にする"),
-                () => { if (actor.hasClan()) actor.clan.setChief(actor); w.Rebuild(); },
-                Tip(L("become_chief_tip", "所属派閥の派閥長にします")));
-            w.AddButton(L("become_captain", "軍団長にする"),
+            AddRoleButton(w, L("become_king", "王にする"),
+                ProfessionIconPath(UnitProfession.King),
+                actor.isKing(),
+                Tip(L("become_king_tip", "所属王国の王にします")),
+                () => { BecomeKing(actor); w.Rebuild(); });
+            AddRoleButton(w, L("become_leader", "領主にする"),
+                ProfessionIconPath(UnitProfession.Leader),
+                actor.isCityLeader(),
+                Tip(L("become_leader_tip", "所属都市の領主にします")),
+                () => { BecomeLeader(actor); w.Rebuild(); });
+            AddRoleButton(w, L("become_chief", "派閥長にする"),
+                "ui/Icons/iconClan",
+                actor.hasClan() && actor.clan.getChief() == actor,
+                Tip(L("become_chief_tip", "所属派閥の派閥長にします")),
+                () => { if (actor.hasClan()) actor.clan.setChief(actor); w.Rebuild(); });
+            AddRoleButton(w, L("become_captain", "軍団長にする"),
+                "ui/Icons/iconCaptain",
+                actor.hasArmy() && actor.army.getCaptain() == actor,
+                null,
                 () => { if (actor.hasArmy()) actor.army.setCaptain(actor); w.Rebuild(); });
             w.AddToggleRow(L("fix_profession", "職業を固定"),
                 () => HasMarker(actor, ForcedProfessionKey),
@@ -1625,10 +1686,14 @@ namespace AllEditor
             bool jobFixed = HasMarker(actor, ForcedJobKey);
             w.AddHeader(L("citizen_job", "仕事") + ": " + JobName(actor.citizen_job)
                 + (jobFixed ? " " + L("fixed_mark", "（固定中）") : ""));
-            w.AddButton(L("citizen_job_list", "仕事を選ぶ"),
-                () => w.ShowPage("unit_jobs", actor),
+            // 現在の仕事の公式アイコン（CitizenJobAsset.path_icon）を付ける。
+            // 仕事一覧ページの各タイルにも同じ path_icon が付いている
+            AddRoleButton(w, L("citizen_job_list", "仕事を選ぶ"),
+                actor.citizen_job != null ? actor.citizen_job.path_icon : null,
+                actor.citizen_job != null,
                 Tip(L("citizen_job_list_tip",
-                    "選んだ仕事に固定します（再割り当て防止）")));
+                    "選んだ仕事に固定します（再割り当て防止）")),
+                () => w.ShowPage("unit_jobs", actor));
             w.AddToggleRow(L("fix_job", "仕事を固定"),
                 () => HasMarker(actor, ForcedJobKey),
                 v =>
@@ -1851,7 +1916,10 @@ namespace AllEditor
                 {
                     continue;
                 }
-                if (w.MatchesSearch(candidate.name ?? "",
+                // 名前だけでなく公式行に同時表示される関連名
+                // （都市の所属王国・派閥の派閥長等）でも絞り込める
+                if (w.MatchesSearch(
+                        OfficialMetaListPicker.SearchLabel(candidate),
                         candidate.id.ToString()))
                 {
                     filtered.Add(candidate);
