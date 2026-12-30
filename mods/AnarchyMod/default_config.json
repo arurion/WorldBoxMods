@@ -12,6 +12,11 @@
     },
     {
       "BoolVal": true,
+      "Id": "stack_flora",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
       "Id": "ignore_spacing",
       "Type": "SWITCH"
     },

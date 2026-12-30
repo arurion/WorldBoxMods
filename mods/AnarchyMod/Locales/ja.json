@@ -3,11 +3,13 @@
   "ai_stacking Description": "都市AIの建築にも重ね置きと間隔無視を適用します。既定はプレイヤー配置のみです。",
   "anarchy": "アナーキー配置",
   "anarchy_enabled": "アナーキーを有効化",
-  "anarchy_enabled Description": "配置ルールの無効化全体のON/OFFです。OFFにすると通常の配置判定に戻ります（重なったセーブの読込だけは建物を失わないよう常に許可します）。",
+  "anarchy_enabled Description": "配置ルールの無効化全体のON/OFFです。OFFにすると通常の配置判定に戻ります（重なったセーブの読込だけは建物や植物を失わないよう常に許可します）。",
   "ignore_spacing": "近接間隔を無視",
   "ignore_spacing Description": "建物同士を離して建てる間隔ルールを無効化します。",
   "ignore_terrain": "地形制限を無視",
   "ignore_terrain Description": "水上・ブロック・溶岩・火災・農地などの地形制限を緩めます（基礎範囲や液体の判定など一部は本体側に残ります）。",
   "stack_buildings": "建物を重ね置き",
-  "stack_buildings Description": "同じタイルに何個でも建物を重ねて置けるようにします。既存の建物は壊れません。"
+  "stack_buildings Description": "同じタイルに何個でも建物を重ねて置けるようにします。植物の上にも置け、既存の建物や植物は壊れません。",
+  "stack_flora": "植物を重ね置き",
+  "stack_flora Description": "茂み・木・花などの植物も同じタイルに何個でも重ねて置けるようにします。建物の上にも置けます。自然発生や繁殖、農民の作付けは通常どおりです。"
 }

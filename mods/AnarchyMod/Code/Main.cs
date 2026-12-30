@@ -15,10 +15,18 @@ namespace AnarchyMod
     /// 本体の配置判定は主に3か所にある。
     /// 1. WorldTile.canBuildOn: タイル占有（既存建物・廃墟・優先度）と地形
     /// 2. BuildingManager.canBuildFrom: 基礎範囲全体の走査、都市・島・
-    ///    バイオーム・液体、近接建物間隔 (isBuildingNearby)
+    ///    バイオーム・液体、近接建物間隔 (isBuildingNearby)。
+    ///    植物はここで追加判定があり、非植物の上・同等以下の植物の上は
+    ///    弾かれる（大きい植物が小さい植物を置き換える生態系ルール）
     /// 3. Building.setBuildingTile: 生成時に既存建物を破壊して占有を奪う
     /// 判定だけ緩めても 3 で古い建物が壊れるため、重ね置き時は
     /// 破壊せずにタイル参照だけ最新へ移し、重なりを台帳で保持する。
+    ///
+    /// 茂み等の植物も同じ仕組みで重ねられる。ただし自然発生・繁殖・
+    /// 農民の作付けは文脈で区別して本体どおりにし、プレイヤー配置
+    /// （果物の茂み・肥料・小麦ドロップ、建物コンストラクタ等）だけを
+    /// 緩める。建物の上に植物は stack_flora、植物の上に建物は
+    /// stack_buildings が担当する。
     /// </summary>
     public class Main : BasicMod<Main>
     {
@@ -50,6 +58,7 @@ namespace AnarchyMod
 
         public static bool Enabled => Get("anarchy_enabled", true);
         public static bool Stack => Enabled && Get("stack_buildings", true);
+        public static bool StackFlora => Enabled && Get("stack_flora", true);
         public static bool IgnoreSpacing => Enabled && Get("ignore_spacing", true);
         public static bool IgnoreTerrain => Enabled && Get("ignore_terrain", false);
         public static bool AiStacking => Get("ai_stacking", false);
@@ -79,14 +88,22 @@ namespace AnarchyMod
     {
         [ThreadStatic] private static int _aiDepth;
         [ThreadStatic] private static int _loadDepth;
+        [ThreadStatic] private static int _playerFloraDepth;
+        [ThreadStatic] private static int _naturalDepth;
 
         public static bool InAi => _aiDepth > 0;
         public static bool InLoad => _loadDepth > 0;
+        public static bool InPlayerFlora => _playerFloraDepth > 0;
+        public static bool InNatural => _naturalDepth > 0;
 
         public static void EnterAi() => _aiDepth++;
         public static void ExitAi() => _aiDepth--;
         public static void EnterLoad() => _loadDepth++;
         public static void ExitLoad() => _loadDepth--;
+        public static void EnterPlayerFlora() => _playerFloraDepth++;
+        public static void ExitPlayerFlora() => _playerFloraDepth--;
+        public static void EnterNatural() => _naturalDepth++;
+        public static void ExitNatural() => _naturalDepth--;
 
         /// <summary>
         /// 重ね置きを許可する文脈か。読込時は、設定がOFFでも
@@ -95,6 +112,17 @@ namespace AnarchyMod
         /// </summary>
         public static bool StackingAllowed =>
             InLoad || (AnarchyConfig.Stack && (!InAi || AnarchyConfig.AiStacking));
+
+        /// <summary>
+        /// 植物の重ね置きを許可する文脈か。自然発生・繁殖・作付け
+        /// （InNatural）は本体の生態系ロジックのままにし、プレイヤーの
+        /// 植物配置（肥料ドロップは自然発生と同じ関数を通るため
+        /// InPlayerFlora を優先する）と、文脈の付かない直接配置
+        /// （建物コンストラクタ等）だけを緩める。読込時は常に許可する。
+        /// </summary>
+        public static bool FloraStackingAllowed =>
+            InLoad || (AnarchyConfig.StackFlora && !InAi &&
+                       (InPlayerFlora || !InNatural));
     }
 
     /// <summary>
@@ -153,8 +181,17 @@ namespace AnarchyMod
     [HarmonyPatch(typeof(BuildingManager), "canBuildFrom")]
     internal static class CanBuildFromContextPatch
     {
-        private static void Prefix(City pCity, BuildPlacingType pType)
+        // 植物の重ね置きで一時的に外したタイル参照（Postfixで戻す）
+        internal sealed class ClearedTiles
         {
+            public readonly List<KeyValuePair<WorldTile, Building>> Items =
+                new List<KeyValuePair<WorldTile, Building>>();
+        }
+
+        private static bool Prefix(WorldTile pTile, BuildingAsset pNewBuildingAsset,
+            City pCity, BuildPlacingType pType, ref bool __result, out ClearedTiles __state)
+        {
+            __state = null;
             if (pCity != null)
             {
                 PlacementContext.EnterAi();
@@ -163,10 +200,50 @@ namespace AnarchyMod
             {
                 PlacementContext.EnterLoad();
             }
+
+            if (!pNewBuildingAsset.flora || !PlacementContext.FloraStackingAllowed)
+            {
+                return true;
+            }
+
+            // 読込と地形無視時は、バイオーム生育タグでも弾かれないよう
+            // 基礎範囲の最小限の確認だけで通す（重なったセーブを失わない）
+            bool ignoreTerrain = AnarchyConfig.IgnoreTerrain && !PlacementContext.InAi;
+            if (PlacementContext.InLoad || ignoreTerrain)
+            {
+                __result = CheckFloraFundament(pTile, pNewBuildingAsset,
+                    ignoreTerrain || PlacementContext.InLoad);
+                return false;
+            }
+
+            // 本体の植物占有判定（非植物の上・同等以下の植物の上は不可）を
+            // 避けるため、基礎範囲のタイル参照を判定の間だけ外す。
+            // バイオーム・液体・canGrow 等の他の判定は本体どおり残る。
+            __state = new ClearedTiles();
+            foreach (WorldTile tile in FundamentTiles(pTile, pNewBuildingAsset))
+            {
+                if (tile != null && tile.building != null)
+                {
+                    __state.Items.Add(new KeyValuePair<WorldTile, Building>(tile, tile.building));
+                    tile.building = null;
+                }
+            }
+            return true;
         }
 
-        private static void Postfix(City pCity, BuildPlacingType pType)
+        private static void Postfix(City pCity, BuildPlacingType pType, ClearedTiles __state)
         {
+            if (__state != null)
+            {
+                foreach (KeyValuePair<WorldTile, Building> item in __state.Items)
+                {
+                    // 判定中に参照が変わっていたら上書きしない
+                    if (item.Key.building == null)
+                    {
+                        item.Key.building = item.Value;
+                    }
+                }
+            }
             if (pCity != null)
             {
                 PlacementContext.ExitAi();
@@ -175,6 +252,47 @@ namespace AnarchyMod
             {
                 PlacementContext.ExitLoad();
             }
+        }
+
+        private static IEnumerable<WorldTile> FundamentTiles(WorldTile pTile, BuildingAsset pAsset)
+        {
+            BuildingFundament fundament = pAsset.fundament;
+            for (int i = 0; i < fundament.width; i++)
+            {
+                for (int j = 0; j < fundament.height; j++)
+                {
+                    yield return World.world.GetTile(
+                        pTile.x - fundament.left + i, pTile.y - fundament.bottom + j);
+                }
+            }
+        }
+
+        private static bool CheckFloraFundament(WorldTile pTile, BuildingAsset pAsset,
+            bool pIgnoreTerrain)
+        {
+            foreach (WorldTile tile in FundamentTiles(pTile, pAsset))
+            {
+                if (tile == null)
+                {
+                    return false;
+                }
+                if (!pIgnoreTerrain)
+                {
+                    if (tile.Type.liquid && !pAsset.can_be_placed_on_liquid)
+                    {
+                        return false;
+                    }
+                    if (pAsset.destroy_on_liquid && tile.Type.ocean)
+                    {
+                        return false;
+                    }
+                }
+                if (!tile.canBuildOn(pAsset))
+                {
+                    return false;
+                }
+            }
+            return true;
         }
     }
 
@@ -193,6 +311,176 @@ namespace AnarchyMod
         private static void Postfix() => PlacementContext.ExitAi();
     }
 
+    // プレイヤーの植物配置（ドロップ）。肥料は自然発生と同じ
+    // tryGrowVegetationRandom を通るため、ここで文脈を付ける
+    [HarmonyPatch(typeof(DropsLibrary), nameof(DropsLibrary.action_fruit_bush))]
+    internal static class FruitBushContextPatch
+    {
+        private static void Prefix() => PlacementContext.EnterPlayerFlora();
+        private static void Postfix() => PlacementContext.ExitPlayerFlora();
+    }
+
+    [HarmonyPatch(typeof(DropsLibrary), nameof(DropsLibrary.action_fertilizer_plants))]
+    internal static class FertilizerPlantsContextPatch
+    {
+        private static void Prefix() => PlacementContext.EnterPlayerFlora();
+        private static void Postfix() => PlacementContext.ExitPlayerFlora();
+    }
+
+    [HarmonyPatch(typeof(DropsLibrary), nameof(DropsLibrary.action_fertilizer_trees))]
+    internal static class FertilizerTreesContextPatch
+    {
+        private static void Prefix() => PlacementContext.EnterPlayerFlora();
+        private static void Postfix() => PlacementContext.ExitPlayerFlora();
+    }
+
+    // 自然発生・繁殖・作付けは本体の生態系ロジックのままにする
+    [HarmonyPatch(typeof(WorldBehaviourActions), nameof(WorldBehaviourActions.tryGrowVegetation))]
+    internal static class NaturalSpreadContextPatch
+    {
+        private static void Prefix() => PlacementContext.EnterNatural();
+        private static void Postfix() => PlacementContext.ExitNatural();
+    }
+
+    [HarmonyPatch(typeof(Building), nameof(Building.checkVegetationSpread))]
+    internal static class VegetationSpreadContextPatch
+    {
+        private static void Prefix() => PlacementContext.EnterNatural();
+        private static void Postfix() => PlacementContext.ExitNatural();
+    }
+
+    [HarmonyPatch(typeof(BehPlantCrops), nameof(BehPlantCrops.execute))]
+    internal static class PlantCropsContextPatch
+    {
+        private static void Prefix() => PlacementContext.EnterNatural();
+        private static void Postfix() => PlacementContext.ExitNatural();
+    }
+
+    // 植物の生成入口。自然発生は文脈を付けて本体どおりにし、
+    // プレイヤー配置のときはゾーン上限（茂みは1ゾーン1個等）も外して
+    // 同じ箇所へ何個でも置けるようにする
+    [HarmonyPatch(typeof(BuildingActions), nameof(BuildingActions.tryGrowVegetationRandom))]
+    internal static class TryGrowVegetationRandomPatch
+    {
+        private static bool Prefix(WorldTile pTile, VegetationType pType)
+        {
+            PlacementContext.EnterNatural();
+            if (!PlacementContext.InPlayerFlora || !PlacementContext.FloraStackingAllowed)
+            {
+                return true;
+            }
+            BiomeAsset biome = pTile.Type.biome_asset;
+            if (biome == null || !biome.grow_vegetation_auto)
+            {
+                return false;
+            }
+            BuildingAsset asset = null;
+            switch (pType)
+            {
+                case VegetationType.Plants:
+                    if (biome.grow_type_selector_plants != null)
+                    {
+                        asset = biome.grow_type_selector_plants(pTile);
+                    }
+                    break;
+                case VegetationType.Trees:
+                    if (biome.grow_type_selector_trees != null)
+                    {
+                        asset = biome.grow_type_selector_trees(pTile);
+                    }
+                    break;
+                case VegetationType.Bushes:
+                    if (biome.grow_type_selector_bushes != null)
+                    {
+                        asset = biome.grow_type_selector_bushes(pTile);
+                    }
+                    break;
+            }
+            if (asset != null && World.world.buildings.canBuildFrom(pTile, asset, null))
+            {
+                World.world.buildings.addBuilding(asset, pTile);
+                CountFloraGrown(asset);
+                if (asset.has_sound_spawn)
+                {
+                    MusicBox.playSound(asset.sound_spawn, pTile,
+                        pGameViewOnly: true, pVisibleOnly: true);
+                }
+            }
+            return false;
+        }
+
+        private static void Postfix() => PlacementContext.ExitNatural();
+
+        internal static void CountFloraGrown(BuildingAsset asset)
+        {
+            if (asset.flora_type == FloraType.Tree)
+            {
+                World.world.game_stats.data.treesGrown++;
+            }
+            else if (asset.flora_type == FloraType.Plant ||
+                     asset.flora_type == FloraType.Fungi)
+            {
+                World.world.game_stats.data.floraGrown++;
+            }
+        }
+    }
+
+    // 果物の茂みドロップの入口。本体は既存の建物があると即座に諦める
+    [HarmonyPatch(typeof(BuildingActions), nameof(BuildingActions.tryGrowVegetation))]
+    internal static class TryGrowVegetationPatch
+    {
+        private static bool Prefix(WorldTile pTile, string pTemplateID, bool pSfx,
+            bool pCheckLimit, ref Building __result)
+        {
+            if (!PlacementContext.FloraStackingAllowed)
+            {
+                return true;
+            }
+            BuildingAsset asset = AssetManager.buildings.get(pTemplateID);
+            if (asset == null)
+            {
+                __result = null;
+                return false;
+            }
+            if (!PlacementContext.InPlayerFlora && pCheckLimit &&
+                pTile.zone.hasReachedBuildingLimit(pTile, asset))
+            {
+                __result = null;
+                return false;
+            }
+            if (!World.world.buildings.canBuildFrom(pTile, asset, null))
+            {
+                __result = null;
+                return false;
+            }
+            __result = World.world.buildings.addBuilding(asset, pTile,
+                pCheckForBuild: false, pSfx);
+            World.world.game_stats.data.floraGrown++;
+            return false;
+        }
+    }
+
+    // 小麦ドロップ。本体は建物が無い農地にしか生えない
+    [HarmonyPatch(typeof(DropsLibrary), nameof(DropsLibrary.tryToGrowWheat))]
+    internal static class TryToGrowWheatPatch
+    {
+        private static bool Prefix(WorldTile pTile)
+        {
+            PlacementContext.EnterPlayerFlora();
+            if (!PlacementContext.FloraStackingAllowed)
+            {
+                return true;
+            }
+            if (pTile.Type.farm_field)
+            {
+                World.world.buildings.addBuilding("wheat", pTile);
+            }
+            return false;
+        }
+
+        private static void Postfix() => PlacementContext.ExitPlayerFlora();
+    }
+
     // ---- 配置判定 ----
 
     [HarmonyPatch(typeof(WorldTile), nameof(WorldTile.canBuildOn))]
@@ -200,15 +488,20 @@ namespace AnarchyMod
     {
         private static bool Prefix(WorldTile __instance, BuildingAsset pNewTemplate, ref bool __result)
         {
-            bool stacking = PlacementContext.StackingAllowed;
-            bool terrain = AnarchyConfig.IgnoreTerrain &&
-                           (!PlacementContext.InAi || AnarchyConfig.AiStacking);
-            if (!stacking && !terrain)
+            // 植物の自然発生・繁殖は本体の生態系ロジックに任せる
+            if (pNewTemplate.flora && PlacementContext.InNatural &&
+                !PlacementContext.InPlayerFlora && !PlacementContext.InLoad)
             {
                 return true;
             }
-            // 植物の成長・置き換えは本体の生態系ロジックに任せる
-            if (pNewTemplate.flora)
+            bool stacking = pNewTemplate.flora
+                ? PlacementContext.FloraStackingAllowed
+                : PlacementContext.StackingAllowed;
+            // 読込時は、地形無視で置いたものも失わないよう地形判定も外す
+            bool terrain = PlacementContext.InLoad ||
+                           (AnarchyConfig.IgnoreTerrain &&
+                            (!PlacementContext.InAi || AnarchyConfig.AiStacking));
+            if (!stacking && !terrain)
             {
                 return true;
             }
@@ -314,12 +607,13 @@ namespace AnarchyMod
             {
                 return true;
             }
-            // 植物との置き換えは本体どおり（成長・伐採の生態系を壊さない）
-            if (__instance.asset.flora || existing.asset.flora)
-            {
-                return true;
-            }
-            if (!PlacementContext.StackingAllowed)
+            // 植物を重ねる側は stack_flora、建物を重ねる側（植物の上も含む）は
+            // stack_buildings が担当する。自然発生・都市AI・伐採などの
+            // 置き換えは文脈が許可しないため本体どおり壊して置き換える。
+            bool allowed = __instance.asset.flora
+                ? PlacementContext.FloraStackingAllowed
+                : PlacementContext.StackingAllowed;
+            if (!allowed)
             {
                 return true;
             }
