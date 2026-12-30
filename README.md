@@ -11,8 +11,12 @@ arurionのWorldBox用MOD置き場。NeoModLoaderが必要です。
 
 ## 日本語化
 
-- [Sandbox](localizations/Sandbox/) — Sandbox v1.2.4用日本語ロケール
+- [Sandbox](localizations/Sandbox/) — Sandbox v1.2.4用日本語ロケール（他MODであるSandbox向けの日本語化ファイルのみで、Sandbox本体は含まれていません）
 
 ## 導入方法
 
 MODフォルダをWorldBoxフォルダ直下の `Mods` フォルダへコピーしてください。
+
+## ライセンス
+
+[MIT License](LICENSE)
