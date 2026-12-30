@@ -1,0 +1,29 @@
+{
+  "anarchy": [
+    {
+      "BoolVal": true,
+      "Id": "anarchy_enabled",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "stack_buildings",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "ignore_spacing",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": false,
+      "Id": "ignore_terrain",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": false,
+      "Id": "ai_stacking",
+      "Type": "SWITCH"
+    }
+  ]
+}

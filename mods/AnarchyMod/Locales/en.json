@@ -1,0 +1,13 @@
+{
+  "ai_stacking": "Apply to city AI",
+  "ai_stacking Description": "Also apply stacking and spacing relaxation to city AI construction. By default only player placement is affected.",
+  "anarchy": "Anarchy placement",
+  "anarchy_enabled": "Enable anarchy",
+  "anarchy_enabled Description": "Master switch for relaxing placement rules. Turning it off restores vanilla placement checks (loading stacked saves is always allowed so buildings are not lost).",
+  "ignore_spacing": "Ignore spacing",
+  "ignore_spacing Description": "Disable the rule that keeps certain buildings apart from each other.",
+  "ignore_terrain": "Ignore terrain limits",
+  "ignore_terrain Description": "Relax terrain limits such as liquid, blocks, lava, fire and farm ground (some checks in the fundament scan remain).",
+  "stack_buildings": "Stack buildings",
+  "stack_buildings Description": "Place any number of buildings on the same tile. Existing buildings are not destroyed."
+}
