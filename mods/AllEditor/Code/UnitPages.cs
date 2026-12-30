@@ -65,6 +65,31 @@ namespace AllEditor
             actor.updateStats();
         }
 
+        // 所属・亜種・職業を変えた後の AI 整合。変更前の文脈で選ばれた
+        // 仕事（市民仕事・戦士仕事など）を抱えたままにせず、次の仕事選択で
+        // 新しい文脈から選び直させる。citizen_job 自体は消さない
+        // （endJob は citizen_job も消すため使わない）。
+        // 船の亜種を別種族へ付け替えた場合のように、種族アセット側に
+        // 市民系の仕事配列が無い組み合わせでも、仕事選択側のガード
+        // （AiJobGuard）が種族本来の job へ倒すため止まらない。
+        private static void ResetAiJob(Actor actor)
+        {
+            if (!Valid(actor))
+            {
+                return;
+            }
+            try
+            {
+                if (actor.ai != null)
+                {
+                    actor.ai.clearJob();
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
+
         // 外見変更の反映。clearGraphicsFully はマップ上のスプライト
         // キャッシュだけを消すため、詳細画面のアバタープレビュー
         // （UnitAvatarLoader が読み込み時の ActorAvatarData で描く）は
@@ -1876,6 +1901,9 @@ namespace AllEditor
 
         private static void AfterAffiliation(IEditorUi w, Actor actor)
         {
+            // 都市・王国・亜種などの付け替えは仕事選択の文脈が変わるため、
+            // 現在の AI 仕事を手放して選び直させる
+            ResetAiJob(actor);
             Refresh(actor);
             w.Rebuild();
         }
@@ -1997,6 +2025,7 @@ namespace AllEditor
             {
                 BypassProfessionLock = false;
             }
+            ResetAiJob(actor);
             Refresh(actor);
         }
 
@@ -2025,6 +2054,7 @@ namespace AllEditor
             {
                 SetProfessionForced(actor, UnitProfession.Warrior);
             }
+            ResetAiJob(actor);
             Refresh(actor);
         }
 
@@ -2044,6 +2074,7 @@ namespace AllEditor
             {
                 BypassProfessionLock = false;
             }
+            ResetAiJob(actor);
             Refresh(actor);
         }
 
