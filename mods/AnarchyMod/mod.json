@@ -1,6 +1,6 @@
 {
   "author": "arurion",
-  "description": "Anarchy placement: stack any number of buildings on the same tile, ignoring overlap and spacing rules. Toggleable per rule in the mod settings.",
+  "description": "Anarchy placement: stack any number of buildings and flora on the same tile, build anything anywhere, and demolish by kind. Toggleable per rule in the mod settings.",
   "name": "AnarchyMod",
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

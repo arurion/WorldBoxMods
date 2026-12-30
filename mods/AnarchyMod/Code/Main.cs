@@ -49,6 +49,15 @@ namespace AnarchyMod
                     LogError("Failed to apply AnarchyMod patch " + type.Name + ": " + e);
                 }
             }
+
+            try
+            {
+                AnarchyTools.Init();
+            }
+            catch (Exception e)
+            {
+                LogError("Failed to init AnarchyMod tools: " + e);
+            }
         }
     }
 
@@ -150,6 +159,23 @@ namespace AnarchyMod
             {
                 list.Add(building);
             }
+        }
+
+        public static bool Contains(WorldTile tile, Building building)
+        {
+            return tile != null && building != null &&
+                   Stacks.TryGetValue(tile, out List<Building> list) &&
+                   list.Contains(building);
+        }
+
+        /// <summary>タイルに重なっている建物を置かれた順に返す。</summary>
+        public static List<Building> Snapshot(WorldTile tile)
+        {
+            if (tile != null && Stacks.TryGetValue(tile, out List<Building> list))
+            {
+                return new List<Building>(list);
+            }
+            return new List<Building>();
         }
 
         /// <summary>建物を台帳から外し、タイルに残る建物を返す（無ければ null）。</summary>
@@ -613,6 +639,13 @@ namespace AnarchyMod
             bool allowed = __instance.asset.flora
                 ? PlacementContext.FloraStackingAllowed
                 : PlacementContext.StackingAllowed;
+            // 既に重なっている建物同士では、設定OFFでも破壊を連鎖させない
+            // （取り壊し時の廃墟化で fillTiles が再占有する経路など）
+            if (!allowed && StackRegistry.Contains(pTile, existing) &&
+                StackRegistry.Contains(pTile, __instance))
+            {
+                allowed = true;
+            }
             if (!allowed)
             {
                 return true;
