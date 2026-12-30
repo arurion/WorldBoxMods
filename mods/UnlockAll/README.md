@@ -58,3 +58,5 @@ NeoModLoaderを導入し、ゲーム設定のExperimental Modeを有効にした
 ## ライセンス
 
 [MIT License](../../LICENSE)
+
+アイコン（`icon.png`）はAI生成画像です。
