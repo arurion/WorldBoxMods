@@ -151,8 +151,12 @@ namespace DevBridge
                         break;
                     case "click_button":
                         string buttonName = Json.GetString(text, "name");
+                        string buttonText = Json.GetString(text, "text");
+                        bool clicked = buttonText != null
+                            ? ClickButtonByText(buttonText)
+                            : ClickButtonByName(buttonName);
                         WriteResult(resultPath, id, true,
-                            "\"clicked\":" + (ClickButtonByName(buttonName) ? "true" : "false"));
+                            "\"clicked\":" + (clicked ? "true" : "false"));
                         break;
                     case "screenshot":
                         StartScreenshot(id, resultPath, Json.GetString(text, "name"));
@@ -701,6 +705,36 @@ namespace DevBridge
             }
             button.onClick.Invoke();
             return true;
+        }
+
+        // 同名ボタンが並ぶカテゴリ行などを、表示テキストで押す
+        private static bool ClickButtonByText(string text)
+        {
+            ScrollWindow current = ScrollWindow.getCurrentWindow();
+            Transform root = current != null ? current.transform : null;
+            if (root == null)
+            {
+                return false;
+            }
+            foreach (Button candidate in
+                root.GetComponentsInChildren<Button>(true))
+            {
+                if (!candidate.gameObject.activeInHierarchy)
+                {
+                    continue;
+                }
+                foreach (UnityEngine.UI.Text label in
+                    candidate.GetComponentsInChildren<
+                        UnityEngine.UI.Text>(true))
+                {
+                    if (label.text == text)
+                    {
+                        candidate.onClick.Invoke();
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         private static Button FindButton(Transform root, string name)
