@@ -2,7 +2,7 @@
   "alleditor": [
     {
       "BoolVal": true,
-      "Id": "force_edit",
+      "Id": "alleditor_force_edit_setting",
       "Type": "SWITCH"
     }
   ]

@@ -589,7 +589,7 @@ namespace AllEditor
                 }
                 else if (string.IsNullOrEmpty(title))
                 {
-                    title = Loc.Get("category_other", "その他");
+                    title = Loc.Get("alleditor_category_other", "その他");
                 }
                 Func<string> counter = () =>
                 {

@@ -349,9 +349,9 @@ namespace AllEditor
             });
             // ここでしか触れない項目を上段に置く
             w.AddNumberRow(L("food_consumed", "食事回数"),
-                () => actor.data.food_consumed, v => actor.data.food_consumed = Mathf.Max(0, (int)v), 1f, 0f);
+                () => actor.data.food_consumed, v => actor.data.food_consumed = Mathf.Clamp((int)v, 0, 2000000000), 1f, 0f, 2000000000f);
             w.AddNumberRow(L("pollen", "花粉"),
-                () => actor.data.pollen, v => actor.data.pollen = Mathf.Max(0, (int)v), 1f, 0f);
+                () => actor.data.pollen, v => actor.data.pollen = Mathf.Clamp((int)v, 0, 2000000000), 1f, 0f, 2000000000f);
 
             // 適用中のステータス補正デルタ一覧＋個別解除。
             // 数値ダブルクリックで書けるのは11件だけで、旧版や他経路で
@@ -422,7 +422,7 @@ namespace AllEditor
                 }, 1f, 1f, 9999f);
             w.AddNumberRow(L("experience", "経験値") + "/" + actor.getExpToLevelup(),
                 () => actor.data.experience,
-                v => actor.data.experience = Mathf.Max(0, (int)v), 10f, 0f);
+                v => actor.data.experience = Mathf.Clamp((int)v, 0, 2000000000), 10f, 0f, 2000000000f);
             w.AddNumberRow(L("money", "所持金"),
                 () => actor.data.money,
                 v => actor.data.money = Mathf.Clamp((int)v, 0, 99999), 10f, 0f, 99999f);
@@ -431,13 +431,14 @@ namespace AllEditor
                 v => actor.data.loot = Mathf.Clamp((int)v, 0, 99999), 10f, 0f, 99999f);
             w.AddNumberRow(L("renown", "名声"),
                 () => actor.data.renown,
-                v => actor.data.renown = (int)v, 10f);
+                v => actor.data.renown = Mathf.Clamp((int)v, -2000000000, 2000000000),
+                10f, -2000000000f, 2000000000f);
             w.AddNumberRow(L("kills", "キル数"),
-                () => actor.data.kills, v => actor.data.kills = Mathf.Max(0, (int)v), 1f, 0f);
+                () => actor.data.kills, v => actor.data.kills = Mathf.Clamp((int)v, 0, 2000000000), 1f, 0f, 2000000000f);
             w.AddNumberRow(L("births", "出産回数"),
-                () => actor.data.births, v => actor.data.births = Mathf.Max(0, (int)v), 1f, 0f);
+                () => actor.data.births, v => actor.data.births = Mathf.Clamp((int)v, 0, 2000000000), 1f, 0f, 2000000000f);
             w.AddNumberRow(L("generation", "世代"),
-                () => actor.data.generation, v => actor.data.generation = Mathf.Max(1, (int)v), 1f, 1f);
+                () => actor.data.generation, v => actor.data.generation = Mathf.Clamp((int)v, 1, 2000000000), 1f, 1f, 2000000000f);
 
         }
 
@@ -2367,10 +2368,10 @@ namespace AllEditor
                 1f, 0f, skinMax);
             w.AddNumberRow(L("generation", "世代"),
                 () => sub.data.generation,
-                v => sub.data.generation = Mathf.Max(1, (int)v), 1f, 1f);
+                v => sub.data.generation = Mathf.Clamp((int)v, 1, 2000000000), 1f, 1f, 2000000000f);
             w.AddNumberRow(L("mutation_count", "変異数"),
                 () => sub.data.mutation,
-                v => sub.data.mutation = Mathf.Max(0, (int)v), 1f, 0f);
+                v => sub.data.mutation = Mathf.Clamp((int)v, 0, 2000000000), 1f, 0f, 2000000000f);
             // 名声・年齢・削除防止（MetaPages の共通部品。
             // 削除防止は MetaKeepAlivePatch が亜種にも効く）
             MetaPages.BuildBasic(w, sub);

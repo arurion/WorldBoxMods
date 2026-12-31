@@ -722,13 +722,15 @@ namespace AllEditor
 
         private static long ClampLong(double value, long min, long max)
         {
-            if (value < min)
+            // (double)long.MaxValue は丸めで 2^63 になり、long へ戻すと
+            // long.MinValue に折り返すため、範囲外は先に返す
+            if (double.IsNaN(value) || value <= min)
             {
-                value = min;
+                return min;
             }
-            if (value > max)
+            if (value >= max)
             {
-                value = max;
+                return max;
             }
             return (long)Math.Round(value);
         }

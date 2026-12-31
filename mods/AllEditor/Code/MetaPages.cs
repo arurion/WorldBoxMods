@@ -67,14 +67,24 @@ namespace AllEditor
 
         private static bool _forceConfigWarningShown;
 
-        /// <summary>設定 force_edit（既定 true）。取得できない場合は true 扱い。</summary>
+        /// <summary>設定 alleditor_force_edit_setting（既定 true）。
+        /// 取得できない場合は true 扱い。旧ID force_edit の設定ファイルが
+        /// 残っている場合はそちらへフォールバックして設定を引き継ぐ。</summary>
         public static bool ForceEnabled()
         {
             try
             {
                 if (Main.Instance != null)
                 {
-                    return Main.Instance.GetConfig()["alleditor"]["force_edit"].BoolVal;
+                    var group = Main.Instance.GetConfig()["alleditor"];
+                    try
+                    {
+                        return group["alleditor_force_edit_setting"].BoolVal;
+                    }
+                    catch (Exception)
+                    {
+                        return group["force_edit"].BoolVal;
+                    }
                 }
             }
             catch (Exception e)
@@ -84,7 +94,7 @@ namespace AllEditor
                 {
                     _forceConfigWarningShown = true;
                     Debug.LogWarning(
-                        "[AllEditor] Failed to read force_edit config, "
+                        "[AllEditor] Failed to read alleditor_force_edit_setting config, "
                         + "treating as ON: " + e.Message);
                 }
             }
