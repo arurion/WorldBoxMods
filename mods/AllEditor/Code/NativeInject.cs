@@ -3196,6 +3196,31 @@ namespace AllEditor
         }
 
         /// <summary>
+        /// 資源・食料欄の Title（行中央の透かしラベル）は、アイコンが
+        /// 並ぶとアイコン列と重なって読みにくい。表示中のアイコンが
+        /// ある間だけ Title を隠し、空のときだけラベルを残す。
+        /// </summary>
+        internal static void UpdateCityRowTitle(Transform container)
+        {
+            Transform title = container.Find("Title");
+            Transform grid = container.Find("content_grid");
+            if (title == null || grid == null)
+            {
+                return;
+            }
+            bool hasVisibleItem = false;
+            foreach (Transform item in grid)
+            {
+                if (item.gameObject.activeSelf)
+                {
+                    hasVisibleItem = true;
+                    break;
+                }
+            }
+            title.gameObject.SetActive(!hasVisibleItem);
+        }
+
+        /// <summary>
         /// 都市ウィンドウの資源・食料欄へ「+」ボタンを右上オーバーレイで置く。
         /// 本体の content_grid は移動しない（構造変更の影響を避ける）。
         /// ignoreLayout でレイアウト計算から外し、container 右上へ固定する。
@@ -3214,8 +3239,12 @@ namespace AllEditor
                     // 同名要素が他パネルにもあるため Content 直下だけを探す
                     Transform container = scrollWindow.transform_content != null
                         ? scrollWindow.transform_content.Find(containerName) : null;
-                    if (container == null
-                        || container.Find("AllEditorPlusButton") != null)
+                    if (container == null)
+                    {
+                        continue;
+                    }
+                    UpdateCityRowTitle(container);
+                    if (container.Find("AllEditorPlusButton") != null)
                     {
                         continue;
                     }
@@ -3296,6 +3325,24 @@ namespace AllEditor
         private static void Postfix(WorldLawsWindow __instance)
         {
             NativeInject.Ensure(__instance, "world");
+        }
+    }
+
+    /// <summary>
+    /// 都市の資源・食料アイコン表示後に Title ラベルの表示を合わせる。
+    /// showResources はコルーチン経由で呼ばれるため、ウィンドウ表示時の
+    /// Ensure だけではアイコン有無が確定していない。
+    /// </summary>
+    [HarmonyPatch(typeof(UICityResources), "showResources")]
+    internal static class CityResourcesTitlePatch
+    {
+        private static void Postfix(UICityResources __instance)
+        {
+            Transform container = __instance.transform.parent;
+            if (container != null)
+            {
+                NativeInject.UpdateCityRowTitle(container);
+            }
         }
     }
 }
