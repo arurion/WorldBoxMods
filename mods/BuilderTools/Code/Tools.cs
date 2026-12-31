@@ -651,12 +651,33 @@ namespace BuilderTools
             bool placeable)
         {
             EnsureGhost();
-            _ghostRenderer.sprite = AssetIcon(asset);
+            Sprite sprite = AssetIcon(asset);
+            _ghostRenderer.sprite = sprite;
             _ghostRenderer.color = placeable
                 ? new Color(0.4f, 1f, 0.4f, 0.55f)
                 : new Color(1f, 0.3f, 0.3f, 0.55f);
-            _ghostObject.transform.position =
-                new Vector3(mouse.pos.x, mouse.pos.y, -1f);
+            // スプライトの実寸は種類で大きく違うため、基礎範囲の幅に
+            // 合わせて縮小し、基礎範囲の中心へ置く。
+            BuildingFundament fundament = asset.fundament;
+            float centerX = mouse.pos.x - fundament.left +
+                            (fundament.width - 1) / 2f;
+            float centerY = mouse.pos.y - fundament.bottom +
+                            (fundament.height - 1) / 2f;
+            if (sprite != null && sprite.bounds.size.x > 0f)
+            {
+                float scale = fundament.width / sprite.bounds.size.x;
+                _ghostObject.transform.localScale =
+                    new Vector3(scale, scale, 1f);
+                _ghostObject.transform.position = new Vector3(
+                    centerX - sprite.bounds.center.x * scale,
+                    centerY - sprite.bounds.center.y * scale, -1f);
+            }
+            else
+            {
+                _ghostObject.transform.localScale = Vector3.one;
+                _ghostObject.transform.position =
+                    new Vector3(centerX, centerY, -1f);
+            }
             _ghostObject.SetActive(true);
         }
 
