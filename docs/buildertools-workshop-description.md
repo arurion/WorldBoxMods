@@ -11,10 +11,10 @@ Tools:
 [list]
 [*]Building constructor: pick any building or flora kind from an icon grid and click a tile to place it. Placement follows vanilla rules (occupancy, spacing, terrain, biome, flora zone/radius limits and global limits).
 [*]Demolish by kind: pick a kind and click a tile to demolish matching buildings or flora, topmost first, one per click. Category buttons demolish all matching at once: all, buildings only, flora only, or city buildings only.
-[*]Move building: click a building or flora to pick it up, then click a tile to move it there. Its city follows the destination zone. There is no placement check, so under vanilla rules an existing building at the destination is destroyed as usual.
+[*]Move building: click a building or flora to pick it up, then click a tile to move it there. Its city follows the destination zone. The destination goes through the same placement check as constructor placement, so under vanilla rules it cannot be moved onto water or onto an existing building.
 [*]Road brush: paint road tiles anywhere, including over water, mountains and buildings.
 [/list]
-Used together with AnarchyMod, its rule relaxations (stacking, spacing, terrain, biome, zone and global limits) apply to constructor placement, demolish can target every stacked building by kind, and moving onto an occupied tile stacks instead of destroying. AnarchyMod is not required.
+Used together with AnarchyMod, its rule relaxations (stacking, spacing, terrain, biome, zone and global limits) apply to constructor placement and moving, and demolish can target every stacked building by kind. AnarchyMod is not required.
 
 Requirements:
 [list]
@@ -36,10 +36,10 @@ BuilderToolsは、神の力タブ列の「ビルダー」タブに建造物コ�
 [list]
 [*]建造物コンストラクタ: 建物・植物の種類をアイコン格子で選んで、クリックしたタイルへ配置します。配置判定は本体どおりです（占有・近接間隔・地形・バイオーム・植物のゾーン/半径上限・全体上限）。
 [*]種類別取り壊し: 種類を選んでクリックしたタイルの該当分を、上に置かれたものから1クリックに1件ずつ取り壊します。「すべて」「建物のみ」「植物のみ」「都市建物のみ」のカテゴリ指定は該当分をまとめて取り壊します。
-[*]移動: 建物や植物をクリックして持ち上げ、別のタイルをクリックして移せます。所属都市は移動先のゾーンに従います。配置判定は行わないため、通常ルールでは移動先の既存建物が本体どおり壊れます。
+[*]移動: 建物や植物をクリックして持ち上げ、別のタイルをクリックして移せます。所属都市は移動先のゾーンに従います。移動先はコンストラクタ配置と同じ配置判定を通るため、通常ルールでは海上や既存建物の上には移せません。
 [*]道路ブラシ: 水上・山・建物の上にも道路を引けます。
 [/list]
-AnarchyModと併用すると、その制限解除（重ね置き・近接間隔・地形・バイオーム・ゾーン上限・全体上限）がコンストラクタ配置に効き、取り壊しは重なった全件を種類で絞り込め、占有タイルへの移動は壊さずに重なります。AnarchyModは必須ではありません。
+AnarchyModと併用すると、その制限解除（重ね置き・近接間隔・地形・バイオーム・ゾーン上限・全体上限）がコンストラクタ配置と移動に効き、取り壊しは重なった全件を種類で絞り込めます。AnarchyModは必須ではありません。
 
 必要環境:
 [list]

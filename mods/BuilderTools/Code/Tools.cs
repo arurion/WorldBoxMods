@@ -387,10 +387,11 @@ namespace BuilderTools
         /// <summary>
         /// 1回目のクリックで一番上の建物・植物を持ち上げ、2回目の
         /// クリックでそのタイルへ移す。所属都市は移動先のゾーンから
-        /// 決まる本体仕様どおりに変わる。配置判定は行わないため、
-        /// 単体・重ね置きOFFのときは移動先の既存建物が本体どおり
-        /// 壊れ、AnarchyMod の重ね置きONでは壊れずに重なる
-        /// （fillTiles 経由の setBuildingTile 判定による）。
+        /// 決まる本体仕様どおりに変わる。移動先はコンストラクタ配置と
+        /// 同じ canBuildFrom 判定を通すため、単体・アナーキーオフでは
+        /// 海上など本体判定で置けない場所へは移せず、既存建物の上にも
+        /// 置けない。AnarchyMod 併用時はその設定（重ね置き・地形制限
+        /// 無視など）が効く。判定で弾かれたら掴んだままにする。
         /// </summary>
         internal static bool MoveBuilding(WorldTile tile, GodPower power)
         {
@@ -413,24 +414,19 @@ namespace BuilderTools
             }
 
             Building building = _pickedBuilding;
-            _pickedBuilding = null;
             if (building.current_tile == tile)
             {
+                _pickedBuilding = null;
                 return true;
             }
-            BuildingFundament fundament = building.asset.fundament;
-            for (int i = 0; i < fundament.width; i++)
+            if (!IsMovePlaceable(building, tile))
             {
-                for (int j = 0; j < fundament.height; j++)
-                {
-                    if (World.world.GetTile(tile.x - fundament.left + i,
-                            tile.y - fundament.bottom + j) == null)
-                    {
-                        EffectsLibrary.spawnAtTile("fx_bad_place", tile, 0.25f);
-                        return false;
-                    }
-                }
+                // 置けない場所では掴んだままにして、別のタイルを
+                // クリックし直せるようにする
+                EffectsLibrary.spawnAtTile("fx_bad_place", tile, 0.25f);
+                return false;
             }
+            _pickedBuilding = null;
 
             try
             {
@@ -463,6 +459,63 @@ namespace BuilderTools
             {
                 Debug.LogError("[BuilderTools] Failed to move building: " + e);
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// 移動先に置けるか。コンストラクタ配置と同じ canBuildFrom
+        /// （AnarchyMod 併用時はその設定、単体・アナーキーオフ時は
+        /// 本体判定）と、植物のゾーン上限判定で決める。
+        /// 掴んだ建物自身が移動先と重なる場合に自分自身で弾かれない
+        /// よう、判定の間だけ自分のタイル参照を外してから戻す
+        /// （近接間隔判定が隣タイルの自分を見て弾く場合も含む）。
+        /// 植物のゾーン上限は、同じゾーン内の移動では件数が増えない
+        /// ため判定しない。
+        /// </summary>
+        private static bool IsMovePlaceable(Building building, WorldTile tile)
+        {
+            if (building == null || tile == null)
+            {
+                return false;
+            }
+            if (building.current_tile == tile)
+            {
+                return true;
+            }
+            List<WorldTile> detached = new List<WorldTile>();
+            try
+            {
+                foreach (WorldTile own in building.tiles)
+                {
+                    if (own != null && own.building == building)
+                    {
+                        own.building = null;
+                        detached.Add(own);
+                    }
+                }
+                BuildingAsset asset = building.asset;
+                if (asset.flora && tile.zone != null &&
+                    (building.current_tile == null ||
+                     tile.zone != building.current_tile.zone) &&
+                    tile.zone.hasReachedBuildingLimit(tile, asset))
+                {
+                    return false;
+                }
+                return World.world.buildings.canBuildFrom(tile, asset, null);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+            finally
+            {
+                foreach (WorldTile own in detached)
+                {
+                    if (own.building == null)
+                    {
+                        own.building = building;
+                    }
+                }
             }
         }
 
@@ -532,7 +585,6 @@ namespace BuilderTools
             }
 
             Building building = _pickedBuilding;
-            BuildingFundament fundament = building.asset.fundament;
             WorldTile origin = building.current_tile;
             if (origin != null)
             {
@@ -545,9 +597,22 @@ namespace BuilderTools
                 HideGhost();
                 return;
             }
-            bool fits = FundamentFits(fundament, mouse);
-            ShowGhost(building.asset, mouse, fits);
+            // 配置可否は実際の移動と同じ判定で示す（海上など置けない
+            // 場所は赤）。判定はマウス位置か掴んだ建物が変わった
+            // ときだけ行う。
+            if (_movePreviewTile != mouse ||
+                _movePreviewBuilding != building)
+            {
+                _movePreviewTile = mouse;
+                _movePreviewBuilding = building;
+                _movePreviewPlaceable = IsMovePlaceable(building, mouse);
+            }
+            ShowGhost(building.asset, mouse, _movePreviewPlaceable);
         }
+
+        private static WorldTile _movePreviewTile;
+        private static Building _movePreviewBuilding;
+        private static bool _movePreviewPlaceable;
 
         // 配置可否の判定はマウス位置か種類が変わったときだけ行う
         // （毎フレーム canBuildFrom を回すと、小さい植物のランダム判定で
@@ -627,23 +692,6 @@ namespace BuilderTools
                     }
                 }
             }
-        }
-
-        private static bool FundamentFits(BuildingFundament fundament,
-            WorldTile center)
-        {
-            for (int i = 0; i < fundament.width; i++)
-            {
-                for (int j = 0; j < fundament.height; j++)
-                {
-                    if (World.world.GetTile(center.x - fundament.left + i,
-                            center.y - fundament.bottom + j) == null)
-                    {
-                        return false;
-                    }
-                }
-            }
-            return true;
         }
 
         private static void ShowGhost(BuildingAsset asset, WorldTile mouse,
