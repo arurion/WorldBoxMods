@@ -313,7 +313,7 @@ namespace DevBridge
         {
             string powerId = Json.GetString(text, "power");
             PowerButton[] buttons =
-                UnityEngine.Object.FindObjectsOfType<PowerButton>();
+                Resources.FindObjectsOfTypeAll<PowerButton>();
             foreach (PowerButton button in buttons)
             {
                 if (button.godPower != null && button.godPower.id == powerId)
