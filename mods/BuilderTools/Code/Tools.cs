@@ -651,33 +651,21 @@ namespace BuilderTools
             bool placeable)
         {
             EnsureGhost();
-            Sprite sprite = AssetIcon(asset);
-            _ghostRenderer.sprite = sprite;
             _ghostRenderer.color = placeable
-                ? new Color(0.4f, 1f, 0.4f, 0.55f)
-                : new Color(1f, 0.3f, 0.3f, 0.55f);
-            // スプライトの実寸は種類で大きく違うため、基礎範囲の幅に
-            // 合わせて縮小し、基礎範囲の中心へ置く。
+                ? new Color(0.3f, 1f, 0.3f, 0.35f)
+                : new Color(1f, 0.25f, 0.25f, 0.35f);
+            // 建物スプライトは余白込みの実寸が種類で大きく違うため、
+            // ゴーストは基礎範囲そのものの矩形で示す。配置される範囲が
+            // そのまま見える形になる。
             BuildingFundament fundament = asset.fundament;
             float centerX = mouse.pos.x - fundament.left +
                             (fundament.width - 1) / 2f;
             float centerY = mouse.pos.y - fundament.bottom +
                             (fundament.height - 1) / 2f;
-            if (sprite != null && sprite.bounds.size.x > 0f)
-            {
-                float scale = fundament.width / sprite.bounds.size.x;
-                _ghostObject.transform.localScale =
-                    new Vector3(scale, scale, 1f);
-                _ghostObject.transform.position = new Vector3(
-                    centerX - sprite.bounds.center.x * scale,
-                    centerY - sprite.bounds.center.y * scale, -1f);
-            }
-            else
-            {
-                _ghostObject.transform.localScale = Vector3.one;
-                _ghostObject.transform.position =
-                    new Vector3(centerX, centerY, -1f);
-            }
+            _ghostObject.transform.localScale =
+                new Vector3(fundament.width, fundament.height, 1f);
+            _ghostObject.transform.position =
+                new Vector3(centerX, centerY, -1f);
             _ghostObject.SetActive(true);
         }
 
@@ -690,6 +678,11 @@ namespace BuilderTools
             _ghostObject = new GameObject("BuilderToolsMoveGhost");
             _ghostRenderer = _ghostObject.AddComponent<SpriteRenderer>();
             _ghostRenderer.sortingOrder = 10000;
+            Texture2D texture = new Texture2D(1, 1);
+            texture.SetPixel(0, 0, Color.white);
+            texture.Apply();
+            _ghostRenderer.sprite = Sprite.Create(texture,
+                new Rect(0f, 0f, 1f, 1f), new Vector2(0.5f, 0.5f), 1f);
             UnityEngine.Object.DontDestroyOnLoad(_ghostObject);
         }
 
