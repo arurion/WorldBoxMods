@@ -19,6 +19,7 @@ WorldBox MOD開発のための解析・仕様整理ドキュメント集です�
 | [ui-and-windows.md](ui-and-windows.md) | ウィンドウ・ボタン・タブの追加方法。本体 ScrollWindow とNMLの WindowCreator / AbstractWindow 系・AutoLayout 系、PowerButtonCreator、TabManager、ローカライズとアイコン |
 | [save-and-progress.md](save-and-progress.md) | セーブ/進行データの構造。セーブフォルダ構成、SavedMap、GameProgressData、暗号化方式（Toolbox / Encryption）、MOD独自データの保存方法 |
 | [external-resources.md](external-resources.md) | 外部資料の調査結果。GameBanana（Modding-Box等）、公式Discord、NML公式GitBook、lous12 Docs等の一覧と活用ポイント、既存文書との差分 |
+| [devbridge-and-verification.md](devbridge-and-verification.md) | 開発用検証基盤（DevBridge: ファイルキュー＋MCPで本体APIを直接叩く方式）と公開前チェックの知見。本体に外部操作の口が無いこと、Debug・速度・一斉生成の入口、デバッグワールドでの実画面検証手順、汎用キー接頭辞化・数値オーバーフロー等の教訓 |
 
 ## 最初に押さえる注意点
 
