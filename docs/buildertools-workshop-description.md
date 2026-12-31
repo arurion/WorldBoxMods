@@ -9,7 +9,7 @@ BuilderTools adds building tools to a "Builder" tab in the god powers bar: a bui
 
 Tools:
 [list]
-[*]Building constructor: pick any building or flora kind from an icon grid and click a tile to place it. Placement follows vanilla rules (occupancy, spacing, terrain, biome, flora zone/radius limits and global limits).
+[*]Building constructor: pick any building or flora kind from an icon grid (city buildings grouped by civilization, in building-purpose order) and click a tile to place it. Placement follows vanilla rules (occupancy, spacing, terrain, biome, flora zone/radius limits and global limits).
 [*]Demolish by kind: pick a kind and click a tile to demolish matching buildings or flora, topmost first, one per click. Category buttons demolish all matching at once: all, buildings only, flora only, or city buildings only.
 [*]Move building: click a building or flora to pick it up, then click a tile to move it there. Its city follows the destination zone. The destination goes through the same placement check as constructor placement, so under vanilla rules it cannot be moved onto water or onto an existing building.
 [*]Road brush: paint road tiles anywhere, including over water, mountains and buildings.
@@ -25,7 +25,7 @@ Notes:
 [list]
 [*]A building's city is decided by the zone of the tile it sits on, as in vanilla: inside a city zone it belongs to that city, outside it belongs to none.
 [*]Placing a unique building beyond its global limit destroys the oldest one, as in vanilla (unless AnarchyMod's global-limit toggle is on).
-[*]Supports all 38 languages of the base game. Translations other than English and Japanese are machine-translated.
+[*]Supports all 38 languages of the base game. Civilization names use the base game's official names; building kind names are provided in English and Japanese, with official translations used where available and English otherwise.
 [/list]
 Source code: https://github.com/arurion/WorldBoxMods
 
@@ -34,7 +34,7 @@ BuilderToolsは、神の力タブ列の「ビルダー」タブに建造物コ�
 
 ツール:
 [list]
-[*]建造物コンストラクタ: 建物・植物の種類をアイコン格子で選んで、クリックしたタイルへ配置します。配置判定は本体どおりです（占有・近接間隔・地形・バイオーム・植物のゾーン/半径上限・全体上限）。
+[*]建造物コンストラクタ: 建物・植物の種類をアイコン格子（都市建物は種族別・用途順）で選んで、クリックしたタイルへ配置します。配置判定は本体どおりです（占有・近接間隔・地形・バイオーム・植物のゾーン/半径上限・全体上限）。
 [*]種類別取り壊し: 種類を選んでクリックしたタイルの該当分を、上に置かれたものから1クリックに1件ずつ取り壊します。「すべて」「建物のみ」「植物のみ」「都市建物のみ」のカテゴリ指定は該当分をまとめて取り壊します。
 [*]移動: 建物や植物をクリックして持ち上げ、別のタイルをクリックして移せます。所属都市は移動先のゾーンに従います。移動先はコンストラクタ配置と同じ配置判定を通るため、通常ルールでは海上や既存建物の上には移せません。
 [*]道路ブラシ: 水上・山・建物の上にも道路を引けます。
@@ -50,7 +50,7 @@ AnarchyModと併用すると、その制限解除（重ね置き・近接間隔�
 [list]
 [*]建物の所属都市は本体仕様で置いたタイルのゾーンから決まります。都市のゾーン内に置けばその都市の建物になり、ゾーン外では無所属になります。
 [*]全体上限のある建物を上限を超えて配置すると、本体どおり一番古いものが壊れます（AnarchyModの全体上限無視がONの場合は除きます）。
-[*]本体の対応言語38言語すべてに対応しています。英語・日本語以外は機械翻訳水準です。
+[*]本体の対応言語38言語すべてに対応しています。種族名は本体の公式名を使い、建物種名は日本語・英語を用意し、他言語では公式訳があるものはそれを、無いものは英語名を表示します。
 [/list]
 ソースコード: https://github.com/arurion/WorldBoxMods
 

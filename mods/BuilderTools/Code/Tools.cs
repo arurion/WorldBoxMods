@@ -67,8 +67,8 @@ namespace BuilderTools
             TryInit(() =>
             {
                 GodPower movePower = EnsurePower("builder_move_tool",
-                    LocText("builder_move_tool", "Move building"),
-                    LocText("builder_move_tool_description",
+                    () => LocText("builder_move_tool", "Move building"),
+                    () => LocText("builder_move_tool_description",
                         "Click a building or flora to pick it up, then click a tile to move it there."),
                     MoveBuilding);
                 // 掴み判定はクリックしたタイル一点だけにする。
@@ -87,8 +87,8 @@ namespace BuilderTools
             TryInit(() =>
             {
                 GodPower roadPower = EnsurePower("builder_road_tool",
-                    LocText("builder_road_tool", "Road brush"),
-                    LocText("builder_road_tool_description",
+                    () => LocText("builder_road_tool", "Road brush"),
+                    () => LocText("builder_road_tool_description",
                         "Paint road tiles anywhere, including over water and mountains."),
                     PaintRoad);
                 roadPower.force_brush = null;
@@ -201,30 +201,55 @@ namespace BuilderTools
                 }
                 assets.Add(asset);
             }
-            assets.Sort((a, b) =>
-            {
-                int group = CategoryOf(a).CompareTo(CategoryOf(b));
-                return group != 0 ? group : string.CompareOrdinal(a.id, b.id);
-            });
+            assets.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
             return assets;
         }
 
-        // カテゴリ（表示順）。都市建物は本体の BuildingAsset.type
-        // （type_house、type_hall 等。本体の建築順序 order_* に対応する
-        // 分類で、文明別の複製にも引き継がれる）で細分化し、それ以外は
-        // 本体の BuildingType で分ける。
-        internal static readonly (string Key, string Fallback)[] Categories =
+        // ---- カテゴリと名前（種族別区分＋多言語表示） ----
+        //
+        // 都市建物は種族（文明）別に分ける。区分の根拠は本体の
+        // BuildingAsset.civ_kingdom（建築様式 ArchitectureAsset の id。
+        // 古典4文明 human/orc/elf/dwarf と、生成文明 civ_* の全てに
+        // 入っている）。種族セクション内は用途順（テント→家→ホール→
+        // 神殿→図書館→市場→兵舎→監視塔→漁港→港→風車）に並べ、
+        // 用途はツールチップ名にも入るため、種族と用途の両方で
+        // 探せる。種族に属さない都市建物（焚き火・井戸・像・備蓄庫・
+        // 鉱山・訓練用ダミー等、civ_kingdom が空）は「共通の都市建物」、
+        // それ以外は本体の BuildingType で木・植物・食料系・鉱物・
+        // 自然・その他に分ける。
+        //
+        // 名前表示: 本体ロケールに建物個別の名前キーは無い
+        // （house_human_0 等のキーは存在しないことを実データで確認）。
+        // そのため次の順で組み立てる。
+        //   1. 公式キー（building_<id> / <id>）があればそれを使う
+        //      （beehive、wheat、volcano 等の一部は公式名がある）
+        //   2. 文明建物は「種族名（公式キー civ_kingdom 自体、無ければ
+        //      civ_ を外したキー）＋建物種名（自前ロケール
+        //      builder_kind_*。ja/en 以外では公式 tech_building_* が
+        //      あればそちらを優先）＋段階番号」を
+        //      builder_name_format で合成する
+        //   3. それ以外は自前ロケール builder_asset_<id>
+        //   4. どれも無ければ id をそのまま出す（英語フォールバック）
+        // 種族名は公式キーなので38言語で公式名が出る。建物種名と
+        // 個別名は ja/en を用意し、他言語は公式キー優先＋英語
+        // フォールバックになる。
+        //
+        // ツールチップ名は GodPower.name をキーとして引かれるため、
+        // 表示名をロケール辞書へ動的に登録する。ただし言語切替で
+        // 本体が辞書を作り直す（loadLocalizedText）ため、登録した
+        // キーは消える。そこで名前の生成関数を保持し、言語切替の
+        // たびに現在の言語で再登録する（LanguageChangePatch）。
+
+        internal sealed class SelectorSection
         {
-            ("builder_category_housing", "Housing"),
-            ("builder_category_hall", "Halls"),
-            ("builder_category_temple", "Temples"),
-            ("builder_category_library", "Libraries"),
-            ("builder_category_market", "Markets"),
-            ("builder_category_military", "Military"),
-            ("builder_category_docks", "Docks"),
-            ("builder_category_production", "Production"),
-            ("builder_category_public", "Public"),
-            ("builder_category_city_other", "Other city buildings"),
+            internal string Key;
+            internal string Fallback;
+            internal readonly List<BuildingAsset> Assets =
+                new List<BuildingAsset>();
+        }
+
+        private static readonly (string Key, string Fallback)[] NatureCategories =
+        {
             ("builder_category_tree", "Trees"),
             ("builder_category_plant", "Plants"),
             ("builder_category_food", "Food flora"),
@@ -233,81 +258,316 @@ namespace BuilderTools
             ("builder_category_other", "Other"),
         };
 
-        internal static int CategoryOf(BuildingAsset asset)
+        private static int NatureCategoryOf(BuildingAsset asset)
         {
-            if (asset.city_building)
-            {
-                switch (asset.type)
-                {
-                    case "type_house":
-                        return 0;
-                    case "type_hall":
-                        return 1;
-                    case "type_temple":
-                        return 2;
-                    case "type_library":
-                        return 3;
-                    case "type_market":
-                        return 4;
-                    case "type_barracks":
-                    case "type_watch_tower":
-                    case "type_training_dummies":
-                        return 5;
-                    case "type_docks":
-                        return 6;
-                    case "type_windmill":
-                    case "type_mine":
-                        return 7;
-                    case "type_well":
-                    case "type_bonfire":
-                    case "type_statue":
-                    case "type_stockpile":
-                        return 8;
-                    default:
-                        return 9;
-                }
-            }
             switch (asset.building_type)
             {
                 case BuildingType.Building_Tree:
-                    return 10;
+                    return 0;
                 case BuildingType.Building_Plant:
-                    return 11;
+                    return 1;
                 case BuildingType.Building_Fruits:
                 case BuildingType.Building_Wheat:
                 case BuildingType.Building_Hives:
-                    return 12;
+                    return 2;
                 case BuildingType.Building_Mineral:
-                    return 13;
+                    return 3;
                 case BuildingType.Building_Nature:
                 case BuildingType.Building_Creep:
-                    return 14;
+                    return 4;
                 default:
-                    return 15;
+                    return 5;
             }
+        }
+
+        // 種族セクション内の用途順。建物種（id から種族と段階を
+        // 外したもの）で決める。
+        private static readonly string[] KindOrder =
+        {
+            "tent", "house", "hall", "temple", "library", "market",
+            "barracks", "watch_tower", "fishing_docks", "docks",
+            "windmill",
+        };
+
+        private static int PurposeOrder(BuildingAsset asset)
+        {
+            string kind = KindOf(asset, out _);
+            int index = Array.IndexOf(KindOrder, kind);
+            return index >= 0 ? index : KindOrder.Length;
+        }
+
+        /// <summary>
+        /// 選択ウィンドウのセクション構成を作る。文明建物は種族別
+        /// （本体の建築様式ライブラリの登録順）、次に共通の都市建物、
+        /// 最後に自然系カテゴリ。
+        /// </summary>
+        internal static List<SelectorSection> BuildSections(
+            List<BuildingAsset> assets)
+        {
+            var sections = new List<SelectorSection>();
+            var byCiv = new Dictionary<string, SelectorSection>();
+            var cityCommon = new SelectorSection
+            {
+                Key = "builder_category_city_common",
+                Fallback = "Common city buildings",
+            };
+            var nature = new SelectorSection[NatureCategories.Length];
+            for (int i = 0; i < nature.Length; i++)
+            {
+                nature[i] = new SelectorSection
+                {
+                    Key = NatureCategories[i].Key,
+                    Fallback = NatureCategories[i].Fallback,
+                };
+            }
+
+            foreach (BuildingAsset asset in assets)
+            {
+                if (asset.city_building &&
+                    !string.IsNullOrEmpty(asset.civ_kingdom))
+                {
+                    if (!byCiv.TryGetValue(asset.civ_kingdom,
+                            out SelectorSection section))
+                    {
+                        string civ = asset.civ_kingdom;
+                        section = new SelectorSection
+                        {
+                            Key = "builder_civ_" + civ,
+                            Fallback = SpeciesName(civ),
+                        };
+                        byCiv[civ] = section;
+                        // 見出しは本体 LocalizedText がキーで引くため、
+                        // 公式種族名を動的キーとして登録しておく
+                        // （言語切替時は再登録される）。
+                        RegisterDynamicLocale(section.Key,
+                            () => SpeciesName(civ));
+                    }
+                    section.Assets.Add(asset);
+                }
+                else if (asset.city_building)
+                {
+                    cityCommon.Assets.Add(asset);
+                }
+                else
+                {
+                    nature[NatureCategoryOf(asset)].Assets.Add(asset);
+                }
+            }
+
+            var civSections = new List<SelectorSection>(byCiv.Values);
+            civSections.Sort((a, b) =>
+            {
+                int order = CivOrder(a.Key).CompareTo(CivOrder(b.Key));
+                return order != 0
+                    ? order
+                    : string.CompareOrdinal(a.Key, b.Key);
+            });
+            foreach (SelectorSection section in civSections)
+            {
+                section.Assets.Sort((a, b) =>
+                {
+                    int purpose =
+                        PurposeOrder(a).CompareTo(PurposeOrder(b));
+                    return purpose != 0
+                        ? purpose
+                        : string.CompareOrdinal(a.id, b.id);
+                });
+                sections.Add(section);
+            }
+            if (cityCommon.Assets.Count > 0)
+            {
+                sections.Add(cityCommon);
+            }
+            foreach (SelectorSection section in nature)
+            {
+                if (section.Assets.Count > 0)
+                {
+                    sections.Add(section);
+                }
+            }
+            return sections;
+        }
+
+        // 種族の表示順は本体の建築様式ライブラリの登録順
+        // （human、orc、elf、dwarf、生成文明…）に寄せる。
+        private static int CivOrder(string sectionKey)
+        {
+            string civ = sectionKey.Substring("builder_civ_".Length);
+            try
+            {
+                var list = AssetManager.architecture_library.list;
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (list[i].id == civ)
+                    {
+                        return i;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // 順序が取れなければ末尾扱い
+            }
+            return int.MaxValue;
+        }
+
+        /// <summary>
+        /// 種族（文明）の表示名。公式キーは civ_kingdom 自体
+        /// （civ_cat → ネコ型亜人、human → 人間）。生成文明の一部は
+        /// civ_ 付きキーが無く、civ_ を外したキー（necromancer 等）
+        /// に公式名があるため、そちらも試す。
+        /// </summary>
+        internal static string SpeciesName(string civ)
+        {
+            string text = OfficialText(civ);
+            if (text != null)
+            {
+                return text;
+            }
+            if (civ.StartsWith("civ_"))
+            {
+                text = OfficialText(civ.Substring(4));
+                if (text != null)
+                {
+                    return text;
+                }
+            }
+            return civ.Replace('_', ' ');
+        }
+
+        // 建物種（house、fishing_docks 等）と段階（1始まり、無ければ0）。
+        // id から種族部分と末尾の段階数字を外して求める。
+        // 例: house_civ_cat_0 → house / 1、watch_tower_human → watch_tower / 0
+        private static string KindOf(BuildingAsset asset, out int level)
+        {
+            level = 0;
+            string id = asset.id;
+            if (!string.IsNullOrEmpty(asset.civ_kingdom))
+            {
+                id = id.Replace("_" + asset.civ_kingdom, string.Empty);
+            }
+            int lastUnderscore = id.LastIndexOf('_');
+            if (lastUnderscore > 0 && lastUnderscore == id.Length - 2 &&
+                char.IsDigit(id[id.Length - 1]))
+            {
+                level = id[id.Length - 1] - '0' + 1;
+                id = id.Substring(0, lastUnderscore);
+            }
+            return id;
+        }
+
+        // 建物種名。ja/en は自前ロケール、それ以外の言語では公式の
+        // tech_building_* キーがあれば公式訳を優先する。
+        private static string KindName(string kind)
+        {
+            string language = null;
+            try
+            {
+                language = LocalizedTextManager.instance?.language;
+            }
+            catch (Exception)
+            {
+                // 言語が取れなければ自前ロケールを使う
+            }
+            if (language != "ja" && language != "en")
+            {
+                string official = OfficialText("tech_building_" + kind);
+                if (official != null)
+                {
+                    return official;
+                }
+            }
+            return LocText("builder_kind_" + kind, kind.Replace('_', ' '));
+        }
+
+        private static string OfficialText(string key)
+        {
+            try
+            {
+                if (LocalizedTextManager.stringExists(key))
+                {
+                    string text = LocalizedTextManager.getText(key);
+                    if (!string.IsNullOrEmpty(text) && text != key)
+                    {
+                        return text;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // 無いものとして扱う
+            }
+            return null;
         }
 
         internal static string DisplayName(BuildingAsset asset)
         {
-            foreach (string key in new[] { "building_" + asset.id, asset.id })
+            string official = OfficialText("building_" + asset.id) ??
+                              OfficialText(asset.id);
+            if (official != null)
             {
+                return official;
+            }
+            if (asset.city_building &&
+                !string.IsNullOrEmpty(asset.civ_kingdom))
+            {
+                string kind = KindOf(asset, out int level);
+                string kindName = KindName(kind);
+                if (level > 0)
+                {
+                    kindName += " " + level;
+                }
+                string format = LocText("builder_name_format", "{0} {1}");
                 try
                 {
-                    if (LocalizedTextManager.stringExists(key))
-                    {
-                        string text = LocalizedTextManager.getText(key);
-                        if (!string.IsNullOrEmpty(text) && text != key)
-                        {
-                            return text;
-                        }
-                    }
+                    return string.Format(format,
+                        SpeciesName(asset.civ_kingdom), kindName);
                 }
                 catch (Exception)
                 {
-                    // 次の候補へ
+                    return SpeciesName(asset.civ_kingdom) + " " + kindName;
                 }
             }
+            string own = OfficialText("builder_asset_" + asset.id);
+            if (own != null)
+            {
+                return own;
+            }
             return asset.id.Replace('_', ' ');
+        }
+
+        // ---- 動的ロケール（言語切替で消えるため再登録する） ----
+
+        private static readonly Dictionary<string, Func<string>>
+            DynamicLocales = new Dictionary<string, Func<string>>();
+
+        internal static void RegisterDynamicLocale(string key,
+            Func<string> textFunc)
+        {
+            DynamicLocales[key] = textFunc;
+            ApplyDynamicLocale(key, textFunc);
+        }
+
+        private static void ApplyDynamicLocale(string key,
+            Func<string> textFunc)
+        {
+            try
+            {
+                LocalizedTextManager.add(key, textFunc(), pReplace: true);
+            }
+            catch (Exception)
+            {
+                // ツールチップ名が引けなくても配置自体は動く
+            }
+        }
+
+        internal static void RefreshDynamicLocales()
+        {
+            foreach (KeyValuePair<string, Func<string>> entry in
+                     DynamicLocales)
+            {
+                ApplyDynamicLocale(entry.Key, entry.Value);
+            }
         }
 
         internal static Sprite AssetIcon(BuildingAsset asset)
@@ -347,31 +607,21 @@ namespace BuilderTools
 
         /// <summary>
         /// 種類専用の神の力を登録する（未登録のときだけ）。
-        /// ツールチップ名は name をキーとして引かれるため、
-        /// 表示名をロケールへ動的に登録しておく。
+        /// ツールチップ名は name をキーとして引かれるため、表示名と
+        /// 説明文をロケールへ動的に登録する。名前は生成関数で持ち、
+        /// 言語切替のたびに現在の言語で再登録される
+        /// （RegisterDynamicLocale / LanguageChangePatch）。
         /// </summary>
-        internal static GodPower EnsurePower(string powerId, string displayName,
-            string description, PowerAction action)
+        internal static GodPower EnsurePower(string powerId,
+            Func<string> displayName, Func<string> description,
+            PowerAction action)
         {
+            RegisterDynamicLocale(powerId, displayName);
+            RegisterDynamicLocale(powerId + "_description", description);
             GodPower existing = AssetManager.powers.getSimple(powerId);
             if (existing != null)
             {
                 return existing;
-            }
-            try
-            {
-                if (!LocalizedTextManager.stringExists(powerId))
-                {
-                    LocalizedTextManager.add(powerId, displayName);
-                }
-                if (!LocalizedTextManager.stringExists(powerId + "_description"))
-                {
-                    LocalizedTextManager.add(powerId + "_description", description);
-                }
-            }
-            catch (Exception)
-            {
-                // ツールチップ名が引けなくても配置自体は動く
             }
             GodPower power = new GodPower
             {
@@ -1007,6 +1257,44 @@ namespace BuilderTools
     }
 
     /// <summary>
+    /// 言語切替時の動的ロケール再登録。本体は言語切替でロケール
+    /// 辞書を作り直すため、配置物の名前など動的に登録したキーは
+    /// 消えてしまう。辞書再読込の直後（loadLocalizedText）と
+    /// 切替完了後（setLanguage）の両方で、現在の言語で名前を
+    /// 生成し直して登録し直す。setLanguage 側では見出し等の
+    /// LocalizedText も更新し直す（本体の updateTexts は辞書再読込
+    /// 直後に走るため、動的キーの再登録より先に表示が確定して
+    /// しまう場合がある）。
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(LocalizedTextManager),
+        nameof(LocalizedTextManager.loadLocalizedText))]
+    internal static class LanguageReloadPatch
+    {
+        private static void Postfix()
+        {
+            BuilderToolset.RefreshDynamicLocales();
+        }
+    }
+
+    [HarmonyLib.HarmonyPatch(typeof(LocalizedTextManager),
+        nameof(LocalizedTextManager.setLanguage))]
+    internal static class LanguageChangePatch
+    {
+        private static void Postfix()
+        {
+            BuilderToolset.RefreshDynamicLocales();
+            try
+            {
+                LocalizedTextManager.updateTexts();
+            }
+            catch (Exception)
+            {
+                // 表示更新に失敗しても名前登録自体は済んでいる
+            }
+        }
+    }
+
+    /// <summary>
     /// 選択ウィンドウのスクロール修正。PowerButton は IScrollHandler
     /// のためホイールイベントがボタンで止まり、ウィンドウ側の
     /// ScrollRect へ届かない（Sandbox の選択ウィンドウと同じ問題。
@@ -1151,9 +1439,9 @@ namespace BuilderTools
     }
 
     /// <summary>
-    /// アイコン格子の選択ウィンドウ共通部。種類一覧は公式の分類
-    /// （都市建物・BuildingType）に寄せてカテゴリ分けし、見出し＋
-    /// 格子のセクションを縦に並べる。
+    /// アイコン格子の選択ウィンドウ共通部。都市建物は種族（文明）別
+    /// セクション（中は用途順）、共通の都市建物と自然系はカテゴリ別
+    /// セクションにし、見出し＋格子を縦に並べる。
     /// </summary>
     internal abstract class SelectorWindowBase<T> : AutoLayoutWindow<T>
         where T : SelectorWindowBase<T>
@@ -1166,7 +1454,7 @@ namespace BuilderTools
 
         protected override void Init()
         {
-            // 中身は OnNormalEnable の RebuildIfNeeded でカテゴリ別に作る
+            // 中身は OnNormalEnable の RebuildIfNeeded でセクション別に作る
         }
 
         public override void OnNormalEnable()
@@ -1174,7 +1462,7 @@ namespace BuilderTools
             RebuildIfNeeded();
         }
 
-        // カテゴリ定義と判定は BuilderToolset 側（並び順と共通）
+        // セクション構成と名前解決は BuilderToolset 側
 
         private void RebuildIfNeeded()
         {
@@ -1204,36 +1492,35 @@ namespace BuilderTools
                     "ui/Icons/iconHoused");
             }
 
-            for (int category = 0; category < BuilderToolset.Categories.Length; category++)
+            foreach (BuilderToolset.SelectorSection section in
+                     BuilderToolset.BuildSections(assets))
             {
-                List<BuildingAsset> inCategory = assets.FindAll(
-                    a => BuilderToolset.CategoryOf(a) == category);
-                if (inCategory.Count == 0)
+                AutoGridLayoutGroup grid =
+                    AddSection(section.Key, section.Fallback);
+                foreach (BuildingAsset asset in section.Assets)
                 {
-                    continue;
-                }
-                AutoGridLayoutGroup grid = AddSection(
-                    BuilderToolset.Categories[category].Key,
-                    BuilderToolset.Categories[category].Fallback);
-                foreach (BuildingAsset asset in inCategory)
-                {
-                    string displayName = BuilderToolset.DisplayName(asset);
+                    // 名前は生成関数で渡し、言語切替時に現在の言語で
+                    // 再登録される（種族名は公式キー、建物種名は
+                    // 自前ロケール／公式 tech_building_*）。
+                    BuildingAsset captured = asset;
                     string powerId;
                     if (DemolishMode)
                     {
                         powerId = BuilderToolset.DemolishPrefix + asset.id;
                         BuilderToolset.EnsurePower(powerId,
-                            Loc("builder_demolish_prefix", "Demolish: ") +
-                                displayName,
-                            Loc("builder_demolish_kind_description",
+                            () => Loc("builder_demolish_prefix",
+                                      "Demolish: ") +
+                                  BuilderToolset.DisplayName(captured),
+                            () => Loc("builder_demolish_kind_description",
                                 "Click a tile to demolish this kind, topmost first."),
                             BuilderToolset.Demolish);
                     }
                     else
                     {
                         powerId = BuilderToolset.BuildPrefix + asset.id;
-                        BuilderToolset.EnsurePower(powerId, displayName,
-                            Loc("builder_build_kind_description",
+                        BuilderToolset.EnsurePower(powerId,
+                            () => BuilderToolset.DisplayName(captured),
+                            () => Loc("builder_build_kind_description",
                                 "Click a tile to build this here."),
                             BuilderToolset.PlaceBuilding);
                     }
@@ -1303,8 +1590,8 @@ namespace BuilderTools
         {
             string powerId = BuilderToolset.DemolishPrefix + key;
             BuilderToolset.EnsurePower(powerId,
-                Loc(localeKey, localeKey),
-                Loc("builder_demolish_category_description",
+                () => Loc(localeKey, localeKey),
+                () => Loc("builder_demolish_category_description",
                     "Click a tile to demolish all matching buildings on it."),
                 BuilderToolset.Demolish);
             AddPowerButton(grid, powerId, BuilderToolset.Icon(iconPath));
