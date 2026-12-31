@@ -214,6 +214,15 @@ namespace DevBridge
                     case "scroll_window":
                         WriteResult(resultPath, id, true, ScrollCurrentWindow(Json.GetNumber(text, "amount") ?? 1));
                         break;
+                    case "progress_status":
+                        WriteResult(resultPath, id, true, ProgressStatus());
+                        break;
+                    case "progress_close":
+                        WriteResult(resultPath, id, true, ProgressClose());
+                        break;
+                    case "progress_restore":
+                        WriteResult(resultPath, id, true, ProgressRestore());
+                        break;
                     default:
                         WriteResult(resultPath, id, false,
                             "\"error\":" + Json.Str("unknown cmd: " + cmd));
@@ -883,6 +892,180 @@ namespace DevBridge
         private static string Num(double value)
         {
             return value.ToString("R", CultureInfo.InvariantCulture);
+        }
+
+        // ---- 進行（実績・解放状態）の一時クローズ ----
+        // 未解放表示の検証用。GameProgressData の HashSet をメモリ内
+        // スナップショットへ退避してから空にする。saveData() は呼ばない
+        // ため、進行ファイル（worldboxProgress）自体は書き換わらない。
+        // ただし閉じている間に新規解放が起きると本体が saveData() で
+        // 空に近い状態をファイルへ書く可能性があるため、使う側で
+        // 事前にファイルのバックアップを取ること。復元は
+        // progress_restore でスナップショットから戻す（こちらも保存しない）。
+
+        private static Dictionary<string, HashSet<string>> _progressSnapshot;
+        private static Dictionary<DebugOption, bool> _debugUnlockSnapshot;
+
+        private static readonly DebugOption[] DebugUnlockOptions =
+        {
+            DebugOption.UnlockAllTraits,
+            DebugOption.UnlockAllEquipment,
+            DebugOption.UnlockAllGenes,
+            DebugOption.UnlockAllActors,
+            DebugOption.UnlockAllPlots
+        };
+
+        private static GameProgressData GetProgressData()
+        {
+            if (GameProgress.instance == null)
+            {
+                GameProgress.init();
+            }
+            if (GameProgress.instance == null)
+            {
+                return null;
+            }
+            // data は internal のためリフレクションで取得する
+            FieldInfo field = typeof(GameProgress).GetField(
+                "data", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            return field != null
+                ? field.GetValue(GameProgress.instance) as GameProgressData
+                : null;
+        }
+
+        private static Dictionary<string, HashSet<string>> ProgressSets(GameProgressData data)
+        {
+            return new Dictionary<string, HashSet<string>>
+            {
+                { "achievements", data.achievements },
+                { "unlocked_traits_actor", data.unlocked_traits_actor },
+                { "unlocked_traits_culture", data.unlocked_traits_culture },
+                { "unlocked_traits_language", data.unlocked_traits_language },
+                { "unlocked_traits_subspecies", data.unlocked_traits_subspecies },
+                { "unlocked_traits_clan", data.unlocked_traits_clan },
+                { "unlocked_traits_kingdom", data.unlocked_traits_kingdom },
+                { "unlocked_traits_religion", data.unlocked_traits_religion },
+                { "unlocked_equipment", data.unlocked_equipment },
+                { "unlocked_genes", data.unlocked_genes },
+                { "unlocked_actors", data.unlocked_actors },
+                { "unlocked_plots", data.unlocked_plots }
+            };
+        }
+
+        private static string ProgressCountsJson(GameProgressData data)
+        {
+            var sb = new StringBuilder();
+            sb.Append("\"counts\":{");
+            bool first = true;
+            foreach (KeyValuePair<string, HashSet<string>> pair in ProgressSets(data))
+            {
+                if (!first)
+                {
+                    sb.Append(',');
+                }
+                first = false;
+                sb.Append(Json.Str(pair.Key)).Append(':')
+                    .Append(pair.Value != null ? pair.Value.Count : -1);
+            }
+            sb.Append('}');
+            return sb.ToString();
+        }
+
+        private static string ProgressStatus()
+        {
+            GameProgressData data = GetProgressData();
+            if (data == null)
+            {
+                throw new InvalidOperationException("GameProgressData is not available");
+            }
+            var sb = new StringBuilder();
+            sb.Append("\"closed\":").Append(_progressSnapshot != null ? "true" : "false");
+            sb.Append(',').Append(ProgressCountsJson(data));
+            sb.Append(",\"debug_unlock_options\":{");
+            for (int i = 0; i < DebugUnlockOptions.Length; i++)
+            {
+                if (i > 0)
+                {
+                    sb.Append(',');
+                }
+                sb.Append(Json.Str(DebugUnlockOptions[i].ToString())).Append(':')
+                    .Append(DebugConfig.isOn(DebugUnlockOptions[i]) ? "true" : "false");
+            }
+            sb.Append('}');
+            return sb.ToString();
+        }
+
+        private static string ProgressClose()
+        {
+            if (_progressSnapshot != null)
+            {
+                throw new InvalidOperationException(
+                    "progress is already closed; call progress_restore first");
+            }
+            GameProgressData data = GetProgressData();
+            if (data == null)
+            {
+                throw new InvalidOperationException("GameProgressData is not available");
+            }
+            data.setDefaultValues();
+            _progressSnapshot = new Dictionary<string, HashSet<string>>();
+            foreach (KeyValuePair<string, HashSet<string>> pair in ProgressSets(data))
+            {
+                _progressSnapshot[pair.Key] = pair.Value != null
+                    ? new HashSet<string>(pair.Value)
+                    : new HashSet<string>();
+                if (pair.Value != null)
+                {
+                    pair.Value.Clear();
+                }
+            }
+            _debugUnlockSnapshot = new Dictionary<DebugOption, bool>();
+            foreach (DebugOption option in DebugUnlockOptions)
+            {
+                _debugUnlockSnapshot[option] = DebugConfig.isOn(option);
+                if (_debugUnlockSnapshot[option])
+                {
+                    DebugConfig.setOption(option, false);
+                }
+            }
+            return "\"closed\":true," + ProgressCountsJson(data);
+        }
+
+        private static string ProgressRestore()
+        {
+            if (_progressSnapshot == null)
+            {
+                throw new InvalidOperationException("progress is not closed");
+            }
+            GameProgressData data = GetProgressData();
+            if (data == null)
+            {
+                throw new InvalidOperationException("GameProgressData is not available");
+            }
+            data.setDefaultValues();
+            foreach (KeyValuePair<string, HashSet<string>> pair in ProgressSets(data))
+            {
+                if (pair.Value == null)
+                {
+                    continue;
+                }
+                pair.Value.Clear();
+                HashSet<string> saved;
+                if (_progressSnapshot.TryGetValue(pair.Key, out saved))
+                {
+                    pair.Value.UnionWith(saved);
+                }
+            }
+            if (_debugUnlockSnapshot != null)
+            {
+                foreach (KeyValuePair<DebugOption, bool> pair in _debugUnlockSnapshot)
+                {
+                    DebugConfig.setOption(pair.Key, pair.Value);
+                }
+            }
+            _progressSnapshot = null;
+            _debugUnlockSnapshot = null;
+            return "\"closed\":false," + ProgressCountsJson(data);
         }
 
         private void WriteResult(string resultPath, string id, bool ok, string body)

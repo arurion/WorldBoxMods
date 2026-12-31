@@ -151,6 +151,21 @@ TOOLS = [
         "description": "Scroll current window content by amount (pixels).",
         "inputSchema": {"type": "object", "properties": {"amount": {"type": "number"}}},
     },
+    {
+        "name": "worldbox_progress_status",
+        "description": "Show achievement/unlock counts and whether progress is temporarily closed in memory.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "worldbox_progress_close",
+        "description": "Temporarily close all achievements/unlocks in memory only (snapshot kept for restore; progress file is not written). Back up the progress file first: new unlocks while closed may make the game save the emptied state.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "worldbox_progress_restore",
+        "description": "Restore achievements/unlocks from the in-memory snapshot taken by worldbox_progress_close.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
 ]
 
 CMD_BY_TOOL = {
@@ -165,6 +180,18 @@ CMD_BY_TOOL = {
     "worldbox_set_speed": "set_speed",
     "worldbox_set_debug": "set_debug",
     "worldbox_new_world": "new_world",
+    "worldbox_make_civ": "make_civ",
+    "worldbox_ensure_meta": "ensure_meta",
+    "worldbox_open_meta": "open_meta",
+    "worldbox_click_plus": "click_plus",
+    "worldbox_set_language": "set_language",
+    "worldbox_list_buttons": "list_buttons",
+    "worldbox_open_mod_config": "open_mod_config",
+    "worldbox_hide_console": "hide_console",
+    "worldbox_scroll_window": "scroll_window",
+    "worldbox_progress_status": "progress_status",
+    "worldbox_progress_close": "progress_close",
+    "worldbox_progress_restore": "progress_restore",
 }
 
 

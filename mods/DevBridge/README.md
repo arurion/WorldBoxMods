@@ -43,6 +43,9 @@ MODがファイルキューを監視し、JSONコマンドを実行して結果J
 | `open_mod_config` | `mod`（任意） | NMLのMOD設定ウィンドウを開く |
 | `hide_console` | - | エラーコンソール表示を閉じる |
 | `scroll_window` | `amount` | 現在ウィンドウをスクロール |
+| `progress_status` | - | 実績・解放件数と、一時クローズ中かどうか |
+| `progress_close` | - | 実績・解放をメモリ内スナップショットへ退避して空にする（進行ファイルは書かない。事前に `worldboxProgress` のバックアップ必須） |
+| `progress_restore` | - | スナップショットから実績・解放を戻す（進行ファイルは書かない） |
 
 結果JSONは `{"id":..., "ok":true/false, ...}` 形式です。
 
@@ -75,7 +78,9 @@ SSH接続先などは `DEVBRIDGE_SSH_HOST` 等の環境変数で上書きでき�
 `worldbox_set_speed` / `worldbox_set_debug` / `worldbox_new_world` /
 `worldbox_make_civ` / `worldbox_ensure_meta` / `worldbox_open_meta` /
 `worldbox_click_plus` / `worldbox_set_language` / `worldbox_list_buttons` /
-`worldbox_open_mod_config` / `worldbox_scroll_window` です。
+`worldbox_open_mod_config` / `worldbox_scroll_window` /
+`worldbox_progress_status` / `worldbox_progress_close` /
+`worldbox_progress_restore` です。
 
 ## 注意
 
