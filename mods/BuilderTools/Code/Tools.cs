@@ -308,7 +308,11 @@ namespace BuilderTools
                 id = powerId,
                 name = powerId,
                 type = PowerActionType.PowerSpecial,
-                force_brush = "circ_1",
+                // 判定はクリックしたタイル一点だけにする。circ_1 は
+                // 十字5タイル表示で、移動・取り壊し・配置とも
+                // ピンポイントで狙いづらいため circ_0（1タイル）。
+                // 道路ブラシだけ後から force_brush を外して範囲塗りにする。
+                force_brush = "circ_0",
                 mouse_hold_animation = MouseHoldAnimation.Sprinkle,
                 set_used_camera_drag_on_long_move = true,
                 click_power_action = action
