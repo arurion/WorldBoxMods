@@ -243,6 +243,9 @@ namespace DevBridge
                     case "select_power":
                         WriteResult(resultPath, id, true, SelectPower(text));
                         break;
+                    case "power_names":
+                        WriteResult(resultPath, id, true, PowerNames(text));
+                        break;
                     default:
                         WriteResult(resultPath, id, false,
                             "\"error\":" + Json.Str("unknown cmd: " + cmd));
@@ -931,6 +934,48 @@ namespace DevBridge
             Config.setWorldSpeed(speedId);
             return "\"speed\":" + Json.Str(Config.time_scale_asset.id) +
                    ",\"multiplier\":" + Num(Config.time_scale_asset.multiplier);
+        }
+
+        // 指定した神の力ID（カンマ区切り）の表示名・説明文を現在の
+        // 言語で返す（多言語表示の確認用）。ツールチップと同じ
+        // getTranslatedName / getTranslatedDescription を使う。
+        private static string PowerNames(string text)
+        {
+            string ids = Json.GetString(text, "ids") ?? "";
+            var sb = new StringBuilder();
+            sb.Append("\"language\":").Append(
+                Json.Str(LocalizedTextManager.instance?.language));
+            sb.Append(",\"names\":{");
+            bool first = true;
+            foreach (string powerId in ids.Split(','))
+            {
+                string trimmed = powerId.Trim();
+                if (trimmed.Length == 0)
+                {
+                    continue;
+                }
+                if (!first)
+                {
+                    sb.Append(',');
+                }
+                first = false;
+                GodPower power = AssetManager.powers.getSimple(trimmed);
+                sb.Append(Json.Str(trimmed)).Append(':');
+                if (power == null)
+                {
+                    sb.Append("null");
+                }
+                else
+                {
+                    sb.Append("{\"name\":")
+                        .Append(Json.Str(power.getTranslatedName()))
+                        .Append(",\"description\":")
+                        .Append(Json.Str(power.getTranslatedDescription()))
+                        .Append('}');
+                }
+            }
+            sb.Append('}');
+            return sb.ToString();
         }
 
         private static string ListWindows()
