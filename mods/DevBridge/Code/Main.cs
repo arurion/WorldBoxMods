@@ -301,8 +301,10 @@ namespace DevBridge
             camera.transform.position = new Vector3(x, y, pos.z);
             if (zoom.HasValue)
             {
+                World.world.move_camera.forceZoom((float)zoom.Value);
                 camera.orthographicSize = (float)zoom.Value;
                 World.world.setZoomOrthographic(camera.orthographicSize);
+                camera.transform.position = new Vector3(x, y, pos.z);
             }
             return "\"x\":" + camera.transform.position.x.ToString(CultureInfo.InvariantCulture) +
                    ",\"y\":" + camera.transform.position.y.ToString(CultureInfo.InvariantCulture) +
