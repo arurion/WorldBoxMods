@@ -229,6 +229,20 @@ namespace DevBridge
                     case "progress_restore":
                         WriteResult(resultPath, id, true, ProgressRestore());
                         break;
+                    case "set_brush":
+                        Config.current_brush =
+                            Json.GetString(text, "brush") ?? "circ_1";
+                        WriteResult(resultPath, id, true,
+                            "\"brush\":" + Json.Str(Config.current_brush) +
+                            ",\"brush_tiles\":" +
+                            (Config.current_brush_data?.pos?.Length ?? 0));
+                        break;
+                    case "set_camera":
+                        WriteResult(resultPath, id, true, SetCamera(text));
+                        break;
+                    case "select_power":
+                        WriteResult(resultPath, id, true, SelectPower(text));
+                        break;
                     default:
                         WriteResult(resultPath, id, false,
                             "\"error\":" + Json.Str("unknown cmd: " + cmd));
@@ -256,7 +270,12 @@ namespace DevBridge
                        Json.Str(power == null ? "power not found" : "tile not found");
             }
             bool result = false;
-            if (power.click_power_action != null)
+            if (power.click_power_brush_action != null)
+            {
+                // 本体の PlayerControl と同じ優先順位
+                result = power.click_power_brush_action(tile, power);
+            }
+            else if (power.click_power_action != null)
             {
                 result = power.click_power_action(tile, power);
             }
@@ -270,6 +289,41 @@ namespace DevBridge
             }
             return "\"used\":true,\"result\":" + (result ? "true" : "false") +
                    ",\"tile\":" + TileInfoJson(tile);
+        }
+
+        private static string SetCamera(string text)
+        {
+            float x = (float)(Json.GetNumber(text, "x") ?? 0);
+            float y = (float)(Json.GetNumber(text, "y") ?? 0);
+            double? zoom = Json.GetNumber(text, "zoom");
+            Camera camera = World.world.camera;
+            Vector3 pos = camera.transform.position;
+            camera.transform.position = new Vector3(x, y, pos.z);
+            if (zoom.HasValue)
+            {
+                camera.orthographicSize = (float)zoom.Value;
+                World.world.setZoomOrthographic(camera.orthographicSize);
+            }
+            return "\"x\":" + camera.transform.position.x.ToString(CultureInfo.InvariantCulture) +
+                   ",\"y\":" + camera.transform.position.y.ToString(CultureInfo.InvariantCulture) +
+                   ",\"zoom\":" + camera.orthographicSize.ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static string SelectPower(string text)
+        {
+            string powerId = Json.GetString(text, "power");
+            PowerButton[] buttons =
+                UnityEngine.Object.FindObjectsOfType<PowerButton>();
+            foreach (PowerButton button in buttons)
+            {
+                if (button.godPower != null && button.godPower.id == powerId)
+                {
+                    button.clickButton();
+                    return "\"selected\":" +
+                           Json.Str(World.world.getSelectedPowerID());
+                }
+            }
+            return "\"selected\":null,\"error\":\"power button not found\"";
         }
 
         private static string TileInfo(string text)

@@ -65,13 +65,23 @@ namespace BuilderTools
                 "builder_demolish_tool", DemolishWindowId, Icon("ui/Icons/iconAxe")));
             TryInit(() =>
             {
-                EnsurePower("builder_move_tool",
+                GodPower movePower = EnsurePower("builder_move_tool",
                     LocText("builder_move_tool", "Move building"),
                     LocText("builder_move_tool_description",
                         "Click a building or flora to pick it up, then click a tile to move it there."),
                     MoveBuilding);
+                // 掴み判定はクリックしたタイル一点だけにする。
+                // circ_1 は十字5タイルに click_power_action が呼ばれ、
+                // 掴んだ直後に隣タイルへ置いてしまうため circ_0（1タイル）。
+                movePower.force_brush = "circ_0";
                 moveButton = PowerButtonCreator.CreateGodPowerButton(
                     "builder_move_tool", Icon("ui/Icons/iconGodFinger"));
+            });
+            TryInit(() =>
+            {
+                GameObject hint = new GameObject("BuilderToolsMoveHint");
+                hint.AddComponent<MoveHintOverlay>();
+                UnityEngine.Object.DontDestroyOnLoad(hint);
             });
             TryInit(() =>
             {
@@ -83,6 +93,12 @@ namespace BuilderTools
                 roadPower.force_brush = null;
                 roadPower.show_tool_sizes = true;
                 roadPower.hold_action = true;
+                // 表示されるブラシ範囲全体へ塗る。click_power_action は
+                // 中心タイルに1回だけ呼ばれるため、ブラシ用アクションで
+                // 現在のブラシ形状を走査する（本体の loopWithCurrentBrush
+                // と同じ考え方）。表示と実際の配置範囲を一致させる。
+                roadPower.click_power_action = null;
+                roadPower.click_power_brush_action = PaintRoadBrush;
                 roadButton = PowerButtonCreator.CreateGodPowerButton(
                     "builder_road_tool", Icon("ui/Icons/citizen_jobs/iconCitizenJobRoadBuilder"));
             });
@@ -446,6 +462,133 @@ namespace BuilderTools
             }
         }
 
+        // ---- 移動の選択表示 ----
+
+        private static GameObject _ghostObject;
+        private static SpriteRenderer _ghostRenderer;
+
+        internal static bool MoveToolSelected =>
+            World.world != null &&
+            World.world.getSelectedPowerID() == "builder_move_tool";
+
+        /// <summary>ズームが浅く1タイルが小さい状態か。</summary>
+        internal static bool ZoomTooShallow
+        {
+            get
+            {
+                try
+                {
+                    // orthographicSize は小さいほど拡大。15 で約40px/タイル
+                    // （高さ1200px時）、28 を超えると約21px/タイル以下で
+                    // ピンポイントに掴みにくい。
+                    return World.world != null && World.world.camera != null &&
+                           World.world.camera.orthographicSize > 28f;
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+            }
+        }
+
+        /// <summary>
+        /// 掴んでいる建物・植物の選択表示。本体のカーソルハイライト
+        /// （PlayerControl.highlightCursor）と同じ flashPixel で基礎範囲を
+        /// 光らせ、マウス位置に半透明ゴーストを追従させる。置ける位置は
+        /// 緑、基礎がマップ外にはみ出す位置は赤で示す。
+        /// 別ツールへ切り替えたら掴み状態も解除する。
+        /// </summary>
+        internal static void UpdateMovePreview()
+        {
+            try
+            {
+                if (_pickedBuilding == null)
+                {
+                    HideGhost();
+                    return;
+                }
+                if (!MoveToolSelected || !_pickedBuilding.isAlive() ||
+                    _pickedBuilding.isOnRemove())
+                {
+                    _pickedBuilding = null;
+                    HideGhost();
+                    return;
+                }
+
+                Building building = _pickedBuilding;
+                BuildingFundament fundament = building.asset.fundament;
+                WorldTile origin = building.current_tile;
+                if (origin != null)
+                {
+                    for (int i = 0; i < fundament.width; i++)
+                    {
+                        for (int j = 0; j < fundament.height; j++)
+                        {
+                            WorldTile tile = World.world.GetTile(
+                                origin.x - fundament.left + i,
+                                origin.y - fundament.bottom + j);
+                            if (tile != null)
+                            {
+                                World.world.flash_effects.flashPixel(tile, 20);
+                            }
+                        }
+                    }
+                }
+
+                WorldTile mouse = World.world.getMouseTilePos();
+                if (mouse == null)
+                {
+                    HideGhost();
+                    return;
+                }
+                bool fits = true;
+                for (int i = 0; i < fundament.width && fits; i++)
+                {
+                    for (int j = 0; j < fundament.height; j++)
+                    {
+                        if (World.world.GetTile(mouse.x - fundament.left + i,
+                                mouse.y - fundament.bottom + j) == null)
+                        {
+                            fits = false;
+                            break;
+                        }
+                    }
+                }
+                EnsureGhost();
+                _ghostRenderer.sprite = AssetIcon(building.asset);
+                _ghostRenderer.color = fits
+                    ? new Color(0.4f, 1f, 0.4f, 0.55f)
+                    : new Color(1f, 0.3f, 0.3f, 0.55f);
+                _ghostObject.transform.position =
+                    new Vector3(mouse.pos.x, mouse.pos.y, -1f);
+                _ghostObject.SetActive(true);
+            }
+            catch (Exception)
+            {
+                // 表示だけの処理なので失敗しても操作は止めない
+            }
+        }
+
+        private static void EnsureGhost()
+        {
+            if (_ghostObject != null)
+            {
+                return;
+            }
+            _ghostObject = new GameObject("BuilderToolsMoveGhost");
+            _ghostRenderer = _ghostObject.AddComponent<SpriteRenderer>();
+            _ghostRenderer.sortingOrder = 10000;
+            UnityEngine.Object.DontDestroyOnLoad(_ghostObject);
+        }
+
+        private static void HideGhost()
+        {
+            if (_ghostObject != null)
+            {
+                _ghostObject.SetActive(false);
+            }
+        }
+
         // ---- 道路ブラシ ----
 
         /// <summary>
@@ -459,6 +602,35 @@ namespace BuilderTools
                 return false;
             }
             MapAction.createRoadTile(tile);
+            return false;
+        }
+
+        /// <summary>
+        /// 現在のブラシ形状の全タイルへ道路を塗る。カーソル表示
+        /// （highlightFrom が Config.current_brush_data を光らせる）と
+        /// 同じ範囲になる。
+        /// </summary>
+        internal static bool PaintRoadBrush(WorldTile tile, GodPower power)
+        {
+            if (tile == null)
+            {
+                return false;
+            }
+            BrushData brush = Config.current_brush_data;
+            if (brush == null || brush.pos == null || brush.pos.Length == 0)
+            {
+                MapAction.createRoadTile(tile);
+                return false;
+            }
+            foreach (BrushPixelData pixel in brush.pos)
+            {
+                WorldTile target = World.world.GetTile(
+                    tile.x + pixel.x, tile.y + pixel.y);
+                if (target != null)
+                {
+                    MapAction.createRoadTile(target);
+                }
+            }
             return false;
         }
 
@@ -596,6 +768,109 @@ namespace BuilderTools
                 // 失敗時はタイル参照だけに任せる
             }
             return new List<Building>();
+        }
+    }
+
+    /// <summary>
+    /// 本体のカーソルハイライトに相乗りして、移動ツールの選択表示を
+    /// 毎フレーム更新する。
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(PlayerControl), "highlightCursor")]
+    internal static class MovePreviewPatch
+    {
+        private static void Postfix()
+        {
+            BuilderToolset.UpdateMovePreview();
+        }
+    }
+
+    /// <summary>
+    /// 移動ツール選択中にズームが浅いとき、拡大を促す案内を出す。
+    /// 掴み判定はタイル一点のため、画面をある程度拡大した状態が前提。
+    /// </summary>
+    internal sealed class MoveHintOverlay : MonoBehaviour
+    {
+        private GameObject _panel;
+        private Text _label;
+
+        private void Awake()
+        {
+            try
+            {
+                Canvas canvas = gameObject.AddComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+                canvas.sortingOrder = 10000;
+                gameObject.AddComponent<CanvasScaler>();
+
+                _panel = new GameObject("BuilderToolsMoveHintPanel");
+                _panel.transform.SetParent(transform, false);
+                Image background = _panel.AddComponent<Image>();
+                background.color = new Color(0f, 0f, 0f, 0.55f);
+                background.raycastTarget = false;
+                RectTransform panelRect =
+                    _panel.GetComponent<RectTransform>();
+                panelRect.anchorMin = new Vector2(0.5f, 0f);
+                panelRect.anchorMax = new Vector2(0.5f, 0f);
+                panelRect.pivot = new Vector2(0.5f, 0f);
+                panelRect.anchoredPosition = new Vector2(0f, 70f);
+                panelRect.sizeDelta = new Vector2(640f, 36f);
+
+                GameObject labelObject =
+                    new GameObject("BuilderToolsMoveHintLabel");
+                labelObject.transform.SetParent(_panel.transform, false);
+                _label = labelObject.AddComponent<Text>();
+                _label.alignment = TextAnchor.MiddleCenter;
+                _label.fontSize = 20;
+                _label.color = Color.white;
+                _label.raycastTarget = false;
+                try
+                {
+                    _label.font = Resources.GetBuiltinResource<Font>(
+                        "LegacyRuntime.ttf");
+                }
+                catch (Exception)
+                {
+                    // フォントが取れなければ既定に任せる
+                }
+                RectTransform labelRect =
+                    labelObject.GetComponent<RectTransform>();
+                labelRect.anchorMin = Vector2.zero;
+                labelRect.anchorMax = Vector2.one;
+                labelRect.offsetMin = Vector2.zero;
+                labelRect.offsetMax = Vector2.zero;
+                _panel.SetActive(false);
+            }
+            catch (Exception)
+            {
+                // 案内表示だけなので失敗しても止めない
+            }
+        }
+
+        private void Update()
+        {
+            try
+            {
+                if (_panel == null)
+                {
+                    return;
+                }
+                bool show = BuilderToolset.MoveToolSelected &&
+                            BuilderToolset.ZoomTooShallow;
+                if (show && _label != null)
+                {
+                    _label.text = BuilderToolset.LocText(
+                        "builder_move_zoom_hint",
+                        "Zoom in to pick a building precisely.");
+                }
+                if (_panel.activeSelf != show)
+                {
+                    _panel.SetActive(show);
+                }
+            }
+            catch (Exception)
+            {
+                // 案内表示だけなので失敗しても止めない
+            }
         }
     }
 
