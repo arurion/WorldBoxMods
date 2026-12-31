@@ -11,8 +11,12 @@
   "speedcontrol_label_1": "कस्टम गति",
   "speedcontrol_label_2": "कस्टम गति",
   "speedcontrol_label_3": "कस्टम गति",
+  "speedcontrol_label_ui": "Custom speed",
+  "speedcontrol_panel_title": "Speed",
   "speedcontrol_render_skip": "कस्टम गति पर रेंडरिंग छोड़ें",
   "speedcontrol_render_skip Description": "कस्टम गति सक्रिय रहने पर हर तीसरा फ्रेम ही रेंडर करता है। बहुत बड़े गुणकों पर FPS में मदद मिल सकती है, बदले में तस्वीर ज़्यादा अटकती है।",
   "speedcontrol_smooth": "Smooth speed transitions",
-  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly.",
+  "speedcontrol_ui_panel": "Show speed panel",
+  "speedcontrol_ui_panel Description": "Show a small panel above the clock button with - / + buttons and a slider. The buttons change the speed by 1 (by 0.1 below x1), from x0 (frozen) through slow motion to x100. The slider sets whole-number speeds from x0 to x100. For speeds above x100, use the custom speed slots above."
 }

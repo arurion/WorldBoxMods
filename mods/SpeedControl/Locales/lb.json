@@ -11,8 +11,12 @@
   "speedcontrol_label_1": "Benotzerdefinéiert Vitess",
   "speedcontrol_label_2": "Benotzerdefinéiert Vitess",
   "speedcontrol_label_3": "Benotzerdefinéiert Vitess",
+  "speedcontrol_label_ui": "Custom speed",
+  "speedcontrol_panel_title": "Speed",
   "speedcontrol_render_skip": "Renderen bei benotzerdefinéierte Vitessen iwwersprangen",
   "speedcontrol_render_skip Description": "Rendert nëmmen all drëtt Bild, wärend eng benotzerdefinéiert Vitess aktiv ass. Kann bei ganz grousse Multiplikatoren den FPS hëllefen, op Käschte vun engem méi ruckelege Bild.",
   "speedcontrol_smooth": "Smooth speed transitions",
-  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly.",
+  "speedcontrol_ui_panel": "Show speed panel",
+  "speedcontrol_ui_panel Description": "Show a small panel above the clock button with - / + buttons and a slider. The buttons change the speed by 1 (by 0.1 below x1), from x0 (frozen) through slow motion to x100. The slider sets whole-number speeds from x0 to x100. For speeds above x100, use the custom speed slots above."
 }

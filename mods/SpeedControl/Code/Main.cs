@@ -62,6 +62,16 @@ namespace SpeedControl
                 }
             }
             CustomSpeeds.Refresh();
+            try
+            {
+                var panel = new UnityEngine.GameObject("SpeedControlPanel");
+                panel.AddComponent<SpeedPanelOverlay>();
+                UnityEngine.Object.DontDestroyOnLoad(panel);
+            }
+            catch (Exception e)
+            {
+                LogError("Failed to create SpeedControl panel: " + e);
+            }
         }
 
         public override void PostInit()
@@ -94,6 +104,7 @@ namespace SpeedControl
         public static bool Enabled => GetBool("speedcontrol_enabled", true);
         public static bool RenderSkip => GetBool("speedcontrol_render_skip", false);
         public static bool Smooth => GetBool("speedcontrol_smooth", true);
+        public static bool UiPanel => GetBool("speedcontrol_ui_panel", true);
 
         public static string SlotText(int slot)
         {
@@ -338,7 +349,7 @@ namespace SpeedControl
             return _assets[slot];
         }
 
-        private static void ConfigureAsset(WorldTimeScaleAsset asset, double value,
+        internal static void ConfigureAsset(WorldTimeScaleAsset asset, double value,
             bool renderSkip)
         {
             if (value <= 0)
@@ -562,6 +573,12 @@ namespace SpeedControl
             }
         }
 
+        /// <summary>UIパネルから倍率を直接変える前に遷移を止める。</summary>
+        public static void CancelExternal()
+        {
+            Cancel();
+        }
+
         private static void Cancel()
         {
             if (!_active || _target == null)
@@ -616,6 +633,13 @@ namespace SpeedControl
             {
                 return true;
             }
+            // UIパネルの速度段はサイクルのリストに入っていないため、
+            // 現在値より大きい一番近い段へ進む
+            if (__instance == UiSpeed.AssetOrNull)
+            {
+                __result = UiSpeed.NearestStep(1, pCycle);
+                return false;
+            }
             var list = AssetManager.time_scales.list;
             int index = list.IndexOf(__instance) + 1;
             if (index >= list.Count)
@@ -628,6 +652,25 @@ namespace SpeedControl
                 index = 0;
             }
             __result = list[index];
+            return false;
+        }
+    }
+
+    // UIパネルの速度段から戻るときだけ、現在値より小さい
+    // 一番近い段へ戻す。それ以外は本体どおり。
+    [HarmonyPatch(typeof(WorldTimeScaleAsset),
+        nameof(WorldTimeScaleAsset.getPrevious))]
+    internal static class GetPreviousPatch
+    {
+        private static bool Prefix(WorldTimeScaleAsset __instance, bool pCycle,
+            ref WorldTimeScaleAsset __result)
+        {
+            if (!SpeedControlConfig.Enabled ||
+                __instance != UiSpeed.AssetOrNull)
+            {
+                return true;
+            }
+            __result = UiSpeed.NearestStep(-1, pCycle);
             return false;
         }
     }

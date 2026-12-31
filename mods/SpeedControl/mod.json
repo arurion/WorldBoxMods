@@ -1,7 +1,7 @@
 {
   "author": "arurion",
-  "description": "Custom game speeds from 0 (frozen) and slow motion to any multiplier you type, added to the speed cycle. Defaults add x0.1 and x100 steps.",
+  "description": "Custom game speeds from 0 (frozen) and slow motion to any multiplier you type, added to the speed cycle, plus a speed panel above the clock button with - / + buttons and a slider (x0 to x100, in steps of 1). Defaults add x0.1 and x100 steps.",
   "name": "SpeedControl",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "iconPath": "icon.png"
 }

@@ -15,6 +15,7 @@ How it works:
 [*]Up to 3 custom slots in the mod settings. Type any multiplier (0, 0.1, 7.5, 100, 1000, x100 and 1e3 also work). Leave a slot empty to disable it.
 [*]Custom steps are inserted into the cycle in multiplier order, so slow motion goes before x0.5 and high speeds go after x20.
 [*]High multipliers use the same method as the vanilla x40 (20x elapsed time, repeated simulation steps): x100 runs 5 steps per frame, x1000 runs 50.
+[*]Speed panel above the clock button: - / + buttons change the speed by 1 (by 0.1 below x1), from x0 (frozen) through slow motion to x100, and a slider sets whole-number speeds from x0 to x100. Hold the buttons to repeat. Above x100, use the custom speed slots.
 [*]Smooth speed transitions (toggleable): the multiplier eases to the new value over about two seconds instead of jumping instantly.
 [*]Optional render skipping on custom speeds (renders every third frame) to help frame rate at very high multipliers.
 [*]Turning the mod off in the settings restores the vanilla speed cycle.
@@ -45,6 +46,7 @@ x0.1、x0.5、x1、x2、x3、x4、x5、x10、x15、x20、x40、x100
 [*]MOD設定にカスタム枠が3つあります。倍率を自由に入力できます（0、0.1、7.5、100、1000のほか、x100や1e3のような書き方も可）。空欄にするとその枠は無効になります。
 [*]カスタム段は倍率順に並びへ差し込まれます。スローモーションはx0.5の前、高速はx20の後に入ります。
 [*]高速側は本体x40と同じ方式（経過時間20倍×シミュレーション更新の繰り返し）です。x100なら1フレーム5回、x1000なら50回更新します。
+[*]時計ボタンの上の速度パネル: − / ＋ボタンで倍率を1ずつ（x1未満は0.1ずつ）増減でき、x0（停止）からスローモーションを経てx100まで調整できます。スライダーはx0〜x100の整数倍率を設定します。ボタンは長押しで連打できます。x100を超える倍率はカスタム速度枠を使ってください。
 [*]滑らかな速度切り替え（ON/OFF可）: 速度を切り替えるとき、倍率が一気に跳ねず約2秒かけて遷移します。
 [*]任意で、カスタム速度の間だけ描画を3フレームに1回へ間引けます。超高速時のフレームレート改善用です。
 [*]設定でOFFにすると、本体の速度切り替えに戻ります。

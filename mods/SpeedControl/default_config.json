@@ -29,6 +29,11 @@
       "BoolVal": true,
       "Id": "speedcontrol_smooth",
       "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "speedcontrol_ui_panel",
+      "Type": "SWITCH"
     }
   ]
 }

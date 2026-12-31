@@ -11,8 +11,12 @@
   "speedcontrol_label_1": "カスタム速度",
   "speedcontrol_label_2": "カスタム速度",
   "speedcontrol_label_3": "カスタム速度",
+  "speedcontrol_label_ui": "カスタム速度",
+  "speedcontrol_panel_title": "速度",
   "speedcontrol_render_skip": "カスタム速度で描画を間引く",
   "speedcontrol_render_skip Description": "カスタム速度の間、描画を3フレームに1回にします。超高速時のフレームレート改善に効くことがありますが、見た目はカクつきます。",
   "speedcontrol_smooth": "滑らかな速度切り替え",
-  "speedcontrol_smooth Description": "速度を切り替えるとき、倍率が一気に跳ねず、約2秒かけて滑らかに遷移します。"
+  "speedcontrol_smooth Description": "速度を切り替えるとき、倍率が一気に跳ねず、約2秒かけて滑らかに遷移します。",
+  "speedcontrol_ui_panel": "速度パネルを表示",
+  "speedcontrol_ui_panel Description": "時計ボタンの上に、− / ＋ボタンとスライダーの小さなパネルを表示します。ボタンは倍率を1ずつ（x1未満は0.1ずつ）増減し、x0（停止）からスローモーションを経てx100まで調整できます。スライダーはx0〜x100の整数倍率を設定します。x100を超える倍率は上のカスタム速度枠を使ってください。"
 }
