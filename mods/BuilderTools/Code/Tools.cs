@@ -1083,13 +1083,21 @@ namespace BuilderTools
                 labelObject.transform.SetParent(_panel.transform, false);
                 _label = labelObject.AddComponent<Text>();
                 _label.alignment = TextAnchor.MiddleCenter;
-                _label.fontSize = 20;
+                _label.fontSize = 18;
+                _label.resizeTextForBestFit = true;
+                _label.resizeTextMinSize = 10;
+                _label.resizeTextMaxSize = 18;
+                _label.horizontalOverflow = HorizontalWrapMode.Wrap;
+                _label.verticalOverflow = VerticalWrapMode.Truncate;
                 _label.color = Color.white;
                 _label.raycastTarget = false;
                 try
                 {
-                    _label.font = Resources.GetBuiltinResource<Font>(
-                        "LegacyRuntime.ttf");
+                    // 本体フォントに寄せる（言語切替時は Update で当て直す）
+                    if (LocalizedTextManager.current_font != null)
+                    {
+                        _label.font = LocalizedTextManager.current_font;
+                    }
                 }
                 catch (Exception)
                 {
@@ -1121,6 +1129,11 @@ namespace BuilderTools
                             BuilderToolset.ZoomTooShallow;
                 if (show && _label != null)
                 {
+                    if (LocalizedTextManager.current_font != null &&
+                        _label.font != LocalizedTextManager.current_font)
+                    {
+                        _label.font = LocalizedTextManager.current_font;
+                    }
                     _label.text = BuilderToolset.LocText(
                         "builder_move_zoom_hint",
                         "Zoom in to pick a building precisely.");
@@ -1230,30 +1243,47 @@ namespace BuilderTools
             }
         }
 
-        /// <summary>見出しラベル＋アイコン格子のセクションを追加する。</summary>
+        /// <summary>
+        /// 見出しラベル＋アイコン格子のセクションを追加する。
+        /// 見出しは公式カテゴリ見出し（AugmentationCategory の Title）
+        /// 実測に寄せる: 高さ15・中央・fontSize5 bestFit1-9。
+        /// 文字は本体の LocalizedText に任せ、本体フォント・言語切替・
+        /// RTL 整形をそのまま使う（自前フォントだと本体UIから浮く）。
+        /// </summary>
         private AutoGridLayoutGroup AddSection(string localeKey, string fallback)
         {
             GameObject labelObject = new GameObject("BuilderToolsCategoryLabel");
             Text label = labelObject.AddComponent<Text>();
             label.text = Loc(localeKey, fallback);
-            label.alignment = TextAnchor.MiddleLeft;
-            label.fontSize = 14;
-            label.color = Color.white;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.fontSize = 5;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 1;
+            label.resizeTextMaxSize = 9;
+            label.horizontalOverflow = HorizontalWrapMode.Wrap;
+            label.verticalOverflow = VerticalWrapMode.Truncate;
+            // ウィンドウタイトルと同じ橙
+            label.color = new Color(1f, 0.62f, 0.2f, 1f);
             label.raycastTarget = false;
             try
             {
-                label.font = Resources.GetBuiltinResource<Font>(
-                    "LegacyRuntime.ttf");
+                if (LocalizedTextManager.current_font != null)
+                {
+                    label.font = LocalizedTextManager.current_font;
+                }
+                LocalizedText localized =
+                    labelObject.AddComponent<LocalizedText>();
+                localized.key = localeKey;
             }
             catch (Exception)
             {
-                // フォントが取れなければ既定に任せる
+                // 本体フォントが取れなければ既定に任せる
             }
             LayoutElement layout = labelObject.AddComponent<LayoutElement>();
             layout.preferredWidth = 207f;
-            layout.preferredHeight = 20f;
+            layout.preferredHeight = 15f;
             labelObject.GetComponent<RectTransform>().sizeDelta =
-                new Vector2(207f, 20f);
+                new Vector2(207f, 15f);
             AddChild(labelObject);
 
             // BeginSubGroup は ContentSizeFitter を付けないため、そのまま
