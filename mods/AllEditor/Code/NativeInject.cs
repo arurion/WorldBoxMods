@@ -3211,7 +3211,10 @@ namespace AllEditor
             bool hasVisibleItem = false;
             foreach (Transform item in grid)
             {
-                if (item.gameObject.activeSelf)
+                // prefab 初期配置の ResourceElement は数えず、
+                // プール生成分（ButtonResource ...）だけを見る
+                if (item.gameObject.activeSelf
+                    && item.name.StartsWith("ButtonResource"))
                 {
                     hasVisibleItem = true;
                     break;
