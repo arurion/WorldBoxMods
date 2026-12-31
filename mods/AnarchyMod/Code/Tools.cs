@@ -51,10 +51,35 @@ namespace AnarchyMod
 
             PowerButton buildButton = null;
             PowerButton demolishButton = null;
+            PowerButton moveButton = null;
+            PowerButton roadButton = null;
             TryInit(() => buildButton = PowerButtonCreator.CreateWindowButton(
                 "anarchy_build_tool", BuildWindowId, Icon("ui/Icons/iconCity")));
             TryInit(() => demolishButton = PowerButtonCreator.CreateWindowButton(
                 "anarchy_demolish_tool", DemolishWindowId, Icon("ui/Icons/iconAxe")));
+            TryInit(() =>
+            {
+                EnsurePower("anarchy_move_tool",
+                    LocText("anarchy_move_tool", "Move building"),
+                    LocText("anarchy_move_tool_description",
+                        "Click a building or flora to pick it up, then click a tile to move it there."),
+                    MoveBuilding);
+                moveButton = PowerButtonCreator.CreateGodPowerButton(
+                    "anarchy_move_tool", Icon("ui/Icons/iconGodFinger"));
+            });
+            TryInit(() =>
+            {
+                GodPower roadPower = EnsurePower("anarchy_road_tool",
+                    LocText("anarchy_road_tool", "Road brush"),
+                    LocText("anarchy_road_tool_description",
+                        "Paint road tiles anywhere, including over water and mountains."),
+                    PaintRoad);
+                roadPower.force_brush = null;
+                roadPower.show_tool_sizes = true;
+                roadPower.hold_action = true;
+                roadButton = PowerButtonCreator.CreateGodPowerButton(
+                    "anarchy_road_tool", Icon("ui/Icons/citizen_jobs/iconCitizenJobRoadBuilder"));
+            });
             try
             {
                 PowersTab tab = TabManager.CreateTab("anarchy", "anarchy_tab",
@@ -67,6 +92,14 @@ namespace AnarchyMod
                 if (demolishButton != null)
                 {
                     tab.AddPowerButton("anarchy_tools", demolishButton);
+                }
+                if (moveButton != null)
+                {
+                    tab.AddPowerButton("anarchy_tools", moveButton);
+                }
+                if (roadButton != null)
+                {
+                    tab.AddPowerButton("anarchy_tools", roadButton);
                 }
                 tab.UpdateLayout();
             }
@@ -83,6 +116,14 @@ namespace AnarchyMod
                     if (demolishButton != null)
                     {
                         PowerButtonCreator.AddButtonToTab(demolishButton, other);
+                    }
+                    if (moveButton != null)
+                    {
+                        PowerButtonCreator.AddButtonToTab(moveButton, other);
+                    }
+                    if (roadButton != null)
+                    {
+                        PowerButtonCreator.AddButtonToTab(roadButton, other);
                     }
                 }
             }
@@ -293,6 +334,138 @@ namespace AnarchyMod
                     PlacementContext.ExitPlayerFlora();
                 }
             }
+        }
+
+        internal static string LocText(string key, string fallback)
+        {
+            try
+            {
+                if (LocalizedTextManager.stringExists(key))
+                {
+                    string text = LocalizedTextManager.getText(key);
+                    if (!string.IsNullOrEmpty(text) && text != key)
+                    {
+                        return text;
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                // フォールバックを使う
+            }
+            return fallback;
+        }
+
+        // ---- 移動（Move It 相当） ----
+
+        private static Building _pickedBuilding;
+
+        /// <summary>
+        /// 1回目のクリックで一番上の建物・植物を持ち上げ、2回目の
+        /// クリックでそのタイルへ移す。所属都市は移動先のゾーンから
+        /// 決まる本体仕様どおりに変わる。重ね置きがOFFのときは
+        /// 移動先の既存建物が本体どおり壊れる。
+        /// </summary>
+        internal static bool MoveBuilding(WorldTile tile, GodPower power)
+        {
+            if (tile == null)
+            {
+                return false;
+            }
+            if (_pickedBuilding == null || !_pickedBuilding.isAlive() ||
+                _pickedBuilding.isOnRemove())
+            {
+                List<Building> candidates = BuildingsOnTile(tile);
+                if (candidates.Count == 0)
+                {
+                    EffectsLibrary.spawnAtTile("fx_bad_place", tile, 0.25f);
+                    return false;
+                }
+                _pickedBuilding = candidates[candidates.Count - 1];
+                EffectsLibrary.spawnAtTile("fx_spawn", tile, 0.25f);
+                return true;
+            }
+
+            Building building = _pickedBuilding;
+            _pickedBuilding = null;
+            if (building.current_tile == tile)
+            {
+                return true;
+            }
+            BuildingFundament fundament = building.asset.fundament;
+            for (int i = 0; i < fundament.width; i++)
+            {
+                for (int j = 0; j < fundament.height; j++)
+                {
+                    if (World.world.GetTile(tile.x - fundament.left + i,
+                            tile.y - fundament.bottom + j) == null)
+                    {
+                        EffectsLibrary.spawnAtTile("fx_bad_place", tile, 0.25f);
+                        return false;
+                    }
+                }
+            }
+
+            bool flora = building.asset.flora;
+            if (flora)
+            {
+                PlacementContext.EnterPlayerFlora();
+            }
+            try
+            {
+                building.current_tile.zone.removeBuildingMain(building);
+                building.clearTiles();
+                building.zones.Clear();
+                building.current_tile = tile;
+                building.data.mainX = tile.pos.x;
+                building.data.mainY = tile.pos.y;
+                tile.zone.addBuildingMain(building);
+                System.Reflection.MethodInfo fillTiles =
+                    typeof(Building).GetMethod("fillTiles",
+                        System.Reflection.BindingFlags.NonPublic |
+                        System.Reflection.BindingFlags.Instance);
+                if (fillTiles != null)
+                {
+                    fillTiles.Invoke(building, null);
+                }
+                building.current_position = tile.pos;
+                building.setPositionDirty();
+                building.updatePosition();
+                if (tile.zone_city != null && tile.zone_city.kingdom != null)
+                {
+                    building.setKingdom(tile.zone_city.kingdom);
+                }
+                EffectsLibrary.spawnAtTile("fx_spawn", tile, 0.25f);
+                return true;
+            }
+            catch (Exception e)
+            {
+                Debug.LogError("[AnarchyMod] Failed to move building: " + e);
+                return false;
+            }
+            finally
+            {
+                if (flora)
+                {
+                    PlacementContext.ExitPlayerFlora();
+                }
+            }
+        }
+
+        // ---- 道路ブラシ ----
+
+        /// <summary>
+        /// 本体にプレイヤー用道路パワーが無いため新設する。道路は
+        /// topタイルなので、水上・山・建物の上にも引ける。
+        /// </summary>
+        internal static bool PaintRoad(WorldTile tile, GodPower power)
+        {
+            if (tile == null)
+            {
+                return false;
+            }
+            MapAction.createRoadTile(tile);
+            return false;
         }
 
         // ---- 取り壊し ----

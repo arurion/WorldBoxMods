@@ -4,6 +4,7 @@ using System.Reflection;
 using ai.behaviours;
 using HarmonyLib;
 using NeoModLoader.api;
+using tools;
 
 namespace AnarchyMod
 {
@@ -59,6 +60,24 @@ namespace AnarchyMod
                 LogError("Failed to init AnarchyMod tools: " + e);
             }
         }
+
+        public override void PostInit()
+        {
+            base.PostInit();
+            AssetTweaks.Refresh();
+        }
+
+        private float _nextTweakCheck;
+
+        private void Update()
+        {
+            if (UnityEngine.Time.unscaledTime < _nextTweakCheck)
+            {
+                return;
+            }
+            _nextTweakCheck = UnityEngine.Time.unscaledTime + 1f;
+            AssetTweaks.Refresh();
+        }
     }
 
     internal static class AnarchyConfig
@@ -70,7 +89,27 @@ namespace AnarchyMod
         public static bool StackFlora => Enabled && Get("stack_flora", true);
         public static bool IgnoreSpacing => Enabled && Get("ignore_spacing", true);
         public static bool IgnoreTerrain => Enabled && Get("ignore_terrain", false);
+        public static bool IgnoreBiome => Enabled && Get("ignore_biome_limits", false);
+        public static bool IgnoreTerritory => Enabled && Get("ignore_territory_limits", false);
+        public static bool IgnoreZoneLimits => Enabled && Get("ignore_zone_limits", false);
+        public static bool IgnoreGlobalLimits => Enabled && Get("ignore_global_limits", false);
+        public static bool TerraformProtect => Enabled && Get("terraform_protect_buildings", false);
+        public static bool IgnoreGaia => Enabled && Get("ignore_gaia_covenant", false);
+        public static bool IgnorePopulation => Enabled && Get("ignore_population_limits", false);
+        public static bool IgnoreClickInterval => Enabled && Get("ignore_click_interval", false);
+        public static bool InstantConstruction => Enabled && Get("instant_construction", false);
+        public static bool UnlockBrushes => Enabled && Get("unlock_brushes", false);
+        public static bool IgnoreForceBrush => Enabled && Get("ignore_force_brush", false);
+        public static bool HoldToRepeat => Enabled && Get("hold_to_repeat", false);
+        public static bool DropAnarchy => Enabled && Get("drop_anarchy", false);
+        public static bool EraserAnarchy => Enabled && Get("eraser_anarchy", false);
+        public static bool ShovelInstant => Enabled && Get("shovel_instant", false);
+        public static bool SpeedAnarchy => Enabled && Get("speed_anarchy", false);
         public static bool AiStacking => Get("ai_stacking", false);
+
+        /// <summary>プレイヤー配置か、都市AI適用が許可された文脈か。</summary>
+        public static bool AppliesToContext =>
+            !PlacementContext.InAi || AiStacking;
 
         private static bool Get(string itemId, bool fallback)
         {
@@ -99,20 +138,25 @@ namespace AnarchyMod
         [ThreadStatic] private static int _loadDepth;
         [ThreadStatic] private static int _playerFloraDepth;
         [ThreadStatic] private static int _naturalDepth;
+        [ThreadStatic] private static int _terraformProtectDepth;
 
         public static bool InAi => _aiDepth > 0;
         public static bool InLoad => _loadDepth > 0;
         public static bool InPlayerFlora => _playerFloraDepth > 0;
         public static bool InNatural => _naturalDepth > 0;
+        public static bool InTerraformProtect => _terraformProtectDepth > 0;
 
         public static void EnterAi() => _aiDepth++;
-        public static void ExitAi() => _aiDepth--;
+        public static void ExitAi() => _aiDepth = Math.Max(0, _aiDepth - 1);
         public static void EnterLoad() => _loadDepth++;
-        public static void ExitLoad() => _loadDepth--;
+        public static void ExitLoad() => _loadDepth = Math.Max(0, _loadDepth - 1);
         public static void EnterPlayerFlora() => _playerFloraDepth++;
-        public static void ExitPlayerFlora() => _playerFloraDepth--;
+        public static void ExitPlayerFlora() => _playerFloraDepth = Math.Max(0, _playerFloraDepth - 1);
         public static void EnterNatural() => _naturalDepth++;
-        public static void ExitNatural() => _naturalDepth--;
+        public static void ExitNatural() => _naturalDepth = Math.Max(0, _naturalDepth - 1);
+        public static void EnterTerraformProtect() => _terraformProtectDepth++;
+        public static void ExitTerraformProtect() =>
+            _terraformProtectDepth = Math.Max(0, _terraformProtectDepth - 1);
 
         /// <summary>
         /// 重ね置きを許可する文脈か。読込時は、設定がOFFでも
@@ -207,118 +251,316 @@ namespace AnarchyMod
     [HarmonyPatch(typeof(BuildingManager), "canBuildFrom")]
     internal static class CanBuildFromContextPatch
     {
-        // 植物の重ね置きで一時的に外したタイル参照（Postfixで戻す）
-        internal sealed class ClearedTiles
+        internal sealed class ContextState
         {
-            public readonly List<KeyValuePair<WorldTile, Building>> Items =
-                new List<KeyValuePair<WorldTile, Building>>();
+            public bool EnteredAi;
+            public bool EnteredLoad;
         }
 
+        private static int _suppressedErrors;
+
+        // 本体の基礎範囲走査を、ルールごとに緩められる形で再実装する。
+        // 旧実装は植物判定の間だけタイル参照を外していたが、本体側で
+        // 例外が起きると参照と文脈カウンタが戻らず、NREが連鎖した。
+        // ここでは参照を書き換えず、文脈は Finalizer で必ず戻し、
+        // 本体由来の例外も配置不可として吸収して連鎖を断つ。
         private static bool Prefix(WorldTile pTile, BuildingAsset pNewBuildingAsset,
-            City pCity, BuildPlacingType pType, ref bool __result, out ClearedTiles __state)
+            City pCity, BuildPlacingType pType, bool pFloraGrowth,
+            ref bool __result, out ContextState __state)
         {
-            __state = null;
+            __state = new ContextState();
             if (pCity != null)
             {
                 PlacementContext.EnterAi();
+                __state.EnteredAi = true;
             }
             if (pType == BuildPlacingType.Load)
             {
                 PlacementContext.EnterLoad();
+                __state.EnteredLoad = true;
             }
 
-            if (!pNewBuildingAsset.flora || !PlacementContext.FloraStackingAllowed)
+            if (pTile == null || pNewBuildingAsset == null ||
+                pNewBuildingAsset.fundament == null || World.world == null)
+            {
+                __result = false;
+                return false;
+            }
+
+            // 自然発生・繁殖・作付けは本体の生態系ロジックのまま
+            if (pNewBuildingAsset.flora && PlacementContext.InNatural &&
+                !PlacementContext.InPlayerFlora && !PlacementContext.InLoad)
+            {
+                return true;
+            }
+            if (!AnarchyConfig.Enabled && !PlacementContext.InLoad)
             {
                 return true;
             }
 
-            // 読込と地形無視時は、バイオーム生育タグでも弾かれないよう
-            // 基礎範囲の最小限の確認だけで通す（重なったセーブを失わない）
-            bool ignoreTerrain = AnarchyConfig.IgnoreTerrain && !PlacementContext.InAi;
-            if (PlacementContext.InLoad || ignoreTerrain)
-            {
-                __result = CheckFloraFundament(pTile, pNewBuildingAsset,
-                    ignoreTerrain || PlacementContext.InLoad);
-                return false;
-            }
-
-            // 本体の植物占有判定（非植物の上・同等以下の植物の上は不可）を
-            // 避けるため、基礎範囲のタイル参照を判定の間だけ外す。
-            // バイオーム・液体・canGrow 等の他の判定は本体どおり残る。
-            __state = new ClearedTiles();
-            foreach (WorldTile tile in FundamentTiles(pTile, pNewBuildingAsset))
-            {
-                if (tile != null && tile.building != null)
-                {
-                    __state.Items.Add(new KeyValuePair<WorldTile, Building>(tile, tile.building));
-                    tile.building = null;
-                }
-            }
-            return true;
+            __result = Check(pTile, pNewBuildingAsset, pCity, pType, pFloraGrowth);
+            return false;
         }
 
-        private static void Postfix(City pCity, BuildPlacingType pType, ClearedTiles __state)
+        private static Exception Finalizer(Exception __exception, ContextState __state,
+            ref bool __result)
         {
             if (__state != null)
             {
-                foreach (KeyValuePair<WorldTile, Building> item in __state.Items)
+                if (__state.EnteredAi)
                 {
-                    // 判定中に参照が変わっていたら上書きしない
-                    if (item.Key.building == null)
-                    {
-                        item.Key.building = item.Value;
-                    }
+                    PlacementContext.ExitAi();
+                }
+                if (__state.EnteredLoad)
+                {
+                    PlacementContext.ExitLoad();
                 }
             }
-            if (pCity != null)
+            if (__exception != null)
             {
-                PlacementContext.ExitAi();
+                __result = false;
+                if (_suppressedErrors < 5)
+                {
+                    _suppressedErrors++;
+                    Main.LogError("AnarchyMod: canBuildFrom error suppressed: " +
+                                  __exception);
+                }
+                return null;
             }
-            if (pType == BuildPlacingType.Load)
-            {
-                PlacementContext.ExitLoad();
-            }
+            return null;
         }
 
-        private static IEnumerable<WorldTile> FundamentTiles(WorldTile pTile, BuildingAsset pAsset)
+        private static bool Check(WorldTile pTile, BuildingAsset asset, City pCity,
+            BuildPlacingType pType, bool pFloraGrowth)
         {
-            BuildingFundament fundament = pAsset.fundament;
+            bool load = PlacementContext.InLoad;
+            bool applies = AnarchyConfig.AppliesToContext;
+            bool ignoreTerrain = load || (applies && AnarchyConfig.IgnoreTerrain);
+            bool ignoreBiome = load || (applies && AnarchyConfig.IgnoreBiome);
+            bool ignoreTerritory = load ||
+                (applies && AnarchyConfig.IgnoreTerritory);
+            bool ignoreSpacing = load ||
+                (applies && AnarchyConfig.IgnoreSpacing);
+
+            Subspecies subspecies = pCity != null ? pCity.getMainSubspecies() : null;
+            bool adaptation = subspecies != null && asset.city_building &&
+                              asset.check_for_adaptation_tags && !ignoreBiome;
+            if (adaptation && pTile.Type != null && pTile.Type.is_biome)
+            {
+                string tag = pTile.Type.only_allowed_to_build_with_tag;
+                if (tag != null && !subspecies.hasMetaTag(tag))
+                {
+                    return false;
+                }
+            }
+
+            BuildingFundament fundament = asset.fundament;
+            int originX = pTile.x - fundament.left;
+            int originY = pTile.y - fundament.bottom;
+            WorldTile cityTile = pCity != null ? pCity.getTile() : null;
+            if (pCity != null && cityTile == null && !ignoreTerritory)
+            {
+                return false;
+            }
+            bool rootsWithoutBorders = false;
+            try
+            {
+                rootsWithoutBorders =
+                    WorldLawLibrary.world_law_roots_without_borders.isEnabled();
+            }
+            catch (Exception)
+            {
+                // 世界法則が未初期化の間は通常判定として扱う
+            }
+            bool tinyFloraChance = pType == BuildPlacingType.New &&
+                                   Randy.randomChance(0.1f);
+            bool dockOcean = false;
+            bool dockGround = false;
+            List<WorldTile> tiles = new List<WorldTile>();
+
             for (int i = 0; i < fundament.width; i++)
             {
                 for (int j = 0; j < fundament.height; j++)
                 {
-                    yield return World.world.GetTile(
-                        pTile.x - fundament.left + i, pTile.y - fundament.bottom + j);
+                    WorldTile tile = World.world.GetTile(originX + i, originY + j);
+                    if (tile == null || tile.Type == null)
+                    {
+                        return false;
+                    }
+                    tiles.Add(tile);
+                    TileTypeBase type = tile.Type;
+                    Building building = tile.building;
+
+                    if (adaptation)
+                    {
+                        string tag = type.only_allowed_to_build_with_tag;
+                        if (tag != null && !subspecies.hasMetaTag(tag))
+                        {
+                            return false;
+                        }
+                    }
+                    if (asset.docks)
+                    {
+                        if (type.ocean && OceanHelper.goodForNewDock(tile))
+                        {
+                            dockOcean = true;
+                        }
+                        if (type.ground)
+                        {
+                            dockGround = true;
+                        }
+                    }
+                    if (pCity != null && !ignoreTerritory)
+                    {
+                        if (!asset.docks && cityTile != null &&
+                            !tile.isSameIsland(cityTile))
+                        {
+                            return false;
+                        }
+                        if (!tile.isSameCityHere(pCity))
+                        {
+                            return false;
+                        }
+                        if (asset.only_build_tiles && !type.can_build_on)
+                        {
+                            return false;
+                        }
+                    }
+                    if (!ignoreBiome && !rootsWithoutBorders)
+                    {
+                        bool frozenLoad = pType == BuildPlacingType.Load &&
+                            (type.id == "frozen_low" || type.id == "frozen_high");
+                        if (!frozenLoad && !asset.isOverlaysBiomeTags(type))
+                        {
+                            if (!pFloraGrowth)
+                            {
+                                return false;
+                            }
+                            if (!asset.isOverlaysBiomeSpreadTags(type))
+                            {
+                                return false;
+                            }
+                        }
+                    }
+                    if (asset.flora && building != null &&
+                        !PlacementContext.FloraStackingAllowed)
+                    {
+                        if (building.asset == null || !building.asset.flora)
+                        {
+                            return false;
+                        }
+                        if (asset.flora_size <= building.asset.flora_size)
+                        {
+                            if (tinyFloraChance &&
+                                building.asset.flora_size == FloraSize.Tiny &&
+                                building.asset.flora_size == asset.flora_size)
+                            {
+                                if (building.asset == asset)
+                                {
+                                    return false;
+                                }
+                            }
+                            else if (!building.isRuin())
+                            {
+                                return false;
+                            }
+                        }
+                        if (!tile.canGrow())
+                        {
+                            return false;
+                        }
+                    }
+                    if (!ignoreTerrain)
+                    {
+                        if (type.liquid && !asset.can_be_placed_on_liquid)
+                        {
+                            return false;
+                        }
+                        if (asset.destroy_on_liquid && type.ocean)
+                        {
+                            return false;
+                        }
+                    }
+                    if (!tile.canBuildOn(asset))
+                    {
+                        return false;
+                    }
+                    if (!ignoreSpacing && asset.check_for_close_building &&
+                        pType == BuildPlacingType.New)
+                    {
+                        if (i == 0 && IsBuildingNearby(tile.tile_left))
+                        {
+                            return false;
+                        }
+                        if (i == fundament.width - 1 &&
+                            IsBuildingNearby(tile.tile_right))
+                        {
+                            return false;
+                        }
+                        if (j == 0)
+                        {
+                            if (IsBuildingNearby(tile.tile_down))
+                            {
+                                return false;
+                            }
+                            if (tile.has_tile_down && tile.tile_down != null &&
+                                IsBuildingNearby(tile.tile_down.tile_down))
+                            {
+                                return false;
+                            }
+                        }
+                        if (j == fundament.height - 1)
+                        {
+                            if (IsBuildingNearby(tile.tile_up))
+                            {
+                                return false;
+                            }
+                            if (tile.has_tile_up && tile.tile_up != null &&
+                                IsBuildingNearby(tile.tile_up.tile_up))
+                            {
+                                return false;
+                            }
+                        }
+                    }
                 }
             }
-        }
 
-        private static bool CheckFloraFundament(WorldTile pTile, BuildingAsset pAsset,
-            bool pIgnoreTerrain)
-        {
-            foreach (WorldTile tile in FundamentTiles(pTile, pAsset))
+            if (asset.docks && pType == BuildPlacingType.New && !ignoreTerrain)
             {
-                if (tile == null)
+                if (dockOcean && !dockGround)
                 {
-                    return false;
-                }
-                if (!pIgnoreTerrain)
-                {
-                    if (tile.Type.liquid && !pAsset.can_be_placed_on_liquid)
+                    foreach (WorldTile tile in tiles)
                     {
-                        return false;
-                    }
-                    if (pAsset.destroy_on_liquid && tile.Type.ocean)
-                    {
-                        return false;
+                        if (tile.neighbours == null)
+                        {
+                            continue;
+                        }
+                        foreach (WorldTile neighbour in tile.neighbours)
+                        {
+                            if (neighbour != null && neighbour.Type != null &&
+                                neighbour.Type.ground &&
+                                neighbour.region != null && tile.region != null &&
+                                neighbour.region.island == tile.region.island)
+                            {
+                                return true;
+                            }
+                        }
                     }
                 }
-                if (!tile.canBuildOn(pAsset))
-                {
-                    return false;
-                }
+                return false;
             }
             return true;
+        }
+
+        private static bool IsBuildingNearby(WorldTile pTile)
+        {
+            if (pTile == null)
+            {
+                return true;
+            }
+            Building building = pTile.building;
+            return building != null && building.asset != null &&
+                   building.isUsable() && building.asset.city_building;
         }
     }
 
@@ -326,7 +568,7 @@ namespace AnarchyMod
     internal static class LoadObjectContextPatch
     {
         private static void Prefix() => PlacementContext.EnterLoad();
-        private static void Postfix() => PlacementContext.ExitLoad();
+        private static void Finalizer() => PlacementContext.ExitLoad();
     }
 
     // 都市AIの実際の配置。canBuildFrom を通らない経路でも文脈が分かるようにする
@@ -334,7 +576,7 @@ namespace AnarchyMod
     internal static class CityTryToBuildContextPatch
     {
         private static void Prefix() => PlacementContext.EnterAi();
-        private static void Postfix() => PlacementContext.ExitAi();
+        private static void Finalizer() => PlacementContext.ExitAi();
     }
 
     // プレイヤーの植物配置（ドロップ）。肥料は自然発生と同じ
@@ -343,21 +585,21 @@ namespace AnarchyMod
     internal static class FruitBushContextPatch
     {
         private static void Prefix() => PlacementContext.EnterPlayerFlora();
-        private static void Postfix() => PlacementContext.ExitPlayerFlora();
+        private static void Finalizer() => PlacementContext.ExitPlayerFlora();
     }
 
     [HarmonyPatch(typeof(DropsLibrary), nameof(DropsLibrary.action_fertilizer_plants))]
     internal static class FertilizerPlantsContextPatch
     {
         private static void Prefix() => PlacementContext.EnterPlayerFlora();
-        private static void Postfix() => PlacementContext.ExitPlayerFlora();
+        private static void Finalizer() => PlacementContext.ExitPlayerFlora();
     }
 
     [HarmonyPatch(typeof(DropsLibrary), nameof(DropsLibrary.action_fertilizer_trees))]
     internal static class FertilizerTreesContextPatch
     {
         private static void Prefix() => PlacementContext.EnterPlayerFlora();
-        private static void Postfix() => PlacementContext.ExitPlayerFlora();
+        private static void Finalizer() => PlacementContext.ExitPlayerFlora();
     }
 
     // 自然発生・繁殖・作付けは本体の生態系ロジックのままにする
@@ -365,21 +607,21 @@ namespace AnarchyMod
     internal static class NaturalSpreadContextPatch
     {
         private static void Prefix() => PlacementContext.EnterNatural();
-        private static void Postfix() => PlacementContext.ExitNatural();
+        private static void Finalizer() => PlacementContext.ExitNatural();
     }
 
     [HarmonyPatch(typeof(Building), nameof(Building.checkVegetationSpread))]
     internal static class VegetationSpreadContextPatch
     {
         private static void Prefix() => PlacementContext.EnterNatural();
-        private static void Postfix() => PlacementContext.ExitNatural();
+        private static void Finalizer() => PlacementContext.ExitNatural();
     }
 
     [HarmonyPatch(typeof(BehPlantCrops), nameof(BehPlantCrops.execute))]
     internal static class PlantCropsContextPatch
     {
         private static void Prefix() => PlacementContext.EnterNatural();
-        private static void Postfix() => PlacementContext.ExitNatural();
+        private static void Finalizer() => PlacementContext.ExitNatural();
     }
 
     // 植物の生成入口。自然発生は文脈を付けて本体どおりにし、
@@ -435,7 +677,7 @@ namespace AnarchyMod
             return false;
         }
 
-        private static void Postfix() => PlacementContext.ExitNatural();
+        private static void Finalizer() => PlacementContext.ExitNatural();
 
         internal static void CountFloraGrown(BuildingAsset asset)
         {
@@ -504,7 +746,7 @@ namespace AnarchyMod
             return false;
         }
 
-        private static void Postfix() => PlacementContext.ExitPlayerFlora();
+        private static void Finalizer() => PlacementContext.ExitPlayerFlora();
     }
 
     // ---- 配置判定 ----

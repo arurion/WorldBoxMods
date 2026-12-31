@@ -1,6 +1,7 @@
 {
   "author": "arurion",
-  "description": "Anarchy placement: stack any number of buildings and flora on the same tile, build anything anywhere, and demolish by kind. Toggleable per rule in the mod settings.",
+  "description": "Anarchy placement: stack any number of buildings and flora on the same tile, build anything anywhere, ignore biome, territory, zone and population limits, move and demolish by kind. Every rule is toggleable in the mod settings.",
   "name": "AnarchyMod",
-  "version": "0.2.0"
+  "version": "0.3.0",
+  "iconPath": "icon.png"
 }

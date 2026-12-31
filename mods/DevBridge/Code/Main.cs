@@ -220,6 +220,12 @@ namespace DevBridge
                     case "progress_close":
                         WriteResult(resultPath, id, true, ProgressClose());
                         break;
+                    case "use_power":
+                        WriteResult(resultPath, id, true, UsePower(text));
+                        break;
+                    case "tile_info":
+                        WriteResult(resultPath, id, true, TileInfo(text));
+                        break;
                     case "progress_restore":
                         WriteResult(resultPath, id, true, ProgressRestore());
                         break;
@@ -235,6 +241,58 @@ namespace DevBridge
             }
         }
 
+
+        // 神の力を指定タイルへ直接適用する（配置系MODの実動作確認用）
+        private static string UsePower(string text)
+        {
+            string powerId = Json.GetString(text, "power");
+            int x = (int)(Json.GetNumber(text, "x") ?? -1);
+            int y = (int)(Json.GetNumber(text, "y") ?? -1);
+            GodPower power = AssetManager.powers.getSimple(powerId);
+            WorldTile tile = World.world.GetTile(x, y);
+            if (power == null || tile == null)
+            {
+                return "\"used\":false,\"error\":" +
+                       Json.Str(power == null ? "power not found" : "tile not found");
+            }
+            bool result = false;
+            if (power.click_power_action != null)
+            {
+                result = power.click_power_action(tile, power);
+            }
+            else if (power.click_action != null)
+            {
+                result = power.click_action(tile, power.id);
+            }
+            else if (power.click_brush_action != null)
+            {
+                result = power.click_brush_action(tile, power.id);
+            }
+            return "\"used\":true,\"result\":" + (result ? "true" : "false") +
+                   ",\"tile\":" + TileInfoJson(tile);
+        }
+
+        private static string TileInfo(string text)
+        {
+            int x = (int)(Json.GetNumber(text, "x") ?? -1);
+            int y = (int)(Json.GetNumber(text, "y") ?? -1);
+            WorldTile tile = World.world.GetTile(x, y);
+            if (tile == null)
+            {
+                return "\"found\":false";
+            }
+            return "\"found\":true,\"tile\":" + TileInfoJson(tile);
+        }
+
+        private static string TileInfoJson(WorldTile tile)
+        {
+            string building = tile.building != null && tile.building.asset != null
+                ? tile.building.asset.id : null;
+            return "{\"x\":" + tile.x + ",\"y\":" + tile.y +
+                   ",\"type\":" + Json.Str(tile.Type != null ? tile.Type.id : null) +
+                   ",\"top_type\":" + Json.Str(tile.top_type != null ? tile.top_type.id : null) +
+                   ",\"building\":" + Json.Str(building) + "}";
+        }
 
         // ---- 検証用コマンド（デバッグワールド構築・対象指定ウィンドウ） ----
 
