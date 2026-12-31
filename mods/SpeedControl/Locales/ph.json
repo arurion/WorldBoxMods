@@ -1,16 +1,18 @@
 {
   "speed_control": "Kontrol ng bilis",
   "speedcontrol_custom_1": "Custom na bilis 1 (multiplier)",
-  "speedcontrol_custom_1 Description": "Mag-type ng anumang multiplier: 0 ay nagyeyelo ng simulation, 0.1 ay slow motion, 7.5 ay nasa pagitan ng x5 at x10, 100 pataas ay mas mabilis kaysa debug x40. Iwanang blanko para i-disable ang slot na ito. Ang napakalaking value ay maaaring magmukhang naka-freeze ang laro dahil bawat frame ay nagsi-simulate ng ganoon karaming oras; ibaba ang value o i-restart kung hindi na tumutugon.",
+  "speedcontrol_custom_1 Description": "Mag-type ng anumang multiplier: 0 ay nagyeyelo ng simulation, 0.1 ay slow motion, 7.5 ay nasa pagitan ng x5 at x10, 100 pataas ay mas mabilis kaysa debug x40. Iwanang blanko para i-disable ang slot na ito. Ang napakalaking value ay maaaring magmukhang naka-freeze ang laro dahil bawat frame ay nagsi-simulate ng ganoon karaming oras; ibaba ang value o i-restart kung hindi na tumutugon. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "Custom na bilis 2 (multiplier)",
-  "speedcontrol_custom_2 Description": "Mag-type ng anumang multiplier: 0 ay nagyeyelo ng simulation, 0.1 ay slow motion, 7.5 ay nasa pagitan ng x5 at x10, 100 pataas ay mas mabilis kaysa debug x40. Iwanang blanko para i-disable ang slot na ito. Ang napakalaking value ay maaaring magmukhang naka-freeze ang laro dahil bawat frame ay nagsi-simulate ng ganoon karaming oras; ibaba ang value o i-restart kung hindi na tumutugon.",
+  "speedcontrol_custom_2 Description": "Mag-type ng anumang multiplier: 0 ay nagyeyelo ng simulation, 0.1 ay slow motion, 7.5 ay nasa pagitan ng x5 at x10, 100 pataas ay mas mabilis kaysa debug x40. Iwanang blanko para i-disable ang slot na ito. Ang napakalaking value ay maaaring magmukhang naka-freeze ang laro dahil bawat frame ay nagsi-simulate ng ganoon karaming oras; ibaba ang value o i-restart kung hindi na tumutugon. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "Custom na bilis 3 (multiplier)",
-  "speedcontrol_custom_3 Description": "Mag-type ng anumang multiplier: 0 ay nagyeyelo ng simulation, 0.1 ay slow motion, 7.5 ay nasa pagitan ng x5 at x10, 100 pataas ay mas mabilis kaysa debug x40. Iwanang blanko para i-disable ang slot na ito. Ang napakalaking value ay maaaring magmukhang naka-freeze ang laro dahil bawat frame ay nagsi-simulate ng ganoon karaming oras; ibaba ang value o i-restart kung hindi na tumutugon.",
+  "speedcontrol_custom_3 Description": "Mag-type ng anumang multiplier: 0 ay nagyeyelo ng simulation, 0.1 ay slow motion, 7.5 ay nasa pagitan ng x5 at x10, 100 pataas ay mas mabilis kaysa debug x40. Iwanang blanko para i-disable ang slot na ito. Ang napakalaking value ay maaaring magmukhang naka-freeze ang laro dahil bawat frame ay nagsi-simulate ng ganoon karaming oras; ibaba ang value o i-restart kung hindi na tumutugon. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "I-enable ang custom na bilis",
   "speedcontrol_enabled Description": "Idinaragdag ang mga custom na bilis sa ibaba sa speed cycle (clock button, Ctrl+mouse wheel). Mapipili na rin ang x40 na pang-debug lang. I-off ito para ibalik ang orihinal na cycle.",
   "speedcontrol_label_1": "Custom na bilis",
   "speedcontrol_label_2": "Custom na bilis",
   "speedcontrol_label_3": "Custom na bilis",
   "speedcontrol_render_skip": "Laktawan ang rendering sa custom na bilis",
-  "speedcontrol_render_skip Description": "Isang sa bawat tatlong frame lang ang nire-render habang aktibo ang custom na bilis. Makakatulong sa FPS sa napakalaking multiplier, kapalit ng mas putol-putol na larawan."
+  "speedcontrol_render_skip Description": "Isang sa bawat tatlong frame lang ang nire-render habang aktibo ang custom na bilis. Makakatulong sa FPS sa napakalaking multiplier, kapalit ng mas putol-putol na larawan.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

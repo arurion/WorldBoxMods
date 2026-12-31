@@ -1,16 +1,18 @@
 {
   "speed_control": "בקרת מהירות",
   "speedcontrol_custom_1": "מהירות מותאמת 1 (מכפיל)",
-  "speedcontrol_custom_1 Description": "הקלד כל מכפיל: 0 מקפיא את הסימולציה, 0.1 הוא הילוך איטי, 7.5 נמצא בין x5 ל-x10, ו-100 ומעלה מהירים מ-x40 של ניפוי השגיאות. השאר ריק כדי להשבית משבצת זו. ערכים גדולים מאוד עלולים לגרום למשחק להיראות קפוא, כי כל פריים מדמה כל כך הרבה זמן; הורד את הערך או הפעל מחדש אם הוא מפסיק להגיב.",
+  "speedcontrol_custom_1 Description": "הקלד כל מכפיל: 0 מקפיא את הסימולציה, 0.1 הוא הילוך איטי, 7.5 נמצא בין x5 ל-x10, ו-100 ומעלה מהירים מ-x40 של ניפוי השגיאות. השאר ריק כדי להשבית משבצת זו. ערכים גדולים מאוד עלולים לגרום למשחק להיראות קפוא, כי כל פריים מדמה כל כך הרבה זמן; הורד את הערך או הפעל מחדש אם הוא מפסיק להגיב. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "מהירות מותאמת 2 (מכפיל)",
-  "speedcontrol_custom_2 Description": "הקלד כל מכפיל: 0 מקפיא את הסימולציה, 0.1 הוא הילוך איטי, 7.5 נמצא בין x5 ל-x10, ו-100 ומעלה מהירים מ-x40 של ניפוי השגיאות. השאר ריק כדי להשבית משבצת זו. ערכים גדולים מאוד עלולים לגרום למשחק להיראות קפוא, כי כל פריים מדמה כל כך הרבה זמן; הורד את הערך או הפעל מחדש אם הוא מפסיק להגיב.",
+  "speedcontrol_custom_2 Description": "הקלד כל מכפיל: 0 מקפיא את הסימולציה, 0.1 הוא הילוך איטי, 7.5 נמצא בין x5 ל-x10, ו-100 ומעלה מהירים מ-x40 של ניפוי השגיאות. השאר ריק כדי להשבית משבצת זו. ערכים גדולים מאוד עלולים לגרום למשחק להיראות קפוא, כי כל פריים מדמה כל כך הרבה זמן; הורד את הערך או הפעל מחדש אם הוא מפסיק להגיב. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "מהירות מותאמת 3 (מכפיל)",
-  "speedcontrol_custom_3 Description": "הקלד כל מכפיל: 0 מקפיא את הסימולציה, 0.1 הוא הילוך איטי, 7.5 נמצא בין x5 ל-x10, ו-100 ומעלה מהירים מ-x40 של ניפוי השגיאות. השאר ריק כדי להשבית משבצת זו. ערכים גדולים מאוד עלולים לגרום למשחק להיראות קפוא, כי כל פריים מדמה כל כך הרבה זמן; הורד את הערך או הפעל מחדש אם הוא מפסיק להגיב.",
+  "speedcontrol_custom_3 Description": "הקלד כל מכפיל: 0 מקפיא את הסימולציה, 0.1 הוא הילוך איטי, 7.5 נמצא בין x5 ל-x10, ו-100 ומעלה מהירים מ-x40 של ניפוי השגיאות. השאר ריק כדי להשבית משבצת זו. ערכים גדולים מאוד עלולים לגרום למשחק להיראות קפוא, כי כל פריים מדמה כל כך הרבה זמן; הורד את הערך או הפעל מחדש אם הוא מפסיק להגיב. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "הפעל מהירויות מותאמות",
   "speedcontrol_enabled Description": "מוסיף את המהירויות המותאמות שלמטה למחזור המהירות (כפתור השעון, Ctrl+גלגלת עכבר). גם שלב x40, שזמין רק בניפוי שגיאות, הופך לניתן לבחירה. כיבוי מחזיר את המחזור המקורי.",
   "speedcontrol_label_1": "מהירות מותאמת",
   "speedcontrol_label_2": "מהירות מותאמת",
   "speedcontrol_label_3": "מהירות מותאמת",
   "speedcontrol_render_skip": "דלג על רינדור במהירויות מותאמות",
-  "speedcontrol_render_skip Description": "מרנדר רק פריים אחד מכל שלושה כשמהירות מותאמת פעילה. יכול לעזור ל-FPS במכפילים גדולים מאוד, בתמורה לתמונה מקוטעת יותר."
+  "speedcontrol_render_skip Description": "מרנדר רק פריים אחד מכל שלושה כשמהירות מותאמת פעילה. יכול לעזור ל-FPS במכפילים גדולים מאוד, בתמורה לתמונה מקוטעת יותר.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

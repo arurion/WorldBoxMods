@@ -1,16 +1,18 @@
 {
   "speed_control": "Geschwindigkeitssteuerung",
   "speedcontrol_custom_1": "Benutzerdefinierte Geschwindigkeit 1 (Multiplikator)",
-  "speedcontrol_custom_1 Description": "Beliebigen Multiplikator eingeben: 0 friert die Simulation ein, 0.1 ist Zeitlupe, 7.5 liegt zwischen x5 und x10, 100 und mehr sind schneller als das Debug-x40. Leer lassen, um diesen Platz zu deaktivieren. Sehr große Werte können das Spiel eingefroren wirken lassen, da jeder Frame so viel Zeit simuliert; senken Sie den Wert oder starten Sie neu, wenn es nicht mehr reagiert.",
+  "speedcontrol_custom_1 Description": "Beliebigen Multiplikator eingeben: 0 friert die Simulation ein, 0.1 ist Zeitlupe, 7.5 liegt zwischen x5 und x10, 100 und mehr sind schneller als das Debug-x40. Leer lassen, um diesen Platz zu deaktivieren. Sehr große Werte können das Spiel eingefroren wirken lassen, da jeder Frame so viel Zeit simuliert; senken Sie den Wert oder starten Sie neu, wenn es nicht mehr reagiert. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "Benutzerdefinierte Geschwindigkeit 2 (Multiplikator)",
-  "speedcontrol_custom_2 Description": "Beliebigen Multiplikator eingeben: 0 friert die Simulation ein, 0.1 ist Zeitlupe, 7.5 liegt zwischen x5 und x10, 100 und mehr sind schneller als das Debug-x40. Leer lassen, um diesen Platz zu deaktivieren. Sehr große Werte können das Spiel eingefroren wirken lassen, da jeder Frame so viel Zeit simuliert; senken Sie den Wert oder starten Sie neu, wenn es nicht mehr reagiert.",
+  "speedcontrol_custom_2 Description": "Beliebigen Multiplikator eingeben: 0 friert die Simulation ein, 0.1 ist Zeitlupe, 7.5 liegt zwischen x5 und x10, 100 und mehr sind schneller als das Debug-x40. Leer lassen, um diesen Platz zu deaktivieren. Sehr große Werte können das Spiel eingefroren wirken lassen, da jeder Frame so viel Zeit simuliert; senken Sie den Wert oder starten Sie neu, wenn es nicht mehr reagiert. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "Benutzerdefinierte Geschwindigkeit 3 (Multiplikator)",
-  "speedcontrol_custom_3 Description": "Beliebigen Multiplikator eingeben: 0 friert die Simulation ein, 0.1 ist Zeitlupe, 7.5 liegt zwischen x5 und x10, 100 und mehr sind schneller als das Debug-x40. Leer lassen, um diesen Platz zu deaktivieren. Sehr große Werte können das Spiel eingefroren wirken lassen, da jeder Frame so viel Zeit simuliert; senken Sie den Wert oder starten Sie neu, wenn es nicht mehr reagiert.",
+  "speedcontrol_custom_3 Description": "Beliebigen Multiplikator eingeben: 0 friert die Simulation ein, 0.1 ist Zeitlupe, 7.5 liegt zwischen x5 und x10, 100 und mehr sind schneller als das Debug-x40. Leer lassen, um diesen Platz zu deaktivieren. Sehr große Werte können das Spiel eingefroren wirken lassen, da jeder Frame so viel Zeit simuliert; senken Sie den Wert oder starten Sie neu, wenn es nicht mehr reagiert. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Benutzerdefinierte Geschwindigkeiten aktivieren",
   "speedcontrol_enabled Description": "Fügt die untenstehenden benutzerdefinierten Geschwindigkeiten zum Geschwindigkeitszyklus hinzu (Uhr-Schaltfläche, Strg+Mausrad). Auch die nur im Debug-Modus verfügbare Stufe x40 wird erreichbar. Deaktivieren stellt den ursprünglichen Zyklus wieder her.",
   "speedcontrol_label_1": "Benutzerdefinierte Geschwindigkeit",
   "speedcontrol_label_2": "Benutzerdefinierte Geschwindigkeit",
   "speedcontrol_label_3": "Benutzerdefinierte Geschwindigkeit",
   "speedcontrol_render_skip": "Rendern bei benutzerdefinierten Geschwindigkeiten überspringen",
-  "speedcontrol_render_skip Description": "Rendert bei aktiver benutzerdefinierter Geschwindigkeit nur jeden dritten Frame. Kann bei sehr hohen Multiplikatoren die Bildrate verbessern, wirkt aber ruckeliger."
+  "speedcontrol_render_skip Description": "Rendert bei aktiver benutzerdefinierter Geschwindigkeit nur jeden dritten Frame. Kann bei sehr hohen Multiplikatoren die Bildrate verbessern, wirkt aber ruckeliger.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

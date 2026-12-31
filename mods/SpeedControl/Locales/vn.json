@@ -1,16 +1,18 @@
 {
   "speed_control": "Điều khiển tốc độ",
   "speedcontrol_custom_1": "Tốc độ tùy chỉnh 1 (hệ số)",
-  "speedcontrol_custom_1 Description": "Nhập bất kỳ hệ số nào: 0 đóng băng mô phỏng, 0.1 là chuyển động chậm, 7.5 nằm giữa x5 và x10, 100 trở lên nhanh hơn x40 gỡ lỗi. Để trống để tắt ô này. Giá trị quá lớn có thể khiến game trông như bị treo vì mỗi khung hình phải mô phỏng bấy nhiêu thời gian; hãy giảm giá trị hoặc khởi động lại nếu game không phản hồi.",
+  "speedcontrol_custom_1 Description": "Nhập bất kỳ hệ số nào: 0 đóng băng mô phỏng, 0.1 là chuyển động chậm, 7.5 nằm giữa x5 và x10, 100 trở lên nhanh hơn x40 gỡ lỗi. Để trống để tắt ô này. Giá trị quá lớn có thể khiến game trông như bị treo vì mỗi khung hình phải mô phỏng bấy nhiêu thời gian; hãy giảm giá trị hoặc khởi động lại nếu game không phản hồi. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "Tốc độ tùy chỉnh 2 (hệ số)",
-  "speedcontrol_custom_2 Description": "Nhập bất kỳ hệ số nào: 0 đóng băng mô phỏng, 0.1 là chuyển động chậm, 7.5 nằm giữa x5 và x10, 100 trở lên nhanh hơn x40 gỡ lỗi. Để trống để tắt ô này. Giá trị quá lớn có thể khiến game trông như bị treo vì mỗi khung hình phải mô phỏng bấy nhiêu thời gian; hãy giảm giá trị hoặc khởi động lại nếu game không phản hồi.",
+  "speedcontrol_custom_2 Description": "Nhập bất kỳ hệ số nào: 0 đóng băng mô phỏng, 0.1 là chuyển động chậm, 7.5 nằm giữa x5 và x10, 100 trở lên nhanh hơn x40 gỡ lỗi. Để trống để tắt ô này. Giá trị quá lớn có thể khiến game trông như bị treo vì mỗi khung hình phải mô phỏng bấy nhiêu thời gian; hãy giảm giá trị hoặc khởi động lại nếu game không phản hồi. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "Tốc độ tùy chỉnh 3 (hệ số)",
-  "speedcontrol_custom_3 Description": "Nhập bất kỳ hệ số nào: 0 đóng băng mô phỏng, 0.1 là chuyển động chậm, 7.5 nằm giữa x5 và x10, 100 trở lên nhanh hơn x40 gỡ lỗi. Để trống để tắt ô này. Giá trị quá lớn có thể khiến game trông như bị treo vì mỗi khung hình phải mô phỏng bấy nhiêu thời gian; hãy giảm giá trị hoặc khởi động lại nếu game không phản hồi.",
+  "speedcontrol_custom_3 Description": "Nhập bất kỳ hệ số nào: 0 đóng băng mô phỏng, 0.1 là chuyển động chậm, 7.5 nằm giữa x5 và x10, 100 trở lên nhanh hơn x40 gỡ lỗi. Để trống để tắt ô này. Giá trị quá lớn có thể khiến game trông như bị treo vì mỗi khung hình phải mô phỏng bấy nhiêu thời gian; hãy giảm giá trị hoặc khởi động lại nếu game không phản hồi. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Bật tốc độ tùy chỉnh",
   "speedcontrol_enabled Description": "Thêm các tốc độ tùy chỉnh bên dưới vào vòng tốc độ (nút đồng hồ, Ctrl+con lăn chuột). Mức x40 chỉ dành cho gỡ lỗi cũng chọn được. Tắt sẽ khôi phục vòng tốc độ gốc.",
   "speedcontrol_label_1": "Tốc độ tùy chỉnh",
   "speedcontrol_label_2": "Tốc độ tùy chỉnh",
   "speedcontrol_label_3": "Tốc độ tùy chỉnh",
   "speedcontrol_render_skip": "Bỏ qua kết xuất ở tốc độ tùy chỉnh",
-  "speedcontrol_render_skip Description": "Chỉ kết xuất một trong ba khung hình khi tốc độ tùy chỉnh đang hoạt động. Có thể giúp FPS ở hệ số rất cao, đổi lại hình ảnh giật hơn."
+  "speedcontrol_render_skip Description": "Chỉ kết xuất một trong ba khung hình khi tốc độ tùy chỉnh đang hoạt động. Có thể giúp FPS ở hệ số rất cao, đổi lại hình ảnh giật hơn.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

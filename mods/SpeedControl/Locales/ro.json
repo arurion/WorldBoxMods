@@ -1,16 +1,18 @@
 {
   "speed_control": "Controlul vitezei",
   "speedcontrol_custom_1": "Viteză personalizată 1 (multiplicator)",
-  "speedcontrol_custom_1 Description": "Scrie orice multiplicator: 0 îngheață simularea, 0.1 este încetinire, 7.5 este între x5 și x10, 100 și peste sunt mai rapide decât x40 de depanare. Lasă gol pentru a dezactiva acest slot. Valorile foarte mari pot face jocul să pară înghețat, deoarece fiecare cadru simulează atât timp; micșorează valoarea sau repornește dacă nu mai răspunde.",
+  "speedcontrol_custom_1 Description": "Scrie orice multiplicator: 0 îngheață simularea, 0.1 este încetinire, 7.5 este între x5 și x10, 100 și peste sunt mai rapide decât x40 de depanare. Lasă gol pentru a dezactiva acest slot. Valorile foarte mari pot face jocul să pară înghețat, deoarece fiecare cadru simulează atât timp; micșorează valoarea sau repornește dacă nu mai răspunde. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "Viteză personalizată 2 (multiplicator)",
-  "speedcontrol_custom_2 Description": "Scrie orice multiplicator: 0 îngheață simularea, 0.1 este încetinire, 7.5 este între x5 și x10, 100 și peste sunt mai rapide decât x40 de depanare. Lasă gol pentru a dezactiva acest slot. Valorile foarte mari pot face jocul să pară înghețat, deoarece fiecare cadru simulează atât timp; micșorează valoarea sau repornește dacă nu mai răspunde.",
+  "speedcontrol_custom_2 Description": "Scrie orice multiplicator: 0 îngheață simularea, 0.1 este încetinire, 7.5 este între x5 și x10, 100 și peste sunt mai rapide decât x40 de depanare. Lasă gol pentru a dezactiva acest slot. Valorile foarte mari pot face jocul să pară înghețat, deoarece fiecare cadru simulează atât timp; micșorează valoarea sau repornește dacă nu mai răspunde. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "Viteză personalizată 3 (multiplicator)",
-  "speedcontrol_custom_3 Description": "Scrie orice multiplicator: 0 îngheață simularea, 0.1 este încetinire, 7.5 este între x5 și x10, 100 și peste sunt mai rapide decât x40 de depanare. Lasă gol pentru a dezactiva acest slot. Valorile foarte mari pot face jocul să pară înghețat, deoarece fiecare cadru simulează atât timp; micșorează valoarea sau repornește dacă nu mai răspunde.",
+  "speedcontrol_custom_3 Description": "Scrie orice multiplicator: 0 îngheață simularea, 0.1 este încetinire, 7.5 este între x5 și x10, 100 și peste sunt mai rapide decât x40 de depanare. Lasă gol pentru a dezactiva acest slot. Valorile foarte mari pot face jocul să pară înghețat, deoarece fiecare cadru simulează atât timp; micșorează valoarea sau repornește dacă nu mai răspunde. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Activează vitezele personalizate",
   "speedcontrol_enabled Description": "Adaugă vitezele personalizate de mai jos la ciclul de viteză (butonul ceas, Ctrl+rotița mouse-ului). Treapta x40, disponibilă doar la depanare, devine și ea accesibilă. Dezactivarea restabilește ciclul original.",
   "speedcontrol_label_1": "Viteză personalizată",
   "speedcontrol_label_2": "Viteză personalizată",
   "speedcontrol_label_3": "Viteză personalizată",
   "speedcontrol_render_skip": "Sari randarea la viteze personalizate",
-  "speedcontrol_render_skip Description": "Randează doar fiecare al treilea cadru cât timp o viteză personalizată este activă. Poate ajuta FPS-ul la multiplicatori foarte mari, cu prețul unei imagini mai sacadate."
+  "speedcontrol_render_skip Description": "Randează doar fiecare al treilea cadru cât timp o viteză personalizată este activă. Poate ajuta FPS-ul la multiplicatori foarte mari, cu prețul unei imagini mai sacadate.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

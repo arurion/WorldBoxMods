@@ -1,16 +1,18 @@
 {
   "speed_control": "Kontrola brzine",
   "speedcontrol_custom_1": "Prilagođena brzina 1 (množitelj)",
-  "speedcontrol_custom_1 Description": "Upišite bilo koji množitelj: 0 zamrzava simulaciju, 0.1 je usporavanje, 7.5 je između x5 i x10, 100 i više brže je od x40 za otklanjanje pogrešaka. Ostavite prazno za onemogućavanje ovog mjesta. Vrlo velike vrijednosti mogu učiniti da igra izgleda zamrznuto jer svaki okvir simulira toliko vremena; smanjite vrijednost ili ponovno pokrenite ako prestane reagirati.",
+  "speedcontrol_custom_1 Description": "Upišite bilo koji množitelj: 0 zamrzava simulaciju, 0.1 je usporavanje, 7.5 je između x5 i x10, 100 i više brže je od x40 za otklanjanje pogrešaka. Ostavite prazno za onemogućavanje ovog mjesta. Vrlo velike vrijednosti mogu učiniti da igra izgleda zamrznuto jer svaki okvir simulira toliko vremena; smanjite vrijednost ili ponovno pokrenite ako prestane reagirati. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "Prilagođena brzina 2 (množitelj)",
-  "speedcontrol_custom_2 Description": "Upišite bilo koji množitelj: 0 zamrzava simulaciju, 0.1 je usporavanje, 7.5 je između x5 i x10, 100 i više brže je od x40 za otklanjanje pogrešaka. Ostavite prazno za onemogućavanje ovog mjesta. Vrlo velike vrijednosti mogu učiniti da igra izgleda zamrznuto jer svaki okvir simulira toliko vremena; smanjite vrijednost ili ponovno pokrenite ako prestane reagirati.",
+  "speedcontrol_custom_2 Description": "Upišite bilo koji množitelj: 0 zamrzava simulaciju, 0.1 je usporavanje, 7.5 je između x5 i x10, 100 i više brže je od x40 za otklanjanje pogrešaka. Ostavite prazno za onemogućavanje ovog mjesta. Vrlo velike vrijednosti mogu učiniti da igra izgleda zamrznuto jer svaki okvir simulira toliko vremena; smanjite vrijednost ili ponovno pokrenite ako prestane reagirati. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "Prilagođena brzina 3 (množitelj)",
-  "speedcontrol_custom_3 Description": "Upišite bilo koji množitelj: 0 zamrzava simulaciju, 0.1 je usporavanje, 7.5 je između x5 i x10, 100 i više brže je od x40 za otklanjanje pogrešaka. Ostavite prazno za onemogućavanje ovog mjesta. Vrlo velike vrijednosti mogu učiniti da igra izgleda zamrznuto jer svaki okvir simulira toliko vremena; smanjite vrijednost ili ponovno pokrenite ako prestane reagirati.",
+  "speedcontrol_custom_3 Description": "Upišite bilo koji množitelj: 0 zamrzava simulaciju, 0.1 je usporavanje, 7.5 je između x5 i x10, 100 i više brže je od x40 za otklanjanje pogrešaka. Ostavite prazno za onemogućavanje ovog mjesta. Vrlo velike vrijednosti mogu učiniti da igra izgleda zamrznuto jer svaki okvir simulira toliko vremena; smanjite vrijednost ili ponovno pokrenite ako prestane reagirati. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Omogući prilagođene brzine",
   "speedcontrol_enabled Description": "Dodaje prilagođene brzine u nastavku u ciklus brzine (gumb sata, Ctrl+kotačić miša). Stupanj x40, dostupan samo pri otklanjanju pogrešaka, također postaje dostupan. Isključivanje vraća izvorni ciklus.",
   "speedcontrol_label_1": "Prilagođena brzina",
   "speedcontrol_label_2": "Prilagođena brzina",
   "speedcontrol_label_3": "Prilagođena brzina",
   "speedcontrol_render_skip": "Preskoči iscrtavanje pri prilagođenim brzinama",
-  "speedcontrol_render_skip Description": "Iscrtava samo svaki treći okvir dok je prilagođena brzina aktivna. Može pomoći FPS-u pri vrlo velikim množiteljima po cijenu trzavije slike."
+  "speedcontrol_render_skip Description": "Iscrtava samo svaki treći okvir dok je prilagođena brzina aktivna. Može pomoći FPS-u pri vrlo velikim množiteljima po cijenu trzavije slike.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

@@ -24,6 +24,11 @@
       "BoolVal": false,
       "Id": "speedcontrol_render_skip",
       "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "speedcontrol_smooth",
+      "Type": "SWITCH"
     }
   ]
 }

@@ -1,16 +1,18 @@
 {
   "speed_control": "Hastighetskontroll",
   "speedcontrol_custom_1": "Anpassad hastighet 1 (multiplikator)",
-  "speedcontrol_custom_1 Description": "Skriv vilken multiplikator som helst: 0 fryser simuleringen, 0.1 är slow motion, 7.5 ligger mellan x5 och x10, 100 och över är snabbare än felsökningens x40. Lämna tomt för att inaktivera platsen. Mycket stora värden kan få spelet att verka fryst, eftersom varje bildruta simulerar så mycket tid; sänk värdet eller starta om ifall det slutar svara.",
+  "speedcontrol_custom_1 Description": "Skriv vilken multiplikator som helst: 0 fryser simuleringen, 0.1 är slow motion, 7.5 ligger mellan x5 och x10, 100 och över är snabbare än felsökningens x40. Lämna tomt för att inaktivera platsen. Mycket stora värden kan få spelet att verka fryst, eftersom varje bildruta simulerar så mycket tid; sänk värdet eller starta om ifall det slutar svara. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "Anpassad hastighet 2 (multiplikator)",
-  "speedcontrol_custom_2 Description": "Skriv vilken multiplikator som helst: 0 fryser simuleringen, 0.1 är slow motion, 7.5 ligger mellan x5 och x10, 100 och över är snabbare än felsökningens x40. Lämna tomt för att inaktivera platsen. Mycket stora värden kan få spelet att verka fryst, eftersom varje bildruta simulerar så mycket tid; sänk värdet eller starta om ifall det slutar svara.",
+  "speedcontrol_custom_2 Description": "Skriv vilken multiplikator som helst: 0 fryser simuleringen, 0.1 är slow motion, 7.5 ligger mellan x5 och x10, 100 och över är snabbare än felsökningens x40. Lämna tomt för att inaktivera platsen. Mycket stora värden kan få spelet att verka fryst, eftersom varje bildruta simulerar så mycket tid; sänk värdet eller starta om ifall det slutar svara. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "Anpassad hastighet 3 (multiplikator)",
-  "speedcontrol_custom_3 Description": "Skriv vilken multiplikator som helst: 0 fryser simuleringen, 0.1 är slow motion, 7.5 ligger mellan x5 och x10, 100 och över är snabbare än felsökningens x40. Lämna tomt för att inaktivera platsen. Mycket stora värden kan få spelet att verka fryst, eftersom varje bildruta simulerar så mycket tid; sänk värdet eller starta om ifall det slutar svara.",
+  "speedcontrol_custom_3 Description": "Skriv vilken multiplikator som helst: 0 fryser simuleringen, 0.1 är slow motion, 7.5 ligger mellan x5 och x10, 100 och över är snabbare än felsökningens x40. Lämna tomt för att inaktivera platsen. Mycket stora värden kan få spelet att verka fryst, eftersom varje bildruta simulerar så mycket tid; sänk värdet eller starta om ifall det slutar svara. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Aktivera anpassade hastigheter",
   "speedcontrol_enabled Description": "Lägger till de anpassade hastigheterna nedan i hastighetscykeln (klockknappen, Ctrl+mushjul). Steget x40, som bara finns i felsökning, blir också nåbart. Avstängning återställer originalcykeln.",
   "speedcontrol_label_1": "Anpassad hastighet",
   "speedcontrol_label_2": "Anpassad hastighet",
   "speedcontrol_label_3": "Anpassad hastighet",
   "speedcontrol_render_skip": "Hoppa över rendering vid anpassade hastigheter",
-  "speedcontrol_render_skip Description": "Renderar bara var tredje bildruta medan en anpassad hastighet är aktiv. Kan hjälpa FPS vid mycket stora multiplikatorer, till priset av ryckigare bild."
+  "speedcontrol_render_skip Description": "Renderar bara var tredje bildruta medan en anpassad hastighet är aktiv. Kan hjälpa FPS vid mycket stora multiplikatorer, till priset av ryckigare bild.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

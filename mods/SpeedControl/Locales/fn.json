@@ -1,16 +1,18 @@
 {
   "speed_control": "Nopeudensäätö",
   "speedcontrol_custom_1": "Mukautettu nopeus 1 (kerroin)",
-  "speedcontrol_custom_1 Description": "Kirjoita mikä tahansa kerroin: 0 jäädyttää simulaation, 0.1 on hidastus, 7.5 on x5:n ja x10:n välissä, 100 ja yli ovat nopeampia kuin virheenkorjauksen x40. Jätä tyhjäksi poistaaksesi paikan käytöstä. Hyvin suuret arvot voivat saada pelin näyttämään jäätyneeltä, koska jokainen ruutu simuloi niin paljon aikaa; pienennä arvoa tai käynnistä uudelleen, jos se lakkaa vastaamasta.",
+  "speedcontrol_custom_1 Description": "Kirjoita mikä tahansa kerroin: 0 jäädyttää simulaation, 0.1 on hidastus, 7.5 on x5:n ja x10:n välissä, 100 ja yli ovat nopeampia kuin virheenkorjauksen x40. Jätä tyhjäksi poistaaksesi paikan käytöstä. Hyvin suuret arvot voivat saada pelin näyttämään jäätyneeltä, koska jokainen ruutu simuloi niin paljon aikaa; pienennä arvoa tai käynnistä uudelleen, jos se lakkaa vastaamasta. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "Mukautettu nopeus 2 (kerroin)",
-  "speedcontrol_custom_2 Description": "Kirjoita mikä tahansa kerroin: 0 jäädyttää simulaation, 0.1 on hidastus, 7.5 on x5:n ja x10:n välissä, 100 ja yli ovat nopeampia kuin virheenkorjauksen x40. Jätä tyhjäksi poistaaksesi paikan käytöstä. Hyvin suuret arvot voivat saada pelin näyttämään jäätyneeltä, koska jokainen ruutu simuloi niin paljon aikaa; pienennä arvoa tai käynnistä uudelleen, jos se lakkaa vastaamasta.",
+  "speedcontrol_custom_2 Description": "Kirjoita mikä tahansa kerroin: 0 jäädyttää simulaation, 0.1 on hidastus, 7.5 on x5:n ja x10:n välissä, 100 ja yli ovat nopeampia kuin virheenkorjauksen x40. Jätä tyhjäksi poistaaksesi paikan käytöstä. Hyvin suuret arvot voivat saada pelin näyttämään jäätyneeltä, koska jokainen ruutu simuloi niin paljon aikaa; pienennä arvoa tai käynnistä uudelleen, jos se lakkaa vastaamasta. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "Mukautettu nopeus 3 (kerroin)",
-  "speedcontrol_custom_3 Description": "Kirjoita mikä tahansa kerroin: 0 jäädyttää simulaation, 0.1 on hidastus, 7.5 on x5:n ja x10:n välissä, 100 ja yli ovat nopeampia kuin virheenkorjauksen x40. Jätä tyhjäksi poistaaksesi paikan käytöstä. Hyvin suuret arvot voivat saada pelin näyttämään jäätyneeltä, koska jokainen ruutu simuloi niin paljon aikaa; pienennä arvoa tai käynnistä uudelleen, jos se lakkaa vastaamasta.",
+  "speedcontrol_custom_3 Description": "Kirjoita mikä tahansa kerroin: 0 jäädyttää simulaation, 0.1 on hidastus, 7.5 on x5:n ja x10:n välissä, 100 ja yli ovat nopeampia kuin virheenkorjauksen x40. Jätä tyhjäksi poistaaksesi paikan käytöstä. Hyvin suuret arvot voivat saada pelin näyttämään jäätyneeltä, koska jokainen ruutu simuloi niin paljon aikaa; pienennä arvoa tai käynnistä uudelleen, jos se lakkaa vastaamasta. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Ota mukautetut nopeudet käyttöön",
   "speedcontrol_enabled Description": "Lisää alla olevat mukautetut nopeudet nopeusjaksoon (kellopainike, Ctrl+hiiren rulla). Vain virheenkorjauksessa oleva x40-porras tulee myös saavutettavaksi. Poistaminen käytöstä palauttaa alkuperäisen jakson.",
   "speedcontrol_label_1": "Mukautettu nopeus",
   "speedcontrol_label_2": "Mukautettu nopeus",
   "speedcontrol_label_3": "Mukautettu nopeus",
   "speedcontrol_render_skip": "Ohita renderöinti mukautetuilla nopeuksilla",
-  "speedcontrol_render_skip Description": "Renderöi vain joka kolmannen ruudun mukautetun nopeuden ollessa käytössä. Voi auttaa FPS:ää hyvin suurilla kertoimilla nykivämmän kuvan kustannuksella."
+  "speedcontrol_render_skip Description": "Renderöi vain joka kolmannen ruudun mukautetun nopeuden ollessa käytössä. Voi auttaa FPS:ää hyvin suurilla kertoimilla nykivämmän kuvan kustannuksella.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

@@ -1,16 +1,18 @@
 {
   "speed_control": "गति नियंत्रण",
   "speedcontrol_custom_1": "कस्टम गति 1 (गुणक)",
-  "speedcontrol_custom_1 Description": "कोई भी गुणक लिखें: 0 सिमुलेशन को रोक देता है, 0.1 स्लो मोशन है, 7.5 x5 और x10 के बीच है, 100 और उससे ऊपर डिबग x40 से तेज़ हैं। इस स्लॉट को बंद करने के लिए खाली छोड़ दें। बहुत बड़े मान से खेल रुका हुआ लग सकता है, क्योंकि हर फ्रेम उतना समय सिमुलेट करता है; यदि जवाब देना बंद कर दे तो मान घटाएँ या फिर से शुरू करें।",
+  "speedcontrol_custom_1 Description": "कोई भी गुणक लिखें: 0 सिमुलेशन को रोक देता है, 0.1 स्लो मोशन है, 7.5 x5 और x10 के बीच है, 100 और उससे ऊपर डिबग x40 से तेज़ हैं। इस स्लॉट को बंद करने के लिए खाली छोड़ दें। बहुत बड़े मान से खेल रुका हुआ लग सकता है, क्योंकि हर फ्रेम उतना समय सिमुलेट करता है; यदि जवाब देना बंद कर दे तो मान घटाएँ या फिर से शुरू करें। Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "कस्टम गति 2 (गुणक)",
-  "speedcontrol_custom_2 Description": "कोई भी गुणक लिखें: 0 सिमुलेशन को रोक देता है, 0.1 स्लो मोशन है, 7.5 x5 और x10 के बीच है, 100 और उससे ऊपर डिबग x40 से तेज़ हैं। इस स्लॉट को बंद करने के लिए खाली छोड़ दें। बहुत बड़े मान से खेल रुका हुआ लग सकता है, क्योंकि हर फ्रेम उतना समय सिमुलेट करता है; यदि जवाब देना बंद कर दे तो मान घटाएँ या फिर से शुरू करें।",
+  "speedcontrol_custom_2 Description": "कोई भी गुणक लिखें: 0 सिमुलेशन को रोक देता है, 0.1 स्लो मोशन है, 7.5 x5 और x10 के बीच है, 100 और उससे ऊपर डिबग x40 से तेज़ हैं। इस स्लॉट को बंद करने के लिए खाली छोड़ दें। बहुत बड़े मान से खेल रुका हुआ लग सकता है, क्योंकि हर फ्रेम उतना समय सिमुलेट करता है; यदि जवाब देना बंद कर दे तो मान घटाएँ या फिर से शुरू करें। Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "कस्टम गति 3 (गुणक)",
-  "speedcontrol_custom_3 Description": "कोई भी गुणक लिखें: 0 सिमुलेशन को रोक देता है, 0.1 स्लो मोशन है, 7.5 x5 और x10 के बीच है, 100 और उससे ऊपर डिबग x40 से तेज़ हैं। इस स्लॉट को बंद करने के लिए खाली छोड़ दें। बहुत बड़े मान से खेल रुका हुआ लग सकता है, क्योंकि हर फ्रेम उतना समय सिमुलेट करता है; यदि जवाब देना बंद कर दे तो मान घटाएँ या फिर से शुरू करें।",
+  "speedcontrol_custom_3 Description": "कोई भी गुणक लिखें: 0 सिमुलेशन को रोक देता है, 0.1 स्लो मोशन है, 7.5 x5 और x10 के बीच है, 100 और उससे ऊपर डिबग x40 से तेज़ हैं। इस स्लॉट को बंद करने के लिए खाली छोड़ दें। बहुत बड़े मान से खेल रुका हुआ लग सकता है, क्योंकि हर फ्रेम उतना समय सिमुलेट करता है; यदि जवाब देना बंद कर दे तो मान घटाएँ या फिर से शुरू करें। Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "कस्टम गति सक्षम करें",
   "speedcontrol_enabled Description": "नीचे दी गई कस्टम गतियों को गति चक्र (घड़ी बटन, Ctrl+माउस व्हील) में जोड़ता है। केवल डिबग वाला x40 चरण भी चुना जा सकेगा। बंद करने पर मूल चक्र वापस आ जाता है।",
   "speedcontrol_label_1": "कस्टम गति",
   "speedcontrol_label_2": "कस्टम गति",
   "speedcontrol_label_3": "कस्टम गति",
   "speedcontrol_render_skip": "कस्टम गति पर रेंडरिंग छोड़ें",
-  "speedcontrol_render_skip Description": "कस्टम गति सक्रिय रहने पर हर तीसरा फ्रेम ही रेंडर करता है। बहुत बड़े गुणकों पर FPS में मदद मिल सकती है, बदले में तस्वीर ज़्यादा अटकती है।"
+  "speedcontrol_render_skip Description": "कस्टम गति सक्रिय रहने पर हर तीसरा फ्रेम ही रेंडर करता है। बहुत बड़े गुणकों पर FPS में मदद मिल सकती है, बदले में तस्वीर ज़्यादा अटकती है।",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

@@ -15,6 +15,7 @@ How it works:
 [*]Up to 3 custom slots in the mod settings. Type any multiplier (0, 0.1, 7.5, 100, 1000, x100 and 1e3 also work). Leave a slot empty to disable it.
 [*]Custom steps are inserted into the cycle in multiplier order, so slow motion goes before x0.5 and high speeds go after x20.
 [*]High multipliers use the same method as the vanilla x40 (20x elapsed time, repeated simulation steps): x100 runs 5 steps per frame, x1000 runs 50.
+[*]Smooth speed transitions (toggleable): the multiplier eases to the new value over about two seconds instead of jumping instantly.
 [*]Optional render skipping on custom speeds (renders every third frame) to help frame rate at very high multipliers.
 [*]Turning the mod off in the settings restores the vanilla speed cycle.
 [/list]
@@ -25,6 +26,7 @@ Requirements:
 [/list]
 Notes:
 [list]
+[*]Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out. Do not raise the multiplier too far on worlds you care about.
 [*]Large multipliers are heavy: each frame simulates that much time, so frame rate drops, and extreme values can make the game appear frozen. Lower the value, or restart the game if it stops responding. Speed is not stored in saves, so removing the mod does not break saves.
 [*]While a window is open, the base game limits simulation to one step per frame, so very high speeds run slower than their multiplier (same as vanilla x40).
 [*]Supports all 38 languages of the base game. Translations other than English and Japanese are machine-translated.
@@ -43,6 +45,7 @@ x0.1、x0.5、x1、x2、x3、x4、x5、x10、x15、x20、x40、x100
 [*]MOD設定にカスタム枠が3つあります。倍率を自由に入力できます（0、0.1、7.5、100、1000のほか、x100や1e3のような書き方も可）。空欄にするとその枠は無効になります。
 [*]カスタム段は倍率順に並びへ差し込まれます。スローモーションはx0.5の前、高速はx20の後に入ります。
 [*]高速側は本体x40と同じ方式（経過時間20倍×シミュレーション更新の繰り返し）です。x100なら1フレーム5回、x1000なら50回更新します。
+[*]滑らかな速度切り替え（ON/OFF可）: 速度を切り替えるとき、倍率が一気に跳ねず約2秒かけて遷移します。
 [*]任意で、カスタム速度の間だけ描画を3フレームに1回へ間引けます。超高速時のフレームレート改善用です。
 [*]設定でOFFにすると、本体の速度切り替えに戻ります。
 [/list]
@@ -53,6 +56,7 @@ x0.1、x0.5、x1、x2、x3、x4、x5、x10、x15、x20、x40、x100
 [/list]
 注意点:
 [list]
+[*]注意: 速度を上げすぎるとシミュレーション計算が追いつかず、文明が死滅することがあります。大事なワールドでは倍率を上げすぎないでください。
 [*]大きな倍率は重くなります。1フレームでその分を計算するためフレームレートが下がり、極端な倍率ではゲームが止まったように見えることがあります。その場合は倍率を下げるか、反応がなければ再起動してください。速度はセーブに保存されないため、MODを外してもセーブは壊れません。
 [*]ウィンドウを開いている間は本体の仕様で更新が1フレーム1回に制限されるため、超高速は倍率どおりにはなりません（本体のx40も同じです）。
 [*]本体の対応言語38言語すべてに対応しています。英語・日本語以外は機械翻訳水準です。

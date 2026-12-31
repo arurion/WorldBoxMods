@@ -74,6 +74,8 @@ namespace SpeedControl
 
         private void Update()
         {
+            // 滑らかな速度遷移は毎フレーム進める
+            SmoothSpeed.Update();
             // 設定画面での変更 (TEXT は入力確定時) を拾うための定期確認。
             // 変更がなければ Refresh 側で何もしない。
             if (UnityEngine.Time.unscaledTime < _nextRefresh)
@@ -91,6 +93,7 @@ namespace SpeedControl
 
         public static bool Enabled => GetBool("speedcontrol_enabled", true);
         public static bool RenderSkip => GetBool("speedcontrol_render_skip", false);
+        public static bool Smooth => GetBool("speedcontrol_smooth", true);
 
         public static string SlotText(int slot)
         {
@@ -229,6 +232,13 @@ namespace SpeedControl
         /// 設定と現在の段リストを突き合わせ、差があれば組み直す。
         /// ライブラリ未初期化の間は何もせず、次回の定期確認で再試行する。
         /// </summary>
+        /// <summary>署名を捨てて段リストを組み直す（遷移終了後の復元用）。</summary>
+        public static void ForceRefresh()
+        {
+            _appliedSignature = null;
+            Refresh();
+        }
+
         public static void Refresh()
         {
             try
@@ -428,6 +438,167 @@ namespace SpeedControl
                 {
                     // ローカライズ未初期化時は次回に回す
                 }
+            }
+        }
+    }
+
+    /// <summary>
+    /// 速度切り替え時の滑らかな遷移。切り替え直後に倍率が跳ねる
+    /// 代わりに、実効倍率を約2秒かけて対数スケールで目標へ寄せる。
+    /// 遷移中は選択中の段アセットの multiplier / ticks を一時的に
+    /// 書き換え、終了・中断時に元の値へ戻す（カスタム段は設定値で
+    /// 組み直す）。途中で切り替え直した場合は、その時点の倍率から
+    /// 新しい目標へ遷移し直す。
+    /// </summary>
+    internal static class SmoothSpeed
+    {
+        private const float Duration = 2f;
+        private const double Floor = 0.01;
+
+        private static WorldTimeScaleAsset _target;
+        private static float _origMultiplier;
+        private static int _origTicks;
+        private static int _origConwayTicks;
+        private static bool _origSonic;
+        private static double _from;
+        private static double _to;
+        private static double _current;
+        private static float _elapsed;
+        private static bool _active;
+
+        public static double Effective(WorldTimeScaleAsset asset)
+        {
+            if (asset == null)
+            {
+                return 1;
+            }
+            return asset.ticks == 0 ? 0 : (double)asset.multiplier * asset.ticks;
+        }
+
+        /// <summary>速度切り替え直前（setWorldSpeed の Prefix）で呼ぶ。</summary>
+        public static void OnSwitch(WorldTimeScaleAsset next)
+        {
+            if (next == null || Config.time_scale_asset == null ||
+                next == Config.time_scale_asset)
+            {
+                return;
+            }
+            double from = _active ? _current : Effective(Config.time_scale_asset);
+            Cancel();
+            if (!SpeedControlConfig.Smooth)
+            {
+                return;
+            }
+            _target = next;
+            _origMultiplier = next.multiplier;
+            _origTicks = next.ticks;
+            _origConwayTicks = next.conway_ticks;
+            _origSonic = next.sonic;
+            _from = from;
+            _to = Effective(next);
+            _current = from;
+            _elapsed = 0f;
+            _active = true;
+            Apply(_current);
+        }
+
+        public static void Update()
+        {
+            if (!_active)
+            {
+                return;
+            }
+            if (!SpeedControlConfig.Smooth ||
+                Config.time_scale_asset != _target)
+            {
+                Cancel();
+                return;
+            }
+            _elapsed += UnityEngine.Time.unscaledDeltaTime;
+            float t = Math.Min(1f, _elapsed / Duration);
+            // easeInOut
+            double eased = t < 0.5f
+                ? 2.0 * t * t
+                : 1.0 - Math.Pow(-2.0 * t + 2.0, 2.0) / 2.0;
+            double logFrom = Math.Log(_from + Floor);
+            double logTo = Math.Log(_to + Floor);
+            _current = Math.Max(0,
+                Math.Exp(logFrom + (logTo - logFrom) * eased) - Floor);
+            if (t >= 1f)
+            {
+                Cancel();
+                return;
+            }
+            Apply(_current);
+        }
+
+        private static void Apply(double value)
+        {
+            if (_target == null)
+            {
+                return;
+            }
+            if (value <= 0.001)
+            {
+                _target.multiplier = 0.0001f;
+                _target.ticks = 0;
+                _target.conway_ticks = 0;
+                _target.sonic = false;
+            }
+            else if (value <= 20)
+            {
+                _target.multiplier = (float)value;
+                _target.ticks = 1;
+                _target.conway_ticks = Math.Max(1, (int)Math.Round(value));
+                _target.sonic = false;
+            }
+            else
+            {
+                double ticks = Math.Min(1000, Math.Ceiling(value / 20.0));
+                _target.ticks = (int)ticks;
+                _target.multiplier = (float)(value / ticks);
+                _target.conway_ticks = 40;
+                _target.sonic = value >= 40;
+            }
+        }
+
+        private static void Cancel()
+        {
+            if (!_active || _target == null)
+            {
+                _active = false;
+                _target = null;
+                return;
+            }
+            WorldTimeScaleAsset target = _target;
+            target.multiplier = _origMultiplier;
+            target.ticks = _origTicks;
+            target.conway_ticks = _origConwayTicks;
+            target.sonic = _origSonic;
+            _active = false;
+            _target = null;
+            // カスタム段は遷移中に設定変更されていた場合に備え、
+            // 現在の設定値で組み直す
+            if (CustomSpeeds.IsCustom(target))
+            {
+                CustomSpeeds.ForceRefresh();
+            }
+        }
+    }
+
+    [HarmonyPatch(typeof(Config), nameof(Config.setWorldSpeed),
+        new[] { typeof(WorldTimeScaleAsset), typeof(bool) })]
+    internal static class SetWorldSpeedPatch
+    {
+        private static void Prefix(WorldTimeScaleAsset pAsset)
+        {
+            try
+            {
+                SmoothSpeed.OnSwitch(pAsset);
+            }
+            catch (Exception)
+            {
+                // 遷移表示だけの処理なので切り替え自体は止めない
             }
         }
     }

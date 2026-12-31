@@ -1,16 +1,18 @@
 {
   "speed_control": "Controle de velocidade",
   "speedcontrol_custom_1": "Velocidade personalizada 1 (multiplicador)",
-  "speedcontrol_custom_1 Description": "Digite qualquer multiplicador: 0 congela a simulação, 0.1 é câmera lenta, 7.5 fica entre x5 e x10, 100 ou mais é mais rápido que o x40 de depuração. Deixe vazio para desativar este espaço. Valores muito grandes podem fazer o jogo parecer congelado, pois cada quadro simula todo esse tempo; diminua o valor ou reinicie se parar de responder.",
+  "speedcontrol_custom_1 Description": "Digite qualquer multiplicador: 0 congela a simulação, 0.1 é câmera lenta, 7.5 fica entre x5 e x10, 100 ou mais é mais rápido que o x40 de depuração. Deixe vazio para desativar este espaço. Valores muito grandes podem fazer o jogo parecer congelado, pois cada quadro simula todo esse tempo; diminua o valor ou reinicie se parar de responder. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "Velocidade personalizada 2 (multiplicador)",
-  "speedcontrol_custom_2 Description": "Digite qualquer multiplicador: 0 congela a simulação, 0.1 é câmera lenta, 7.5 fica entre x5 e x10, 100 ou mais é mais rápido que o x40 de depuração. Deixe vazio para desativar este espaço. Valores muito grandes podem fazer o jogo parecer congelado, pois cada quadro simula todo esse tempo; diminua o valor ou reinicie se parar de responder.",
+  "speedcontrol_custom_2 Description": "Digite qualquer multiplicador: 0 congela a simulação, 0.1 é câmera lenta, 7.5 fica entre x5 e x10, 100 ou mais é mais rápido que o x40 de depuração. Deixe vazio para desativar este espaço. Valores muito grandes podem fazer o jogo parecer congelado, pois cada quadro simula todo esse tempo; diminua o valor ou reinicie se parar de responder. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "Velocidade personalizada 3 (multiplicador)",
-  "speedcontrol_custom_3 Description": "Digite qualquer multiplicador: 0 congela a simulação, 0.1 é câmera lenta, 7.5 fica entre x5 e x10, 100 ou mais é mais rápido que o x40 de depuração. Deixe vazio para desativar este espaço. Valores muito grandes podem fazer o jogo parecer congelado, pois cada quadro simula todo esse tempo; diminua o valor ou reinicie se parar de responder.",
+  "speedcontrol_custom_3 Description": "Digite qualquer multiplicador: 0 congela a simulação, 0.1 é câmera lenta, 7.5 fica entre x5 e x10, 100 ou mais é mais rápido que o x40 de depuração. Deixe vazio para desativar este espaço. Valores muito grandes podem fazer o jogo parecer congelado, pois cada quadro simula todo esse tempo; diminua o valor ou reinicie se parar de responder. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Ativar velocidades personalizadas",
   "speedcontrol_enabled Description": "Adiciona as velocidades personalizadas abaixo ao ciclo de velocidade (botão do relógio, Ctrl+roda do mouse). O nível x40, só de depuração, também fica acessível. Desativar restaura o ciclo original.",
   "speedcontrol_label_1": "Velocidade personalizada",
   "speedcontrol_label_2": "Velocidade personalizada",
   "speedcontrol_label_3": "Velocidade personalizada",
   "speedcontrol_render_skip": "Pular renderização nas velocidades personalizadas",
-  "speedcontrol_render_skip Description": "Renderiza apenas um em cada três quadros enquanto uma velocidade personalizada está ativa. Pode ajudar o FPS com multiplicadores muito altos, ao custo de imagem mais travada."
+  "speedcontrol_render_skip Description": "Renderiza apenas um em cada três quadros enquanto uma velocidade personalizada está ativa. Pode ajudar o FPS com multiplicadores muito altos, ao custo de imagem mais travada.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }

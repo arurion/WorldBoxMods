@@ -1,16 +1,18 @@
 {
   "speed_control": "Snelheidsregeling",
   "speedcontrol_custom_1": "Aangepaste snelheid 1 (vermenigvuldiger)",
-  "speedcontrol_custom_1 Description": "Typ een willekeurige vermenigvuldiger: 0 bevriest de simulatie, 0.1 is slow motion, 7.5 ligt tussen x5 en x10, 100 en hoger zijn sneller dan de debug-x40. Laat leeg om deze plek uit te schakelen. Zeer grote waarden kunnen het spel bevroren laten lijken, omdat elk frame zoveel tijd simuleert; verlaag de waarde of herstart als het niet meer reageert.",
+  "speedcontrol_custom_1 Description": "Typ een willekeurige vermenigvuldiger: 0 bevriest de simulatie, 0.1 is slow motion, 7.5 ligt tussen x5 en x10, 100 en hoger zijn sneller dan de debug-x40. Laat leeg om deze plek uit te schakelen. Zeer grote waarden kunnen het spel bevroren laten lijken, omdat elk frame zoveel tijd simuleert; verlaag de waarde of herstart als het niet meer reageert. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_2": "Aangepaste snelheid 2 (vermenigvuldiger)",
-  "speedcontrol_custom_2 Description": "Typ een willekeurige vermenigvuldiger: 0 bevriest de simulatie, 0.1 is slow motion, 7.5 ligt tussen x5 en x10, 100 en hoger zijn sneller dan de debug-x40. Laat leeg om deze plek uit te schakelen. Zeer grote waarden kunnen het spel bevroren laten lijken, omdat elk frame zoveel tijd simuleert; verlaag de waarde of herstart als het niet meer reageert.",
+  "speedcontrol_custom_2 Description": "Typ een willekeurige vermenigvuldiger: 0 bevriest de simulatie, 0.1 is slow motion, 7.5 ligt tussen x5 en x10, 100 en hoger zijn sneller dan de debug-x40. Laat leeg om deze plek uit te schakelen. Zeer grote waarden kunnen het spel bevroren laten lijken, omdat elk frame zoveel tijd simuleert; verlaag de waarde of herstart als het niet meer reageert. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_custom_3": "Aangepaste snelheid 3 (vermenigvuldiger)",
-  "speedcontrol_custom_3 Description": "Typ een willekeurige vermenigvuldiger: 0 bevriest de simulatie, 0.1 is slow motion, 7.5 ligt tussen x5 en x10, 100 en hoger zijn sneller dan de debug-x40. Laat leeg om deze plek uit te schakelen. Zeer grote waarden kunnen het spel bevroren laten lijken, omdat elk frame zoveel tijd simuleert; verlaag de waarde of herstart als het niet meer reageert.",
+  "speedcontrol_custom_3 Description": "Typ een willekeurige vermenigvuldiger: 0 bevriest de simulatie, 0.1 is slow motion, 7.5 ligt tussen x5 en x10, 100 en hoger zijn sneller dan de debug-x40. Laat leeg om deze plek uit te schakelen. Zeer grote waarden kunnen het spel bevroren laten lijken, omdat elk frame zoveel tijd simuleert; verlaag de waarde of herstart als het niet meer reageert. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Aangepaste snelheden inschakelen",
   "speedcontrol_enabled Description": "Voegt de onderstaande aangepaste snelheden toe aan de snelheidscyclus (klokknop, Ctrl+muiswiel). De alleen in debug beschikbare x40-stap wordt ook bereikbaar. Uitschakelen herstelt de oorspronkelijke cyclus.",
   "speedcontrol_label_1": "Aangepaste snelheid",
   "speedcontrol_label_2": "Aangepaste snelheid",
   "speedcontrol_label_3": "Aangepaste snelheid",
   "speedcontrol_render_skip": "Rendering overslaan bij aangepaste snelheden",
-  "speedcontrol_render_skip Description": "Rendert slechts elk derde frame terwijl een aangepaste snelheid actief is. Kan de FPS helpen bij zeer grote vermenigvuldigers, ten koste van schokkeriger beeld."
+  "speedcontrol_render_skip Description": "Rendert slechts elk derde frame terwijl een aangepaste snelheid actief is. Kan de FPS helpen bij zeer grote vermenigvuldigers, ten koste van schokkeriger beeld.",
+  "speedcontrol_smooth": "Smooth speed transitions",
+  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly."
 }
