@@ -13,7 +13,8 @@ using UnityEngine.UI;
 namespace BuilderTools
 {
     /// <summary>
-    /// 建造物の配置・種類別取り壊し・移動・道路ブラシのツール群。
+    /// 建造物の配置・種類別取り壊し・移動・道路ブラシ・畑ブラシの
+    /// ツール群。
     /// AnarchyMod から分離したもので、単体でも通常ルール下で動く。
     ///
     /// 入口は神の力タブ列の専用タブ「ビルダー」に置き、ボタンから
@@ -60,6 +61,7 @@ namespace BuilderTools
             PowerButton demolishButton = null;
             PowerButton moveButton = null;
             PowerButton roadButton = null;
+            PowerButton fieldButton = null;
             TryInit(() => buildButton = PowerButtonCreator.CreateWindowButton(
                 "builder_build_tool", BuildWindowId, Icon("ui/Icons/iconCity")));
             TryInit(() => demolishButton = PowerButtonCreator.CreateWindowButton(
@@ -103,6 +105,22 @@ namespace BuilderTools
                 roadButton = PowerButtonCreator.CreateGodPowerButton(
                     "builder_road_tool", Icon("ui/Icons/citizen_jobs/iconCitizenJobRoadBuilder"));
             });
+            TryInit(() =>
+            {
+                GodPower fieldPower = EnsurePower("builder_field_tool",
+                    () => LocText("builder_field_tool", "Farm field brush"),
+                    () => LocText("builder_field_tool_description",
+                        "Paint farm fields so wheat can be planted on them. Only farmable terrain (soil, grass and the like) can be painted, and tiles with buildings are skipped. With AnarchyMod's ignore-terrain setting on, the terrain restriction is lifted."),
+                    PaintField);
+                fieldPower.force_brush = null;
+                fieldPower.show_tool_sizes = true;
+                fieldPower.hold_action = true;
+                // 道路ブラシと同じく、表示されるブラシ範囲全体へ塗る
+                fieldPower.click_power_action = null;
+                fieldPower.click_power_brush_action = PaintFieldBrush;
+                fieldButton = PowerButtonCreator.CreateGodPowerButton(
+                    "builder_field_tool", Icon("ui/Icons/citizen_jobs/iconCitizenJobFarmer"));
+            });
             try
             {
                 PowersTab tab = TabManager.CreateTab("builder", "builder_tab",
@@ -123,6 +141,10 @@ namespace BuilderTools
                 if (roadButton != null)
                 {
                     tab.AddPowerButton("builder_tools", roadButton);
+                }
+                if (fieldButton != null)
+                {
+                    tab.AddPowerButton("builder_tools", fieldButton);
                 }
                 tab.UpdateLayout();
             }
@@ -147,6 +169,10 @@ namespace BuilderTools
                     if (roadButton != null)
                     {
                         PowerButtonCreator.AddButtonToTab(roadButton, other);
+                    }
+                    if (fieldButton != null)
+                    {
+                        PowerButtonCreator.AddButtonToTab(fieldButton, other);
                     }
                 }
             }
@@ -1084,15 +1110,27 @@ namespace BuilderTools
         /// </summary>
         internal static bool PaintRoadBrush(WorldTile tile, GodPower power)
         {
+            ForEachBrushTile(tile, MapAction.createRoadTile);
+            return false;
+        }
+
+        /// <summary>
+        /// 現在のブラシ形状の全タイルへ処理を適用する。カーソル表示
+        /// （highlightFrom が Config.current_brush_data を光らせる）と
+        /// 同じ範囲になるため、表示と実際の配置範囲が一致する。
+        /// </summary>
+        private static void ForEachBrushTile(WorldTile tile,
+            Action<WorldTile> action)
+        {
             if (tile == null)
             {
-                return false;
+                return;
             }
             BrushData brush = Config.current_brush_data;
             if (brush == null || brush.pos == null || brush.pos.Length == 0)
             {
-                MapAction.createRoadTile(tile);
-                return false;
+                action(tile);
+                return;
             }
             foreach (BrushPixelData pixel in brush.pos)
             {
@@ -1100,10 +1138,111 @@ namespace BuilderTools
                     tile.x + pixel.x, tile.y + pixel.y);
                 if (target != null)
                 {
-                    MapAction.createRoadTile(target);
+                    action(target);
                 }
             }
+        }
+
+        // ---- 畑ブラシ ----
+
+        /// <summary>
+        /// 本体にプレイヤー用畑パワーが無いため新設する。畑は topタイル
+        /// field で、穀物（wheat）は biome_tags_growth=Field のため畑の
+        /// 上にしか植えられない（肥料ドロップ tryToGrowWheat も
+        /// farm_field タイルに建物が無ければ wheat を生やす）。都市も
+        /// CityBehCheckFarms でゾーン内の farm_field タイルを畑として
+        /// 集めるため、都市のゾーン内に塗れば農民の作付け・収穫の
+        /// 対象になる。
+        ///
+        /// 置ける条件は本体の農民（BehMakeFarm）に合わせる。地形は
+        /// can_be_farm なタイル（土・砂・草地系 topタイル・凍土など）
+        /// のみで、既存建物があるタイルは植物（canRemoveForFarms=
+        /// flora）の場合だけ塗れる。植物は本体の農民と同じく
+        /// terraformTop のバイオーム判定で取り除かれる（wheat は
+        /// Field タグが重なるため残る）。建物（廃墟含む）のある
+        /// タイルは塗らずに飛ばす。AnarchyMod 併用時は地形制限無視
+        /// （ignore_terrain）が有効なときだけ地形条件を外す
+        /// （AnarchyIgnoreTerrain のソフト連携）。建物の扱いは
+        /// 制限解除時も本体どおりにする（畑は can_build_on=false で、
+        /// 建物の下に敷く形は本体に無いため）。
+        /// </summary>
+        internal static bool PaintField(WorldTile tile, GodPower power)
+        {
+            PaintFieldTile(tile, AnarchyIgnoreTerrain());
             return false;
+        }
+
+        /// <summary>現在のブラシ形状の全タイルへ畑を塗る（道路ブラシと同じ範囲）。</summary>
+        internal static bool PaintFieldBrush(WorldTile tile, GodPower power)
+        {
+            bool ignoreTerrain = AnarchyIgnoreTerrain();
+            ForEachBrushTile(tile,
+                target => PaintFieldTile(target, ignoreTerrain));
+            return false;
+        }
+
+        private static void PaintFieldTile(WorldTile tile,
+            bool ignoreTerrain)
+        {
+            if (tile == null || tile.Type == null ||
+                tile.Type.farm_field)
+            {
+                // 既に畑のタイルは塗り直さない
+                return;
+            }
+            if (!ignoreTerrain && !tile.Type.can_be_farm)
+            {
+                return;
+            }
+            foreach (Building building in BuildingsOnTile(tile))
+            {
+                if (!building.canRemoveForFarms())
+                {
+                    return;
+                }
+            }
+            // 本体の農民と同じ入口（BehMakeFarm）
+            MapAction.terraformTop(tile, TopTileLibrary.field);
+        }
+
+        private static PropertyInfo _anarchyIgnoreTerrainProperty;
+
+        /// <summary>
+        /// AnarchyMod の地形制限無視（ignore_terrain）が有効か。
+        /// ハード依存を持たないため、重なり台帳と同じく
+        /// リフレクションで読むソフト連携にする。AnarchyMod が
+        /// 無ければ常に false（本体判定）。
+        /// </summary>
+        private static bool AnarchyIgnoreTerrain()
+        {
+            try
+            {
+                if (_anarchyIgnoreTerrainProperty == null)
+                {
+                    foreach (Assembly assembly in
+                             AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        Type config = assembly.GetType(
+                            "AnarchyMod.AnarchyConfig", false);
+                        if (config != null)
+                        {
+                            _anarchyIgnoreTerrainProperty =
+                                config.GetProperty("IgnoreTerrain",
+                                    BindingFlags.Public |
+                                    BindingFlags.NonPublic |
+                                    BindingFlags.Static);
+                            break;
+                        }
+                    }
+                }
+                return _anarchyIgnoreTerrainProperty != null &&
+                       _anarchyIgnoreTerrainProperty.GetValue(null)
+                           is bool enabled && enabled;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
         }
 
         // ---- 取り壊し ----
