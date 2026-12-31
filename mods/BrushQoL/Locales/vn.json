@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Mở khóa mọi cọ",
+  "unlock_brushes Description": "Hiển thị các kích thước cọ ẩn trong cửa sổ cọ và cho phép vẽ kéo liên tục bằng cọ lớn.",
+  "ignore_force_brush": "Bỏ qua kích thước cọ cố định",
+  "ignore_force_brush Description": "Các sức mạnh có cọ cố định (tường, tia nhiệt, thả tòa nhà) có thể dùng bất kỳ kích thước cọ nào.",
+  "shovel_instant": "Xẻng tức thì",
+  "shovel_instant Description": "Một lần dùng xẻng thay đổi độ cao ô một bậc."
+}

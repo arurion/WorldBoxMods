@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "פתיחת כל המברשות",
+  "unlock_brushes Description": "הצגת גדלי מברשת מוסתרים בחלון המברשות ואפשרות לציור רציף בגרירה עם מברשות גדולות.",
+  "ignore_force_brush": "התעלמות מגודל מברשת קבוע",
+  "ignore_force_brush Description": "כוחות עם מברשת קבועה (קירות, קרן חום, הפלת מבנים) יכולים להשתמש בכל גודל מברשת.",
+  "shovel_instant": "את מיידית",
+  "shovel_instant Description": "שימוש אחד באת משנה את גובה האריח בצעד אחד."
+}

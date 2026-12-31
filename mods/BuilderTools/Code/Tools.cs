@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 using NeoModLoader.General;
 using NeoModLoader.General.UI.Tab;
 using NeoModLoader.General.UI.Window;
@@ -8,98 +9,103 @@ using NeoModLoader.General.UI.Window.Utils.Extensions;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace AnarchyMod
+namespace BuilderTools
 {
     /// <summary>
-    /// 建造物などを自由に建てるツールと、種類を選んで取り壊すツール。
+    /// 建造物の配置・種類別取り壊し・移動・道路ブラシのツール群。
+    /// AnarchyMod から分離したもので、単体でも通常ルール下で動く。
     ///
-    /// 入口は神の力タブ列の専用タブ「アナーキー」に置き、ボタンから
+    /// 入口は神の力タブ列の専用タブ「ビルダー」に置き、ボタンから
     /// アイコン格子の選択ウィンドウを開く。種類を選ぶとその種類専用の
     /// 神の力が選択され、マップをクリックしたタイルへ配置／取り壊しが
     /// 行われる。名前はツールチップで出す。
     ///
     /// 配置は本体の BuildingManager.addBuilding(pCheckForBuild: true) を
-    /// 通すため、重ね置き・近接間隔・地形制限の各設定がそのまま効く
-    /// （設定OFFのルールは本体判定に戻る）。植物はプレイヤー配置の
-    /// 文脈で置くため stack_flora が担当する。
+    /// 通り、本体が canBuildFrom(tile, asset, null) で判定する
+    /// （都市AI文脈ではないプレイヤー配置）。そのため単体では本体どおりの
+    /// 配置判定になり、AnarchyMod 併用時はその重ね置き・近接間隔・
+    /// 地形・バイオーム・ゾーン上限・全体上限の設定が自然に効く。
+    /// AnarchyMod への参照は持たない（ハード依存なし）。重なった建物の
+    /// 列挙だけ、AnarchyMod が居ればその重なり台帳をリフレクションで
+    /// 読むソフト連携にする（居なければタイル参照の1件だけが対象）。
     ///
     /// 所属都市は本体仕様でタイルのゾーンから決まる（Building.city は
     /// current_tile.zone.city）。都市のゾーン内に置けばその都市の建物に
     /// なり、ゾーン外では無所属になる。保存される所属フィールドは
     /// 無いため、設定での切り替えは設けていない。
     ///
-    /// 取り壊しは種類（建物アセット）で絞れる。重なっている場合は
-    /// タイル参照の建物だけでなく重なり台帳の全件から該当種類を探し、
+    /// 取り壊しは種類（建物アセット）で絞れる。AnarchyMod 併用で
+    /// 重なっている場合は重なり台帳の全件から該当種類を探し、
     /// 一番上に置かれたものから1クリックに1件ずつ取り壊す。
     /// 「すべて」「建物のみ」「植物のみ」「都市建物のみ」は
     /// そのタイルの該当分をまとめて取り壊す。
     /// </summary>
-    internal static class AnarchyTools
+    internal static class BuilderToolset
     {
-        internal const string BuildPrefix = "anarchy_build_";
-        internal const string DemolishPrefix = "anarchy_demolish_";
-        private const string BuildWindowId = "anarchy_build_window";
-        private const string DemolishWindowId = "anarchy_demolish_window";
+        internal const string BuildPrefix = "builder_build_";
+        internal const string DemolishPrefix = "builder_demolish_";
+        private const string BuildWindowId = "builder_build_window";
+        private const string DemolishWindowId = "builder_demolish_window";
 
         internal static void Init()
         {
             // 1件失敗しても残りのウィンドウ・ボタン・タブまで止めない
             TryInit(() => BuildSelectorWindow.CreateWindow(
-                BuildWindowId, "anarchy_build_tool"));
+                BuildWindowId, "builder_build_tool"));
             TryInit(() => DemolishSelectorWindow.CreateWindow(
-                DemolishWindowId, "anarchy_demolish_tool"));
+                DemolishWindowId, "builder_demolish_tool"));
 
             PowerButton buildButton = null;
             PowerButton demolishButton = null;
             PowerButton moveButton = null;
             PowerButton roadButton = null;
             TryInit(() => buildButton = PowerButtonCreator.CreateWindowButton(
-                "anarchy_build_tool", BuildWindowId, Icon("ui/Icons/iconCity")));
+                "builder_build_tool", BuildWindowId, Icon("ui/Icons/iconCity")));
             TryInit(() => demolishButton = PowerButtonCreator.CreateWindowButton(
-                "anarchy_demolish_tool", DemolishWindowId, Icon("ui/Icons/iconAxe")));
+                "builder_demolish_tool", DemolishWindowId, Icon("ui/Icons/iconAxe")));
             TryInit(() =>
             {
-                EnsurePower("anarchy_move_tool",
-                    LocText("anarchy_move_tool", "Move building"),
-                    LocText("anarchy_move_tool_description",
+                EnsurePower("builder_move_tool",
+                    LocText("builder_move_tool", "Move building"),
+                    LocText("builder_move_tool_description",
                         "Click a building or flora to pick it up, then click a tile to move it there."),
                     MoveBuilding);
                 moveButton = PowerButtonCreator.CreateGodPowerButton(
-                    "anarchy_move_tool", Icon("ui/Icons/iconGodFinger"));
+                    "builder_move_tool", Icon("ui/Icons/iconGodFinger"));
             });
             TryInit(() =>
             {
-                GodPower roadPower = EnsurePower("anarchy_road_tool",
-                    LocText("anarchy_road_tool", "Road brush"),
-                    LocText("anarchy_road_tool_description",
+                GodPower roadPower = EnsurePower("builder_road_tool",
+                    LocText("builder_road_tool", "Road brush"),
+                    LocText("builder_road_tool_description",
                         "Paint road tiles anywhere, including over water and mountains."),
                     PaintRoad);
                 roadPower.force_brush = null;
                 roadPower.show_tool_sizes = true;
                 roadPower.hold_action = true;
                 roadButton = PowerButtonCreator.CreateGodPowerButton(
-                    "anarchy_road_tool", Icon("ui/Icons/citizen_jobs/iconCitizenJobRoadBuilder"));
+                    "builder_road_tool", Icon("ui/Icons/citizen_jobs/iconCitizenJobRoadBuilder"));
             });
             try
             {
-                PowersTab tab = TabManager.CreateTab("anarchy", "anarchy_tab",
-                    "anarchy_tab_description", Icon("ui/Icons/iconCity"));
-                tab.SetLayout(new List<string> { "anarchy_tools" });
+                PowersTab tab = TabManager.CreateTab("builder", "builder_tab",
+                    "builder_tab_description", Icon("ui/Icons/iconCity"));
+                tab.SetLayout(new List<string> { "builder_tools" });
                 if (buildButton != null)
                 {
-                    tab.AddPowerButton("anarchy_tools", buildButton);
+                    tab.AddPowerButton("builder_tools", buildButton);
                 }
                 if (demolishButton != null)
                 {
-                    tab.AddPowerButton("anarchy_tools", demolishButton);
+                    tab.AddPowerButton("builder_tools", demolishButton);
                 }
                 if (moveButton != null)
                 {
-                    tab.AddPowerButton("anarchy_tools", moveButton);
+                    tab.AddPowerButton("builder_tools", moveButton);
                 }
                 if (roadButton != null)
                 {
-                    tab.AddPowerButton("anarchy_tools", roadButton);
+                    tab.AddPowerButton("builder_tools", roadButton);
                 }
                 tab.UpdateLayout();
             }
@@ -137,7 +143,7 @@ namespace AnarchyMod
             }
             catch (Exception e)
             {
-                Debug.LogError("[AnarchyMod] Failed to init tool part: " + e);
+                Debug.LogError("[BuilderTools] Failed to init tool part: " + e);
             }
         }
 
@@ -310,30 +316,28 @@ namespace AnarchyMod
             {
                 return false;
             }
-            bool flora = asset.flora;
-            if (flora)
+            // 植物のゾーン・半径上限は addBuilding 経路では判定されない
+            // ため、自然発生と同じ入口判定をここで行う。単体では本体
+            // どおり上限が効き、AnarchyMod 併用時は ignore_zone_limits
+            // がこの判定を外す。
+            if (asset.flora && tile.zone != null &&
+                tile.zone.hasReachedBuildingLimit(tile, asset))
             {
-                PlacementContext.EnterPlayerFlora();
+                EffectsLibrary.spawnAtTile("fx_bad_place", tile, 0.25f);
+                return false;
             }
-            try
+            // addBuilding(pCheckForBuild: true) は本体 canBuildFrom を通る。
+            // 単体では本体判定、AnarchyMod 併用時はその設定が効く。
+            // checkLimits も同様で、全体上限の無視が併用時に効く。
+            Building building = World.world.buildings.addBuilding(
+                asset, tile, pCheckForBuild: true, pSfx: true);
+            if (building == null)
             {
-                Building building = World.world.buildings.addBuilding(
-                    asset, tile, pCheckForBuild: true, pSfx: true);
-                if (building == null)
-                {
-                    EffectsLibrary.spawnAtTile("fx_bad_place", tile, 0.25f);
-                    return false;
-                }
-                asset.checkLimits(building);
-                return true;
+                EffectsLibrary.spawnAtTile("fx_bad_place", tile, 0.25f);
+                return false;
             }
-            finally
-            {
-                if (flora)
-                {
-                    PlacementContext.ExitPlayerFlora();
-                }
-            }
+            asset.checkLimits(building);
+            return true;
         }
 
         internal static string LocText(string key, string fallback)
@@ -363,8 +367,10 @@ namespace AnarchyMod
         /// <summary>
         /// 1回目のクリックで一番上の建物・植物を持ち上げ、2回目の
         /// クリックでそのタイルへ移す。所属都市は移動先のゾーンから
-        /// 決まる本体仕様どおりに変わる。重ね置きがOFFのときは
-        /// 移動先の既存建物が本体どおり壊れる。
+        /// 決まる本体仕様どおりに変わる。配置判定は行わないため、
+        /// 単体・重ね置きOFFのときは移動先の既存建物が本体どおり
+        /// 壊れ、AnarchyMod の重ね置きONでは壊れずに重なる
+        /// （fillTiles 経由の setBuildingTile 判定による）。
         /// </summary>
         internal static bool MoveBuilding(WorldTile tile, GodPower power)
         {
@@ -406,11 +412,6 @@ namespace AnarchyMod
                 }
             }
 
-            bool flora = building.asset.flora;
-            if (flora)
-            {
-                PlacementContext.EnterPlayerFlora();
-            }
             try
             {
                 building.current_tile.zone.removeBuildingMain(building);
@@ -440,15 +441,8 @@ namespace AnarchyMod
             }
             catch (Exception e)
             {
-                Debug.LogError("[AnarchyMod] Failed to move building: " + e);
+                Debug.LogError("[BuilderTools] Failed to move building: " + e);
                 return false;
-            }
-            finally
-            {
-                if (flora)
-                {
-                    PlacementContext.ExitPlayerFlora();
-                }
             }
         }
 
@@ -538,12 +532,14 @@ namespace AnarchyMod
         }
 
         /// <summary>
-        /// タイル上の建物を下から置かれた順に返す。タイル参照は
-        /// 最後に置いた1件しか指さないため、重なり台帳と合わせる。
+        /// タイル上の建物を下から置かれた順に返す。本体はタイル参照に
+        /// 1件しか保持しないため、AnarchyMod 併用時はその重なり台帳
+        /// （AnarchyMod.StackRegistry.Snapshot）をリフレクションで読んで
+        /// 合わせる。AnarchyMod が無ければタイル参照の1件だけになる。
         /// </summary>
         private static List<Building> BuildingsOnTile(WorldTile tile)
         {
-            List<Building> result = StackRegistry.Snapshot(tile);
+            List<Building> result = StackedBuildings(tile);
             Building current = tile.building;
             if (current != null && !result.Contains(current))
             {
@@ -551,6 +547,55 @@ namespace AnarchyMod
             }
             result.RemoveAll(b => b == null || !b.isAlive() || b.isOnRemove());
             return result;
+        }
+
+        private static MethodInfo _stackSnapshotMethod;
+        private static bool _stackSnapshotSearched;
+
+        private static List<Building> StackedBuildings(WorldTile tile)
+        {
+            if (!_stackSnapshotSearched)
+            {
+                _stackSnapshotSearched = true;
+                try
+                {
+                    foreach (Assembly assembly in
+                             AppDomain.CurrentDomain.GetAssemblies())
+                    {
+                        Type registry = assembly.GetType(
+                            "AnarchyMod.StackRegistry", false);
+                        if (registry != null)
+                        {
+                            _stackSnapshotMethod = registry.GetMethod(
+                                "Snapshot",
+                                BindingFlags.Public | BindingFlags.NonPublic |
+                                BindingFlags.Static);
+                            break;
+                        }
+                    }
+                }
+                catch (Exception)
+                {
+                    // 台帳が読めなければタイル参照だけに任せる
+                }
+            }
+            if (_stackSnapshotMethod == null)
+            {
+                return new List<Building>();
+            }
+            try
+            {
+                if (_stackSnapshotMethod.Invoke(null,
+                        new object[] { tile }) is List<Building> stacked)
+                {
+                    return stacked;
+                }
+            }
+            catch (Exception)
+            {
+                // 失敗時はタイル参照だけに任せる
+            }
+            return new List<Building>();
         }
     }
 
@@ -586,7 +631,7 @@ namespace AnarchyMod
             {
                 return;
             }
-            List<BuildingAsset> assets = AnarchyTools.SelectableAssets();
+            List<BuildingAsset> assets = BuilderToolset.SelectableAssets();
             if (_builtAssetCount == assets.Count)
             {
                 return;
@@ -600,50 +645,50 @@ namespace AnarchyMod
 
             if (DemolishMode)
             {
-                AddCategoryButton("_all", "anarchy_demolish_all",
+                AddCategoryButton("_all", "builder_demolish_all",
                     "ui/Icons/iconAxe");
-                AddCategoryButton("_buildings", "anarchy_demolish_buildings",
+                AddCategoryButton("_buildings", "builder_demolish_buildings",
                     "ui/Icons/iconCity");
-                AddCategoryButton("_flora", "anarchy_demolish_flora",
+                AddCategoryButton("_flora", "builder_demolish_flora",
                     "ui/Icons/iconSickle");
-                AddCategoryButton("_city", "anarchy_demolish_city",
+                AddCategoryButton("_city", "builder_demolish_city",
                     "ui/Icons/iconHoused");
             }
 
             foreach (BuildingAsset asset in assets)
             {
-                string displayName = AnarchyTools.DisplayName(asset);
+                string displayName = BuilderToolset.DisplayName(asset);
                 string powerId;
                 if (DemolishMode)
                 {
-                    powerId = AnarchyTools.DemolishPrefix + asset.id;
-                    AnarchyTools.EnsurePower(powerId,
-                        Loc("anarchy_demolish_prefix", "Demolish: ") + displayName,
-                        Loc("anarchy_demolish_kind_description",
+                    powerId = BuilderToolset.DemolishPrefix + asset.id;
+                    BuilderToolset.EnsurePower(powerId,
+                        Loc("builder_demolish_prefix", "Demolish: ") + displayName,
+                        Loc("builder_demolish_kind_description",
                             "Click a tile to demolish this kind, topmost first."),
-                        AnarchyTools.Demolish);
+                        BuilderToolset.Demolish);
                 }
                 else
                 {
-                    powerId = AnarchyTools.BuildPrefix + asset.id;
-                    AnarchyTools.EnsurePower(powerId, displayName,
-                        Loc("anarchy_build_kind_description",
+                    powerId = BuilderToolset.BuildPrefix + asset.id;
+                    BuilderToolset.EnsurePower(powerId, displayName,
+                        Loc("builder_build_kind_description",
                             "Click a tile to build this here."),
-                        AnarchyTools.PlaceBuilding);
+                        BuilderToolset.PlaceBuilding);
                 }
-                AddPowerButton(powerId, AnarchyTools.AssetIcon(asset));
+                AddPowerButton(powerId, BuilderToolset.AssetIcon(asset));
             }
         }
 
         private void AddCategoryButton(string key, string localeKey, string iconPath)
         {
-            string powerId = AnarchyTools.DemolishPrefix + key;
-            AnarchyTools.EnsurePower(powerId,
+            string powerId = BuilderToolset.DemolishPrefix + key;
+            BuilderToolset.EnsurePower(powerId,
                 Loc(localeKey, localeKey),
-                Loc("anarchy_demolish_category_description",
+                Loc("builder_demolish_category_description",
                     "Click a tile to demolish all matching buildings on it."),
-                AnarchyTools.Demolish);
-            AddPowerButton(powerId, AnarchyTools.Icon(iconPath));
+                BuilderToolset.Demolish);
+            AddPowerButton(powerId, BuilderToolset.Icon(iconPath));
         }
 
         private void AddPowerButton(string powerId, Sprite icon)

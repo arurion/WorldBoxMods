@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Otključaj sve kistove",
+  "unlock_brushes Description": "Prikaži skrivene veličine kistova u prozoru kistova i omogući neprekidno crtanje povlačenjem velikim kistovima.",
+  "ignore_force_brush": "Zanemari fiksnu veličinu kista",
+  "ignore_force_brush Description": "Moći s fiksnim kistom (zidovi, toplinska zraka, ispuštanja zgrada) mogu koristiti bilo koju veličinu kista.",
+  "shovel_instant": "Trenutna lopata",
+  "shovel_instant Description": "Jedna primjena lopate mijenja visinu pločice za jedan korak."
+}

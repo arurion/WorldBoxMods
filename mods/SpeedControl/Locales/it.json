@@ -1,0 +1,16 @@
+{
+  "speed_control": "Controllo velocità",
+  "speedcontrol_custom_1": "Velocità personalizzata 1 (moltiplicatore)",
+  "speedcontrol_custom_1 Description": "Scrivi qualsiasi moltiplicatore: 0 congela la simulazione, 0.1 è rallentatore, 7.5 è tra x5 e x10, 100 e oltre sono più veloci dell'x40 di debug. Lascia vuoto per disattivare questo slot. Valori molto grandi possono far sembrare il gioco bloccato, perché ogni frame simula tutto quel tempo; abbassa il valore o riavvia se non risponde più.",
+  "speedcontrol_custom_2": "Velocità personalizzata 2 (moltiplicatore)",
+  "speedcontrol_custom_2 Description": "Scrivi qualsiasi moltiplicatore: 0 congela la simulazione, 0.1 è rallentatore, 7.5 è tra x5 e x10, 100 e oltre sono più veloci dell'x40 di debug. Lascia vuoto per disattivare questo slot. Valori molto grandi possono far sembrare il gioco bloccato, perché ogni frame simula tutto quel tempo; abbassa il valore o riavvia se non risponde più.",
+  "speedcontrol_custom_3": "Velocità personalizzata 3 (moltiplicatore)",
+  "speedcontrol_custom_3 Description": "Scrivi qualsiasi moltiplicatore: 0 congela la simulazione, 0.1 è rallentatore, 7.5 è tra x5 e x10, 100 e oltre sono più veloci dell'x40 di debug. Lascia vuoto per disattivare questo slot. Valori molto grandi possono far sembrare il gioco bloccato, perché ogni frame simula tutto quel tempo; abbassa il valore o riavvia se non risponde più.",
+  "speedcontrol_enabled": "Attiva velocità personalizzate",
+  "speedcontrol_enabled Description": "Aggiunge le velocità personalizzate seguenti al ciclo di velocità (pulsante orologio, Ctrl+rotella). Anche il livello x40, solo debug, diventa raggiungibile. Disattivando si ripristina il ciclo originale.",
+  "speedcontrol_label_1": "Velocità personalizzata",
+  "speedcontrol_label_2": "Velocità personalizzata",
+  "speedcontrol_label_3": "Velocità personalizzata",
+  "speedcontrol_render_skip": "Salta il rendering alle velocità personalizzate",
+  "speedcontrol_render_skip Description": "Renderizza solo un frame su tre mentre una velocità personalizzata è attiva. Può aiutare gli FPS con moltiplicatori molto alti, a costo di immagini più scattose."
+}

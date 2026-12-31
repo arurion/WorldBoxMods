@@ -1,0 +1,16 @@
+{
+  "speed_control": "Controlo de velocidade",
+  "speedcontrol_custom_1": "Velocidade personalizada 1 (multiplicador)",
+  "speedcontrol_custom_1 Description": "Escreva qualquer multiplicador: 0 congela a simulação, 0.1 é câmara lenta, 7.5 fica entre x5 e x10, 100 ou mais é mais rápido que o x40 de depuração. Deixe vazio para desativar este espaço. Valores muito grandes podem fazer o jogo parecer congelado, pois cada frame simula todo esse tempo; baixe o valor ou reinicie se deixar de responder.",
+  "speedcontrol_custom_2": "Velocidade personalizada 2 (multiplicador)",
+  "speedcontrol_custom_2 Description": "Escreva qualquer multiplicador: 0 congela a simulação, 0.1 é câmara lenta, 7.5 fica entre x5 e x10, 100 ou mais é mais rápido que o x40 de depuração. Deixe vazio para desativar este espaço. Valores muito grandes podem fazer o jogo parecer congelado, pois cada frame simula todo esse tempo; baixe o valor ou reinicie se deixar de responder.",
+  "speedcontrol_custom_3": "Velocidade personalizada 3 (multiplicador)",
+  "speedcontrol_custom_3 Description": "Escreva qualquer multiplicador: 0 congela a simulação, 0.1 é câmara lenta, 7.5 fica entre x5 e x10, 100 ou mais é mais rápido que o x40 de depuração. Deixe vazio para desativar este espaço. Valores muito grandes podem fazer o jogo parecer congelado, pois cada frame simula todo esse tempo; baixe o valor ou reinicie se deixar de responder.",
+  "speedcontrol_enabled": "Ativar velocidades personalizadas",
+  "speedcontrol_enabled Description": "Adiciona as velocidades personalizadas abaixo ao ciclo de velocidade (botão do relógio, Ctrl+roda do rato). O nível x40, só de depuração, também fica acessível. Desativar repõe o ciclo original.",
+  "speedcontrol_label_1": "Velocidade personalizada",
+  "speedcontrol_label_2": "Velocidade personalizada",
+  "speedcontrol_label_3": "Velocidade personalizada",
+  "speedcontrol_render_skip": "Saltar renderização nas velocidades personalizadas",
+  "speedcontrol_render_skip Description": "Renderiza apenas um em cada três frames enquanto uma velocidade personalizada está ativa. Pode ajudar os FPS com multiplicadores muito altos, à custa de imagem mais aos soluços."
+}

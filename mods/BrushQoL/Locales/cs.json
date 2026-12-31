@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Odemknout všechny štětce",
+  "unlock_brushes Description": "Zobrazit skryté velikosti štětců v okně štětců a povolit nepřetržité kreslení tažením velkými štětci.",
+  "ignore_force_brush": "Ignorovat pevnou velikost štětce",
+  "ignore_force_brush Description": "Síly s pevným štětcem (zdi, tepelný paprsek, shozy budov) mohou používat libovolnou velikost štětce.",
+  "shovel_instant": "Okamžitá lopata",
+  "shovel_instant Description": "Jedno použití lopaty změní výšku políčka o jeden krok."
+}

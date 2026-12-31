@@ -1,0 +1,463 @@
+using System;
+using System.Globalization;
+using System.Reflection;
+using HarmonyLib;
+using NeoModLoader.api;
+using NeoModLoader.General;
+
+namespace SpeedControl
+{
+    /// <summary>
+    /// 速度サイクルへ、倍率を自由に指定できるカスタム段を追加する。
+    ///
+    /// 本体の速度制御 (WorldTimeScaleLibrary / MapBox):
+    /// - 速度段は WorldTimeScaleAsset のリストで、通常は
+    ///   slow_mo(x0.5) / x1 / x2 / x3 / x4 / x5 / x10 / x15 / x20 /
+    ///   x40(デバッグ専用) の順に並ぶ。
+    /// - getNext はデバッグ無効時に末尾の x40 を除外する
+    ///   (上限が list.Count - 2)。getPrevious には上限がない。
+    /// - 実効倍率は multiplier × ticks。1フレームで
+    ///   elapsed = Time.fixedDeltaTime × multiplier を作り、
+    ///   updateSimulation(elapsed) を ticks 回回す。
+    ///   x40 は multiplier 20 × ticks 2 で、1ステップの経過時間を
+    ///   x20 相当に抑えたまま回数を増やす方式。
+    /// - Unity の Time.timeScale は使われていない。
+    ///
+    /// この MOD は設定 (TEXT 3枠) の倍率を速度段としてリストへ
+    /// 実効倍率順に差し込み、getNext の上限を外して全段を回せる
+    /// ようにする。倍率の分解は本体方式に合わせる:
+    /// - 0 以下: 停止。ticks 0 でシミュレーション更新自体を止め、
+    ///   multiplier は 0 にしない (EffectFlyingY / EffectHearts が
+    ///   multiplier で割るため、0 だと NaN になる)。微小値にして
+    ///   経過時間だけをほぼ 0 にする。
+    /// - 0 超〜20: multiplier = 倍率、ticks 1 (スローモーション含む)。
+    /// - 20 超: multiplier を 20 以下に抑え、残りを ticks で稼ぐ
+    ///   (x100 = 20 × 5回)。ticks は 1000 で頭打ちにし、それ以上は
+    ///   multiplier 側が増える (1ステップの経過時間が大きくなり、
+    ///   挙動の忠実さは落ちる)。
+    /// 設定値そのものに上限は設けないが、float の溢れを避けるため
+    /// 実効倍率は 1e12 で頭打ちにする。大きな倍率は1フレームの
+    /// 計算量がそのまま増えるため、フレームレート低下や
+    /// 「止まったように見える」状態になる (設定説明と README に明記)。
+    /// </summary>
+    public class Main : BasicMod<Main>
+    {
+        protected override void OnModLoad()
+        {
+            // PatchAll は1件失敗すると残りも止まるため、クラス単位で適用する
+            Harmony harmony = new Harmony(GetDeclaration().UID);
+            foreach (Type type in Assembly.GetExecutingAssembly().GetTypes())
+            {
+                if (type.GetCustomAttributes(typeof(HarmonyPatch), false).Length == 0)
+                {
+                    continue;
+                }
+                try
+                {
+                    harmony.CreateClassProcessor(type).Patch();
+                }
+                catch (Exception e)
+                {
+                    LogError("Failed to apply SpeedControl patch " + type.Name + ": " + e);
+                }
+            }
+            CustomSpeeds.Refresh();
+        }
+
+        public override void PostInit()
+        {
+            base.PostInit();
+            CustomSpeeds.Refresh();
+        }
+
+        private float _nextRefresh;
+
+        private void Update()
+        {
+            // 設定画面での変更 (TEXT は入力確定時) を拾うための定期確認。
+            // 変更がなければ Refresh 側で何もしない。
+            if (UnityEngine.Time.unscaledTime < _nextRefresh)
+            {
+                return;
+            }
+            _nextRefresh = UnityEngine.Time.unscaledTime + 0.25f;
+            CustomSpeeds.Refresh();
+        }
+    }
+
+    internal static class SpeedControlConfig
+    {
+        private const string Group = "speed_control";
+
+        public static bool Enabled => GetBool("speedcontrol_enabled", true);
+        public static bool RenderSkip => GetBool("speedcontrol_render_skip", false);
+
+        public static string SlotText(int slot)
+        {
+            return GetText("speedcontrol_custom_" + (slot + 1), DefaultSlotText(slot));
+        }
+
+        private static string DefaultSlotText(int slot)
+        {
+            if (slot == 0) return "0.1";
+            if (slot == 1) return "100";
+            return "";
+        }
+
+        private static bool GetBool(string itemId, bool fallback)
+        {
+            try
+            {
+                if (Main.Instance != null)
+                {
+                    return Main.Instance.GetConfig()[Group][itemId].BoolVal;
+                }
+            }
+            catch (Exception)
+            {
+                // 設定未ロード時は既定値として扱う
+            }
+            return fallback;
+        }
+
+        private static string GetText(string itemId, string fallback)
+        {
+            try
+            {
+                if (Main.Instance != null)
+                {
+                    return Main.Instance.GetConfig()[Group][itemId].TextVal ?? "";
+                }
+            }
+            catch (Exception)
+            {
+                // 設定未ロード時は既定値として扱う
+            }
+            return fallback;
+        }
+    }
+
+    internal static class CustomSpeeds
+    {
+        public const int SlotCount = 3;
+
+        // 1ステップの multiplier 上限。本体の最大 (x20 / x40 の片側) に合わせる
+        private const double MaxStepMultiplier = 20.0;
+        // ticks の頭打ち。これを超える分は multiplier が増える
+        private const int MaxTicks = 1000;
+        // float 溢れ回避のための実効倍率の頭打ち
+        private const double MaxEffectiveSpeed = 1e12;
+        // 停止時の multiplier。0 だと本体エフェクトがゼロ除算する
+        private const float FrozenMultiplier = 0.0001f;
+
+        private static readonly WorldTimeScaleAsset[] _assets =
+            new WorldTimeScaleAsset[SlotCount];
+        private static string _appliedSignature;
+
+        public static bool IsCustom(WorldTimeScaleAsset asset)
+        {
+            if (asset == null)
+            {
+                return false;
+            }
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (_assets[i] == asset)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// "0.1" / "7.5" / "100" / "x100" / "1e3" 等を読む。
+        /// 空欄・読めない文字列は枠無効。0 以下は停止として有効。
+        /// </summary>
+        public static bool TryParseSpeed(string raw, out double value)
+        {
+            value = 0;
+            if (string.IsNullOrWhiteSpace(raw))
+            {
+                return false;
+            }
+            string text = raw.Trim();
+            if (text.StartsWith("x", StringComparison.OrdinalIgnoreCase) ||
+                text.StartsWith("×", StringComparison.Ordinal))
+            {
+                text = text.Substring(1).Trim();
+            }
+            // 小数点にカンマを使う地域向け: ドットが無ければカンマを小数点とみなす
+            if (text.Contains(",") && !text.Contains("."))
+            {
+                text = text.Replace(',', '.');
+            }
+            if (!double.TryParse(text, NumberStyles.Float,
+                    CultureInfo.InvariantCulture, out value))
+            {
+                return false;
+            }
+            if (double.IsNaN(value) || double.IsInfinity(value))
+            {
+                return false;
+            }
+            if (value < 0)
+            {
+                value = 0;
+            }
+            if (value > MaxEffectiveSpeed)
+            {
+                value = MaxEffectiveSpeed;
+            }
+            return true;
+        }
+
+        public static string FormatLabel(double value)
+        {
+            if (value <= 0)
+            {
+                return "x0";
+            }
+            if (value >= 0.001 && value < 1e15)
+            {
+                return "x" + value.ToString("0.####", CultureInfo.InvariantCulture);
+            }
+            return "x" + value.ToString("G4", CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>
+        /// 設定と現在の段リストを突き合わせ、差があれば組み直す。
+        /// ライブラリ未初期化の間は何もせず、次回の定期確認で再試行する。
+        /// </summary>
+        public static void Refresh()
+        {
+            try
+            {
+                RefreshInternal();
+            }
+            catch (Exception e)
+            {
+                Main.LogError("SpeedControl refresh failed: " + e);
+            }
+        }
+
+        private static void RefreshInternal()
+        {
+            WorldTimeScaleLibrary library = AssetManager.time_scales;
+            if (library == null || library.list == null || library.list.Count == 0)
+            {
+                return;
+            }
+
+            bool enabled = SpeedControlConfig.Enabled;
+            bool renderSkip = SpeedControlConfig.RenderSkip;
+            var values = new double[SlotCount];
+            var active = new bool[SlotCount];
+            string signature = enabled + "|" + renderSkip;
+            for (int i = 0; i < SlotCount; i++)
+            {
+                string raw = SpeedControlConfig.SlotText(i);
+                active[i] = enabled && TryParseSpeed(raw, out values[i]);
+                signature += "|" + raw;
+            }
+
+            bool present = true;
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (active[i] &&
+                    (_assets[i] == null || !library.list.Contains(_assets[i])))
+                {
+                    present = false;
+                }
+            }
+            if (signature == _appliedSignature && present)
+            {
+                UpdateLabels(active, values);
+                return;
+            }
+
+            // 既存のカスタム段を一旦外す (オブジェクトは再利用し、
+            // 選択中の段が値変更後も選択されたままになるようにする)
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (_assets[i] != null)
+                {
+                    library.list.Remove(_assets[i]);
+                    library.dict.Remove(_assets[i].id);
+                }
+            }
+
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (!active[i])
+                {
+                    continue;
+                }
+                WorldTimeScaleAsset asset = GetOrCreateAsset(i);
+                ConfigureAsset(asset, values[i], renderSkip);
+                library.dict[asset.id] = asset;
+                InsertSorted(library, asset, values[i]);
+            }
+
+            // 選択中の段が消えた (無効化・空欄化) 場合は x1 へ戻す
+            WorldTimeScaleAsset current = Config.time_scale_asset;
+            if (current != null && IsCustom(current) &&
+                !library.list.Contains(current))
+            {
+                WorldTimeScaleAsset fallback = library.get("x1");
+                if (fallback != null)
+                {
+                    Config.setWorldSpeed(fallback);
+                }
+            }
+
+            _appliedSignature = signature;
+            UpdateLabels(active, values);
+        }
+
+        private static WorldTimeScaleAsset GetOrCreateAsset(int slot)
+        {
+            if (_assets[slot] == null)
+            {
+                _assets[slot] = new WorldTimeScaleAsset
+                {
+                    id = "speedcontrol_custom_" + (slot + 1),
+                    locale_key = "speedcontrol_label_" + (slot + 1)
+                };
+            }
+            return _assets[slot];
+        }
+
+        private static void ConfigureAsset(WorldTimeScaleAsset asset, double value,
+            bool renderSkip)
+        {
+            if (value <= 0)
+            {
+                // 停止: 更新回数 0 + 経過時間ほぼ 0。
+                // ウィンドウ表示中は本体が ticks を 1 に強制するが、
+                // 経過時間が微小なので実質止まったままになる。
+                asset.multiplier = FrozenMultiplier;
+                asset.ticks = 0;
+                asset.conway_ticks = 0;
+                asset.sonic = false;
+            }
+            else if (value <= MaxStepMultiplier)
+            {
+                asset.multiplier = (float)value;
+                asset.ticks = 1;
+                asset.conway_ticks = Math.Max(1, (int)Math.Round(value));
+                asset.sonic = false;
+            }
+            else
+            {
+                double ticks = Math.Ceiling(value / MaxStepMultiplier);
+                if (ticks > MaxTicks)
+                {
+                    ticks = MaxTicks;
+                }
+                asset.ticks = (int)ticks;
+                asset.multiplier = (float)(value / ticks);
+                // 本体の conway_ticks 最大は x40 の 40。それ以上は増やさない
+                asset.conway_ticks = 40;
+                // 本体 x40 と同じ高速域の扱い (移動の補正省略・雲のフェード)
+                asset.sonic = value >= 40;
+            }
+            asset.render_skip = renderSkip;
+            asset.path_icon = IconFor(value);
+        }
+
+        private static string IconFor(double value)
+        {
+            // 本体の時計アイコンを流用する (x10〜x20 も本体は X5 アイコン)
+            if (value < 0.75) return "ui/Icons/iconClockX0.5";
+            if (value < 1.5) return "ui/Icons/iconClockX1";
+            if (value < 2.5) return "ui/Icons/iconClockX2";
+            if (value < 3.5) return "ui/Icons/iconClockX3";
+            if (value < 4.5) return "ui/Icons/iconClockX4";
+            if (value <= 20) return "ui/Icons/iconClockX5";
+            return "ui/Icons/iconClockXSonic";
+        }
+
+        private static void InsertSorted(WorldTimeScaleLibrary library,
+            WorldTimeScaleAsset asset, double value)
+        {
+            int index = library.list.Count;
+            for (int i = 0; i < library.list.Count; i++)
+            {
+                WorldTimeScaleAsset other = library.list[i];
+                double otherSpeed = (double)other.multiplier * other.ticks;
+                // 本体の停止段は無いが、他MODの段が ticks 0 の場合は
+                // multiplier そのものを実効倍率とみなす
+                if (other.ticks == 0)
+                {
+                    otherSpeed = other.multiplier;
+                }
+                if (otherSpeed > value)
+                {
+                    index = i;
+                    break;
+                }
+            }
+            library.list.Insert(index, asset);
+        }
+
+        /// <summary>
+        /// 速度表示 (Ctrl+ホイールのツールチップ等) に "x100" のような
+        /// 実際の倍率を出す。ロケールファイル側は "Custom speed" 相当の
+        /// 固定文で、ここで現在言語のエントリを上書きする。
+        /// 言語切替で固定文に戻るため、定期確認のたびに突き合わせる。
+        /// </summary>
+        private static void UpdateLabels(bool[] active, double[] values)
+        {
+            for (int i = 0; i < SlotCount; i++)
+            {
+                if (!active[i])
+                {
+                    continue;
+                }
+                string key = "speedcontrol_label_" + (i + 1);
+                string label = FormatLabel(values[i]);
+                try
+                {
+                    if (LM.Get(key) != label)
+                    {
+                        LM.AddToCurrentLocale(key, label);
+                    }
+                }
+                catch (Exception)
+                {
+                    // ローカライズ未初期化時は次回に回す
+                }
+            }
+        }
+    }
+
+    // 本体の getNext はデバッグ無効時に末尾段 (通常は x40) を除外する。
+    // カスタム段が末尾に来ると到達できないため、有効時は全段を回す。
+    // getPrevious には本体側に上限がないためパッチ不要。
+    [HarmonyPatch(typeof(WorldTimeScaleAsset), nameof(WorldTimeScaleAsset.getNext))]
+    internal static class GetNextPatch
+    {
+        private static bool Prefix(WorldTimeScaleAsset __instance, bool pCycle,
+            ref WorldTimeScaleAsset __result)
+        {
+            if (!SpeedControlConfig.Enabled)
+            {
+                return true;
+            }
+            var list = AssetManager.time_scales.list;
+            int index = list.IndexOf(__instance) + 1;
+            if (index >= list.Count)
+            {
+                if (!pCycle)
+                {
+                    __result = __instance;
+                    return false;
+                }
+                index = 0;
+            }
+            __result = list[index];
+            return false;
+        }
+    }
+}

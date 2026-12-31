@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gajos sandora (pritaikyta)",
+  "gaia_custom_enabled": "Įjungti nustatymus pagal elementą",
+  "gaia_custom_enabled Description": "Kai įjungta, žemiau esantys jungikliai sprendžia kiekvieną elementą vietoj pasaulio dėsnio Gajos sandora. Kai išjungta, dėsnis veikia tiksliai kaip pagrindiniame žaidime.",
+  "gaia_suppress_fire_spread": "Slopinti ugnies plitimą",
+  "gaia_suppress_fire_spread Description": "Ugnis neplinta į gretimus langelius. Esami gaisrai dega ir gęsta kaip įprasta.",
+  "gaia_suppress_grass_seeds": "Slopinti žolės sėklų burtą",
+  "gaia_suppress_grass_seeds Description": "Žolės sėklų burto (cast_grass_seeds) negalima panaudoti.",
+  "gaia_suppress_grey_goo": "Slopinti pilkos gleivės plitimą",
+  "gaia_suppress_grey_goo Description": "Pilka gleivė neplinta į gretimus langelius. Jos muzika tada groja tik kol pilka gleivė matoma ekrane, kaip esant sandorai.",
+  "gaia_suppress_heat_terrain": "Slopinti karščio teraformavimą",
+  "gaia_suppress_heat_terrain Description": "Didelis karštis nebeverčia žemės ir kelių smėliu ir nebetirpdo langelių į lavą. Karščio žala ugniai, pastatams ir vienetams lieka kaip įprasta.",
+  "gaia_suppress_lava_put_out": "Slopinti lavos stingimą",
+  "gaia_suppress_lava_put_out Description": "Žemiausio lygio lava atvėsusi ar aplaistyta netampa kalvomis. Amžinos lavos dėsnis vis dar galioja atskirai.",
+  "gaia_suppress_rite_transform": "Slopinti pasaulio virsmą apeigomis",
+  "gaia_suppress_rite_transform Description": "Religinės apeigos nebeverčia pasaulio dalies į savo virsmo biomą.",
+  "gaia_suppress_terrain_damage": "Slopinti reljefo žalą",
+  "gaia_suppress_terrain_damage Description": "Reljefo aukščio žala (žemės drebėjimai, tornadai, antimedžiaga, karštis ir kt.) blokuojama, išskyrus gyvus ar sprogstamuosius langelius, kaip pagrindiniame žaidime."
+}

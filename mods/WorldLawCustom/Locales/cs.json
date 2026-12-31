@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gaiina smlouva (vlastní)",
+  "gaia_custom_enabled": "Povolit nastavení pro každý prvek",
+  "gaia_custom_enabled Description": "Když je zapnuto, přepínače níže rozhodují o každém prvku místo světového zákona Gaiina smlouva. Když je vypnuto, zákon funguje přesně jako v základní hře.",
+  "gaia_suppress_fire_spread": "Potlačit šíření ohně",
+  "gaia_suppress_fire_spread Description": "Oheň se nešíří na sousední dlaždice. Existující požáry hoří a hasnou jako obvykle.",
+  "gaia_suppress_grass_seeds": "Potlačit kouzlo semen trávy",
+  "gaia_suppress_grass_seeds Description": "Kouzlo semen trávy (cast_grass_seeds) nelze seslat.",
+  "gaia_suppress_grey_goo": "Potlačit šíření šedého slizu",
+  "gaia_suppress_grey_goo Description": "Šedý sliz se nešíří na sousední dlaždice. Jeho hudba pak hraje jen, když je šedý sliz viditelný na obrazovce, jako za smlouvy.",
+  "gaia_suppress_heat_terrain": "Potlačit terraformování žárem",
+  "gaia_suppress_heat_terrain Description": "Vysoký žár už nemění půdu a cesty v písek a netaví dlaždice v lávu. Poškození žárem pro oheň, budovy a jednotky zůstává jako obvykle.",
+  "gaia_suppress_lava_put_out": "Potlačit tuhnutí lávy",
+  "gaia_suppress_lava_put_out Description": "Láva na nejnižší úrovni se při ochlazení nebo polití vodou nemění v kopce. Zákon Věčná láva stále platí samostatně.",
+  "gaia_suppress_rite_transform": "Potlačit přeměnu světa obřady",
+  "gaia_suppress_rite_transform Description": "Náboženské obřady už nemění část světa na svůj přeměnný biom.",
+  "gaia_suppress_terrain_damage": "Potlačit poškození terénu",
+  "gaia_suppress_terrain_damage Description": "Poškození výšky terénu (zemětřesení, tornáda, antihmota, žár atd.) je blokováno, kromě živých nebo výbušných dlaždic, jako v základní hře."
+}

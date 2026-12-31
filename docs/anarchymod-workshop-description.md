@@ -2,6 +2,7 @@
 
 タイトル案: AnarchyMod
 タグ案: UI & QoL、Quality of Life、Utility、AI-Made（+ Mod は自動）
+公開時メモ: Steam Workshop公開時にNeoModLoaderへの依存指定を行う（現時点では未指定）。v0.4.0で建造物コンストラクタ等のツールはBuilderToolsへ分離済みで、本MOD単体でも配置ルール緩和は働く。
 
 ```text
 AnarchyMod relaxes WorldBox placement and limit rules, one rule at a time, in the spirit of the Anarchy mods for Cities: Skylines. Every rule is a toggle in the mod settings.
@@ -11,10 +12,6 @@ Default rules:
 [*]Stack buildings: place any number of buildings on the same tile, including on top of flora. Existing buildings and flora are not destroyed.
 [*]Stack flora: bushes, trees and flowers can also be stacked any number of times, including on top of buildings.
 [*]Ignore spacing: the rule that keeps certain buildings apart is disabled.
-[*]Building constructor: an "Anarchy" tab in the god powers bar lets you pick any building or flora kind and click a tile to place it.
-[*]Demolish by kind: pick a kind and click a tile to demolish matching buildings or flora, topmost first. Category buttons demolish all, buildings only, flora only, or city buildings only.
-[*]Move building: click a building or flora to pick it up, then click a tile to move it there.
-[*]Road brush: paint road tiles anywhere, including over water and mountains.
 [/list]
 Optional rules (off by default):
 [list]
@@ -23,10 +20,11 @@ Optional rules (off by default):
 [*]Ignore territory limits: city AI may build outside its territory and on other islands.
 [*]Ignore zone limits / global limits: per-zone, radius and unique-building limits are ignored.
 [*]Protect buildings from terraforming: changing the terrain no longer ruins or destroys buildings and flora on it.
-[*]Ignore Gaia's Covenant, ignore population limits, ignore power click interval, instant construction.
-[*]Unlock all brushes, ignore fixed brush size, hold to repeat powers, drop anarchy, eraser anarchy, instant shovel, unlock max speed (x40).
+[*]Ignore population limits: subspecies population limits and the 100-population world law no longer stop reproduction.
 [*]Apply to city AI: the relaxations also apply to city AI construction. By default only player placement is affected.
 [/list]
+The building constructor, demolish-by-kind, move and road brush tools moved to the separate BuilderTools mod in v0.4.0. BuilderTools works on its own under vanilla rules; used together with AnarchyMod, these settings apply to its placement too.
+
 Requirements:
 [list]
 [*]NeoModLoader (install it once by hand, following its Workshop page)
@@ -49,10 +47,6 @@ AnarchyModは、Cities: SkylinesのAnarchy MODと同じ考え方で、WorldBox�
 [*]建物の重ね置き: 同じタイルに何個でも建物を重ねられます。植物の上にも置け、既存の建物や植物は壊れません。
 [*]植物の重ね置き: 茂み・木・花なども何個でも重ねられ、建物の上にも置けます。
 [*]近接間隔の無視: 建物同士を離す間隔ルールを無効化します。
-[*]建造物コンストラクタ: 神の力タブ列の「アナーキー」タブから、建物・植物の種類を選んでクリックしたタイルへ配置できます。
-[*]種類別取り壊し: 種類を選んでクリックしたタイルの該当分を、上に置かれたものから取り壊します。「すべて」「建物のみ」「植物のみ」「都市建物のみ」の一括もできます。
-[*]移動: 建物や植物をクリックして持ち上げ、別のタイルをクリックして移せます。
-[*]道路ブラシ: 水上・山・建物の上にも道路を引けます。
 [/list]
 任意のルール（既定OFF）:
 [list]
@@ -61,10 +55,11 @@ AnarchyModは、Cities: SkylinesのAnarchy MODと同じ考え方で、WorldBox�
 [*]領地制限の無視: 都市AIが領地外・他島にも建てられます。
 [*]ゾーン上限・全体上限の無視: ゾーンあたり・半径内・ユニーク建物の上限を無視します。
 [*]地形改変から建物を守る: 地形を変えても建物・植物が廃墟化・破壊されません。
-[*]ガイアの誓約の無視、人口上限の無視、神の力のクリック間隔の無視、即時建設。
-[*]全ブラシ解放、固定ブラシの無視、長押し連射、ドロップアナーキー、消しゴムアナーキー、即時シャベル、最高速度解放（x40）。
+[*]人口上限の無視: 亜種の人口上限と人口100人法則で繁殖が止まらなくなります。
 [*]都市AIにも適用: 緩和を都市AIの建築にも適用します。既定はプレイヤー配置のみです。
 [/list]
+建造物コンストラクタ・種類別取り壊し・移動・道路ブラシのツールは、v0.4.0で別MOD「BuilderTools」へ分離しました。BuilderToolsは単体でも通常ルール下で動き、AnarchyModと併用するとコンストラクタ配置にも上記の設定が効きます。
+
 必要環境:
 [list]
 [*]NeoModLoader（初回のみ、Workshopページの手順で手動導入してください）

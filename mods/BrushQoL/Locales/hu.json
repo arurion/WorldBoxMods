@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Minden ecset feloldása",
+  "unlock_brushes Description": "Rejtett ecsetméretek megjelenítése az ecsetablakban és folyamatos húzással rajzolás engedélyezése nagy ecsetekkel.",
+  "ignore_force_brush": "Rögzített ecsetméret figyelmen kívül hagyása",
+  "ignore_force_brush Description": "A rögzített ecsetű erők (falak, hősugár, épületledobások) bármilyen ecsetméretet használhatnak.",
+  "shovel_instant": "Azonnali ásó",
+  "shovel_instant Description": "Az ásó egyszeri használata egy lépéssel megváltoztatja a csempe magasságát."
+}

@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gaia's Covenant (custom)",
+  "gaia_custom_enabled": "Enable per-element settings",
+  "gaia_custom_enabled Description": "When on, the switches below decide each element instead of the Gaia's Covenant world law. When off, the world law works exactly as in the base game.",
+  "gaia_suppress_fire_spread": "Suppress fire spread",
+  "gaia_suppress_fire_spread Description": "Fire does not spread to neighbouring tiles. Existing fires still burn and go out as usual.",
+  "gaia_suppress_grass_seeds": "Suppress grass seeds spell",
+  "gaia_suppress_grass_seeds Description": "The grass seeds spell (cast_grass_seeds) cannot be cast.",
+  "gaia_suppress_grey_goo": "Suppress grey goo spread",
+  "gaia_suppress_grey_goo Description": "Grey goo does not spread to neighbouring tiles. Its music then only plays while grey goo is visible on screen, as under the covenant.",
+  "gaia_suppress_heat_terrain": "Suppress heat terraforming",
+  "gaia_suppress_heat_terrain Description": "High heat no longer turns soil and roads into sand or melts tiles into lava. Fire, building and unit heat damage stays as usual.",
+  "gaia_suppress_lava_put_out": "Suppress lava solidifying",
+  "gaia_suppress_lava_put_out Description": "Lava at its lowest level does not turn into hills when cooled or doused with water. The Forever Lava law still applies separately.",
+  "gaia_suppress_rite_transform": "Suppress rite world transformation",
+  "gaia_suppress_rite_transform Description": "Religion rites no longer transform part of the world into their transformation biome.",
+  "gaia_suppress_terrain_damage": "Suppress terrain damage",
+  "gaia_suppress_terrain_damage Description": "Terrain height damage (earthquakes, tornadoes, antimatter, heat, etc.) is blocked, except on living or explodable tiles, as in the base game."
+}

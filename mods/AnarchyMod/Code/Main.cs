@@ -50,33 +50,6 @@ namespace AnarchyMod
                     LogError("Failed to apply AnarchyMod patch " + type.Name + ": " + e);
                 }
             }
-
-            try
-            {
-                AnarchyTools.Init();
-            }
-            catch (Exception e)
-            {
-                LogError("Failed to init AnarchyMod tools: " + e);
-            }
-        }
-
-        public override void PostInit()
-        {
-            base.PostInit();
-            AssetTweaks.Refresh();
-        }
-
-        private float _nextTweakCheck;
-
-        private void Update()
-        {
-            if (UnityEngine.Time.unscaledTime < _nextTweakCheck)
-            {
-                return;
-            }
-            _nextTweakCheck = UnityEngine.Time.unscaledTime + 1f;
-            AssetTweaks.Refresh();
         }
     }
 
@@ -94,17 +67,7 @@ namespace AnarchyMod
         public static bool IgnoreZoneLimits => Enabled && Get("ignore_zone_limits", false);
         public static bool IgnoreGlobalLimits => Enabled && Get("ignore_global_limits", false);
         public static bool TerraformProtect => Enabled && Get("terraform_protect_buildings", false);
-        public static bool IgnoreGaia => Enabled && Get("ignore_gaia_covenant", false);
         public static bool IgnorePopulation => Enabled && Get("ignore_population_limits", false);
-        public static bool IgnoreClickInterval => Enabled && Get("ignore_click_interval", false);
-        public static bool InstantConstruction => Enabled && Get("instant_construction", false);
-        public static bool UnlockBrushes => Enabled && Get("unlock_brushes", false);
-        public static bool IgnoreForceBrush => Enabled && Get("ignore_force_brush", false);
-        public static bool HoldToRepeat => Enabled && Get("hold_to_repeat", false);
-        public static bool DropAnarchy => Enabled && Get("drop_anarchy", false);
-        public static bool EraserAnarchy => Enabled && Get("eraser_anarchy", false);
-        public static bool ShovelInstant => Enabled && Get("shovel_instant", false);
-        public static bool SpeedAnarchy => Enabled && Get("speed_anarchy", false);
         public static bool AiStacking => Get("ai_stacking", false);
 
         /// <summary>プレイヤー配置か、都市AI適用が許可された文脈か。</summary>

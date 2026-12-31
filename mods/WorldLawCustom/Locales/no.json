@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gaias pakt (tilpasset)",
+  "gaia_custom_enabled": "Aktiver innstillinger per element",
+  "gaia_custom_enabled Description": "Når det er på, bestemmer bryterne nedenfor hvert element i stedet for verdensloven Gaias pakt. Når det er av, fungerer loven akkurat som i grunnspillet.",
+  "gaia_suppress_fire_spread": "Undertrykk brannspredning",
+  "gaia_suppress_fire_spread Description": "Brann sprer seg ikke til nabofelt. Eksisterende branner brenner og slukner som vanlig.",
+  "gaia_suppress_grass_seeds": "Undertrykk gressfrø-formel",
+  "gaia_suppress_grass_seeds Description": "Gressfrø-formelen (cast_grass_seeds) kan ikke kastes.",
+  "gaia_suppress_grey_goo": "Undertrykk spredning av grå slim",
+  "gaia_suppress_grey_goo Description": "Grå slim sprer seg ikke til nabofelt. Musikken spiller da bare mens grå slim er synlig på skjermen, som under pakten.",
+  "gaia_suppress_heat_terrain": "Undertrykk varme-terraforming",
+  "gaia_suppress_heat_terrain Description": "Høy varme forvandler ikke lenger jord og veier til sand og smelter ikke felt til lava. Varmeskade på brann, bygninger og enheter forblir som vanlig.",
+  "gaia_suppress_lava_put_out": "Undertrykk størkning av lava",
+  "gaia_suppress_lava_put_out Description": "Lava på laveste nivå blir ikke åser ved avkjøling eller vanning. Loven Evig lava gjelder fortsatt separat.",
+  "gaia_suppress_rite_transform": "Undertrykk verdensforvandling ved ritualer",
+  "gaia_suppress_rite_transform Description": "Religiøse ritualer forvandler ikke lenger en del av verden til sin forvandlingsbiom.",
+  "gaia_suppress_terrain_damage": "Undertrykk terrengskade",
+  "gaia_suppress_terrain_damage Description": "Skade på terrenghøyden (jordskjelv, tornadoer, antimaterie, varme osv.) blokkeres, unntatt på levende eller eksplosive felt, som i grunnspillet."
+}

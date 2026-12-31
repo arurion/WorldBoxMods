@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "가이아의 계약 (사용자 지정)",
+  "gaia_custom_enabled": "요소별 설정 활성화",
+  "gaia_custom_enabled Description": "켜져 있으면 아래 스위치가 세계 법칙 가이아의 계약 대신 각 요소를 결정합니다. 꺼져 있으면 법칙이 기본 게임과 똑같이 작동합니다.",
+  "gaia_suppress_fire_spread": "화재 확산 억제",
+  "gaia_suppress_fire_spread Description": "불이 이웃 타일로 번지지 않습니다. 기존 불은 평소대로 타다가 꺼집니다.",
+  "gaia_suppress_grass_seeds": "풀 씨앗 주문 억제",
+  "gaia_suppress_grass_seeds Description": "풀 씨앗 주문(cast_grass_seeds)을 사용할 수 없습니다.",
+  "gaia_suppress_grey_goo": "회색 점액 확산 억제",
+  "gaia_suppress_grey_goo Description": "회색 점액이 이웃 타일로 퍼지지 않습니다. 그 음악은 계약 중과 마찬가지로 화면에 회색 점액이 보일 때만 재생됩니다.",
+  "gaia_suppress_heat_terrain": "열 지형 변화 억제",
+  "gaia_suppress_heat_terrain Description": "높은 열이 흙과 길을 모래로 바꾸거나 타일을 용암으로 녹이지 않습니다. 불, 건물, 유닛에 대한 열 피해는 평소대로입니다.",
+  "gaia_suppress_lava_put_out": "용암 응고 억제",
+  "gaia_suppress_lava_put_out Description": "가장 낮은 단계의 용암이 식거나 물을 맞아도 언덕으로 변하지 않습니다. 영원한 용암 법칙은 별도로 계속 적용됩니다.",
+  "gaia_suppress_rite_transform": "의식 세계 변형 억제",
+  "gaia_suppress_rite_transform Description": "종교 의식이 세계 일부를 변형 생물군계로 바꾸지 않습니다.",
+  "gaia_suppress_terrain_damage": "지형 피해 억제",
+  "gaia_suppress_terrain_damage Description": "지형 높이 피해(지진, 토네이도, 반물질, 열 등)가 기본 게임과 마찬가지로 생명 타일과 폭발 가능 타일을 제외하고 차단됩니다."
+}

@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Giao ước Gaia (tùy chỉnh)",
+  "gaia_custom_enabled": "Bật cài đặt theo từng yếu tố",
+  "gaia_custom_enabled Description": "Khi bật, các công tắc bên dưới quyết định từng yếu tố thay cho luật thế giới Giao ước Gaia. Khi tắt, luật hoạt động đúng như trong game gốc.",
+  "gaia_suppress_fire_spread": "Ngăn lửa lan",
+  "gaia_suppress_fire_spread Description": "Lửa không lan sang các ô kề. Lửa hiện có vẫn cháy và tắt như thường.",
+  "gaia_suppress_grass_seeds": "Ngăn phép hạt cỏ",
+  "gaia_suppress_grass_seeds Description": "Phép hạt cỏ (cast_grass_seeds) không thể dùng.",
+  "gaia_suppress_grey_goo": "Ngăn chất nhầy xám lan",
+  "gaia_suppress_grey_goo Description": "Chất nhầy xám không lan sang các ô kề. Nhạc của nó khi đó chỉ phát khi chất nhầy xám hiện trên màn hình, như dưới giao ước.",
+  "gaia_suppress_heat_terrain": "Ngăn biến đổi địa hình do nhiệt",
+  "gaia_suppress_heat_terrain Description": "Nhiệt cao không còn biến đất và đường thành cát hay làm tan ô thành dung nham. Sát thương nhiệt lên lửa, công trình và đơn vị vẫn như thường.",
+  "gaia_suppress_lava_put_out": "Ngăn dung nham đông cứng",
+  "gaia_suppress_lava_put_out Description": "Dung nham ở mức thấp nhất không thành đồi khi nguội hoặc bị tưới nước. Luật Dung nham vĩnh cửu vẫn áp dụng riêng.",
+  "gaia_suppress_rite_transform": "Ngăn biến đổi thế giới bởi nghi lễ",
+  "gaia_suppress_rite_transform Description": "Nghi lễ tôn giáo không còn biến một phần thế giới thành quần xã biến đổi của chúng.",
+  "gaia_suppress_terrain_damage": "Ngăn sát thương địa hình",
+  "gaia_suppress_terrain_damage Description": "Sát thương độ cao địa hình (động đất, lốc xoáy, phản vật chất, nhiệt, v.v.) bị chặn, trừ ô sống hoặc nổ được, như trong game gốc."
+}

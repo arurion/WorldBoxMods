@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gaia säi Pakt (personaliséiert)",
+  "gaia_custom_enabled": "Astellungen pro Element aktivéieren",
+  "gaia_custom_enabled Description": "Wann et un ass, entscheeden d'Schalter ënnen iwwer all Element amplaz vum Weltgesetz Gaia säi Pakt. Wann et aus ass, funktionéiert d'Gesetz genee wéi am Basisspill.",
+  "gaia_suppress_fire_spread": "Ausbreedung vum Feier ënnerdrécken",
+  "gaia_suppress_fire_spread Description": "Feier breet sech net op Nopeschfelder aus. Bestehend Bränn brennen a ginn aus wéi gewinnt.",
+  "gaia_suppress_grass_seeds": "Gras-Som-Zauber ënnerdrécken",
+  "gaia_suppress_grass_seeds Description": "De Gras-Som-Zauber (cast_grass_seeds) kann net geworf ginn.",
+  "gaia_suppress_grey_goo": "Ausbreedung vum groe Schleim ënnerdrécken",
+  "gaia_suppress_grey_goo Description": "Groe Schleim breet sech net op Nopeschfelder aus. Seng Musek spillt dann nëmmen, soulaang groe Schleim um Bildschierm ze gesinn ass, wéi ënner dem Pakt.",
+  "gaia_suppress_heat_terrain": "Hëtzt-Terraforming ënnerdrécken",
+  "gaia_suppress_heat_terrain Description": "Héich Hëtzt verwandelt Buedem a Stroossen net méi a Sand a schmëlzt Felder net méi zu Lava. Hëtzschued u Feier, Gebaier an Eenheeten bleift wéi gewinnt.",
+  "gaia_suppress_lava_put_out": "Erstarre vu Lava ënnerdrécken",
+  "gaia_suppress_lava_put_out Description": "Lava um niddregsten Niveau gëtt beim Ofkillen oder Naassmaachen net zu Hiwwelen. D'Gesetz Éiweg Lava gëllt weider separat.",
+  "gaia_suppress_rite_transform": "Weltverwandlung duerch Riten ënnerdrécken",
+  "gaia_suppress_rite_transform Description": "Reliéis Riten verwandelen keen Deel vun der Welt méi an hire Verwandlungsbiom.",
+  "gaia_suppress_terrain_damage": "Terrainschued ënnerdrécken",
+  "gaia_suppress_terrain_damage Description": "Schued un der Terrainhéicht (Äerdbiewen, Tornadoen, Antimatière, Hëtzt asw.) gëtt blockéiert, ausser op liewegen oder explosiounsfäege Felder, wéi am Basisspill."
+}

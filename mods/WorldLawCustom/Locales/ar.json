@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "عهد غايا (مخصص)",
+  "gaia_custom_enabled": "تفعيل الإعدادات لكل عنصر",
+  "gaia_custom_enabled Description": "عند التفعيل، تقرر المفاتيح أدناه كل عنصر بدلاً من قانون العالم عهد غايا. عند الإيقاف، يعمل القانون تماماً كما في اللعبة الأساسية.",
+  "gaia_suppress_fire_spread": "قمع انتشار النار",
+  "gaia_suppress_fire_spread Description": "لا تنتشر النار إلى البلاطات المجاورة. النيران الموجودة تحترق وتنطفئ كالمعتاد.",
+  "gaia_suppress_grass_seeds": "قمع تعويذة بذور العشب",
+  "gaia_suppress_grass_seeds Description": "لا يمكن إلقاء تعويذة بذور العشب (cast_grass_seeds).",
+  "gaia_suppress_grey_goo": "قمع انتشار المادة الرمادية",
+  "gaia_suppress_grey_goo Description": "لا تنتشر المادة الرمادية إلى البلاطات المجاورة. موسيقاها تُعزف عندئذ فقط أثناء ظهور المادة الرمادية على الشاشة، كما في ظل العهد.",
+  "gaia_suppress_heat_terrain": "قمع تشكيل الأرض بالحرارة",
+  "gaia_suppress_heat_terrain Description": "الحرارة العالية لم تعد تحول التربة والطرق إلى رمل ولا تذيب البلاطات إلى حمم. ضرر الحرارة للنار والمباني والوحدات يبقى كالمعتاد.",
+  "gaia_suppress_lava_put_out": "قمع تصلب الحمم",
+  "gaia_suppress_lava_put_out Description": "الحمم في أدنى مستوى لا تتحول إلى تلال عند التبريد أو البلل. قانون الحمم الأبدية ما زال ينطبق بشكل منفصل.",
+  "gaia_suppress_rite_transform": "قمع تحويل العالم بالطقوس",
+  "gaia_suppress_rite_transform Description": "الطقوس الدينية لم تعد تحول جزءاً من العالم إلى بيئة التحول الخاصة بها.",
+  "gaia_suppress_terrain_damage": "قمع ضرر التضاريس",
+  "gaia_suppress_terrain_damage Description": "ضرر ارتفاع التضاريس (الزلازل، الأعاصير، المادة المضادة، الحرارة، إلخ) محظور، باستثناء البلاطات الحية أو القابلة للانفجار، كما في اللعبة الأساسية."
+}

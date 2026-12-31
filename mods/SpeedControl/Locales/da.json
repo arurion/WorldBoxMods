@@ -1,0 +1,16 @@
+{
+  "speed_control": "Hastighedskontrol",
+  "speedcontrol_custom_1": "Brugerdefineret hastighed 1 (multiplikator)",
+  "speedcontrol_custom_1 Description": "Skriv en hvilken som helst multiplikator: 0 fryser simuleringen, 0.1 er slowmotion, 7.5 er mellem x5 og x10, 100 og derover er hurtigere end fejlfindingens x40. Lad stå tomt for at deaktivere pladsen. Meget store værdier kan få spillet til at virke frosset, fordi hver frame simulerer så meget tid; sænk værdien eller genstart, hvis det holder op med at svare.",
+  "speedcontrol_custom_2": "Brugerdefineret hastighed 2 (multiplikator)",
+  "speedcontrol_custom_2 Description": "Skriv en hvilken som helst multiplikator: 0 fryser simuleringen, 0.1 er slowmotion, 7.5 er mellem x5 og x10, 100 og derover er hurtigere end fejlfindingens x40. Lad stå tomt for at deaktivere pladsen. Meget store værdier kan få spillet til at virke frosset, fordi hver frame simulerer så meget tid; sænk værdien eller genstart, hvis det holder op med at svare.",
+  "speedcontrol_custom_3": "Brugerdefineret hastighed 3 (multiplikator)",
+  "speedcontrol_custom_3 Description": "Skriv en hvilken som helst multiplikator: 0 fryser simuleringen, 0.1 er slowmotion, 7.5 er mellem x5 og x10, 100 og derover er hurtigere end fejlfindingens x40. Lad stå tomt for at deaktivere pladsen. Meget store værdier kan få spillet til at virke frosset, fordi hver frame simulerer så meget tid; sænk værdien eller genstart, hvis det holder op med at svare.",
+  "speedcontrol_enabled": "Aktiver brugerdefinerede hastigheder",
+  "speedcontrol_enabled Description": "Tilføjer de brugerdefinerede hastigheder nedenfor til hastighedscyklussen (urknappen, Ctrl+musehjul). Trinnet x40, som kun findes i fejlfinding, bliver også nåbart. Slukning gendanner originalcyklussen.",
+  "speedcontrol_label_1": "Brugerdefineret hastighed",
+  "speedcontrol_label_2": "Brugerdefineret hastighed",
+  "speedcontrol_label_3": "Brugerdefineret hastighed",
+  "speedcontrol_render_skip": "Spring rendering over ved brugerdefinerede hastigheder",
+  "speedcontrol_render_skip Description": "Renderer kun hver tredje frame, mens en brugerdefineret hastighed er aktiv. Kan hjælpe FPS ved meget store multiplikatorer på bekostning af mere hakkende billede."
+}

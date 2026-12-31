@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gaia szövetsége (egyéni)",
+  "gaia_custom_enabled": "Elemenkénti beállítások engedélyezése",
+  "gaia_custom_enabled Description": "Bekapcsolva az alábbi kapcsolók döntenek minden elemről a Gaia szövetsége világ törvény helyett. Kikapcsolva a törvény pontosan úgy működik, mint az alapjátékban.",
+  "gaia_suppress_fire_spread": "Tűz terjedésének elnyomása",
+  "gaia_suppress_fire_spread Description": "A tűz nem terjed át a szomszédos mezőkre. A meglévő tüzek a szokásos módon égnek és kialszanak.",
+  "gaia_suppress_grass_seeds": "Fűmagvarázslat elnyomása",
+  "gaia_suppress_grass_seeds Description": "A fűmagvarázslat (cast_grass_seeds) nem süthető el.",
+  "gaia_suppress_grey_goo": "Szürke nyálka terjedésének elnyomása",
+  "gaia_suppress_grey_goo Description": "A szürke nyálka nem terjed át a szomszédos mezőkre. Zenéje ekkor csak akkor szól, amíg a szürke nyálka látható a képernyőn, mint a szövetség alatt.",
+  "gaia_suppress_heat_terrain": "Hő-terraformálás elnyomása",
+  "gaia_suppress_heat_terrain Description": "A magas hő már nem változtatja a földet és utakat homokká, és nem olvasztja a mezőket lávává. A tűz, épületek és egységek hősebzése a szokásos marad.",
+  "gaia_suppress_lava_put_out": "Láva megszilárdulásának elnyomása",
+  "gaia_suppress_lava_put_out Description": "A legalacsonyabb szintű láva lehűlve vagy vízzel leöntve nem válik dombokká. Az Örök láva törvény továbbra is külön érvényes.",
+  "gaia_suppress_rite_transform": "Világátalakítás szertartásokkal elnyomása",
+  "gaia_suppress_rite_transform Description": "A vallási szertartások már nem alakítják át a világ egy részét átalakulási biomjukká.",
+  "gaia_suppress_terrain_damage": "Terepkárosodás elnyomása",
+  "gaia_suppress_terrain_damage Description": "A terepmagasság károsodása (földrengések, tornádók, antianyag, hő stb.) blokkolva van, kivéve élő vagy robbanékony mezőkön, mint az alapjátékban."
+}

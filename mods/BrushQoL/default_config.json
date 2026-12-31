@@ -1,0 +1,19 @@
+{
+  "brush_qol": [
+    {
+      "BoolVal": false,
+      "Id": "unlock_brushes",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": false,
+      "Id": "ignore_force_brush",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": false,
+      "Id": "shovel_instant",
+      "Type": "SWITCH"
+    }
+  ]
+}

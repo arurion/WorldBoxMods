@@ -1,0 +1,16 @@
+{
+  "speed_control": "Kontrola prędkości",
+  "speedcontrol_custom_1": "Niestandardowa prędkość 1 (mnożnik)",
+  "speedcontrol_custom_1 Description": "Wpisz dowolny mnożnik: 0 zamraża symulację, 0.1 to spowolnienie, 7.5 jest między x5 a x10, 100 i więcej jest szybsze niż debugowe x40. Zostaw puste, aby wyłączyć ten slot. Bardzo duże wartości mogą sprawić, że gra wygląda na zawieszoną, bo każda klatka symuluje tyle czasu; zmniejsz wartość lub uruchom ponownie, jeśli przestanie odpowiadać.",
+  "speedcontrol_custom_2": "Niestandardowa prędkość 2 (mnożnik)",
+  "speedcontrol_custom_2 Description": "Wpisz dowolny mnożnik: 0 zamraża symulację, 0.1 to spowolnienie, 7.5 jest między x5 a x10, 100 i więcej jest szybsze niż debugowe x40. Zostaw puste, aby wyłączyć ten slot. Bardzo duże wartości mogą sprawić, że gra wygląda na zawieszoną, bo każda klatka symuluje tyle czasu; zmniejsz wartość lub uruchom ponownie, jeśli przestanie odpowiadać.",
+  "speedcontrol_custom_3": "Niestandardowa prędkość 3 (mnożnik)",
+  "speedcontrol_custom_3 Description": "Wpisz dowolny mnożnik: 0 zamraża symulację, 0.1 to spowolnienie, 7.5 jest między x5 a x10, 100 i więcej jest szybsze niż debugowe x40. Zostaw puste, aby wyłączyć ten slot. Bardzo duże wartości mogą sprawić, że gra wygląda na zawieszoną, bo każda klatka symuluje tyle czasu; zmniejsz wartość lub uruchom ponownie, jeśli przestanie odpowiadać.",
+  "speedcontrol_enabled": "Włącz niestandardowe prędkości",
+  "speedcontrol_enabled Description": "Dodaje poniższe niestandardowe prędkości do cyklu prędkości (przycisk zegara, Ctrl+kółko myszy). Poziom x40, dostępny tylko w debugowaniu, też staje się osiągalny. Wyłączenie przywraca oryginalny cykl.",
+  "speedcontrol_label_1": "Niestandardowa prędkość",
+  "speedcontrol_label_2": "Niestandardowa prędkość",
+  "speedcontrol_label_3": "Niestandardowa prędkość",
+  "speedcontrol_render_skip": "Pomijaj renderowanie przy niestandardowych prędkościach",
+  "speedcontrol_render_skip Description": "Renderuje tylko co trzecią klatkę, gdy aktywna jest niestandardowa prędkość. Może pomóc FPS przy bardzo dużych mnożnikach kosztem bardziej szarpanego obrazu."
+}

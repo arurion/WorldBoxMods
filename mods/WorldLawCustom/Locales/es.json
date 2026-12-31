@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Pacto de Gaia (personalizado)",
+  "gaia_custom_enabled": "Activar ajustes por elemento",
+  "gaia_custom_enabled Description": "Cuando está activado, los interruptores de abajo deciden cada elemento en lugar de la ley mundial Pacto de Gaia. Cuando está desactivado, la ley funciona exactamente como en el juego base.",
+  "gaia_suppress_fire_spread": "Suprimir la propagación del fuego",
+  "gaia_suppress_fire_spread Description": "El fuego no se propaga a las casillas vecinas. Los fuegos existentes arden y se apagan como de costumbre.",
+  "gaia_suppress_grass_seeds": "Suprimir el hechizo de semillas de hierba",
+  "gaia_suppress_grass_seeds Description": "El hechizo de semillas de hierba (cast_grass_seeds) no se puede lanzar.",
+  "gaia_suppress_grey_goo": "Suprimir la propagación de la sustancia gris",
+  "gaia_suppress_grey_goo Description": "La sustancia gris no se propaga a las casillas vecinas. Su música entonces solo suena mientras la sustancia gris es visible en pantalla, como bajo el pacto.",
+  "gaia_suppress_heat_terrain": "Suprimir la terraformación por calor",
+  "gaia_suppress_heat_terrain Description": "El calor alto ya no convierte la tierra y los caminos en arena ni funde casillas en lava. El daño por calor al fuego, edificios y unidades sigue como de costumbre.",
+  "gaia_suppress_lava_put_out": "Suprimir la solidificación de la lava",
+  "gaia_suppress_lava_put_out Description": "La lava en su nivel más bajo no se convierte en colinas al enfriarse o mojarse. La ley Lava eterna sigue aplicándose por separado.",
+  "gaia_suppress_rite_transform": "Suprimir la transformación del mundo por ritos",
+  "gaia_suppress_rite_transform Description": "Los ritos religiosos ya no transforman parte del mundo en su bioma de transformación.",
+  "gaia_suppress_terrain_damage": "Suprimir el daño al terreno",
+  "gaia_suppress_terrain_damage Description": "El daño a la altura del terreno (terremotos, tornados, antimateria, calor, etc.) se bloquea, excepto en casillas vivas o explosivas, como en el juego base."
+}

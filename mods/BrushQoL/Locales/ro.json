@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Deblochează toate pensulele",
+  "unlock_brushes Description": "Afișează dimensiunile ascunse ale pensulelor în fereastra pensulelor și permite desenarea continuă prin tragere cu pensule mari.",
+  "ignore_force_brush": "Ignoră dimensiunea fixă a pensulei",
+  "ignore_force_brush Description": "Puterile cu pensulă fixă (ziduri, rază de căldură, lansări de clădiri) pot folosi orice dimensiune de pensulă.",
+  "shovel_instant": "Lopată instantanee",
+  "shovel_instant Description": "O aplicare a lopeții schimbă înălțimea dalei cu un pas."
+}

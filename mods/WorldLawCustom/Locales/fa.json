@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "پیمان گایا (سفارشی)",
+  "gaia_custom_enabled": "فعال‌سازی تنظیمات هر عنصر",
+  "gaia_custom_enabled Description": "وقتی روشن است، کلیدهای زیر به جای قانون جهان پیمان گایا هر عنصر را تعیین می‌کنند. وقتی خاموش است، قانون دقیقاً مانند بازی پایه کار می‌کند.",
+  "gaia_suppress_fire_spread": "سرکوب گسترش آتش",
+  "gaia_suppress_fire_spread Description": "آتش به کاشی‌های همسایه گسترش نمی‌یابد. آتش‌های موجود مانند همیشه می‌سوزند و خاموش می‌شوند.",
+  "gaia_suppress_grass_seeds": "سرکوب طلسم دانه چمن",
+  "gaia_suppress_grass_seeds Description": "طلسم دانه چمن (cast_grass_seeds) قابل استفاده نیست.",
+  "gaia_suppress_grey_goo": "سرکوب گسترش لجن خاکستری",
+  "gaia_suppress_grey_goo Description": "لجن خاکستری به کاشی‌های همسایه گسترش نمی‌یابد. موسیقی آن آنگاه فقط وقتی لجن خاکستری روی صفحه دیده شود پخش می‌شود، مانند زیر پیمان.",
+  "gaia_suppress_heat_terrain": "سرکوب شکل‌دهی زمین با گرما",
+  "gaia_suppress_heat_terrain Description": "گرمای زیاد دیگر خاک و جاده‌ها را به شن تبدیل نمی‌کند و کاشی‌ها را به گدازه ذوب نمی‌کند. آسیب گرما به آتش، ساختمان‌ها و واحدها مانند همیشه می‌ماند.",
+  "gaia_suppress_lava_put_out": "سرکوب جامد شدن گدازه",
+  "gaia_suppress_lava_put_out Description": "گدازه در پایین‌ترین سطح هنگام سرد شدن یا خیس شدن به تپه تبدیل نمی‌شود. قانون گدازه ابدی همچنان جداگانه اعمال می‌شود.",
+  "gaia_suppress_rite_transform": "سرکوب دگرگونی جهان با آیین‌ها",
+  "gaia_suppress_rite_transform Description": "آیین‌های مذهبی دیگر بخشی از جهان را به زیست‌بوم دگرگونی خود تبدیل نمی‌کنند.",
+  "gaia_suppress_terrain_damage": "سرکوب آسیب زمین",
+  "gaia_suppress_terrain_damage Description": "آسیب ارتفاع زمین (زلزله، گردباد، پادماده، گرما و غیره) مسدود می‌شود، به جز کاشی‌های زنده یا انفجاری، مانند بازی پایه."
+}

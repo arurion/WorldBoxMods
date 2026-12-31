@@ -1,0 +1,9 @@
+{
+  "brush_qol": "ブラシQoL",
+  "unlock_brushes": "すべてのブラシを解放",
+  "unlock_brushes Description": "ブラシウィンドウに隠れたブラシサイズを表示し、大きなブラシでもドラッグで連続描画できるようにします。",
+  "ignore_force_brush": "固定ブラシサイズを無視",
+  "ignore_force_brush Description": "固定ブラシの神の力（壁・熱線・建物ドロップ）でも、任意のブラシサイズを使えるようにします。",
+  "shovel_instant": "即時シャベル",
+  "shovel_instant Description": "シャベルを1回使うごとにタイルの高さが1段階変わります。"
+}

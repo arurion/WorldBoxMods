@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gaian liitto (mukautettu)",
+  "gaia_custom_enabled": "Ota käyttöön elementtikohtaiset asetukset",
+  "gaia_custom_enabled Description": "Kun päällä, alla olevat kytkimet päättävät jokaisesta elementistä Gaian liitto -maailmanlain sijaan. Kun pois päältä, laki toimii täsmälleen kuten peruspelissä.",
+  "gaia_suppress_fire_spread": "Estä tulen leviäminen",
+  "gaia_suppress_fire_spread Description": "Tuli ei leviä naapuriruutuihin. Olemassa olevat tulipalot palavat ja sammuvat kuten tavallisesti.",
+  "gaia_suppress_grass_seeds": "Estä ruohonsiemenloitsu",
+  "gaia_suppress_grass_seeds Description": "Ruohonsiemenloitsua (cast_grass_seeds) ei voi loitsia.",
+  "gaia_suppress_grey_goo": "Estä harmaan liman leviäminen",
+  "gaia_suppress_grey_goo Description": "Harmaa lima ei leviä naapuriruutuihin. Sen musiikki soi silloin vain, kun harmaa lima näkyy ruudulla, kuten liiton alla.",
+  "gaia_suppress_heat_terrain": "Estä lämpömuokkaus",
+  "gaia_suppress_heat_terrain Description": "Korkea lämpö ei enää muuta maata ja teitä hiekaksi eikä sulata ruutuja laavaksi. Tulen, rakennusten ja yksiköiden lämpövaurio pysyy tavallisena.",
+  "gaia_suppress_lava_put_out": "Estä laavan jähmettyminen",
+  "gaia_suppress_lava_put_out Description": "Alimman tason laava ei muutu kukkuloiksi jäähtyessään tai kastuessaan. Ikuinen laava -laki pätee edelleen erikseen.",
+  "gaia_suppress_rite_transform": "Estä maailman muodonmuutos riiteillä",
+  "gaia_suppress_rite_transform Description": "Uskonnolliset riitit eivät enää muuta osaa maailmasta muodonmuutosbiomikseen.",
+  "gaia_suppress_terrain_damage": "Estä maastovaurio",
+  "gaia_suppress_terrain_damage Description": "Maaston korkeuden vaurio (maanjäristykset, tornadot, antiaine, lämpö jne.) estetään, paitsi elävillä tai räjähtävillä ruuduilla, kuten peruspelissä."
+}

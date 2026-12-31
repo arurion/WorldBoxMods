@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Pacto de Gaia (personalizado)",
+  "gaia_custom_enabled": "Ativar configurações por elemento",
+  "gaia_custom_enabled Description": "Quando ativado, os interruptores abaixo decidem cada elemento em vez da lei mundial Pacto de Gaia. Quando desativado, a lei funciona exatamente como no jogo base.",
+  "gaia_suppress_fire_spread": "Suprimir a propagação do fogo",
+  "gaia_suppress_fire_spread Description": "O fogo não se propaga para as casas vizinhas. Os fogos existentes queimam e apagam como de costume.",
+  "gaia_suppress_grass_seeds": "Suprimir o feitiço de sementes de grama",
+  "gaia_suppress_grass_seeds Description": "O feitiço de sementes de grama (cast_grass_seeds) não pode ser lançado.",
+  "gaia_suppress_grey_goo": "Suprimir a propagação da gosma cinza",
+  "gaia_suppress_grey_goo Description": "A gosma cinza não se propaga para as casas vizinhas. Sua música então só toca enquanto a gosma cinza estiver visível na tela, como sob o pacto.",
+  "gaia_suppress_heat_terrain": "Suprimir a terraformação por calor",
+  "gaia_suppress_heat_terrain Description": "O calor alto não transforma mais terra e estradas em areia nem derrete casas em lava. Os danos de calor a fogo, construções e unidades continuam como de costume.",
+  "gaia_suppress_lava_put_out": "Suprimir a solidificação da lava",
+  "gaia_suppress_lava_put_out Description": "A lava no nível mais baixo não vira colinas ao esfriar ou ser molhada. A lei Lava Eterna continua valendo separadamente.",
+  "gaia_suppress_rite_transform": "Suprimir a transformação do mundo por ritos",
+  "gaia_suppress_rite_transform Description": "Os ritos religiosos não transformam mais parte do mundo em seu bioma de transformação.",
+  "gaia_suppress_terrain_damage": "Suprimir danos ao terreno",
+  "gaia_suppress_terrain_damage Description": "Os danos à altura do terreno (terremotos, tornados, antimatéria, calor, etc.) são bloqueados, exceto em casas vivas ou explosivas, como no jogo base."
+}

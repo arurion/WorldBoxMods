@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gaias förbund (anpassat)",
+  "gaia_custom_enabled": "Aktivera inställningar per element",
+  "gaia_custom_enabled Description": "När det är på bestämmer brytarna nedan varje element i stället för världslagen Gaias förbund. När det är av fungerar lagen precis som i basspelet.",
+  "gaia_suppress_fire_spread": "Undertryck brandspridning",
+  "gaia_suppress_fire_spread Description": "Eld sprider sig inte till grannrutor. Befintliga bränder brinner och slocknar som vanligt.",
+  "gaia_suppress_grass_seeds": "Undertryck gräsfröbesvärjelse",
+  "gaia_suppress_grass_seeds Description": "Gräsfröbesvärjelsen (cast_grass_seeds) kan inte kastas.",
+  "gaia_suppress_grey_goo": "Undertryck spridning av grått slem",
+  "gaia_suppress_grey_goo Description": "Grått slem sprider sig inte till grannrutor. Dess musik spelas då bara medan grått slem syns på skärmen, som under förbundet.",
+  "gaia_suppress_heat_terrain": "Undertryck värme-terraformning",
+  "gaia_suppress_heat_terrain Description": "Hög värme förvandlar inte längre jord och vägar till sand och smälter inte rutor till lava. Värmeskada på eld, byggnader och enheter förblir som vanligt.",
+  "gaia_suppress_lava_put_out": "Undertryck lavans stelning",
+  "gaia_suppress_lava_put_out Description": "Lava på lägsta nivå blir inte kullar vid avkylning eller vattning. Lagen Evig lava gäller fortfarande separat.",
+  "gaia_suppress_rite_transform": "Undertryck världsförvandling genom riter",
+  "gaia_suppress_rite_transform Description": "Religiösa riter förvandlar inte längre en del av världen till sin förvandlingsbiom.",
+  "gaia_suppress_terrain_damage": "Undertryck terrängskada",
+  "gaia_suppress_terrain_damage Description": "Skada på terränghöjden (jordbävningar, tornador, antimateria, värme etc.) blockeras, utom på levande eller explosiva rutor, som i basspelet."
+}

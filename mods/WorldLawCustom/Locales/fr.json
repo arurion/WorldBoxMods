@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Pacte de Gaïa (personnalisé)",
+  "gaia_custom_enabled": "Activer les réglages par élément",
+  "gaia_custom_enabled Description": "Quand c'est activé, les interrupteurs ci-dessous décident de chaque élément à la place de la loi mondiale Pacte de Gaïa. Quand c'est désactivé, la loi fonctionne exactement comme dans le jeu de base.",
+  "gaia_suppress_fire_spread": "Empêcher la propagation du feu",
+  "gaia_suppress_fire_spread Description": "Le feu ne se propage pas aux cases voisines. Les feux existants brûlent et s'éteignent comme d'habitude.",
+  "gaia_suppress_grass_seeds": "Empêcher le sort de graines d'herbe",
+  "gaia_suppress_grass_seeds Description": "Le sort de graines d'herbe (cast_grass_seeds) ne peut pas être lancé.",
+  "gaia_suppress_grey_goo": "Empêcher la propagation de la gelée grise",
+  "gaia_suppress_grey_goo Description": "La gelée grise ne se propage pas aux cases voisines. Sa musique ne joue alors que lorsque la gelée grise est visible à l'écran, comme sous le pacte.",
+  "gaia_suppress_heat_terrain": "Empêcher le terraforming par la chaleur",
+  "gaia_suppress_heat_terrain Description": "La forte chaleur ne transforme plus la terre et les routes en sable et ne fond plus les cases en lave. Les dégâts de chaleur au feu, aux bâtiments et aux unités restent comme d'habitude.",
+  "gaia_suppress_lava_put_out": "Empêcher la solidification de la lave",
+  "gaia_suppress_lava_put_out Description": "La lave au niveau le plus bas ne devient pas des collines quand elle refroidit ou reçoit de l'eau. La loi Lave éternelle s'applique toujours séparément.",
+  "gaia_suppress_rite_transform": "Empêcher la transformation du monde par les rites",
+  "gaia_suppress_rite_transform Description": "Les rites religieux ne transforment plus une partie du monde en leur biome de transformation.",
+  "gaia_suppress_terrain_damage": "Empêcher les dégâts au terrain",
+  "gaia_suppress_terrain_damage Description": "Les dégâts à la hauteur du terrain (tremblements de terre, tornades, antimatière, chaleur, etc.) sont bloqués, sauf sur les cases vivantes ou explosives, comme dans le jeu de base."
+}

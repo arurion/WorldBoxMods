@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gaia's Verbond (aangepast)",
+  "gaia_custom_enabled": "Instellingen per element inschakelen",
+  "gaia_custom_enabled Description": "Als dit aan staat, bepalen de schakelaars hieronder elk element in plaats van de wereldwet Gaia's Verbond. Als het uit staat, werkt de wet precies zoals in het basisspel.",
+  "gaia_suppress_fire_spread": "Verspreiding van vuur onderdrukken",
+  "gaia_suppress_fire_spread Description": "Vuur verspreidt zich niet naar naburige tegels. Bestaande vuren branden en doven zoals gewoonlijk.",
+  "gaia_suppress_grass_seeds": "Graszaadspreuk onderdrukken",
+  "gaia_suppress_grass_seeds Description": "De graszaadspreuk (cast_grass_seeds) kan niet worden uitgesproken.",
+  "gaia_suppress_grey_goo": "Verspreiding van grijze smurrie onderdrukken",
+  "gaia_suppress_grey_goo Description": "Grijze smurrie verspreidt zich niet naar naburige tegels. De muziek speelt dan alleen terwijl grijze smurrie zichtbaar is op het scherm, zoals onder het verbond.",
+  "gaia_suppress_heat_terrain": "Hitte-terravorming onderdrukken",
+  "gaia_suppress_heat_terrain Description": "Hoge hitte verandert aarde en wegen niet meer in zand en smelt tegels niet meer tot lava. Hitteschade aan vuur, gebouwen en eenheden blijft zoals gewoonlijk.",
+  "gaia_suppress_lava_put_out": "Stollen van lava onderdrukken",
+  "gaia_suppress_lava_put_out Description": "Lava op het laagste niveau wordt geen heuvels bij afkoelen of natmaken. De wet Eeuwige Lava geldt nog steeds apart.",
+  "gaia_suppress_rite_transform": "Wereldtransformatie door riten onderdrukken",
+  "gaia_suppress_rite_transform Description": "Religieuze riten veranderen geen deel van de wereld meer in hun transformatiebioom.",
+  "gaia_suppress_terrain_damage": "Terreinschade onderdrukken",
+  "gaia_suppress_terrain_damage Description": "Schade aan de terreinhoogte (aardbevingen, tornado's, antimaterie, hitte, enz.) wordt geblokkeerd, behalve op levende of ontplofbare tegels, zoals in het basisspel."
+}

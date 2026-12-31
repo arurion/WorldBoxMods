@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "ברית גאיה (מותאם)",
+  "gaia_custom_enabled": "הפעל הגדרות לכל רכיב",
+  "gaia_custom_enabled Description": "כאשר מופעל, המתגים למטה קובעים כל רכיב במקום חוק העולם ברית גאיה. כאשר כבוי, החוק פועל בדיוק כמו במשחק הבסיס.",
+  "gaia_suppress_fire_spread": "דכא התפשטות אש",
+  "gaia_suppress_fire_spread Description": "אש אינה מתפשטת לאריחים שכנים. שריפות קיימות בוערות וכבות כרגיל.",
+  "gaia_suppress_grass_seeds": "דכא לחש זרעי דשא",
+  "gaia_suppress_grass_seeds Description": "לא ניתן להטיל את לחש זרעי הדשא (cast_grass_seeds).",
+  "gaia_suppress_grey_goo": "דכא התפשטות ריר אפור",
+  "gaia_suppress_grey_goo Description": "ריר אפור אינו מתפשט לאריחים שכנים. המוזיקה שלו מתנגנת אז רק כשריר אפור נראה על המסך, כמו תחת הברית.",
+  "gaia_suppress_heat_terrain": "דכא עיצוב שטח בחום",
+  "gaia_suppress_heat_terrain Description": "חום גבוה אינו הופך עוד אדמה ודרכים לחול ואינו ממיס אריחים ללבה. נזק חום לאש, מבנים ויחידות נשאר כרגיל.",
+  "gaia_suppress_lava_put_out": "דכא התמצקות לבה",
+  "gaia_suppress_lava_put_out Description": "לבה ברמה הנמוכה ביותר אינה הופכת לגבעות בקירור או בהרטבה. חוק הלבה הנצחית עדיין חל בנפרד.",
+  "gaia_suppress_rite_transform": "דכא שינוי עולם בטקסים",
+  "gaia_suppress_rite_transform Description": "טקסים דתיים אינם הופכים עוד חלק מהעולם לביום השינוי שלהם.",
+  "gaia_suppress_terrain_damage": "דכא נזק שטח",
+  "gaia_suppress_terrain_damage Description": "נזק לגובה השטח (רעידות אדמה, טורנדו, אנטי-חומר, חום וכו') נחסם, למעט אריחים חיים או נפיצים, כמו במשחק הבסיס."
+}

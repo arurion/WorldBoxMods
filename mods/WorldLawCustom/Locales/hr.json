@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gajin zavjet (prilagođeno)",
+  "gaia_custom_enabled": "Omogući postavke po elementu",
+  "gaia_custom_enabled Description": "Kad je uključeno, prekidači ispod odlučuju o svakom elementu umjesto svjetskog zakona Gajin zavjet. Kad je isključeno, zakon radi točno kao u osnovnoj igri.",
+  "gaia_suppress_fire_spread": "Suzbij širenje vatre",
+  "gaia_suppress_fire_spread Description": "Vatra se ne širi na susjedna polja. Postojeći požari gore i gase se kao i obično.",
+  "gaia_suppress_grass_seeds": "Suzbij čaroliju sjemena trave",
+  "gaia_suppress_grass_seeds Description": "Čarolija sjemena trave (cast_grass_seeds) ne može se baciti.",
+  "gaia_suppress_grey_goo": "Suzbij širenje sive sluzi",
+  "gaia_suppress_grey_goo Description": "Siva sluz se ne širi na susjedna polja. Njezina glazba tada svira samo dok je siva sluz vidljiva na zaslonu, kao pod zavjetom.",
+  "gaia_suppress_heat_terrain": "Suzbij teraformiranje toplinom",
+  "gaia_suppress_heat_terrain Description": "Visoka toplina više ne pretvara tlo i ceste u pijesak niti topi polja u lavu. Šteta od topline vatri, zgradama i jedinicama ostaje kao i obično.",
+  "gaia_suppress_lava_put_out": "Suzbij skrućivanje lave",
+  "gaia_suppress_lava_put_out Description": "Lava na najnižoj razini ne postaje brda pri hlađenju ili polijevanju vodom. Zakon Vječna lava i dalje vrijedi zasebno.",
+  "gaia_suppress_rite_transform": "Suzbij preobrazbu svijeta obredima",
+  "gaia_suppress_rite_transform Description": "Vjerski obredi više ne pretvaraju dio svijeta u svoj biom preobrazbe.",
+  "gaia_suppress_terrain_damage": "Suzbij štetu terenu",
+  "gaia_suppress_terrain_damage Description": "Šteta visini terena (potresi, tornada, antimaterija, toplina itd.) je blokirana, osim na živim ili eksplozivnim poljima, kao u osnovnoj igri."
+}

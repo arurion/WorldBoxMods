@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Lås opp alle pensler",
+  "unlock_brushes Description": "Vis skjulte penselstørrelser i penselvinduet og tillat kontinuerlig tegning ved å dra med store pensler.",
+  "ignore_force_brush": "Ignorer fast penselstørrelse",
+  "ignore_force_brush Description": "Krefter med fast pensel (murer, varmestråle, bygningsnedkast) kan bruke enhver penselstørrelse.",
+  "shovel_instant": "Øyeblikkelig spade",
+  "shovel_instant Description": "Én bruk av spaden endrer flisens høyde med ett trinn."
+}

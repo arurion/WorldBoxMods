@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Desbloquear todos os pincéis",
+  "unlock_brushes Description": "Mostrar tamanhos de pincel ocultos na janela de pincéis e permitir desenho contínuo arrastando com pincéis grandes.",
+  "ignore_force_brush": "Ignorar tamanho fixo do pincel",
+  "ignore_force_brush Description": "Poderes com pincel fixo (muros, raio de calor, quedas de edifícios) podem usar qualquer tamanho de pincel.",
+  "shovel_instant": "Pá instantânea",
+  "shovel_instant Description": "Uma aplicação da pá muda a altura do bloco em um passo."
+}

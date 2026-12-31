@@ -1,0 +1,7 @@
+{
+  "author": "arurion",
+  "description": "Split Gaia's Covenant into per-element switches: terrain damage, fire spread, grey goo spread, heat terraforming, lava solidifying, grass seeds spell and rite world transformation. Off by default; the world law works as in the base game until you enable the custom settings.",
+  "name": "WorldLawCustom",
+  "version": "0.1.0",
+  "iconPath": "icon.png"
+}

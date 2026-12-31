@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "गाया का अनुबंध (कस्टम)",
+  "gaia_custom_enabled": "प्रति-तत्व सेटिंग सक्षम करें",
+  "gaia_custom_enabled Description": "चालू होने पर, नीचे के स्विच विश्व नियम गाया का अनुबंध के बजाय प्रत्येक तत्व तय करते हैं। बंद होने पर, नियम बिल्कुल मूल गेम जैसा काम करता है।",
+  "gaia_suppress_fire_spread": "आग फैलना रोकें",
+  "gaia_suppress_fire_spread Description": "आग पड़ोसी टाइलों तक नहीं फैलती। मौजूदा आग सामान्य रूप से जलती और बुझती है।",
+  "gaia_suppress_grass_seeds": "घास बीज मंत्र रोकें",
+  "gaia_suppress_grass_seeds Description": "घास बीज मंत्र (cast_grass_seeds) नहीं चलाया जा सकता।",
+  "gaia_suppress_grey_goo": "ग्रे गू फैलना रोकें",
+  "gaia_suppress_grey_goo Description": "ग्रे गू पड़ोसी टाइलों तक नहीं फैलता। उसका संगीत तब केवल तभी बजता है जब ग्रे गू स्क्रीन पर दिखे, अनुबंध के तहत जैसा।",
+  "gaia_suppress_heat_terrain": "गर्मी भू-आकृति रोकें",
+  "gaia_suppress_heat_terrain Description": "उच्च गर्मी अब मिट्टी और सड़कों को रेत में नहीं बदलती और टाइलों को लावा में नहीं पिघलाती। आग, इमारतों और इकाइयों को गर्मी क्षति सामान्य रहती है।",
+  "gaia_suppress_lava_put_out": "लावा जमना रोकें",
+  "gaia_suppress_lava_put_out Description": "सबसे निचले स्तर का लावा ठंडा होने या भीगने पर पहाड़ियों में नहीं बदलता। शाश्वत लावा नियम अलग से लागू रहता है।",
+  "gaia_suppress_rite_transform": "अनुष्ठान विश्व परिवर्तन रोकें",
+  "gaia_suppress_rite_transform Description": "धार्मिक अनुष्ठान अब दुनिया के हिस्से को अपने परिवर्तन बायोम में नहीं बदलते।",
+  "gaia_suppress_terrain_damage": "भूभाग क्षति रोकें",
+  "gaia_suppress_terrain_damage Description": "भूभाग ऊंचाई क्षति (भूकंप, बवंडर, एंटीमैटर, गर्मी आदि) अवरुद्ध है, जीवित या विस्फोटक टाइलों को छोड़कर, मूल गेम जैसा।"
+}

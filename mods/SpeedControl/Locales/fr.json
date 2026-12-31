@@ -1,0 +1,16 @@
+{
+  "speed_control": "Contrôle de la vitesse",
+  "speedcontrol_custom_1": "Vitesse personnalisée 1 (multiplicateur)",
+  "speedcontrol_custom_1 Description": "Saisissez n'importe quel multiplicateur : 0 fige la simulation, 0.1 est un ralenti, 7.5 est entre x5 et x10, 100 et plus sont plus rapides que le x40 de débogage. Laissez vide pour désactiver cet emplacement. De très grandes valeurs peuvent donner l'impression que le jeu est figé, car chaque image simule autant de temps ; baissez la valeur ou redémarrez s'il ne répond plus.",
+  "speedcontrol_custom_2": "Vitesse personnalisée 2 (multiplicateur)",
+  "speedcontrol_custom_2 Description": "Saisissez n'importe quel multiplicateur : 0 fige la simulation, 0.1 est un ralenti, 7.5 est entre x5 et x10, 100 et plus sont plus rapides que le x40 de débogage. Laissez vide pour désactiver cet emplacement. De très grandes valeurs peuvent donner l'impression que le jeu est figé, car chaque image simule autant de temps ; baissez la valeur ou redémarrez s'il ne répond plus.",
+  "speedcontrol_custom_3": "Vitesse personnalisée 3 (multiplicateur)",
+  "speedcontrol_custom_3 Description": "Saisissez n'importe quel multiplicateur : 0 fige la simulation, 0.1 est un ralenti, 7.5 est entre x5 et x10, 100 et plus sont plus rapides que le x40 de débogage. Laissez vide pour désactiver cet emplacement. De très grandes valeurs peuvent donner l'impression que le jeu est figé, car chaque image simule autant de temps ; baissez la valeur ou redémarrez s'il ne répond plus.",
+  "speedcontrol_enabled": "Activer les vitesses personnalisées",
+  "speedcontrol_enabled Description": "Ajoute les vitesses personnalisées ci-dessous au cycle de vitesse (bouton horloge, Ctrl+molette). Le palier x40 réservé au débogage devient aussi accessible. Désactiver rétablit le cycle d'origine.",
+  "speedcontrol_label_1": "Vitesse personnalisée",
+  "speedcontrol_label_2": "Vitesse personnalisée",
+  "speedcontrol_label_3": "Vitesse personnalisée",
+  "speedcontrol_render_skip": "Sauter le rendu aux vitesses personnalisées",
+  "speedcontrol_render_skip Description": "Ne rend qu'une image sur trois quand une vitesse personnalisée est active. Peut améliorer la fluidité aux très grands multiplicateurs, au prix d'un rendu plus saccadé."
+}

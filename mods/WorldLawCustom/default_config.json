@@ -1,0 +1,44 @@
+{
+  "gaia_covenant_custom": [
+    {
+      "BoolVal": false,
+      "Id": "gaia_custom_enabled",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "gaia_suppress_terrain_damage",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "gaia_suppress_fire_spread",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "gaia_suppress_grey_goo",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "gaia_suppress_heat_terrain",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "gaia_suppress_lava_put_out",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "gaia_suppress_grass_seeds",
+      "Type": "SWITCH"
+    },
+    {
+      "BoolVal": true,
+      "Id": "gaia_suppress_rite_transform",
+      "Type": "SWITCH"
+    }
+  ]
+}

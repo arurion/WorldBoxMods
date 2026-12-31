@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Tipan ni Gaia (custom)",
+  "gaia_custom_enabled": "I-enable ang mga setting bawat elemento",
+  "gaia_custom_enabled Description": "Kapag naka-on, ang mga switch sa ibaba ang magpapasya sa bawat elemento sa halip na batas ng mundo na Tipan ni Gaia. Kapag naka-off, gumagana ang batas nang eksakto tulad sa base game.",
+  "gaia_suppress_fire_spread": "Pigilan ang pagkalat ng apoy",
+  "gaia_suppress_fire_spread Description": "Hindi kumakalat ang apoy sa mga katabing tile. Ang mga umiiral na apoy ay patuloy na nasusunog at namamatay gaya ng dati.",
+  "gaia_suppress_grass_seeds": "Pigilan ang spell ng buto ng damo",
+  "gaia_suppress_grass_seeds Description": "Hindi magagamit ang spell ng buto ng damo (cast_grass_seeds).",
+  "gaia_suppress_grey_goo": "Pigilan ang pagkalat ng grey goo",
+  "gaia_suppress_grey_goo Description": "Hindi kumakalat ang grey goo sa mga katabing tile. Ang musika nito ay tutugtog na lang habang nakikita ang grey goo sa screen, tulad sa ilalim ng tipan.",
+  "gaia_suppress_heat_terrain": "Pigilan ang heat terraforming",
+  "gaia_suppress_heat_terrain Description": "Ang mataas na init ay hindi na ginagawang buhangin ang lupa at mga daan o tinutunaw ang mga tile sa lava. Ang pinsala ng init sa apoy, gusali at unit ay nananatiling gaya ng dati.",
+  "gaia_suppress_lava_put_out": "Pigilan ang pagtigas ng lava",
+  "gaia_suppress_lava_put_out Description": "Ang lava sa pinakamababang antas ay hindi nagiging burol kapag lumamig o binasa. Ang batas na Forever Lava ay hiwalay pa ring umiiral.",
+  "gaia_suppress_rite_transform": "Pigilan ang pagbabago ng mundo ng mga ritwal",
+  "gaia_suppress_rite_transform Description": "Hindi na binabago ng mga ritwal ng relihiyon ang bahagi ng mundo sa kanilang transformation biome.",
+  "gaia_suppress_terrain_damage": "Pigilan ang pinsala sa terrain",
+  "gaia_suppress_terrain_damage Description": "Ang pinsala sa taas ng terrain (lindol, buhawi, antimatter, init, atbp.) ay hinaharangan, maliban sa buhay o sumasabog na tile, tulad sa base game."
+}

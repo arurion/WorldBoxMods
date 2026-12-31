@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Débloquer tous les pinceaux",
+  "unlock_brushes Description": "Afficher les tailles de pinceau cachées dans la fenêtre des pinceaux et permettre de dessiner en continu en glissant avec de grands pinceaux.",
+  "ignore_force_brush": "Ignorer la taille fixe du pinceau",
+  "ignore_force_brush Description": "Les pouvoirs à pinceau fixe (murs, rayon thermique, largages de bâtiments) peuvent utiliser n'importe quelle taille de pinceau.",
+  "shovel_instant": "Pelle instantanée",
+  "shovel_instant Description": "Une application de la pelle modifie la hauteur de la case d'un cran."
+}

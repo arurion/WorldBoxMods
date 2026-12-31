@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Perjanjian Gaia (kustom)",
+  "gaia_custom_enabled": "Aktifkan pengaturan per elemen",
+  "gaia_custom_enabled Description": "Saat aktif, sakelar di bawah menentukan setiap elemen menggantikan hukum dunia Perjanjian Gaia. Saat nonaktif, hukum bekerja persis seperti di game dasar.",
+  "gaia_suppress_fire_spread": "Tekan penyebaran api",
+  "gaia_suppress_fire_spread Description": "Api tidak menyebar ke petak tetangga. Api yang ada tetap terbakar dan padam seperti biasa.",
+  "gaia_suppress_grass_seeds": "Tekan mantra biji rumput",
+  "gaia_suppress_grass_seeds Description": "Mantra biji rumput (cast_grass_seeds) tidak dapat digunakan.",
+  "gaia_suppress_grey_goo": "Tekan penyebaran lendir abu-abu",
+  "gaia_suppress_grey_goo Description": "Lendir abu-abu tidak menyebar ke petak tetangga. Musiknya kemudian hanya diputar saat lendir abu-abu terlihat di layar, seperti di bawah perjanjian.",
+  "gaia_suppress_heat_terrain": "Tekan terraforming panas",
+  "gaia_suppress_heat_terrain Description": "Panas tinggi tidak lagi mengubah tanah dan jalan menjadi pasir atau melelehkan petak menjadi lava. Kerusakan panas pada api, bangunan, dan unit tetap seperti biasa.",
+  "gaia_suppress_lava_put_out": "Tekan pembekuan lava",
+  "gaia_suppress_lava_put_out Description": "Lava pada level terendah tidak menjadi bukit saat didinginkan atau disiram air. Hukum Lava Abadi tetap berlaku terpisah.",
+  "gaia_suppress_rite_transform": "Tekan transformasi dunia oleh ritual",
+  "gaia_suppress_rite_transform Description": "Ritual keagamaan tidak lagi mengubah sebagian dunia menjadi bioma transformasinya.",
+  "gaia_suppress_terrain_damage": "Tekan kerusakan medan",
+  "gaia_suppress_terrain_damage Description": "Kerusakan ketinggian medan (gempa, tornado, antimateri, panas, dll.) diblokir, kecuali pada petak hidup atau mudah meledak, seperti di game dasar."
+}

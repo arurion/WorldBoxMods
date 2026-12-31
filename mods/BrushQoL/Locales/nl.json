@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Alle penselen ontgrendelen",
+  "unlock_brushes Description": "Verborgen penseelgroottes tonen in het penseelvenster en continu slepend tekenen met grote penselen toestaan.",
+  "ignore_force_brush": "Vaste penseelgrootte negeren",
+  "ignore_force_brush Description": "Krachten met een vast penseel (muren, hittestraal, gebouw-drops) kunnen elke penseelgrootte gebruiken.",
+  "shovel_instant": "Directe schep",
+  "shovel_instant Description": "Eén toepassing van de schep verandert de tegelhoogte met één stap."
+}

@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Odblokuj wszystkie pędzle",
+  "unlock_brushes Description": "Pokaż ukryte rozmiary pędzli w oknie pędzli i pozwól na ciągłe rysowanie przeciąganiem dużymi pędzlami.",
+  "ignore_force_brush": "Ignoruj stały rozmiar pędzla",
+  "ignore_force_brush Description": "Moce ze stałym pędzlem (mury, promień ciepła, zrzuty budynków) mogą używać dowolnego rozmiaru pędzla.",
+  "shovel_instant": "Natychmiastowa łopata",
+  "shovel_instant Description": "Jedno użycie łopaty zmienia wysokość pola o jeden krok."
+}

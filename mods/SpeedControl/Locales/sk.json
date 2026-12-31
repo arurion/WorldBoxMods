@@ -1,0 +1,16 @@
+{
+  "speed_control": "Ovládanie rýchlosti",
+  "speedcontrol_custom_1": "Vlastná rýchlosť 1 (násobič)",
+  "speedcontrol_custom_1 Description": "Zadajte ľubovoľný násobič: 0 zmrazí simuláciu, 0.1 je spomalenie, 7.5 je medzi x5 a x10, 100 a viac je rýchlejšie než ladiaci x40. Prázdne pole tento slot vypne. Veľmi veľké hodnoty môžu spôsobiť, že hra vyzerá zamrznutá, pretože každý snímok simuluje toľko času; znížte hodnotu alebo reštartujte, ak prestane reagovať.",
+  "speedcontrol_custom_2": "Vlastná rýchlosť 2 (násobič)",
+  "speedcontrol_custom_2 Description": "Zadajte ľubovoľný násobič: 0 zmrazí simuláciu, 0.1 je spomalenie, 7.5 je medzi x5 a x10, 100 a viac je rýchlejšie než ladiaci x40. Prázdne pole tento slot vypne. Veľmi veľké hodnoty môžu spôsobiť, že hra vyzerá zamrznutá, pretože každý snímok simuluje toľko času; znížte hodnotu alebo reštartujte, ak prestane reagovať.",
+  "speedcontrol_custom_3": "Vlastná rýchlosť 3 (násobič)",
+  "speedcontrol_custom_3 Description": "Zadajte ľubovoľný násobič: 0 zmrazí simuláciu, 0.1 je spomalenie, 7.5 je medzi x5 a x10, 100 a viac je rýchlejšie než ladiaci x40. Prázdne pole tento slot vypne. Veľmi veľké hodnoty môžu spôsobiť, že hra vyzerá zamrznutá, pretože každý snímok simuluje toľko času; znížte hodnotu alebo reštartujte, ak prestane reagovať.",
+  "speedcontrol_enabled": "Povoliť vlastné rýchlosti",
+  "speedcontrol_enabled Description": "Pridá nižšie uvedené vlastné rýchlosti do cyklu rýchlosti (tlačidlo hodín, Ctrl+koliesko myši). Stupeň x40, dostupný len pri ladení, bude tiež dosiahnuteľný. Vypnutie obnoví pôvodný cyklus.",
+  "speedcontrol_label_1": "Vlastná rýchlosť",
+  "speedcontrol_label_2": "Vlastná rýchlosť",
+  "speedcontrol_label_3": "Vlastná rýchlosť",
+  "speedcontrol_render_skip": "Preskakovať vykresľovanie pri vlastných rýchlostiach",
+  "speedcontrol_render_skip Description": "Pri aktívnej vlastnej rýchlosti vykresľuje len každý tretí snímok. Pri veľmi veľkých násobičoch môže pomôcť FPS za cenu trhanejšieho obrazu."
+}

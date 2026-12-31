@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Desbloquear todos los pinceles",
+  "unlock_brushes Description": "Muestra los tamaños de pincel ocultos en la ventana de pinceles y permite dibujar arrastrando de forma continua con pinceles grandes.",
+  "ignore_force_brush": "Ignorar tamaño fijo de pincel",
+  "ignore_force_brush Description": "Los poderes con pincel fijo (muros, rayo de calor, caídas de edificios) pueden usar cualquier tamaño de pincel.",
+  "shovel_instant": "Pala instantánea",
+  "shovel_instant Description": "Una aplicación de la pala cambia la altura de la casilla en un paso."
+}

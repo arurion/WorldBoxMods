@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Lås upp alla penslar",
+  "unlock_brushes Description": "Visa dolda penselstorlekar i penselfönstret och tillåt kontinuerlig dragmålning med stora penslar.",
+  "ignore_force_brush": "Ignorera fast penselstorlek",
+  "ignore_force_brush Description": "Krafter med fast pensel (murar, värmestråle, byggnadsnedkast) kan använda vilken penselstorlek som helst.",
+  "shovel_instant": "Omedelbar skyffel",
+  "shovel_instant Description": "En användning av skyffeln ändrar rutans höjd med ett steg."
+}

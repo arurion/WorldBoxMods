@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Sblocca tutti i pennelli",
+  "unlock_brushes Description": "Mostra le dimensioni nascoste dei pennelli nella finestra dei pennelli e consenti il disegno continuo trascinando con pennelli grandi.",
+  "ignore_force_brush": "Ignora dimensione fissa del pennello",
+  "ignore_force_brush Description": "I poteri con pennello fisso (muri, raggio termico, lanci di edifici) possono usare qualsiasi dimensione di pennello.",
+  "shovel_instant": "Pala istantanea",
+  "shovel_instant Description": "Un'applicazione della pala cambia l'altezza della casella di un passo."
+}

@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "解锁所有画笔",
+  "unlock_brushes Description": "在画笔窗口中显示隐藏的画笔大小，并允许使用大画笔连续拖拽绘制。",
+  "ignore_force_brush": "忽略固定画笔大小",
+  "ignore_force_brush Description": "具有固定画笔的神力（墙壁、热射线、建筑掉落）可以使用任何画笔大小。",
+  "shovel_instant": "即时铲子",
+  "shovel_instant Description": "使用一次铲子即可使地块高度改变一阶。"
+}

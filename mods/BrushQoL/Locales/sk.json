@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Odomknúť všetky štetce",
+  "unlock_brushes Description": "Zobraziť skryté veľkosti štetcov v okne štetcov a povoliť nepretržité kreslenie ťahaním veľkými štetcami.",
+  "ignore_force_brush": "Ignorovať pevnú veľkosť štetca",
+  "ignore_force_brush Description": "Sily s pevným štetcom (múry, tepelný lúč, zhadzovanie budov) môžu používať ľubovoľnú veľkosť štetca.",
+  "shovel_instant": "Okamžitá lopata",
+  "shovel_instant Description": "Jedno použitie lopaty zmení výšku políčka o jeden krok."
+}

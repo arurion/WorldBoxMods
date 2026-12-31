@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Patto di Gaia (personalizzato)",
+  "gaia_custom_enabled": "Attiva impostazioni per elemento",
+  "gaia_custom_enabled Description": "Quando è attivo, gli interruttori qui sotto decidono ogni elemento al posto della legge mondiale Patto di Gaia. Quando è disattivo, la legge funziona esattamente come nel gioco base.",
+  "gaia_suppress_fire_spread": "Sopprimi la propagazione del fuoco",
+  "gaia_suppress_fire_spread Description": "Il fuoco non si propaga alle caselle vicine. I fuochi esistenti bruciano e si spengono come al solito.",
+  "gaia_suppress_grass_seeds": "Sopprimi l'incantesimo dei semi d'erba",
+  "gaia_suppress_grass_seeds Description": "L'incantesimo dei semi d'erba (cast_grass_seeds) non può essere lanciato.",
+  "gaia_suppress_grey_goo": "Sopprimi la propagazione della melma grigia",
+  "gaia_suppress_grey_goo Description": "La melma grigia non si propaga alle caselle vicine. La sua musica suona allora solo mentre la melma grigia è visibile sullo schermo, come sotto il patto.",
+  "gaia_suppress_heat_terrain": "Sopprimi il terraforming da calore",
+  "gaia_suppress_heat_terrain Description": "Il calore elevato non trasforma più terra e strade in sabbia e non fonde più le caselle in lava. I danni da calore a fuoco, edifici e unità restano come al solito.",
+  "gaia_suppress_lava_put_out": "Sopprimi la solidificazione della lava",
+  "gaia_suppress_lava_put_out Description": "La lava al livello più basso non diventa colline quando si raffredda o viene bagnata. La legge Lava eterna si applica ancora separatamente.",
+  "gaia_suppress_rite_transform": "Sopprimi la trasformazione del mondo dai riti",
+  "gaia_suppress_rite_transform Description": "I riti religiosi non trasformano più parte del mondo nel loro bioma di trasformazione.",
+  "gaia_suppress_terrain_damage": "Sopprimi i danni al terreno",
+  "gaia_suppress_terrain_damage Description": "I danni all'altezza del terreno (terremoti, tornado, antimateria, calore, ecc.) sono bloccati, tranne sulle caselle viventi o esplosive, come nel gioco base."
+}

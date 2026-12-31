@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Unlock all brushes",
+  "unlock_brushes Description": "Show hidden brush sizes in the brush window and allow continuous drag drawing with large brushes.",
+  "ignore_force_brush": "Ignore fixed brush size",
+  "ignore_force_brush Description": "Powers with a fixed brush (walls, heat ray, building drops) can use any brush size.",
+  "shovel_instant": "Instant shovel",
+  "shovel_instant Description": "One shovel application changes the tile height by one step."
+}

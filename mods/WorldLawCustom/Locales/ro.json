@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Legământul Gaiei (personalizat)",
+  "gaia_custom_enabled": "Activează setările pe element",
+  "gaia_custom_enabled Description": "Când este activat, comutatoarele de mai jos decid fiecare element în locul legii mondiale Legământul Gaiei. Când este dezactivat, legea funcționează exact ca în jocul de bază.",
+  "gaia_suppress_fire_spread": "Suprimă răspândirea focului",
+  "gaia_suppress_fire_spread Description": "Focul nu se răspândește pe dalele vecine. Incendiile existente ard și se sting ca de obicei.",
+  "gaia_suppress_grass_seeds": "Suprimă vraja semințelor de iarbă",
+  "gaia_suppress_grass_seeds Description": "Vraja semințelor de iarbă (cast_grass_seeds) nu poate fi lansată.",
+  "gaia_suppress_grey_goo": "Suprimă răspândirea mâzgei gri",
+  "gaia_suppress_grey_goo Description": "Mâzga gri nu se răspândește pe dalele vecine. Muzica ei cântă atunci doar cât mâzga gri este vizibilă pe ecran, ca sub legământ.",
+  "gaia_suppress_heat_terrain": "Suprimă teraformarea prin căldură",
+  "gaia_suppress_heat_terrain Description": "Căldura mare nu mai transformă pământul și drumurile în nisip și nu mai topește dalele în lavă. Daunele de căldură focului, clădirilor și unităților rămân ca de obicei.",
+  "gaia_suppress_lava_put_out": "Suprimă solidificarea lavei",
+  "gaia_suppress_lava_put_out Description": "Lava la cel mai jos nivel nu devine dealuri la răcire sau udare. Legea Lava eternă se aplică în continuare separat.",
+  "gaia_suppress_rite_transform": "Suprimă transformarea lumii prin rituri",
+  "gaia_suppress_rite_transform Description": "Riturile religioase nu mai transformă o parte a lumii în biomul lor de transformare.",
+  "gaia_suppress_terrain_damage": "Suprimă daunele terenului",
+  "gaia_suppress_terrain_damage Description": "Daunele înălțimii terenului (cutremure, tornade, antimaterie, căldură etc.) sunt blocate, cu excepția dalelor vii sau explozive, ca în jocul de bază."
+}

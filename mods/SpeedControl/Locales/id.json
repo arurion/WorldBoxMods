@@ -1,0 +1,16 @@
+{
+  "speed_control": "Kontrol kecepatan",
+  "speedcontrol_custom_1": "Kecepatan kustom 1 (pengali)",
+  "speedcontrol_custom_1 Description": "Ketik pengali apa pun: 0 membekukan simulasi, 0.1 adalah gerak lambat, 7.5 di antara x5 dan x10, 100 ke atas lebih cepat dari x40 debug. Kosongkan untuk menonaktifkan slot ini. Nilai yang sangat besar dapat membuat game tampak membeku karena setiap frame mensimulasikan waktu sebanyak itu; turunkan nilai atau mulai ulang jika tidak merespons.",
+  "speedcontrol_custom_2": "Kecepatan kustom 2 (pengali)",
+  "speedcontrol_custom_2 Description": "Ketik pengali apa pun: 0 membekukan simulasi, 0.1 adalah gerak lambat, 7.5 di antara x5 dan x10, 100 ke atas lebih cepat dari x40 debug. Kosongkan untuk menonaktifkan slot ini. Nilai yang sangat besar dapat membuat game tampak membeku karena setiap frame mensimulasikan waktu sebanyak itu; turunkan nilai atau mulai ulang jika tidak merespons.",
+  "speedcontrol_custom_3": "Kecepatan kustom 3 (pengali)",
+  "speedcontrol_custom_3 Description": "Ketik pengali apa pun: 0 membekukan simulasi, 0.1 adalah gerak lambat, 7.5 di antara x5 dan x10, 100 ke atas lebih cepat dari x40 debug. Kosongkan untuk menonaktifkan slot ini. Nilai yang sangat besar dapat membuat game tampak membeku karena setiap frame mensimulasikan waktu sebanyak itu; turunkan nilai atau mulai ulang jika tidak merespons.",
+  "speedcontrol_enabled": "Aktifkan kecepatan kustom",
+  "speedcontrol_enabled Description": "Menambahkan kecepatan kustom di bawah ke siklus kecepatan (tombol jam, Ctrl+roda mouse). Langkah x40 khusus debug juga menjadi bisa dipilih. Mematikannya mengembalikan siklus asli.",
+  "speedcontrol_label_1": "Kecepatan kustom",
+  "speedcontrol_label_2": "Kecepatan kustom",
+  "speedcontrol_label_3": "Kecepatan kustom",
+  "speedcontrol_render_skip": "Lewati rendering pada kecepatan kustom",
+  "speedcontrol_render_skip Description": "Hanya merender satu dari tiga frame saat kecepatan kustom aktif. Dapat membantu FPS pada pengali sangat besar, dengan gambar yang lebih patah-patah."
+}

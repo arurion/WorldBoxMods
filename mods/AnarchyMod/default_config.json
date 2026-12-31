@@ -52,57 +52,7 @@
     },
     {
       "BoolVal": false,
-      "Id": "ignore_gaia_covenant",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
       "Id": "ignore_population_limits",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
-      "Id": "ignore_click_interval",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
-      "Id": "instant_construction",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
-      "Id": "unlock_brushes",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
-      "Id": "ignore_force_brush",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
-      "Id": "hold_to_repeat",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
-      "Id": "drop_anarchy",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
-      "Id": "eraser_anarchy",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
-      "Id": "shovel_instant",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": false,
-      "Id": "speed_anarchy",
       "Type": "SWITCH"
     },
     {

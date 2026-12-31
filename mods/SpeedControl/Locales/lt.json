@@ -1,0 +1,16 @@
+{
+  "speed_control": "Greičio valdymas",
+  "speedcontrol_custom_1": "Pasirinktinis greitis 1 (daugiklis)",
+  "speedcontrol_custom_1 Description": "Įveskite bet kokį daugiklį: 0 sustabdo simuliaciją, 0.1 yra sulėtėjimas, 7.5 yra tarp x5 ir x10, 100 ir daugiau yra greičiau už derinimo x40. Palikite tuščią, kad išjungtumėte šį lizdą. Labai didelės reikšmės gali sudaryti įspūdį, kad žaidimas užstrigo, nes kiekvienas kadras simuliuoja tiek laiko; sumažinkite reikšmę arba paleiskite iš naujo, jei nebereaguoja.",
+  "speedcontrol_custom_2": "Pasirinktinis greitis 2 (daugiklis)",
+  "speedcontrol_custom_2 Description": "Įveskite bet kokį daugiklį: 0 sustabdo simuliaciją, 0.1 yra sulėtėjimas, 7.5 yra tarp x5 ir x10, 100 ir daugiau yra greičiau už derinimo x40. Palikite tuščią, kad išjungtumėte šį lizdą. Labai didelės reikšmės gali sudaryti įspūdį, kad žaidimas užstrigo, nes kiekvienas kadras simuliuoja tiek laiko; sumažinkite reikšmę arba paleiskite iš naujo, jei nebereaguoja.",
+  "speedcontrol_custom_3": "Pasirinktinis greitis 3 (daugiklis)",
+  "speedcontrol_custom_3 Description": "Įveskite bet kokį daugiklį: 0 sustabdo simuliaciją, 0.1 yra sulėtėjimas, 7.5 yra tarp x5 ir x10, 100 ir daugiau yra greičiau už derinimo x40. Palikite tuščią, kad išjungtumėte šį lizdą. Labai didelės reikšmės gali sudaryti įspūdį, kad žaidimas užstrigo, nes kiekvienas kadras simuliuoja tiek laiko; sumažinkite reikšmę arba paleiskite iš naujo, jei nebereaguoja.",
+  "speedcontrol_enabled": "Įjungti pasirinktinius greičius",
+  "speedcontrol_enabled Description": "Prideda žemiau esančius pasirinktinius greičius į greičio ciklą (laikrodžio mygtukas, Ctrl+pelės ratukas). Tik derinimui skirtas x40 žingsnis taip pat tampa pasiekiamas. Išjungimas grąžina pradinį ciklą.",
+  "speedcontrol_label_1": "Pasirinktinis greitis",
+  "speedcontrol_label_2": "Pasirinktinis greitis",
+  "speedcontrol_label_3": "Pasirinktinis greitis",
+  "speedcontrol_render_skip": "Praleisti atvaizdavimą pasirinktiniams greičiams",
+  "speedcontrol_render_skip Description": "Atvaizduoja tik kas trečią kadrą, kol aktyvus pasirinktinis greitis. Gali padėti FPS esant labai dideliems daugikliams, mainais į labiau trūkinėjantį vaizdą."
+}

@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "모든 브러시 잠금 해제",
+  "unlock_brushes Description": "브러시 창에 숨겨진 브러시 크기를 표시하고 큰 브러시로 드래그하여 연속으로 그릴 수 있게 합니다.",
+  "ignore_force_brush": "고정 브러시 크기 무시",
+  "ignore_force_brush Description": "고정 브러시를 가진 힘(벽, 열선, 건물 투하)도 어떤 브러시 크기든 사용할 수 있습니다.",
+  "shovel_instant": "즉시 삽",
+  "shovel_instant Description": "삽을 한 번 사용하면 타일 높이가 한 단계 바뀝니다."
+}

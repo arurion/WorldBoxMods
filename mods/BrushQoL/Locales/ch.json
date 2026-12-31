@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "解鎖所有筆刷",
+  "unlock_brushes Description": "在筆刷視窗中顯示隱藏的筆刷大小，並允許使用大筆刷連續拖曳繪製。",
+  "ignore_force_brush": "忽略固定筆刷大小",
+  "ignore_force_brush Description": "具有固定筆刷的神力（牆壁、熱射線、建築掉落）可以使用任何筆刷大小。",
+  "shovel_instant": "即時鏟子",
+  "shovel_instant Description": "使用一次鏟子即可使地塊高度改變一階。"
+}

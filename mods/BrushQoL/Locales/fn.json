@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Avaa kaikki siveltimet",
+  "unlock_brushes Description": "Näytä piilotetut sivellinkoot sivellinikkunassa ja salli jatkuva vetopiirto suurilla siveltimillä.",
+  "ignore_force_brush": "Ohita kiinteä sivellinkoko",
+  "ignore_force_brush Description": "Kiinteän siveltimen voimat (muurit, lämpösäde, rakennuspudotukset) voivat käyttää mitä tahansa sivellinkokoa.",
+  "shovel_instant": "Välitön lapio",
+  "shovel_instant Description": "Yksi lapion käyttö muuttaa ruudun korkeutta yhdellä askeleella."
+}

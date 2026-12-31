@@ -1,0 +1,16 @@
+{
+  "speed_control": "Hız kontrolü",
+  "speedcontrol_custom_1": "Özel hız 1 (çarpan)",
+  "speedcontrol_custom_1 Description": "Herhangi bir çarpan yazın: 0 simülasyonu dondurur, 0.1 ağır çekimdir, 7.5 x5 ile x10 arasındadır, 100 ve üzeri hata ayıklama x40'ından hızlıdır. Bu yuvayı devre dışı bırakmak için boş bırakın. Çok büyük değerler oyunu donmuş gibi gösterebilir, çünkü her kare o kadar zamanı simüle eder; yanıt vermeyi bırakırsa değeri düşürün veya yeniden başlatın.",
+  "speedcontrol_custom_2": "Özel hız 2 (çarpan)",
+  "speedcontrol_custom_2 Description": "Herhangi bir çarpan yazın: 0 simülasyonu dondurur, 0.1 ağır çekimdir, 7.5 x5 ile x10 arasındadır, 100 ve üzeri hata ayıklama x40'ından hızlıdır. Bu yuvayı devre dışı bırakmak için boş bırakın. Çok büyük değerler oyunu donmuş gibi gösterebilir, çünkü her kare o kadar zamanı simüle eder; yanıt vermeyi bırakırsa değeri düşürün veya yeniden başlatın.",
+  "speedcontrol_custom_3": "Özel hız 3 (çarpan)",
+  "speedcontrol_custom_3 Description": "Herhangi bir çarpan yazın: 0 simülasyonu dondurur, 0.1 ağır çekimdir, 7.5 x5 ile x10 arasındadır, 100 ve üzeri hata ayıklama x40'ından hızlıdır. Bu yuvayı devre dışı bırakmak için boş bırakın. Çok büyük değerler oyunu donmuş gibi gösterebilir, çünkü her kare o kadar zamanı simüle eder; yanıt vermeyi bırakırsa değeri düşürün veya yeniden başlatın.",
+  "speedcontrol_enabled": "Özel hızları etkinleştir",
+  "speedcontrol_enabled Description": "Aşağıdaki özel hızları hız döngüsüne ekler (saat düğmesi, Ctrl+fare tekerleği). Yalnızca hata ayıklamada olan x40 adımı da erişilebilir olur. Kapatmak özgün döngüyü geri getirir.",
+  "speedcontrol_label_1": "Özel hız",
+  "speedcontrol_label_2": "Özel hız",
+  "speedcontrol_label_3": "Özel hız",
+  "speedcontrol_render_skip": "Özel hızlarda işlemeyi atla",
+  "speedcontrol_render_skip Description": "Özel hız etkin iken yalnızca her üçüncü kareyi işler. Çok büyük çarpanlarda FPS'ye yardımcı olabilir, karşılığında görüntü daha takılır."
+}

@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Przymierze Gai (niestandardowe)",
+  "gaia_custom_enabled": "Włącz ustawienia dla każdego elementu",
+  "gaia_custom_enabled Description": "Gdy włączone, przełączniki poniżej decydują o każdym elemencie zamiast prawa świata Przymierze Gai. Gdy wyłączone, prawo działa dokładnie jak w grze podstawowej.",
+  "gaia_suppress_fire_spread": "Tłum rozprzestrzenianie ognia",
+  "gaia_suppress_fire_spread Description": "Ogień nie rozprzestrzenia się na sąsiednie pola. Istniejące pożary palą się i gasną jak zwykle.",
+  "gaia_suppress_grass_seeds": "Tłum zaklęcie nasion trawy",
+  "gaia_suppress_grass_seeds Description": "Zaklęcia nasion trawy (cast_grass_seeds) nie można rzucić.",
+  "gaia_suppress_grey_goo": "Tłum rozprzestrzenianie szarej mazi",
+  "gaia_suppress_grey_goo Description": "Szara maź nie rozprzestrzenia się na sąsiednie pola. Jej muzyka gra wtedy tylko, gdy szara maź jest widoczna na ekranie, jak pod przymierzem.",
+  "gaia_suppress_heat_terrain": "Tłum terraformowanie ciepłem",
+  "gaia_suppress_heat_terrain Description": "Wysoka temperatura nie zamienia już ziemi i dróg w piasek ani nie topi pól w lawę. Obrażenia od ciepła dla ognia, budynków i jednostek pozostają jak zwykle.",
+  "gaia_suppress_lava_put_out": "Tłum krzepnięcie lawy",
+  "gaia_suppress_lava_put_out Description": "Lawa na najniższym poziomie nie zamienia się w wzgórza po ostygnięciu lub polaniu wodą. Prawo Wieczna Lawa nadal obowiązuje osobno.",
+  "gaia_suppress_rite_transform": "Tłum przemianę świata przez obrzędy",
+  "gaia_suppress_rite_transform Description": "Obrzędy religijne nie przemieniają już części świata w swój biom przemiany.",
+  "gaia_suppress_terrain_damage": "Tłum obrażenia terenu",
+  "gaia_suppress_terrain_damage Description": "Obrażenia wysokości terenu (trzęsienia ziemi, tornada, antymateria, ciepło itd.) są blokowane, z wyjątkiem żywych lub wybuchowych pól, jak w grze podstawowej."
+}

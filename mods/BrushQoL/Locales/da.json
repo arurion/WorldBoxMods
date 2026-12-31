@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Lås alle pensler op",
+  "unlock_brushes Description": "Vis skjulte penselstørrelser i penselvinduet og tillad kontinuerlig tegning ved at trække med store pensler.",
+  "ignore_force_brush": "Ignorer fast penselstørrelse",
+  "ignore_force_brush Description": "Kræfter med fast pensel (mure, varmestråle, bygningsnedkast) kan bruge enhver penselstørrelse.",
+  "shovel_instant": "Øjeblikkelig skovl",
+  "shovel_instant Description": "Én brug af skovlen ændrer feltets højde med ét trin."
+}

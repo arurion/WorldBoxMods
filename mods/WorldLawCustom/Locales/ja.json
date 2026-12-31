@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "ガイアの契約（細分指定）",
+  "gaia_custom_enabled": "細分指定を有効化",
+  "gaia_custom_enabled Description": "ONの間は世界法則「ガイアの契約」の代わりに下のスイッチが各要素を決めます。OFFの間は本体どおり法則が効きます。",
+  "gaia_suppress_fire_spread": "火災の延焼を抑制",
+  "gaia_suppress_fire_spread Description": "火が隣のタイルへ燃え広がらなくなります。燃えている火自体は本体どおり燃えて消えます。",
+  "gaia_suppress_grass_seeds": "草の種の魔法を抑制",
+  "gaia_suppress_grass_seeds Description": "草の種の魔法（cast_grass_seeds）が使えなくなります。",
+  "gaia_suppress_grey_goo": "灰色粘液の拡散を抑制",
+  "gaia_suppress_grey_goo Description": "灰色粘液が隣のタイルへ広がらなくなります。その音楽は契約中と同様、画面内に灰色粘液が見えるときだけ流れます。",
+  "gaia_suppress_heat_terrain": "熱による地形変化を抑制",
+  "gaia_suppress_heat_terrain Description": "高温で土や道路が砂になったり、タイルが溶岩に溶けたりしなくなります。火災や建物・ユニットへの熱ダメージは本体どおりです。",
+  "gaia_suppress_lava_put_out": "溶岩の固化を抑制",
+  "gaia_suppress_lava_put_out Description": "最も低い段階の溶岩が、冷やされたり水をかけられたりしても丘に変わらなくなります。「永遠の溶岩」法則は別に効きます。",
+  "gaia_suppress_rite_transform": "儀式による世界変容を抑制",
+  "gaia_suppress_rite_transform Description": "宗教の儀式で世界の一部が変容バイオームに変わらなくなります。",
+  "gaia_suppress_terrain_damage": "地形ダメージを抑制",
+  "gaia_suppress_terrain_damage Description": "地震・竜巻・反物質・熱などによる地形の高さへのダメージを止めます。生命タイルと爆発可能タイルは本体どおり例外です。"
+}

@@ -1,0 +1,16 @@
+{
+  "speed_control": "Vitesskontroll",
+  "speedcontrol_custom_1": "Benotzerdefinéiert Vitess 1 (Multiplikator)",
+  "speedcontrol_custom_1 Description": "Gitt iergendee Multiplikator an: 0 fréiert d'Simulatioun an, 0.1 ass Zäitlupe, 7.5 läit tëscht x5 an x10, 100 a méi si méi séier wéi den Debug-x40. Loosst eidel, fir dëse Slot auszeschalten. Ganz grouss Wäerter kënnen d'Spill agefruer wierke loossen, well all Bild sou vill Zäit simuléiert; senkt de Wäert oder start nei, wann et net méi reagéiert.",
+  "speedcontrol_custom_2": "Benotzerdefinéiert Vitess 2 (Multiplikator)",
+  "speedcontrol_custom_2 Description": "Gitt iergendee Multiplikator an: 0 fréiert d'Simulatioun an, 0.1 ass Zäitlupe, 7.5 läit tëscht x5 an x10, 100 a méi si méi séier wéi den Debug-x40. Loosst eidel, fir dëse Slot auszeschalten. Ganz grouss Wäerter kënnen d'Spill agefruer wierke loossen, well all Bild sou vill Zäit simuléiert; senkt de Wäert oder start nei, wann et net méi reagéiert.",
+  "speedcontrol_custom_3": "Benotzerdefinéiert Vitess 3 (Multiplikator)",
+  "speedcontrol_custom_3 Description": "Gitt iergendee Multiplikator an: 0 fréiert d'Simulatioun an, 0.1 ass Zäitlupe, 7.5 läit tëscht x5 an x10, 100 a méi si méi séier wéi den Debug-x40. Loosst eidel, fir dëse Slot auszeschalten. Ganz grouss Wäerter kënnen d'Spill agefruer wierke loossen, well all Bild sou vill Zäit simuléiert; senkt de Wäert oder start nei, wann et net méi reagéiert.",
+  "speedcontrol_enabled": "Benotzerdefinéiert Vitessen aktivéieren",
+  "speedcontrol_enabled Description": "Setzt déi benotzerdefinéiert Vitessen hei ënnendrënner an de Vitesszyklus (Auer-Knäppchen, Ctrl+Mausrad). D'Stuf x40, déi nëmme fir Debugging do ass, gëtt och erreechbar. Ausschalten stellt den originelle Zyklus erëm hier.",
+  "speedcontrol_label_1": "Benotzerdefinéiert Vitess",
+  "speedcontrol_label_2": "Benotzerdefinéiert Vitess",
+  "speedcontrol_label_3": "Benotzerdefinéiert Vitess",
+  "speedcontrol_render_skip": "Renderen bei benotzerdefinéierte Vitessen iwwersprangen",
+  "speedcontrol_render_skip Description": "Rendert nëmmen all drëtt Bild, wärend eng benotzerdefinéiert Vitess aktiv ass. Kann bei ganz grousse Multiplikatoren den FPS hëllefen, op Käschte vun engem méi ruckelege Bild."
+}

@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Tüm fırçaların kilidini aç",
+  "unlock_brushes Description": "Fırça penceresinde gizli fırça boyutlarını göster ve büyük fırçalarla sürekli sürükleyerek çizmeye izin ver.",
+  "ignore_force_brush": "Sabit fırça boyutunu yoksay",
+  "ignore_force_brush Description": "Sabit fırçalı güçler (duvarlar, ısı ışını, bina bırakmaları) herhangi bir fırça boyutu kullanabilir.",
+  "shovel_instant": "Anında kürek",
+  "shovel_instant Description": "Küreğin bir kullanımı karo yüksekliğini bir adım değiştirir."
+}

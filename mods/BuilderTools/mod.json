@@ -1,0 +1,7 @@
+{
+  "author": "arurion",
+  "description": "Building constructor, demolish by kind, move building and road brush in a Builder tab. Works on its own under vanilla placement rules; with AnarchyMod installed, its rule relaxations apply.",
+  "iconPath": "icon.png",
+  "name": "BuilderTools",
+  "version": "0.1.0"
+}

@@ -1,0 +1,29 @@
+{
+  "speed_control": [
+    {
+      "BoolVal": true,
+      "Id": "speedcontrol_enabled",
+      "Type": "SWITCH"
+    },
+    {
+      "TextVal": "0.1",
+      "Id": "speedcontrol_custom_1",
+      "Type": "TEXT"
+    },
+    {
+      "TextVal": "100",
+      "Id": "speedcontrol_custom_2",
+      "Type": "TEXT"
+    },
+    {
+      "TextVal": "",
+      "Id": "speedcontrol_custom_3",
+      "Type": "TEXT"
+    },
+    {
+      "BoolVal": false,
+      "Id": "speedcontrol_render_skip",
+      "Type": "SWITCH"
+    }
+  ]
+}

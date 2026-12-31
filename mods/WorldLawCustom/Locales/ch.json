@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "蓋亞之約（自訂）",
+  "gaia_custom_enabled": "啟用逐要素設定",
+  "gaia_custom_enabled Description": "開啟時，下面的開關代替世界法則「蓋亞之約」決定每個要素。關閉時，法則與原版遊戲完全相同。",
+  "gaia_suppress_fire_spread": "抑制火災蔓延",
+  "gaia_suppress_fire_spread Description": "火不會蔓延到相鄰格子。現有的火仍照常燃燒和熄滅。",
+  "gaia_suppress_grass_seeds": "抑制草籽法術",
+  "gaia_suppress_grass_seeds Description": "無法施放草籽法術（cast_grass_seeds）。",
+  "gaia_suppress_grey_goo": "抑制灰色黏液擴散",
+  "gaia_suppress_grey_goo Description": "灰色黏液不會擴散到相鄰格子。其音樂只會在畫面上看見灰色黏液時播放，如同在約定之下。",
+  "gaia_suppress_heat_terrain": "抑制熱力地形改造",
+  "gaia_suppress_heat_terrain Description": "高溫不再把土壤和道路變成沙，也不再把格子熔成熔岩。對火、建築和單位的熱傷害照常。",
+  "gaia_suppress_lava_put_out": "抑制熔岩凝固",
+  "gaia_suppress_lava_put_out Description": "最低等級的熔岩冷卻或淋水後不會變成丘陵。「永恆熔岩」法則仍另外適用。",
+  "gaia_suppress_rite_transform": "抑制儀式世界轉變",
+  "gaia_suppress_rite_transform Description": "宗教儀式不再把世界的一部分變成其轉變生態域。",
+  "gaia_suppress_terrain_damage": "抑制地形傷害",
+  "gaia_suppress_terrain_damage Description": "地形高度傷害（地震、龍捲風、反物質、熱等）被阻止，活格子和可爆格子除外，如同原版遊戲。"
+}

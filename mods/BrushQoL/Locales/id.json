@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Buka semua kuas",
+  "unlock_brushes Description": "Tampilkan ukuran kuas tersembunyi di jendela kuas dan izinkan menggambar seret terus-menerus dengan kuas besar.",
+  "ignore_force_brush": "Abaikan ukuran kuas tetap",
+  "ignore_force_brush Description": "Kekuatan dengan kuas tetap (dinding, sinar panas, jatuhan bangunan) dapat menggunakan ukuran kuas apa pun.",
+  "shovel_instant": "Sekop instan",
+  "shovel_instant Description": "Satu penggunaan sekop mengubah ketinggian ubin satu langkah."
+}

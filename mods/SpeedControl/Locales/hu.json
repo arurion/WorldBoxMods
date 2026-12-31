@@ -1,0 +1,16 @@
+{
+  "speed_control": "Sebességszabályozás",
+  "speedcontrol_custom_1": "Egyéni sebesség 1 (szorzó)",
+  "speedcontrol_custom_1 Description": "Írjon be bármilyen szorzót: 0 befagyasztja a szimulációt, 0.1 lassítás, 7.5 az x5 és x10 között van, 100 és felette gyorsabb a hibakereső x40-nél. Hagyja üresen a hely kikapcsolásához. Nagyon nagy értékeknél a játék befagyottnak tűnhet, mert minden képkocka annyi időt szimulál; csökkentse az értéket vagy indítsa újra, ha nem válaszol.",
+  "speedcontrol_custom_2": "Egyéni sebesség 2 (szorzó)",
+  "speedcontrol_custom_2 Description": "Írjon be bármilyen szorzót: 0 befagyasztja a szimulációt, 0.1 lassítás, 7.5 az x5 és x10 között van, 100 és felette gyorsabb a hibakereső x40-nél. Hagyja üresen a hely kikapcsolásához. Nagyon nagy értékeknél a játék befagyottnak tűnhet, mert minden képkocka annyi időt szimulál; csökkentse az értéket vagy indítsa újra, ha nem válaszol.",
+  "speedcontrol_custom_3": "Egyéni sebesség 3 (szorzó)",
+  "speedcontrol_custom_3 Description": "Írjon be bármilyen szorzót: 0 befagyasztja a szimulációt, 0.1 lassítás, 7.5 az x5 és x10 között van, 100 és felette gyorsabb a hibakereső x40-nél. Hagyja üresen a hely kikapcsolásához. Nagyon nagy értékeknél a játék befagyottnak tűnhet, mert minden képkocka annyi időt szimulál; csökkentse az értéket vagy indítsa újra, ha nem válaszol.",
+  "speedcontrol_enabled": "Egyéni sebességek engedélyezése",
+  "speedcontrol_enabled Description": "Hozzáadja az alábbi egyéni sebességeket a sebességciklushoz (óra gomb, Ctrl+egérgörgő). A csak hibakeresésben elérhető x40 fokozat is elérhetővé válik. Kikapcsolva visszaáll az eredeti ciklus.",
+  "speedcontrol_label_1": "Egyéni sebesség",
+  "speedcontrol_label_2": "Egyéni sebesség",
+  "speedcontrol_label_3": "Egyéni sebesség",
+  "speedcontrol_render_skip": "Renderelés kihagyása egyéni sebességeknél",
+  "speedcontrol_render_skip Description": "Aktív egyéni sebesség mellett csak minden harmadik képkockát rendereli. Nagyon nagy szorzóknál segítheti az FPS-t, akadozóbb kép árán."
+}

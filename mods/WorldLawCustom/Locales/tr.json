@@ -1,0 +1,19 @@
+{
+  "gaia_covenant_custom": "Gaia'nın Antlaşması (özel)",
+  "gaia_custom_enabled": "Öğe başına ayarları etkinleştir",
+  "gaia_custom_enabled Description": "Açıkken aşağıdaki anahtarlar, Gaia'nın Antlaşması dünya yasası yerine her öğeye karar verir. Kapalıyken yasa tam olarak temel oyundaki gibi çalışır.",
+  "gaia_suppress_fire_spread": "Yangın yayılmasını bastır",
+  "gaia_suppress_fire_spread Description": "Yangın komşu karolara yayılmaz. Mevcut yangınlar her zamanki gibi yanar ve söner.",
+  "gaia_suppress_grass_seeds": "Çim tohumu büyüsünü bastır",
+  "gaia_suppress_grass_seeds Description": "Çim tohumu büyüsü (cast_grass_seeds) kullanılamaz.",
+  "gaia_suppress_grey_goo": "Gri yapışkan yayılmasını bastır",
+  "gaia_suppress_grey_goo Description": "Gri yapışkan komşu karolara yayılmaz. Müziği o zaman yalnızca gri yapışkan ekranda görünürken çalar, antlaşma altındaki gibi.",
+  "gaia_suppress_heat_terrain": "Isı terraformingini bastır",
+  "gaia_suppress_heat_terrain Description": "Yüksek ısı artık toprağı ve yolları kuma çevirmez ve karoları lava eritmez. Ateş, bina ve birim ısı hasarı her zamanki gibi kalır.",
+  "gaia_suppress_lava_put_out": "Lavın katılaşmasını bastır",
+  "gaia_suppress_lava_put_out Description": "En düşük seviyedeki lav soğuyunca veya sulanınca tepelere dönüşmez. Sonsuz Lav yasası ayrıca geçerli olmaya devam eder.",
+  "gaia_suppress_rite_transform": "Ayinlerle dünya dönüşümünü bastır",
+  "gaia_suppress_rite_transform Description": "Dini ayinler artık dünyanın bir kısmını dönüşüm biyomlarına çevirmez.",
+  "gaia_suppress_terrain_damage": "Arazi hasarını bastır",
+  "gaia_suppress_terrain_damage Description": "Arazi yüksekliği hasarı (depremler, hortumlar, antimadde, ısı vb.) temel oyundaki gibi canlı veya patlayıcı karolar dışında engellenir."
+}

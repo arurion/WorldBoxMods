@@ -1,0 +1,7 @@
+{
+  "author": "arurion",
+  "description": "Brush quality-of-life toggles: unlock all brush sizes with continuous drag drawing, ignore fixed brush sizes on god powers, and make the shovel change tile height in one application. All toggles are off by default.",
+  "iconPath": "icon.png",
+  "name": "BrushQoL",
+  "version": "0.1.0"
+}

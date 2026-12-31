@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "I-unlock ang lahat ng brush",
+  "unlock_brushes Description": "Ipakita ang mga nakatagong laki ng brush sa brush window at payagan ang tuloy-tuloy na pag-drag drawing gamit ang malalaking brush.",
+  "ignore_force_brush": "Balewalain ang nakapirming laki ng brush",
+  "ignore_force_brush Description": "Ang mga kapangyarihang may nakapirming brush (mga pader, heat ray, pagbagsak ng gusali) ay maaaring gumamit ng anumang laki ng brush.",
+  "shovel_instant": "Agad na pala",
+  "shovel_instant Description": "Isang paggamit ng pala ay nagbabago ng taas ng tile ng isang hakbang."
+}

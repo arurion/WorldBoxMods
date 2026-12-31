@@ -1,0 +1,9 @@
+{
+  "brush_qol": "Brush QoL",
+  "unlock_brushes": "Atrakinti visus teptukus",
+  "unlock_brushes Description": "Rodyti paslėptus teptukų dydžius teptukų lange ir leisti nepertraukiamai piešti tempiant dideliais teptukais.",
+  "ignore_force_brush": "Nepaisyti fiksuoto teptuko dydžio",
+  "ignore_force_brush Description": "Galios su fiksuotu teptuku (sienos, šilumos spindulys, pastatų numetimai) gali naudoti bet kokį teptuko dydį.",
+  "shovel_instant": "Momentinis kastuvas",
+  "shovel_instant Description": "Vienas kastuvo naudojimas pakeičia plytelės aukštį vienu žingsniu."
+}
