@@ -496,81 +496,168 @@ namespace BuilderTools
         }
 
         /// <summary>
-        /// 掴んでいる建物・植物の選択表示。本体のカーソルハイライト
-        /// （PlayerControl.highlightCursor）と同じ flashPixel で基礎範囲を
-        /// 光らせ、マウス位置に半透明ゴーストを追従させる。置ける位置は
-        /// 緑、基礎がマップ外にはみ出す位置は赤で示す。
+        /// 選択表示の更新。移動ツールで掴んでいる間は掴んだ建物・植物の
+        /// 基礎範囲と移動先ゴーストを、コンストラクタで種類を選択中は
+        /// 配置先の基礎範囲とゴーストを表示する。本体のカーソル
+        /// ハイライト（PlayerControl.highlightCursor）と同じ flashPixel で
+        /// 基礎範囲を光らせ、マウス位置に半透明ゴーストを追従させる。
+        /// 置ける位置は緑、置けない位置は赤で示す。
         /// 別ツールへ切り替えたら掴み状態も解除する。
         /// </summary>
-        internal static void UpdateMovePreview()
+        internal static void UpdatePreview()
         {
             try
             {
-                if (_pickedBuilding == null)
+                if (_pickedBuilding != null)
                 {
-                    HideGhost();
+                    UpdateMovePreview();
                     return;
                 }
-                if (!MoveToolSelected || !_pickedBuilding.isAlive() ||
-                    _pickedBuilding.isOnRemove())
-                {
-                    _pickedBuilding = null;
-                    HideGhost();
-                    return;
-                }
-
-                Building building = _pickedBuilding;
-                BuildingFundament fundament = building.asset.fundament;
-                WorldTile origin = building.current_tile;
-                if (origin != null)
-                {
-                    for (int i = 0; i < fundament.width; i++)
-                    {
-                        for (int j = 0; j < fundament.height; j++)
-                        {
-                            WorldTile tile = World.world.GetTile(
-                                origin.x - fundament.left + i,
-                                origin.y - fundament.bottom + j);
-                            if (tile != null)
-                            {
-                                World.world.flash_effects.flashPixel(tile, 20);
-                            }
-                        }
-                    }
-                }
-
-                WorldTile mouse = World.world.getMouseTilePos();
-                if (mouse == null)
-                {
-                    HideGhost();
-                    return;
-                }
-                bool fits = true;
-                for (int i = 0; i < fundament.width && fits; i++)
-                {
-                    for (int j = 0; j < fundament.height; j++)
-                    {
-                        if (World.world.GetTile(mouse.x - fundament.left + i,
-                                mouse.y - fundament.bottom + j) == null)
-                        {
-                            fits = false;
-                            break;
-                        }
-                    }
-                }
-                EnsureGhost();
-                _ghostRenderer.sprite = AssetIcon(building.asset);
-                _ghostRenderer.color = fits
-                    ? new Color(0.4f, 1f, 0.4f, 0.55f)
-                    : new Color(1f, 0.3f, 0.3f, 0.55f);
-                _ghostObject.transform.position =
-                    new Vector3(mouse.pos.x, mouse.pos.y, -1f);
-                _ghostObject.SetActive(true);
+                UpdateBuildPreview();
             }
             catch (Exception)
             {
                 // 表示だけの処理なので失敗しても操作は止めない
             }
+        }
+
+        private static void UpdateMovePreview()
+        {
+            if (!MoveToolSelected || !_pickedBuilding.isAlive() ||
+                _pickedBuilding.isOnRemove())
+            {
+                _pickedBuilding = null;
+                HideGhost();
+                return;
+            }
+
+            Building building = _pickedBuilding;
+            BuildingFundament fundament = building.asset.fundament;
+            WorldTile origin = building.current_tile;
+            if (origin != null)
+            {
+                FlashFundament(building.asset, origin);
+            }
+
+            WorldTile mouse = World.world.getMouseTilePos();
+            if (mouse == null)
+            {
+                HideGhost();
+                return;
+            }
+            bool fits = FundamentFits(fundament, mouse);
+            ShowGhost(building.asset, mouse, fits);
+        }
+
+        // 配置可否の判定はマウス位置か種類が変わったときだけ行う
+        // （毎フレーム canBuildFrom を回すと、小さい植物のランダム判定で
+        // 色がちらつくため）。
+        private static WorldTile _previewTile;
+        private static BuildingAsset _previewAsset;
+        private static bool _previewPlaceable;
+
+        /// <summary>
+        /// コンストラクタで種類を選択中の配置先表示。マウス位置に
+        /// 基礎範囲を光らせ、半透明ゴーストを追従させる。配置判定は
+        /// 実際の配置と同じ canBuildFrom（AnarchyMod 併用時はその設定が
+        /// 効く）と、植物のゾーン上限判定で行い、置ける位置は緑、
+        /// 置けない位置は赤で示す。
+        /// </summary>
+        private static void UpdateBuildPreview()
+        {
+            string powerId = World.world != null
+                ? World.world.getSelectedPowerID()
+                : null;
+            if (powerId == null || !powerId.StartsWith(BuildPrefix))
+            {
+                _previewTile = null;
+                _previewAsset = null;
+                HideGhost();
+                return;
+            }
+            BuildingAsset asset = AssetManager.buildings.getSimple(
+                powerId.Substring(BuildPrefix.Length));
+            WorldTile mouse = World.world.getMouseTilePos();
+            if (asset == null || mouse == null)
+            {
+                HideGhost();
+                return;
+            }
+
+            if (_previewTile != mouse || _previewAsset != asset)
+            {
+                _previewTile = mouse;
+                _previewAsset = asset;
+                _previewPlaceable = IsPlaceable(asset, mouse);
+            }
+
+            FlashFundament(asset, mouse);
+            ShowGhost(asset, mouse, _previewPlaceable);
+        }
+
+        private static bool IsPlaceable(BuildingAsset asset, WorldTile tile)
+        {
+            try
+            {
+                if (asset.flora && tile.zone != null &&
+                    tile.zone.hasReachedBuildingLimit(tile, asset))
+                {
+                    return false;
+                }
+                return World.world.buildings.canBuildFrom(tile, asset, null);
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
+        private static void FlashFundament(BuildingAsset asset, WorldTile center)
+        {
+            BuildingFundament fundament = asset.fundament;
+            for (int i = 0; i < fundament.width; i++)
+            {
+                for (int j = 0; j < fundament.height; j++)
+                {
+                    WorldTile tile = World.world.GetTile(
+                        center.x - fundament.left + i,
+                        center.y - fundament.bottom + j);
+                    if (tile != null)
+                    {
+                        World.world.flash_effects.flashPixel(tile, 20);
+                    }
+                }
+            }
+        }
+
+        private static bool FundamentFits(BuildingFundament fundament,
+            WorldTile center)
+        {
+            for (int i = 0; i < fundament.width; i++)
+            {
+                for (int j = 0; j < fundament.height; j++)
+                {
+                    if (World.world.GetTile(center.x - fundament.left + i,
+                            center.y - fundament.bottom + j) == null)
+                    {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        private static void ShowGhost(BuildingAsset asset, WorldTile mouse,
+            bool placeable)
+        {
+            EnsureGhost();
+            _ghostRenderer.sprite = AssetIcon(asset);
+            _ghostRenderer.color = placeable
+                ? new Color(0.4f, 1f, 0.4f, 0.55f)
+                : new Color(1f, 0.3f, 0.3f, 0.55f);
+            _ghostObject.transform.position =
+                new Vector3(mouse.pos.x, mouse.pos.y, -1f);
+            _ghostObject.SetActive(true);
         }
 
         private static void EnsureGhost()
@@ -776,7 +863,7 @@ namespace BuilderTools
     }
 
     /// <summary>
-    /// 本体のカーソルハイライトに相乗りして、移動ツールの選択表示を
+    /// 本体のカーソルハイライトに相乗りして、移動・配置の選択表示を
     /// 毎フレーム更新する。
     /// </summary>
     [HarmonyLib.HarmonyPatch(typeof(PlayerControl), "highlightCursor")]
@@ -784,7 +871,7 @@ namespace BuilderTools
     {
         private static void Postfix()
         {
-            BuilderToolset.UpdateMovePreview();
+            BuilderToolset.UpdatePreview();
         }
     }
 
