@@ -72,15 +72,32 @@ namespace AllEditor
         // 知るためのスタック。エディタクリック・再描画・遺伝子操作・
         // 世界法則クリックの Prefix/Finalizer で Push/Pop する。
         // 空（Global）の間は従来どおり config の force_edit を見る。
-        private static readonly List<ForceScope> ScopeStack =
-            new List<ForceScope>();
+        // 判定は並行ジョブからも呼ばれ得るためスタックはスレッドごとに
+        // 分ける（メイン側の操作中スコープが並行側へ漏れないようにする）。
+        // ThreadStatic フィールドの初期化子は最初のスレッドでしか走ら
+        // ないため、リストは遅延生成する。
+        [ThreadStatic]
+        private static List<ForceScope> _scopeStack;
+
+        private static List<ForceScope> ScopeStack
+        {
+            get
+            {
+                if (_scopeStack == null)
+                {
+                    _scopeStack = new List<ForceScope>();
+                }
+                return _scopeStack;
+            }
+        }
 
         public static ForceScope CurrentScope
         {
             get
             {
-                return ScopeStack.Count > 0
-                    ? ScopeStack[ScopeStack.Count - 1]
+                List<ForceScope> stack = ScopeStack;
+                return stack.Count > 0
+                    ? stack[stack.Count - 1]
                     : ForceScope.Global;
             }
         }
@@ -92,9 +109,10 @@ namespace AllEditor
 
         public static void PopScope()
         {
-            if (ScopeStack.Count > 0)
+            List<ForceScope> stack = ScopeStack;
+            if (stack.Count > 0)
             {
-                ScopeStack.RemoveAt(ScopeStack.Count - 1);
+                stack.RemoveAt(stack.Count - 1);
             }
         }
 

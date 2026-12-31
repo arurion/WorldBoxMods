@@ -733,6 +733,26 @@ namespace AllEditor
             return (long)Math.Round(value);
         }
 
+        // 巨大な有限の希望値から逆算したデルタが float 化で Infinity に
+        // ならないよう、StatPatch の上限と同じ有限範囲へクランプする
+        private static float ClampDelta(double delta)
+        {
+            if (double.IsNaN(delta))
+            {
+                return 0f;
+            }
+            double max = StatPatch.MaxDeltaMagnitude;
+            if (delta > max)
+            {
+                delta = max;
+            }
+            else if (delta < -max)
+            {
+                delta = -max;
+            }
+            return (float)delta;
+        }
+
         private static void RefreshActorStats(Actor actor)
         {
             actor.setStatsDirty();
@@ -749,7 +769,7 @@ namespace AllEditor
         {
             float current = actor.stats[statId];
             float currentDelta = StatPatch.GetDelta(actor, statId);
-            float delta = (float)(target - (current - currentDelta));
+            float delta = ClampDelta(target - (current - currentDelta));
             float bestDelta = delta;
             double bestResidual = double.MaxValue;
             for (int i = 0; i < 3; i++)
@@ -765,7 +785,7 @@ namespace AllEditor
                 {
                     return;
                 }
-                delta += (float)residual;
+                delta = ClampDelta(delta + residual);
             }
             if (bestDelta != StatPatch.GetDelta(actor, statId))
             {
@@ -780,7 +800,7 @@ namespace AllEditor
                 ? sub.base_stats_meta[statId]
                 : sub.base_stats[statId];
             float currentDelta = StatPatch.GetSubDelta(sub, statId, meta);
-            float delta = (float)(target - (current - currentDelta));
+            float delta = ClampDelta(target - (current - currentDelta));
             float bestDelta = delta;
             double bestResidual = double.MaxValue;
             for (int i = 0; i < 3; i++)
@@ -798,7 +818,7 @@ namespace AllEditor
                 {
                     return;
                 }
-                delta += (float)residual;
+                delta = ClampDelta(delta + residual);
             }
             if (bestDelta != StatPatch.GetSubDelta(sub, statId, meta))
             {

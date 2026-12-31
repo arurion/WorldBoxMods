@@ -16,6 +16,29 @@ namespace AllEditor
         public const string SubPrefix = "alleditor_substat_";
         public const string SubMetaPrefix = "alleditor_submeta_";
 
+        /// <summary>
+        /// デルタの絶対値上限。巨大な有限値をそのまま保存すると合成時に
+        /// ステータスが Infinity 化し得るため、有限範囲へクランプする。
+        /// ゲーム内のどのステータスに対しても実質無限大として十分な値。
+        /// </summary>
+        internal const float MaxDeltaMagnitude = 1e30f;
+
+        /// <summary>
+        /// 保存してよいデルタへ整える。NaN / Infinity は拒否（false）、
+        /// 巨大な有限値は上限へクランプする。
+        /// </summary>
+        private static bool SanitizeDelta(float value, out float sanitized)
+        {
+            sanitized = 0f;
+            if (float.IsNaN(value) || float.IsInfinity(value))
+            {
+                return false;
+            }
+            sanitized = Mathf.Clamp(value,
+                -MaxDeltaMagnitude, MaxDeltaMagnitude);
+            return true;
+        }
+
         public static float GetDelta(Actor actor, string statId)
         {
             if (actor == null || actor.data == null) return 0f;
@@ -25,6 +48,7 @@ namespace AllEditor
         public static void SetDelta(Actor actor, string statId, float value)
         {
             if (actor == null || actor.data == null) return;
+            if (!SanitizeDelta(value, out value)) return;
             if (value == 0f)
             {
                 actor.data.removeFloat(Prefix + statId);
@@ -46,6 +70,7 @@ namespace AllEditor
         public static void SetSubDelta(Subspecies sub, string statId, bool meta, float value)
         {
             if (sub == null || sub.data == null) return;
+            if (!SanitizeDelta(value, out value)) return;
             string key = (meta ? SubMetaPrefix : SubPrefix) + statId;
             if (value == 0f)
             {

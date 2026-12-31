@@ -12,11 +12,14 @@ namespace AllEditor
     {
         public const string WindowId = "alleditor_window";
 
+        private Harmony _harmony;
+
         protected override void OnModLoad()
         {
             // PatchAll は1件失敗すると残りのパッチも止まるため、
             // パッチクラス単位で個別に適用し、失敗はそのクラスだけに留める。
             Harmony harmony = new Harmony(GetDeclaration().UID);
+            _harmony = harmony;
             foreach (Type type in Assembly.GetExecutingAssembly().GetTypes())
             {
                 if (type.GetCustomAttributes(typeof(HarmonyPatch), false).Length == 0)
@@ -59,6 +62,14 @@ namespace AllEditor
 
             // 左のウィンドウ一覧はStart済みの場合があるため既存分も直す
             TabLayoutFix.EnsureWindowToolbarExisting();
+        }
+
+        public override void PostInit()
+        {
+            base.PostInit();
+            // OnModLoad 時点で Sandbox がまだ読み込まれていない場合に
+            // 備え、全MOD初期化後にもう一度だけ試す（冪等）。
+            SandboxCompat.TryInstall(_harmony);
         }
     }
 

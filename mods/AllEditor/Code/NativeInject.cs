@@ -2013,6 +2013,18 @@ namespace AllEditor
 
             apply = value =>
             {
+                // "NaN" / "Infinity" / 桁あふれする指数表記は TryParse を
+                // 通ってしまう。Mathf.Clamp も NaN を素通しするため、
+                // 入口で拒否して現在値表示へ戻す（+/- ボタン経由の
+                // 桁あふれもここで止まる）。
+                if (float.IsNaN(value) || float.IsInfinity(value))
+                {
+                    if (input != null)
+                    {
+                        input.SetTextWithoutNotify(Format(get()));
+                    }
+                    return;
+                }
                 float clamped = Mathf.Clamp(value, min, max);
                 set(clamped);
                 if (input != null)

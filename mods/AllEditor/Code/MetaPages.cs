@@ -39,7 +39,12 @@ namespace AllEditor
         public const string LockAllianceFlag = "alleditor_lock_alliance";
         public const string ForceAgeUnknownFlag = "alleditor_force_age_unknown";
 
-        /// <summary>ロック用パッチを素通りさせるための深度カウンタ（自前の付け替え用）。</summary>
+        /// <summary>
+        /// ロック用パッチを素通りさせるための深度カウンタ（自前の付け替え用）。
+        /// ロック判定は並行ジョブからも呼ばれ得るため、メイン側の深度が
+        /// 並行側へ漏れないようスレッドごとに分ける。
+        /// </summary>
+        [ThreadStatic]
         internal static int BypassDepth;
 
         internal static void WithBypass(Action action)
@@ -60,6 +65,8 @@ namespace AllEditor
             return Loc.Get(key, fallback);
         }
 
+        private static bool _forceConfigWarningShown;
+
         /// <summary>設定 force_edit（既定 true）。取得できない場合は true 扱い。</summary>
         public static bool ForceEnabled()
         {
@@ -70,9 +77,16 @@ namespace AllEditor
                     return Main.Instance.GetConfig()["alleditor"]["force_edit"].BoolVal;
                 }
             }
-            catch (Exception)
+            catch (Exception e)
             {
-                // 設定未ロード時は強制編集を有効扱いにする
+                // 読み取り失敗時は既定ONへ倒すが、無言にはせず1回だけ知らせる
+                if (!_forceConfigWarningShown)
+                {
+                    _forceConfigWarningShown = true;
+                    Debug.LogWarning(
+                        "[AllEditor] Failed to read force_edit config, "
+                        + "treating as ON: " + e.Message);
+                }
             }
             return true;
         }
@@ -1700,7 +1714,28 @@ namespace AllEditor
                     v => culture.data.banner_element_id = v);
                 w.AddTextRow(L("alleditor_meta_name_template", "名前テンプレート集合ID"),
                     () => culture.data.name_template_set ?? "",
-                    v => culture.data.name_template_set = v ?? "");
+                    v =>
+                    {
+                        string id = (v ?? "").Trim();
+                        // 空文字は本体仕様で未設定扱い（使用時に種族の
+                        // 集合から再抽選される）なのでそのまま保存する。
+                        // 非空は実在する集合IDだけ保存し、無効IDは
+                        // 保存せず表示を現在値へ戻す（本体もロード時に
+                        // 無効IDを null へ落とす）。
+                        if (id.Length == 0)
+                        {
+                            culture.data.name_template_set = "";
+                        }
+                        else if (AssetManager.name_sets != null
+                            && AssetManager.name_sets.has(id))
+                        {
+                            culture.data.name_template_set = id;
+                        }
+                        else
+                        {
+                            w.Rebuild();
+                        }
+                    });
                 return;
             }
             if (category == "stats")
@@ -1913,15 +1948,52 @@ namespace AllEditor
                     v => alliance.data.motto = v);
                 BuildColorRow(w, alliance,
                     AssetManager.kingdom_colors_library.list);
+                // 同盟バナーは本体 getBannerBackground/getBannerIcon が
+                // 配列を直接添字参照するため実長-1 が上限。取得失敗時は
+                // 0 のみ許可。既に範囲外の値が入っている同盟は開いた
+                // 時点で直す。
+                int bannerBackgroundMax = 0;
+                int bannerIconMax = 0;
+                try
+                {
+                    Sprite[] backgrounds =
+                        World.world.alliances.getBackgroundsList();
+                    if (backgrounds != null && backgrounds.Length > 0)
+                    {
+                        bannerBackgroundMax = backgrounds.Length - 1;
+                    }
+                }
+                catch (Exception)
+                {
+                }
+                try
+                {
+                    Sprite[] icons =
+                        World.world.alliances.getIconsList();
+                    if (icons != null && icons.Length > 0)
+                    {
+                        bannerIconMax = icons.Length - 1;
+                    }
+                }
+                catch (Exception)
+                {
+                }
+                alliance.data.banner_background_id = Math.Max(0,
+                    Math.Min(bannerBackgroundMax,
+                        alliance.data.banner_background_id));
+                alliance.data.banner_icon_id = Math.Max(0,
+                    Math.Min(bannerIconMax, alliance.data.banner_icon_id));
                 NumberInt(w,
                     L("alleditor_meta_banner_background", "バナー背景"),
                     () => alliance.data.banner_background_id,
-                    v => alliance.data.banner_background_id =
-                        Math.Max(0, v), 1f, 0, 999);
+                    v => alliance.data.banner_background_id = Math.Max(0,
+                        Math.Min(bannerBackgroundMax, v)),
+                    1f, 0, bannerBackgroundMax);
                 NumberInt(w, L("alleditor_meta_banner_icon", "バナーアイコン"),
                     () => alliance.data.banner_icon_id,
-                    v => alliance.data.banner_icon_id = Math.Max(0, v),
-                    1f, 0, 999);
+                    v => alliance.data.banner_icon_id = Math.Max(0,
+                        Math.Min(bannerIconMax, v)),
+                    1f, 0, bannerIconMax);
                 w.AddToggleRow(L("alleditor_meta_alliance_forced", "強制同盟タイプ"),
                     () => alliance.data.alliance_type == AllianceType.Forced,
                     v => alliance.setType(v ? AllianceType.Forced : AllianceType.Normal));

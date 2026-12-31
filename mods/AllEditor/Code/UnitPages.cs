@@ -716,7 +716,9 @@ namespace AllEditor
         /// ロード復元中はスロット付け外しごとの SyncEquipMarker を抑止する
         /// 深度カウンタ。途中状態（一部スロットだけ空）でマーカーを
         /// 上書きせず、全スロット復元後に1回だけ同期する（BUG-09）。
+        /// 並行ジョブ側の同期を止めないようスレッドごとに分ける。
         /// </summary>
+        [ThreadStatic]
         internal static int SuppressEquipSyncDepth;
 
         internal static bool HasAnyEquipment(Actor actor)
@@ -1494,8 +1496,11 @@ namespace AllEditor
                 string[] parts = entry.Split(':');
                 long id;
                 EquipmentType type;
+                // Enum.TryParse は数値文字列（"999" 等）も通すため、
+                // 実在するスロット種別かどうかまで確認する
                 if (parts.Length == 2 && long.TryParse(parts[0], out id)
-                    && Enum.TryParse(parts[1], out type))
+                    && Enum.TryParse(parts[1], out type)
+                    && Enum.IsDefined(typeof(EquipmentType), type))
                 {
                     result[id] = type;
                 }
@@ -2006,8 +2011,12 @@ namespace AllEditor
             return _pickLimits.TryGetValue(key, out limit) ? limit : 60;
         }
 
-        // 職業固定マーカー付き設定。本体の setProfession 呼び出しはパッチで遮断する
-        internal static bool BypassProfessionLock;
+        // 職業固定マーカー付き設定。本体の setProfession 呼び出しはパッチで遮断する。
+        // 入れ子（自前設定の内側で本体が再度呼ぶ等）でも外側の解除で
+        // 素通りが切れないよう bool ではなく深度カウンタにし、
+        // 並行ジョブへ漏れないようスレッドごとに分ける。
+        [ThreadStatic]
+        internal static int BypassProfessionLockDepth;
 
         internal static void SetProfessionForced(Actor actor, UnitProfession profession)
         {
@@ -2016,14 +2025,14 @@ namespace AllEditor
                 return;
             }
             actor.data.set(ForcedProfessionKey, profession.ToString());
-            BypassProfessionLock = true;
+            BypassProfessionLockDepth++;
             try
             {
                 actor.setProfession(profession);
             }
             finally
             {
-                BypassProfessionLock = false;
+                BypassProfessionLockDepth--;
             }
             ResetAiJob(actor);
             Refresh(actor);
@@ -2039,14 +2048,14 @@ namespace AllEditor
             if (actor.hasCity() && actor.getProfession() != UnitProfession.Warrior)
             {
                 // canBeWarrior の上限・食料・性別チェックを通さず直接戦士化
-                BypassProfessionLock = true;
+                BypassProfessionLockDepth++;
                 try
                 {
                     actor.city.makeWarrior(actor);
                 }
                 finally
                 {
-                    BypassProfessionLock = false;
+                    BypassProfessionLockDepth--;
                 }
                 actor.data.set(ForcedProfessionKey, UnitProfession.Warrior.ToString());
             }
@@ -2065,14 +2074,14 @@ namespace AllEditor
                 return;
             }
             actor.data.removeString(ForcedProfessionKey);
-            BypassProfessionLock = true;
+            BypassProfessionLockDepth++;
             try
             {
                 actor.stopBeingWarrior();
             }
             finally
             {
-                BypassProfessionLock = false;
+                BypassProfessionLockDepth--;
             }
             ResetAiJob(actor);
             Refresh(actor);
@@ -2088,14 +2097,14 @@ namespace AllEditor
             {
                 Actor oldKing = actor.kingdom.king;
                 actor.data.set(ForcedProfessionKey, UnitProfession.King.ToString());
-                BypassProfessionLock = true;
+                BypassProfessionLockDepth++;
                 try
                 {
                     actor.kingdom.setKing(actor);
                 }
                 finally
                 {
-                    BypassProfessionLock = false;
+                    BypassProfessionLockDepth--;
                 }
                 if (oldKing != null && oldKing != actor && !oldKing.isRekt()
                     && oldKing.getProfession() == UnitProfession.King)
@@ -2120,7 +2129,7 @@ namespace AllEditor
             if (actor.hasCity())
             {
                 actor.data.set(ForcedProfessionKey, UnitProfession.Leader.ToString());
-                BypassProfessionLock = true;
+                BypassProfessionLockDepth++;
                 try
                 {
                     if (actor.kingdom != null && actor.kingdom.king == actor)
@@ -2138,7 +2147,7 @@ namespace AllEditor
                 }
                 finally
                 {
-                    BypassProfessionLock = false;
+                    BypassProfessionLockDepth--;
                 }
             }
             else
@@ -2324,9 +2333,38 @@ namespace AllEditor
                 v => sub.data.banner_background_id =
                     Mathf.Clamp((int)v, 0, Math.Max(0, bannerMax)),
                 1f, 0f, Math.Max(0, bannerMax));
+            // skin_id は本体 cacheSkins が male/female/warrior の各配列を
+            // 直接添字参照するため、最小の配列長-1 が上限。範囲外だと
+            // IndexOutOfRange になる。既に範囲外の値が入っている亜種は、
+            // 表現型と同じく開いた時点で直す。取得失敗時は 0 のみ許可。
+            int skinMax = 0;
+            try
+            {
+                ActorAsset actorAsset = sub.getActorAsset();
+                if (actorAsset != null)
+                {
+                    int male = actorAsset.skin_citizen_male != null
+                        ? actorAsset.skin_citizen_male.Length : 0;
+                    int female = actorAsset.skin_citizen_female != null
+                        ? actorAsset.skin_citizen_female.Length : 0;
+                    int warrior = actorAsset.skin_warrior != null
+                        ? actorAsset.skin_warrior.Length : 0;
+                    skinMax = Math.Max(0,
+                        Math.Min(male, Math.Min(female, warrior)) - 1);
+                }
+            }
+            catch (Exception)
+            {
+            }
+            int clampedSkin = Mathf.Clamp(sub.data.skin_id, 0, skinMax);
+            if (clampedSkin != sub.data.skin_id)
+            {
+                sub.data.skin_id = clampedSkin;
+            }
             w.AddNumberRow(L("skin_id", "スキン"),
                 () => sub.data.skin_id,
-                v => sub.data.skin_id = Mathf.Max(0, (int)v), 1f, 0f);
+                v => sub.data.skin_id = Mathf.Clamp((int)v, 0, skinMax),
+                1f, 0f, skinMax);
             w.AddNumberRow(L("generation", "世代"),
                 () => sub.data.generation,
                 v => sub.data.generation = Mathf.Max(1, (int)v), 1f, 1f);
@@ -3134,7 +3172,7 @@ namespace AllEditor
     {
         private static bool Prefix(Actor __instance, UnitProfession pType)
         {
-            if (UnitPages.BypassProfessionLock || __instance.data == null)
+            if (UnitPages.BypassProfessionLockDepth > 0 || __instance.data == null)
             {
                 return true;
             }

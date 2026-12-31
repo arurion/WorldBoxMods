@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using UnityEngine;
@@ -29,20 +30,56 @@ namespace AllEditor
         private static FieldInfo _selectedStatField;
         private static FieldInfo _initializedField;
 
+        // 冪等化用: 付け終わったメソッド名と、直近にログした成否。
+        // OnModLoad 時点で Sandbox のアセンブリがまだ読み込まれていない
+        // 場合があるため PostInit でも再試行し、既に付いているものは
+        // 二重に付けない。
+        private static readonly HashSet<string> PatchedMethods =
+            new HashSet<string>();
+        private static string _lastLoggedOutcome;
+
+        private static void LogOutcome(string outcome, bool warning)
+        {
+            if (_lastLoggedOutcome == outcome)
+            {
+                return;
+            }
+            _lastLoggedOutcome = outcome;
+            if (warning)
+            {
+                Debug.LogWarning("[AllEditor] Sandbox compat: " + outcome);
+            }
+            else
+            {
+                Debug.Log("[AllEditor] Sandbox compat: " + outcome);
+            }
+        }
+
         internal static void TryInstall(Harmony harmony)
         {
+            if (harmony == null)
+            {
+                return;
+            }
             try
             {
-                foreach (Assembly assembly in AppDomain.CurrentDomain.GetAssemblies())
+                if (_inputType == null)
                 {
-                    _inputType = assembly.GetType("Sandbox.UI.ForcedGeneInput");
-                    if (_inputType != null)
+                    foreach (Assembly assembly in
+                        AppDomain.CurrentDomain.GetAssemblies())
                     {
-                        break;
+                        _inputType =
+                            assembly.GetType("Sandbox.UI.ForcedGeneInput");
+                        if (_inputType != null)
+                        {
+                            break;
+                        }
                     }
                 }
                 if (_inputType == null)
                 {
+                    LogOutcome("Sandbox not found, guard not installed.",
+                        false);
                     return;
                 }
                 const BindingFlags flags = BindingFlags.Static |
@@ -58,6 +95,9 @@ namespace AllEditor
                     || _unlockButtonField == null
                     || _unlockPlaceholderField == null)
                 {
+                    LogOutcome(
+                        "Sandbox found but expected fields are missing, "
+                        + "guard not installed.", true);
                     return;
                 }
 
@@ -66,16 +106,29 @@ namespace AllEditor
                 Patch(harmony, "ResetSelection", nameof(GuardPrefix));
                 Patch(harmony, "UnlockSelected", nameof(SelectedStatPrefix));
                 Patch(harmony, "UpdateLockedStats", nameof(SelectedStatPrefix));
+                if (PatchedMethods.Count == 5)
+                {
+                    LogOutcome("guard installed.", false);
+                }
+                else
+                {
+                    LogOutcome("guard partially installed ("
+                        + PatchedMethods.Count + "/5 methods).", true);
+                }
             }
             catch (Exception e)
             {
-                Debug.LogWarning("[AllEditor] Sandbox compat install failed: " + e);
+                LogOutcome("install failed: " + e.Message, true);
             }
         }
 
         private static void Patch(Harmony harmony, string methodName,
             string prefixName)
         {
+            if (PatchedMethods.Contains(methodName))
+            {
+                return;
+            }
             MethodInfo original = _inputType.GetMethod(methodName,
                 BindingFlags.Instance | BindingFlags.Static |
                 BindingFlags.Public | BindingFlags.NonPublic);
@@ -84,6 +137,7 @@ namespace AllEditor
             if (original != null && prefix != null)
             {
                 harmony.Patch(original, prefix: new HarmonyMethod(prefix));
+                PatchedMethods.Add(methodName);
             }
         }
 

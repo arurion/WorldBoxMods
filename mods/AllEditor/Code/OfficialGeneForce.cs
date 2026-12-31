@@ -29,6 +29,8 @@ namespace AllEditor
     /// </summary>
     internal static class OfficialGeneForce
     {
+        // 副作用判定は並行ジョブからも呼ばれ得るためスレッドごとに分ける
+        [ThreadStatic]
         internal static int SuppressSideEffectsDepth;
 
         private static readonly Dictionary<int, UnityAction> LocusClickActions =
@@ -73,6 +75,17 @@ namespace AllEditor
         {
             Subspecies sub = SelectedMetas.selected_subspecies;
             return sub != null && !sub.isRekt() ? sub : null;
+        }
+
+        /// <summary>
+        /// 染色体が選択中亜種のものか。画面の再利用等で別亜種の
+        /// 染色体を掴んだまま書き込むと、無関係な亜種を壊すため、
+        /// 書き込み前に必ず確認する。
+        /// </summary>
+        private static bool BelongsTo(Subspecies sub, Chromosome chrom)
+        {
+            return sub != null && chrom != null && sub.nucleus != null
+                && sub.nucleus.chromosomes.Contains(chrom);
         }
 
         internal static void EnsureEmptyButton(GeneEditor editor)
@@ -285,6 +298,7 @@ namespace AllEditor
                 Subspecies sub = SelectedSubspecies();
                 if (editor == null || locus == null || chrom == null
                     || sub == null || gene == null
+                    || !BelongsTo(sub, chrom)
                     || locus.locus_index < 0
                     || locus.locus_index >= chrom.genes.Count)
                 {
@@ -324,6 +338,7 @@ namespace AllEditor
                 Chromosome chrom = Field(target, "_chromosome") as Chromosome;
                 Subspecies sub = SelectedSubspecies();
                 if (source == null || chrom == null || sub == null
+                    || !BelongsTo(sub, chrom)
                     || target.locus_index < 0
                     || target.locus_index >= chrom.genes.Count)
                 {
