@@ -7,6 +7,7 @@ using NeoModLoader.General.UI.Window;
 using NeoModLoader.General.UI.Window.Layout;
 using NeoModLoader.General.UI.Window.Utils.Extensions;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace BuilderTools
@@ -937,6 +938,47 @@ namespace BuilderTools
     }
 
     /// <summary>
+    /// 選択ウィンドウのスクロール修正。PowerButton は IScrollHandler
+    /// のためホイールイベントがボタンで止まり、ウィンドウ側の
+    /// ScrollRect へ届かない（Sandbox の選択ウィンドウと同じ問題。
+    /// 本体の PowerButton.OnScroll はドラッグ可能なパワーバー内の
+    /// ボタンから ScrollRectExtended へしか転送しない）。
+    /// BuilderTools の選択格子内のボタンだけ、祖先の ScrollRect へ
+    /// 転送する。対象を自前の格子に限ることで、SandboxScrollFix
+    /// 併用時の二重スクロールを避ける。
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(PowerButton), nameof(PowerButton.OnScroll))]
+    internal static class SelectorScrollPatch
+    {
+        private static bool Prefix(PowerButton __instance,
+            PointerEventData pEventData)
+        {
+            bool inSelectorGrid = false;
+            for (Transform t = __instance.transform.parent; t != null;
+                 t = t.parent)
+            {
+                if (t.name == SelectorWindowBase<BuildSelectorWindow>.GridName)
+                {
+                    inSelectorGrid = true;
+                    break;
+                }
+            }
+            if (!inSelectorGrid)
+            {
+                return true;
+            }
+            ScrollRect scrollRect =
+                __instance.GetComponentInParent<ScrollRect>();
+            if (scrollRect == null)
+            {
+                return true;
+            }
+            scrollRect.OnScroll(pEventData);
+            return false;
+        }
+    }
+
+    /// <summary>
     /// 移動ツール選択中にズームが浅いとき、拡大を促す案内を出す。
     /// 掴み判定はタイル一点のため、画面をある程度拡大した状態が前提。
     /// </summary>
@@ -1026,25 +1068,23 @@ namespace BuilderTools
         }
     }
 
-    /// <summary>アイコン格子の選択ウィンドウ共通部。</summary>
+    /// <summary>
+    /// アイコン格子の選択ウィンドウ共通部。種類一覧は公式の分類
+    /// （都市建物・BuildingType）に寄せてカテゴリ分けし、見出し＋
+    /// 格子のセクションを縦に並べる。
+    /// </summary>
     internal abstract class SelectorWindowBase<T> : AutoLayoutWindow<T>
         where T : SelectorWindowBase<T>
     {
-        private AutoGridLayoutGroup _grid;
+        internal const string GridName = "BuilderToolsSelectorGrid";
+
         private int _builtAssetCount = -1;
 
         protected abstract bool DemolishMode { get; }
 
         protected override void Init()
         {
-            // BeginSubGroup は ContentSizeFitter を付けないため、そのまま
-            // AutoGridLayoutGroup.Setup を呼ぶと fitter 参照でNREになる
-            // （Setup はプレハブ側に fitter がある前提）。NML自身の
-            // BeginGridGroup 拡張は fitter を足してから設定する正規経路。
-            // 公式PowerButton実寸32x32、間隔3、6列で幅207（内容幅210に収まる）
-            _grid = this.BeginGridGroup(6,
-                GridLayoutGroup.Constraint.FixedColumnCount,
-                default(Vector2), new Vector2(32f, 32f), new Vector2(3f, 3f));
+            // 中身は OnNormalEnable の RebuildIfNeeded でカテゴリ別に作る
         }
 
         public override void OnNormalEnable()
@@ -1052,12 +1092,46 @@ namespace BuilderTools
             RebuildIfNeeded();
         }
 
+        // 公式分類に寄せたカテゴリ（表示順）
+        private static readonly (string Key, string Fallback)[] Categories =
+        {
+            ("builder_category_city", "City buildings"),
+            ("builder_category_tree", "Trees"),
+            ("builder_category_plant", "Plants"),
+            ("builder_category_food", "Food flora"),
+            ("builder_category_mineral", "Minerals"),
+            ("builder_category_nature", "Nature"),
+            ("builder_category_other", "Other"),
+        };
+
+        private static int CategoryOf(BuildingAsset asset)
+        {
+            if (asset.city_building)
+            {
+                return 0;
+            }
+            switch (asset.building_type)
+            {
+                case BuildingType.Building_Tree:
+                    return 1;
+                case BuildingType.Building_Plant:
+                    return 2;
+                case BuildingType.Building_Fruits:
+                case BuildingType.Building_Wheat:
+                case BuildingType.Building_Hives:
+                    return 3;
+                case BuildingType.Building_Mineral:
+                    return 4;
+                case BuildingType.Building_Nature:
+                case BuildingType.Building_Creep:
+                    return 5;
+                default:
+                    return 6;
+            }
+        }
+
         private void RebuildIfNeeded()
         {
-            if (_grid == null)
-            {
-                return;
-            }
             List<BuildingAsset> assets = BuilderToolset.SelectableAssets();
             if (_builtAssetCount == assets.Count)
             {
@@ -1065,49 +1139,103 @@ namespace BuilderTools
             }
             _builtAssetCount = assets.Count;
 
-            for (int i = _grid.transform.childCount - 1; i >= 0; i--)
+            for (int i = transform.childCount - 1; i >= 0; i--)
             {
-                Destroy(_grid.transform.GetChild(i).gameObject);
+                Destroy(transform.GetChild(i).gameObject);
             }
 
             if (DemolishMode)
             {
-                AddCategoryButton("_all", "builder_demolish_all",
+                AutoGridLayoutGroup grid = AddSection(
+                    "builder_category_demolish", "Demolish categories");
+                AddCategoryButton(grid, "_all", "builder_demolish_all",
                     "ui/Icons/iconAxe");
-                AddCategoryButton("_buildings", "builder_demolish_buildings",
-                    "ui/Icons/iconCity");
-                AddCategoryButton("_flora", "builder_demolish_flora",
+                AddCategoryButton(grid, "_buildings",
+                    "builder_demolish_buildings", "ui/Icons/iconCity");
+                AddCategoryButton(grid, "_flora", "builder_demolish_flora",
                     "ui/Icons/iconSickle");
-                AddCategoryButton("_city", "builder_demolish_city",
+                AddCategoryButton(grid, "_city", "builder_demolish_city",
                     "ui/Icons/iconHoused");
             }
 
-            foreach (BuildingAsset asset in assets)
+            for (int category = 0; category < Categories.Length; category++)
             {
-                string displayName = BuilderToolset.DisplayName(asset);
-                string powerId;
-                if (DemolishMode)
+                List<BuildingAsset> inCategory = assets.FindAll(
+                    a => CategoryOf(a) == category);
+                if (inCategory.Count == 0)
                 {
-                    powerId = BuilderToolset.DemolishPrefix + asset.id;
-                    BuilderToolset.EnsurePower(powerId,
-                        Loc("builder_demolish_prefix", "Demolish: ") + displayName,
-                        Loc("builder_demolish_kind_description",
-                            "Click a tile to demolish this kind, topmost first."),
-                        BuilderToolset.Demolish);
+                    continue;
                 }
-                else
+                AutoGridLayoutGroup grid = AddSection(
+                    Categories[category].Key, Categories[category].Fallback);
+                foreach (BuildingAsset asset in inCategory)
                 {
-                    powerId = BuilderToolset.BuildPrefix + asset.id;
-                    BuilderToolset.EnsurePower(powerId, displayName,
-                        Loc("builder_build_kind_description",
-                            "Click a tile to build this here."),
-                        BuilderToolset.PlaceBuilding);
+                    string displayName = BuilderToolset.DisplayName(asset);
+                    string powerId;
+                    if (DemolishMode)
+                    {
+                        powerId = BuilderToolset.DemolishPrefix + asset.id;
+                        BuilderToolset.EnsurePower(powerId,
+                            Loc("builder_demolish_prefix", "Demolish: ") +
+                                displayName,
+                            Loc("builder_demolish_kind_description",
+                                "Click a tile to demolish this kind, topmost first."),
+                            BuilderToolset.Demolish);
+                    }
+                    else
+                    {
+                        powerId = BuilderToolset.BuildPrefix + asset.id;
+                        BuilderToolset.EnsurePower(powerId, displayName,
+                            Loc("builder_build_kind_description",
+                                "Click a tile to build this here."),
+                            BuilderToolset.PlaceBuilding);
+                    }
+                    AddPowerButton(grid, powerId,
+                        BuilderToolset.AssetIcon(asset));
                 }
-                AddPowerButton(powerId, BuilderToolset.AssetIcon(asset));
             }
         }
 
-        private void AddCategoryButton(string key, string localeKey, string iconPath)
+        /// <summary>見出しラベル＋アイコン格子のセクションを追加する。</summary>
+        private AutoGridLayoutGroup AddSection(string localeKey, string fallback)
+        {
+            GameObject labelObject = new GameObject("BuilderToolsCategoryLabel");
+            Text label = labelObject.AddComponent<Text>();
+            label.text = Loc(localeKey, fallback);
+            label.alignment = TextAnchor.MiddleLeft;
+            label.fontSize = 14;
+            label.color = Color.white;
+            label.raycastTarget = false;
+            try
+            {
+                label.font = Resources.GetBuiltinResource<Font>(
+                    "LegacyRuntime.ttf");
+            }
+            catch (Exception)
+            {
+                // フォントが取れなければ既定に任せる
+            }
+            LayoutElement layout = labelObject.AddComponent<LayoutElement>();
+            layout.preferredWidth = 207f;
+            layout.preferredHeight = 20f;
+            labelObject.GetComponent<RectTransform>().sizeDelta =
+                new Vector2(207f, 20f);
+            AddChild(labelObject);
+
+            // BeginSubGroup は ContentSizeFitter を付けないため、そのまま
+            // AutoGridLayoutGroup.Setup を呼ぶと fitter 参照でNREになる
+            // （Setup はプレハブ側に fitter がある前提）。NML自身の
+            // BeginGridGroup 拡張は fitter を足してから設定する正規経路。
+            // 公式PowerButton実寸32x32、間隔3、6列で幅207（内容幅210に収まる）
+            AutoGridLayoutGroup grid = this.BeginGridGroup(6,
+                GridLayoutGroup.Constraint.FixedColumnCount,
+                default(Vector2), new Vector2(32f, 32f), new Vector2(3f, 3f));
+            grid.gameObject.name = GridName;
+            return grid;
+        }
+
+        private void AddCategoryButton(AutoGridLayoutGroup grid, string key,
+            string localeKey, string iconPath)
         {
             string powerId = BuilderToolset.DemolishPrefix + key;
             BuilderToolset.EnsurePower(powerId,
@@ -1115,10 +1243,11 @@ namespace BuilderTools
                 Loc("builder_demolish_category_description",
                     "Click a tile to demolish all matching buildings on it."),
                 BuilderToolset.Demolish);
-            AddPowerButton(powerId, BuilderToolset.Icon(iconPath));
+            AddPowerButton(grid, powerId, BuilderToolset.Icon(iconPath));
         }
 
-        private void AddPowerButton(string powerId, Sprite icon)
+        private void AddPowerButton(AutoGridLayoutGroup grid, string powerId,
+            Sprite icon)
         {
             PowerButton button = PowerButtonCreator.CreateGodPowerButton(
                 powerId, icon);
@@ -1126,7 +1255,7 @@ namespace BuilderTools
             {
                 return;
             }
-            _grid.AddChild(button.gameObject);
+            grid.AddChild(button.gameObject);
             Button unityButton = button.GetComponent<Button>();
             if (unityButton != null)
             {
