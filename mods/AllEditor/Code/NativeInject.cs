@@ -170,8 +170,9 @@ namespace AllEditor
                     arrowRect.pivot = new Vector2(0.5f, 0.5f);
                     arrowRect.anchoredPosition = new Vector2(-7f, 0f);
                     arrowRect.sizeDelta = new Vector2(10f, 10f);
-                    // 下向き矢印を反時計回りに90度回すと右向きになる
-                    arrowRect.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    // iconArrowDOWN は名前と違い実物が上向きのため、
+                    // 時計回りに90度回すと右向きになる（実画面確認済み）
+                    arrowRect.localRotation = Quaternion.Euler(0f, 0f, -90f);
                     Image arrowImage = arrowObject.GetComponent<Image>();
                     arrowImage.sprite = arrow;
                     arrowImage.preserveAspect = true;
@@ -777,7 +778,8 @@ namespace AllEditor
             _headerText = parts.Label;
 
             // 開閉矢印は "▶"/"▼" の文字ではなく本体の矢印スプライトを使う
-            // （展開=下向き、折りたたみ=右向きに回転）。取れなければ文字で代替
+            // （実物は上向き。展開=180度で下向き、折りたたみ=-90度で
+            // 右向き）。取れなければ文字で代替
             Sprite arrow = EditorRowButton.ArrowSprite();
             if (arrow != null)
             {
@@ -815,9 +817,10 @@ namespace AllEditor
             }
             if (_headerArrowImage != null)
             {
-                // 下向き矢印: 展開時はそのまま、折りたたみ時は右向きへ回す
+                // 実物は上向き矢印: 展開時は180度で下向き、
+                // 折りたたみ時は-90度で右向きへ回す
                 _headerArrowImage.rectTransform.localRotation =
-                    Quaternion.Euler(0f, 0f, _collapsed ? 90f : 0f);
+                    Quaternion.Euler(0f, 0f, _collapsed ? -90f : 180f);
             }
             if (_headerText != null)
             {
@@ -1621,7 +1624,8 @@ namespace AllEditor
 
         /// <summary>
         /// 遷移行の右端矢印。テキスト「>」ではなく本体の矢印スプライト
-        /// （iconArrowDOWN）を右向きに回し、公式の値色で出す。
+        /// （iconArrowDOWN、実物は上向き）を-90度回して右向きにし、
+        /// 公式の値色で出す。
         /// スプライトが取れない環境では何も出さない。
         /// </summary>
         private static void AddNavArrow(Transform row)
@@ -1637,7 +1641,7 @@ namespace AllEditor
             arrowObject.transform.localScale = Vector3.one;
             RectTransform rect = arrowObject.GetComponent<RectTransform>();
             rect.sizeDelta = new Vector2(10f, 10f);
-            rect.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            rect.localRotation = Quaternion.Euler(0f, 0f, -90f);
             Image image = arrowObject.GetComponent<Image>();
             image.sprite = arrow;
             image.preserveAspect = true;
@@ -2505,8 +2509,8 @@ namespace AllEditor
 
         /// <summary>
         /// 戻るボタン（高さ18・枠付き均一背景＋ホバー）。左向き矢印は
-        /// 本体の iconArrowDOWN（SortButton が使う実在スプライト）を
-        /// -90°回して作る。ホームは廃止したため戻るだけを置く。
+        /// 本体の iconArrowDOWN（実物は上向き）を+90°回して作る。
+        /// ホームは廃止したため戻るだけを置く。
         /// 戻り先が無いページでは行自体を出さない。home 引数は互換用に残す。
         /// </summary>
         public void AddNavRow(string backLabel, Action onBack,
@@ -2522,8 +2526,8 @@ namespace AllEditor
                 EditorRowButton.ValueColor, style: RowStyle.Button);
             if (back.Icon != null)
             {
-                // 下向き矢印を時計回りに90度回すと左向きになる
-                back.Icon.localRotation = Quaternion.Euler(0f, 0f, -90f);
+                // 上向き矢印を反時計回りに90度回すと左向きになる
+                back.Icon.localRotation = Quaternion.Euler(0f, 0f, 90f);
             }
         }
 

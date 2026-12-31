@@ -302,6 +302,22 @@ namespace AllEditor
             rect.anchorMax = new Vector2(1f, 1f);
             rect.pivot = new Vector2(1f, 1f);
             rect.anchoredPosition = new Vector2(-64f, -6f);
+
+            // ボタンはタイトルバーの右端に重なる位置にあるため、
+            // 長いタイトル文字が鉛筆の下へ潜らないよう、タイトル
+            // テキストの表示幅をボタン分だけ右から詰める
+            if (scrollWindow.titleText != null)
+            {
+                RectTransform titleRect =
+                    scrollWindow.titleText.GetComponent<RectTransform>();
+                if (titleRect != null &&
+                    titleRect.offsetMax.x > -30f)
+                {
+                    titleRect.offsetMax = new Vector2(
+                        titleRect.offsetMax.x - 28f,
+                        titleRect.offsetMax.y);
+                }
+            }
             return obj;
         }
     }

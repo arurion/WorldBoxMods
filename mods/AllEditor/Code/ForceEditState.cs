@@ -343,6 +343,8 @@ namespace AllEditor
             {
                 if (container == null) return null;
 
+                // 行高は22。スイッチのピル見た目は実寸18より
+                // 上下に溢れるため、18のままだと背景バーからはみ出す
                 // 行幅は配置先コンテナの実幅に揃える。スイッチ部品
                 // （NML SwitchButton、設定UI用、実寸50×18）は圧縮
                 // できないため、固定210のまま狭いコンテナへ入れると
@@ -370,7 +372,7 @@ namespace AllEditor
                     if (existingRect != null)
                     {
                         existingRect.sizeDelta =
-                            new Vector2(rowWidth, 18f);
+                            new Vector2(rowWidth, 22f);
                     }
                     LayoutElement existingElement =
                         existing.GetComponent<LayoutElement>();
@@ -378,6 +380,8 @@ namespace AllEditor
                     {
                         existingElement.preferredWidth = rowWidth;
                         existingElement.minWidth = rowWidth;
+                        existingElement.preferredHeight = 22f;
+                        existingElement.minHeight = 22f;
                     }
                     UpdateVisual(existing.gameObject, scope, labelText);
                     return existing.gameObject;
@@ -387,7 +391,7 @@ namespace AllEditor
                 row.transform.SetParent(container, false);
                 row.transform.localScale = Vector3.one;
                 row.GetComponent<RectTransform>().sizeDelta =
-                    new Vector2(rowWidth, 18f);
+                    new Vector2(rowWidth, 22f);
                 Image bg = row.GetComponent<Image>();
                 // 表の縞ではなく、ボタンと同じ windowInnerSliced 枠の
                 // 均一背景。ON の緑強調は UpdateVisual が色で付ける
@@ -407,8 +411,8 @@ namespace AllEditor
                 var element = row.AddComponent<LayoutElement>();
                 element.preferredWidth = rowWidth;
                 element.minWidth = rowWidth;
-                element.preferredHeight = 18f;
-                element.minHeight = 18f;
+                element.preferredHeight = 22f;
+                element.minHeight = 22f;
 
                 Sprite pencil = EditorIcon.Get();
                 if (pencil != null)
@@ -440,8 +444,8 @@ namespace AllEditor
                 labelElement.preferredWidth = 10f;
                 labelElement.minWidth = 0f;
                 labelElement.flexibleWidth = 1f;
-                labelElement.preferredHeight = 18f;
-                labelElement.minHeight = 18f;
+                labelElement.preferredHeight = 22f;
+                labelElement.minHeight = 22f;
 
                 NativePanel.CreateSwitch(row.transform,
                     () => ForceEditState.IsOn(scope),
