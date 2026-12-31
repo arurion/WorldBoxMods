@@ -591,7 +591,6 @@ namespace BuilderTools
                 _previewPlaceable = IsPlaceable(asset, mouse);
             }
 
-            FlashFundament(asset, mouse);
             ShowGhost(asset, mouse, _previewPlaceable);
         }
 
@@ -652,8 +651,8 @@ namespace BuilderTools
         {
             EnsureGhost();
             _ghostRenderer.color = placeable
-                ? new Color(0.3f, 1f, 0.3f, 0.35f)
-                : new Color(1f, 0.25f, 0.25f, 0.35f);
+                ? new Color(0.2f, 1f, 0.2f, 0.45f)
+                : new Color(1f, 0.2f, 0.2f, 0.45f);
             // 建物スプライトは余白込みの実寸が種類で大きく違うため、
             // ゴーストは基礎範囲そのものの矩形で示す。配置される範囲が
             // そのまま見える形になる。
