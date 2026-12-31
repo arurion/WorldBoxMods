@@ -497,6 +497,13 @@ namespace AllEditor
             button.is_editor_button = true;
             button.load(asset);
             button.updateIconColor(selected);
+            // updateIconColor は isAvailable()（強制 ON 中は常に true）で
+            // 黒化を判定するため、自然な解放状態の色で上書きする
+            if (button.image != null)
+            {
+                button.image.color = IconColor(selected,
+                    NaturallyAvailable(asset));
+            }
             TipButton tip = button.GetComponent<TipButton>();
             if (tip != null)
             {
@@ -543,7 +550,15 @@ namespace AllEditor
             {
                 Object = button.gameObject,
                 Button = button.button ?? button.GetComponent<Button>(),
-                UpdateSelected = value => button.updateIconColor(value)
+                UpdateSelected = value =>
+                {
+                    button.updateIconColor(value);
+                    if (button.image != null)
+                    {
+                        button.image.color = IconColor(value,
+                            NaturallyAvailable(asset));
+                    }
+                }
             };
         }
 
