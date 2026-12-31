@@ -1,0 +1,34 @@
+UnlockAll desbloquea el contenido bloqueado en WorldBox cuando se inicia el juego.
+
+Qué desbloquea:
+[list]
+[*]Logros
+[*]Rasgos (unidad, cultura, idioma, subespecie, clan, reino, religión)
+[*]Equipamiento (armas y armaduras)
+[*]Genes
+[*]Unidades (ventana de conocimiento)
+[*]Complots
+[/list]
+Cada categoría se puede activar o desactivar en la configuración del mod de NeoModLoader. Los cambios surten efecto en el siguiente inicio del juego.
+
+Requisitos:
+[list]
+[*]NeoModLoader (instálalo una vez manualmente, siguiendo su página de Workshop)
+[*]Experimental Mode activado en la configuración del juego
+[/list]
+Notas:
+[list]
+[*]El desbloqueo es permanente. Quitar el mod no lo deshace. Haz una copia de respaldo de tus datos de progreso (worldboxProgress) antes de instalarlo si es posible que quieras revertirlo.
+[*]Desbloquear los logros también desbloquea los logros correspondientes de Steam.
+[*]Algunos rasgos, equipamientos, genes, unidades y complots están vinculados a logros. Si «Desbloquear logros» está desactivado, activa «Desbloquear logros vinculados» para desbloquear solo los logros requeridos por las categorías que activaste.
+[*]Es compatible con los 38 idiomas del juego base.
+[/list]
+Código fuente: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Divulgación de contenido de IA (AI-Made):[/b]
+Este mod utiliza IA generativa para:
+[b]•[/b] Código / Lógica
+[b]•[/b] Texturas / Sprites (ícono)
+[b]•[/b] Traducciones / Texto
+(de acuerdo con las pautas de Steam Workshop)
+[hr][/hr]

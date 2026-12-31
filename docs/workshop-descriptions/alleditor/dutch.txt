@@ -1,0 +1,32 @@
+AllEditor is een editor-mod voor WorldBox. Bewerken gebeurt in de eigen schermen van het spel.
+
+Hoe het werkt:
+[list]
+[*]Dubbelklik op een weergegeven getal op een detailscherm om het ter plaatse te bewerken.
+[*]Officiële editorschermen (eigenschappen, uitrusting, genen, wereldwetten) krijgen bovenaan een aan/uit-schakelaar "Forceer bewerken". Als deze aan staat, kunnen vergrendelde, soortgebonden, niet-uitgebrachte en tegengestelde eigenschappen worden toegepast, kan uitrusting worden gegeven aan soorten die deze normaal niet kunnen dragen, en kunnen genen in versterker- en leegte-loci worden geplaatst.
+[*]Aan detailschermen (eenheid, ondersoort, koninkrijk, stad, cultuur, religie, clan, taal, alliantie, leger, familie, oorlog, complot, item) wordt een potloodtabblad "Bewerken" toegevoegd. Het dekt wat de officiële schermen niet dekken: wijzigingen in verbondenheid, vastzetten van beroep en werk, verwijderingsbescherming, stadsbronnen en voedselvoorraden, magazijnuitrusting, diplomatie en oorlogen, en meer.
+[*]Panelen voor stadsbronnen en voedsel krijgen een "+"-knop die de bijbehorende voorraadeditor opent.
+[/list]
+Vereisten:
+[list]
+[*]NeoModLoader (installeer deze eenmalig handmatig volgens de Workshop-pagina ervan)
+[*]Experimental Mode ingeschakeld in de spelinstellingen
+[/list]
+Opmerkingen:
+[list]
+[*]Bewerkingen worden opgeslagen in je wereldopslag. Maak een back-up van je opslag voordat je bewerkt, als je mogelijk wilt terugdraaien.
+[*]Geforceerd bewerken staat standaard aan (het kan worden uitgeschakeld in de mod-instellingen en per scherm). Zolang het aan staat, wordt vergrendelde inhoud als ontgrendeld behandeld, wat ook willekeurige toekenningen en spawnkandidaten kan beïnvloeden.
+[*]In rasters voor eigenschappen, uitrusting en genen zijn vergrendelde items verdonkerd, hebben geforceerde selecties een rode rand, en hebben normaal niet-toewijsbare items een rand in waarschuwingskleur.
+[*]Direct bewerken van getallen is altijd beschikbaar, ongeacht de instelling voor geforceerd bewerken.
+[*]Ondersteunt alle 38 talen van het basisspel. Vertalingen andere dan Engels en Japans zijn machinaal vertaald.
+[*]Kan samen met Sandbox worden gebruikt. Als beide mods dezelfde statistiek bewerken, worden de waarden gecombineerd.
+[/list]
+Broncode: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Openbaarmaking van AI-inhoud (AI-Made):[/b]
+Deze mod gebruikt generatieve AI voor:
+[b]•[/b] Code / Logica
+[b]•[/b] Texturen / Sprites (pictogram)
+[b]•[/b] Vertalingen / Tekst
+(in overeenstemming met de richtlijnen van Steam Workshop)
+[hr][/hr]

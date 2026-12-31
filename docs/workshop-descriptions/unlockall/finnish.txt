@@ -1,0 +1,34 @@
+UnlockAll avaa lukitun sisällön WorldBoxissa pelin käynnistyessä.
+
+Mitä se avaa:
+[list]
+[*]Saavutukset
+[*]Ominaisuudet (yksikkö, kulttuuri, kieli, alalaji, klaani, kuningaskunta, uskonto)
+[*]Varusteet (aseet ja haarniskat)
+[*]Geenit
+[*]Yksiköt (tietoikkuna)
+[*]Juonet
+[/list]
+Jokaisen luokan voi kytkeä päälle tai pois NeoModLoaderin modiasetuksista. Muutokset astuvat voimaan seuraavalla pelin käynnistyksellä.
+
+Vaatimukset:
+[list]
+[*]NeoModLoader (asenna se kerran käsin sen Workshop-sivun ohjeiden mukaan)
+[*]Experimental Mode käytössä peliasetuksissa
+[/list]
+Huomautukset:
+[list]
+[*]Avaaminen on pysyvää. Modin poistaminen ei peru sitä. Varmuuskopioi edistymistietosi (worldboxProgress) ennen asentamista, jos haluat ehkä palauttaa.
+[*]Saavutusten avaaminen avaa myös vastaavat Steam-saavutukset.
+[*]Jotkin ominaisuudet, varusteet, geenit, yksiköt ja juonet on sidottu saavutuksiin. Jos "Avaa saavutukset" on pois päältä, ota käyttöön "Avaa linkitetyt saavutukset" avataksesi vain ne saavutukset, joita käyttöönotetut luokat edellyttävät.
+[*]Tukee kaikkia peruspelin 38 kieltä.
+[/list]
+Lähdekoodi: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Ilmoitus tekoälysisällöstä (AI-Made):[/b]
+Tämä modi hyödyntää generatiivista tekoälyä seuraaviin:
+[b]•[/b] Koodi / Logiikka
+[b]•[/b] Tekstuurit / Spritet (kuvake)
+[b]•[/b] Käännökset / Teksti
+(Steam Workshopin ohjeiden mukaisesti)
+[hr][/hr]

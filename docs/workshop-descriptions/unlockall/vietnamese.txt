@@ -1,0 +1,34 @@
+UnlockAll mở khóa nội dung bị khóa trong WorldBox khi game khởi động.
+
+Nội dung được mở khóa:
+[list]
+[*]Thành tựu
+[*]Đặc điểm (đơn vị, văn hóa, ngôn ngữ, phân loài, thị tộc, vương quốc, tôn giáo)
+[*]Trang bị (vũ khí và giáp)
+[*]Gen
+[*]Đơn vị (cửa sổ kiến thức)
+[*]Âm mưu
+[/list]
+Mỗi danh mục có thể bật hoặc tắt trong cài đặt MOD của NeoModLoader. Thay đổi sẽ có hiệu lực vào lần khởi động game tiếp theo.
+
+Yêu cầu:
+[list]
+[*]NeoModLoader (cài đặt thủ công một lần theo trang Workshop của nó)
+[*]Bật Experimental Mode trong cài đặt game
+[/list]
+Lưu ý:
+[list]
+[*]Việc mở khóa là vĩnh viễn. Gỡ MOD cũng không hoàn tác được. Hãy sao lưu dữ liệu tiến trình (worldboxProgress) trước khi cài đặt nếu bạn có thể muốn khôi phục.
+[*]Mở khóa thành tựu cũng mở khóa các thành tựu Steam tương ứng.
+[*]Một số đặc điểm, trang bị, gen, đơn vị và âm mưu gắn liền với thành tựu. Nếu "Mở khóa thành tựu" đang tắt, hãy bật "Mở khóa thành tựu liên kết" để chỉ mở khóa các thành tựu cần thiết cho những danh mục bạn đã bật.
+[*]Hỗ trợ cả 38 ngôn ngữ của game gốc.
+[/list]
+Mã nguồn: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Công bố nội dung AI (AI-Made):[/b]
+MOD này sử dụng AI tạo sinh cho:
+[b]•[/b] Mã / Logic
+[b]•[/b] Họa tiết / Sprite (biểu tượng)
+[b]•[/b] Bản dịch / Văn bản
+(tuân thủ hướng dẫn của Steam Workshop)
+[hr][/hr]

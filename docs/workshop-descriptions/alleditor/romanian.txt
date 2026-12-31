@@ -1,0 +1,32 @@
+AllEditor este un mod de editare pentru WorldBox. Editarea se face în ecranele proprii ale jocului.
+
+Cum funcționează:
+[list]
+[*]Faceți dublu clic pe un număr afișat pe un ecran de detalii pentru a-l edita pe loc.
+[*]Ecranele oficiale ale editorului (trăsături, echipament, gene, legile lumii) primesc în partea de sus un comutator „Force edit” ON/OFF. Când este activat, pot fi aplicate trăsături blocate, restricționate pe specii, nelansate și opuse, echipamentul poate fi dat speciilor care în mod normal nu îl pot folosi, iar genele pot fi plasate în loci de amplificator și de vid.
+[*]Un tab „Editare” cu pictogramă creion este adăugat ecranelor de detalii (unitate, subspecie, regat, oraș, cultură, religie, clan, limbă, alianță, armată, familie, război, complot, obiect). Acoperă ceea ce ecranele oficiale nu acoperă: schimbări de apartenență, fixarea profesiei și a locului de muncă, prevenirea ștergerii, resursele orașului și stocurile de hrană, echipamentul din depozit, diplomația și războaiele și multe altele.
+[*]Panourile de resurse și hrană ale orașului primesc un buton „+” care deschide editorul de stoc corespunzător.
+[/list]
+Cerințe:
+[list]
+[*]NeoModLoader (instalați-l o dată manual, urmând pagina sa din Workshop)
+[*]Experimental Mode activat în setările jocului
+[/list]
+Note:
+[list]
+[*]Editările sunt salvate în salvarea lumii. Faceți o copie de rezervă a salvării înainte de editare, dacă ați putea dori să reveniți.
+[*]Force edit este activat în mod implicit (poate fi dezactivat în setările modului și pentru fiecare ecran). Cât timp este activat, conținutul blocat este tratat ca deblocat, ceea ce poate afecta și acordările aleatorii și candidații la apariție.
+[*]În grilele de trăsături, echipament și gene, elementele blocate sunt întunecate, selecțiile forțate au un cadru roșu, iar elementele care în mod normal nu pot fi atribuite au un cadru de culoarea avertismentului.
+[*]Editarea directă a numerelor este întotdeauna disponibilă, indiferent de setarea force edit.
+[*]Acceptă toate cele 38 de limbi ale jocului de bază. Traducerile, altele decât engleza și japoneza, sunt traduse automat.
+[*]Poate fi folosit împreună cu Sandbox. Dacă ambele moduri editează aceeași statistică, valorile se combină.
+[/list]
+Cod sursă: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Divulgarea conținutului AI (AI-Made):[/b]
+Acest mod utilizează AI generativă pentru:
+[b]•[/b] Cod / Logică
+[b]•[/b] Texturi / Sprite-uri (pictogramă)
+[b]•[/b] Traduceri / Text
+(în conformitate cu regulile Steam Workshop)
+[hr][/hr]

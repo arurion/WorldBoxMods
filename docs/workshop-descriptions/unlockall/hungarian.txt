@@ -1,0 +1,34 @@
+Az UnlockAll a játék indításakor feloldja a WorldBox zárolt tartalmát.
+
+Amit felold:
+[list]
+[*]Teljesítmények
+[*]Tulajdonságok (egység, kultúra, nyelv, alfaj, klán, királyság, vallás)
+[*]Felszerelés (fegyverek és páncél)
+[*]Gének
+[*]Egységek (tudásablak)
+[*]Cselszövések
+[/list]
+Minden kategória be- vagy kikapcsolható a NeoModLoader modbeállításaiban. A változások a következő játékindításkor lépnek életbe.
+
+Követelmények:
+[list]
+[*]NeoModLoader (egyszer kézzel telepítsd a Workshop-oldala alapján)
+[*]Experimental Mode engedélyezve a játék beállításaiban
+[/list]
+Megjegyzések:
+[list]
+[*]A feloldás végleges. A mod eltávolítása nem vonja vissza. Telepítés előtt készíts biztonsági másolatot a haladási adataidról (worldboxProgress), ha esetleg vissza szeretnéd állítani.
+[*]A teljesítmények feloldása a megfelelő Steam-teljesítményeket is feloldja.
+[*]Egyes tulajdonságok, felszerelések, gének, egységek és cselszövések teljesítményekhez kötődnek. Ha az „Unlock achievements” ki van kapcsolva, kapcsold be az „Unlock linked achievements” opciót, hogy csak az engedélyezett kategóriákhoz szükséges teljesítmények oldódjanak fel.
+[*]Támogatja az alapjáték mind a 38 nyelvét.
+[/list]
+Forráskód: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI-tartalom közzététele (AI-Made):[/b]
+Ez a mod generatív AI-t használ a következőkhöz:
+[b]•[/b] Kód / Logika
+[b]•[/b] Textúrák / Sprite-ok (ikon)
+[b]•[/b] Fordítások / Szöveg
+(a Steam Workshop irányelveivel összhangban)
+[hr][/hr]

@@ -1,0 +1,34 @@
+UnlockAll sblocca i contenuti bloccati in WorldBox all'avvio del gioco.
+
+Cosa sblocca:
+[list]
+[*]Obiettivi
+[*]Tratti (unità, cultura, lingua, sottospecie, clan, regno, religione)
+[*]Equipaggiamento (armi e armature)
+[*]Geni
+[*]Unità (finestra delle conoscenze)
+[*]Complotti
+[/list]
+Ogni categoria può essere attivata o disattivata nelle impostazioni della mod NeoModLoader. Le modifiche hanno effetto al successivo avvio del gioco.
+
+Requisiti:
+[list]
+[*]NeoModLoader (installarlo una volta manualmente, seguendo la sua pagina Workshop)
+[*]Experimental Mode attivata nelle impostazioni del gioco
+[/list]
+Note:
+[list]
+[*]Lo sblocco è permanente. Rimuovere la mod non lo annulla. Fai una copia di backup dei dati di progresso (worldboxProgress) prima dell'installazione, se potresti voler tornare indietro.
+[*]Sbloccare gli obiettivi sblocca anche i corrispondenti obiettivi di Steam.
+[*]Alcuni tratti, equipaggiamenti, geni, unità e complotti sono legati a obiettivi. Se «Sblocca obiettivi» è disattivato, attiva «Sblocca obiettivi collegati» per sbloccare solo gli obiettivi richiesti dalle categorie che hai attivato.
+[*]Supporta tutte le 38 lingue del gioco base.
+[/list]
+Codice sorgente: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Divulgazione sui contenuti IA (AI-Made):[/b]
+Questa mod utilizza l'IA generativa per:
+[b]•[/b] Codice / Logica
+[b]•[/b] Texture / Sprite (icona)
+[b]•[/b] Traduzioni / Testo
+(in conformità con le linee guida di Steam Workshop)
+[hr][/hr]

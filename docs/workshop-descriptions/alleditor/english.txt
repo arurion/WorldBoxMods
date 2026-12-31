@@ -1,0 +1,32 @@
+AllEditor is an editor mod for WorldBox. Editing is done inside the game's own screens.
+
+How it works:
+[list]
+[*]Double-click a displayed number on a detail screen to edit it in place.
+[*]Official editor screens (traits, equipment, genes, world laws) get a "Force edit" ON/OFF toggle at the top. With it on, locked, species-restricted, unreleased and opposing traits can be applied, equipment can be given to species that normally cannot equip it, and genes can be placed in amplifier and void loci.
+[*]A pencil "Edit" tab is added to detail screens (unit, subspecies, kingdom, city, culture, religion, clan, language, alliance, army, family, war, plot, item). It covers what the official screens do not: affiliation changes, profession and job fixing, deletion prevention, city resources and food stocks, warehouse equipment, diplomacy and wars, and more.
+[*]City resource and food panels get a "+" button that opens the corresponding stock editor.
+[/list]
+Requirements:
+[list]
+[*]NeoModLoader (install it once by hand, following its Workshop page)
+[*]Experimental Mode enabled in the game settings
+[/list]
+Notes:
+[list]
+[*]Edits are saved into your world save. Back up your save before editing if you may want to revert.
+[*]Force edit is on by default (it can be turned off in the mod settings and per screen). While it is on, locked content is treated as unlocked, which can also affect random grants and spawn candidates.
+[*]In trait, equipment and gene grids, locked items are darkened, forced selections have a red frame, and normally unassignable items have a warning-colored frame.
+[*]Direct number editing is always available regardless of the force edit setting.
+[*]Supports all 38 languages of the base game. Translations other than English and Japanese are machine-translated.
+[*]Can be used together with Sandbox. If both mods edit the same stat, the values combine.
+[/list]
+Source code: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+This mod utilizes generative AI for:
+[b]•[/b] Code / Logic
+[b]•[/b] Textures / Sprites (icon)
+[b]•[/b] Translations / Text
+(in compliance with Steam Workshop guidelines)
+[hr][/hr]

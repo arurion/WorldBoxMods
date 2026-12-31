@@ -1,0 +1,32 @@
+AllEditor er en redigeringsmod til WorldBox. Redigeringen foregår på spillets egne skærme.
+
+Sådan fungerer det:
+[list]
+[*]Dobbeltklik på et vist tal på en detaljeskærm for at redigere det på stedet.
+[*]Officielle redigeringsskærme (egenskaber, udstyr, gener, verdenslove) får en TIL/FRA-knap til "Tving redigering" øverst. Når den er slået til, kan låste, artsbegrænsede, uudgivne og modsatte egenskaber anvendes, udstyr kan gives til arter, der normalt ikke kan bære det, og gener kan placeres i forstærker- og tomrumsloci.
+[*]En blyantfane "Rediger" tilføjes til detaljeskærme (enhed, underart, kongerige, by, kultur, religion, klan, sprog, alliance, hær, familie, krig, komplot, genstand). Den dækker det, de officielle skærme ikke dækker: ændringer af tilhørsforhold, fastlåsning af erhverv og job, slettebeskyttelse, byressourcer og madlagre, lagerudstyr, diplomati og krige og mere.
+[*]Paneler til byressourcer og mad får en "+"-knap, der åbner den tilsvarende lagerredigerer.
+[/list]
+Krav:
+[list]
+[*]NeoModLoader (installer den én gang manuelt i henhold til dens Workshop-side)
+[*]Experimental Mode aktiveret i spilindstillingerne
+[/list]
+Bemærkninger:
+[list]
+[*]Redigeringer gemmes i din verdensgemmefil. Lav en sikkerhedskopi af din gemmefil, før du redigerer, hvis du måske vil fortryde.
+[*]Tvungen redigering er slået til som standard (den kan slås fra i modindstillingerne og pr. skærm). Mens den er slået til, behandles låst indhold som ulåst, hvilket også kan påvirke tilfældige tildelinger og spawnkandidater.
+[*]I gitre til egenskaber, udstyr og gener er låste genstande mørkere, tvungne valg har en rød ramme, og genstande, der normalt ikke kan tildeles, har en ramme i advarselsfarve.
+[*]Direkte talredigering er altid tilgængelig uanset indstillingen for tvungen redigering.
+[*]Understøtter alle 38 sprog i grundspillet. Oversættelser andre end engelsk og japansk er maskinoversat.
+[*]Kan bruges sammen med Sandbox. Hvis begge mods redigerer den samme statistik, kombineres værdierne.
+[/list]
+Kildekode: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Oplysning om AI-indhold (AI-Made):[/b]
+Denne mod bruger generativ AI til:
+[b]•[/b] Kode / Logik
+[b]•[/b] Teksturer / Sprites (ikon)
+[b]•[/b] Oversættelser / Tekst
+(i overensstemmelse med retningslinjerne for Steam Workshop)
+[hr][/hr]

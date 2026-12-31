@@ -1,0 +1,32 @@
+AllEditor ialah mod editor untuk WorldBox. Penyuntingan dilakukan di dalam skrin permainan itu sendiri.
+
+Cara ia berfungsi:
+[list]
+[*]Klik dua kali nombor yang dipaparkan pada skrin perincian untuk menyuntingnya di tempat.
+[*]Skrin editor rasmi (sifat, peralatan, gen, undang-undang dunia) mendapat togol ON/OFF "Sunting paksa" di bahagian atas. Apabila dihidupkan, sifat yang berkunci, terhad kepada spesies tertentu, belum dikeluarkan dan yang bertentangan boleh digunakan, peralatan boleh diberikan kepada spesies yang biasanya tidak boleh memakainya, dan gen boleh diletakkan di lokus penguat dan void.
+[*]Tab "Sunting" bergambar pensel ditambah pada skrin perincian (unit, subspesies, kerajaan, bandar, budaya, agama, puak, bahasa, perikatan, tentera, keluarga, perang, plot, item). Ia merangkumi perkara yang tidak dirangkumi skrin rasmi: perubahan pertalian, penetapan profesion dan kerja, pencegahan pemadaman, sumber dan stok makanan bandar, peralatan gudang, diplomasi dan peperangan, dan banyak lagi.
+[*]Panel sumber dan makanan bandar mendapat butang "+" yang membuka editor stok yang berkenaan.
+[/list]
+Keperluan:
+[list]
+[*]NeoModLoader (pasang sekali secara manual, mengikut halaman Workshop-nya)
+[*]Experimental Mode dihidupkan dalam tetapan permainan
+[/list]
+Nota:
+[list]
+[*]Suntingan disimpan ke dalam simpanan dunia anda. Sandarkan simpanan anda sebelum menyunting jika anda mungkin ingin mengembalikannya.
+[*]Sunting paksa dihidupkan secara lalai (boleh dimatikan dalam tetapan mod dan mengikut skrin). Semasa dihidupkan, kandungan yang berkunci dianggap telah dibuka, yang juga boleh menjejaskan pemberian rawak dan calon kemunculan.
+[*]Dalam grid sifat, peralatan dan gen, item yang berkunci digelapkan, pilihan paksa berbingkai merah, dan item yang biasanya tidak boleh ditetapkan berbingkai warna amaran.
+[*]Penyuntingan nombor secara langsung sentiasa tersedia tanpa mengira tetapan sunting paksa.
+[*]Menyokong kesemua 38 bahasa permainan asas. Terjemahan selain bahasa Inggeris dan Jepun ialah terjemahan mesin.
+[*]Boleh digunakan bersama Sandbox. Jika kedua-dua mod menyunting statistik yang sama, nilainya akan digabungkan.
+[/list]
+Kod sumber: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Pendedahan Kandungan AI (AI-Made):[/b]
+Mod ini menggunakan AI generatif untuk:
+[b]•[/b] Kod / Logik
+[b]•[/b] Tekstur / Sprite (ikon)
+[b]•[/b] Terjemahan / Teks
+(mematuhi garis panduan Steam Workshop)
+[hr][/hr]

@@ -1,0 +1,34 @@
+UnlockAll déverrouille le contenu verrouillé dans WorldBox au démarrage du jeu.
+
+Ce qui est déverrouillé :
+[list]
+[*]Succès
+[*]Traits (unité, culture, langue, sous-espèce, clan, royaume, religion)
+[*]Équipement (armes et armures)
+[*]Gènes
+[*]Unités (fenêtre des connaissances)
+[*]Complots
+[/list]
+Chaque catégorie peut être activée ou désactivée dans les paramètres du mod NeoModLoader. Les changements prennent effet au prochain démarrage du jeu.
+
+Prérequis :
+[list]
+[*]NeoModLoader (à installer une fois manuellement, en suivant sa page Workshop)
+[*]Experimental Mode activé dans les paramètres du jeu
+[/list]
+Remarques :
+[list]
+[*]Le déverrouillage est permanent. Retirer le mod ne l'annule pas. Sauvegardez vos données de progression (worldboxProgress) avant l'installation si vous souhaitez pouvoir revenir en arrière.
+[*]Déverrouiller les succès déverrouille aussi les succès Steam correspondants.
+[*]Certains traits, équipements, gènes, unités et complots sont liés à des succès. Si « Déverrouiller les succès » est désactivé, activez « Déverrouiller les succès liés » pour ne déverrouiller que les succès requis par les catégories que vous avez activées.
+[*]Prend en charge les 38 langues du jeu de base.
+[/list]
+Code source : https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Divulgation de contenu IA (AI-Made) :[/b]
+Ce mod utilise l'IA générative pour :
+[b]•[/b] Code / Logique
+[b]•[/b] Textures / Sprites (icône)
+[b]•[/b] Traductions / Texte
+(conformément aux directives du Steam Workshop)
+[hr][/hr]

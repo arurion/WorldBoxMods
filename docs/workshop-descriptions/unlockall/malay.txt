@@ -1,0 +1,34 @@
+UnlockAll membuka kandungan yang berkunci dalam WorldBox apabila permainan bermula.
+
+Yang dibukanya:
+[list]
+[*]Pencapaian
+[*]Sifat (unit, budaya, bahasa, subspesies, puak, kerajaan, agama)
+[*]Peralatan (senjata dan perisai)
+[*]Gen
+[*]Unit (tetingkap pengetahuan)
+[*]Plot
+[/list]
+Setiap kategori boleh dihidupkan atau dimatikan dalam tetapan mod NeoModLoader. Perubahan berkuat kuasa pada permulaan permainan yang berikutnya.
+
+Keperluan:
+[list]
+[*]NeoModLoader (pasang sekali secara manual, mengikut halaman Workshop-nya)
+[*]Experimental Mode dihidupkan dalam tetapan permainan
+[/list]
+Nota:
+[list]
+[*]Pembukaan adalah kekal. Mengalih keluar mod tidak membatalkannya. Sandarkan data kemajuan anda (worldboxProgress) sebelum memasang jika anda mungkin ingin mengembalikannya.
+[*]Membuka pencapaian juga membuka pencapaian Steam yang berkenaan.
+[*]Sesetengah sifat, peralatan, gen, unit dan plot terikat pada pencapaian. Jika "Buka pencapaian" dimatikan, hidupkan "Buka pencapaian berkaitan" untuk membuka hanya pencapaian yang diperlukan oleh kategori yang anda hidupkan.
+[*]Menyokong kesemua 38 bahasa permainan asas.
+[/list]
+Kod sumber: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Pendedahan Kandungan AI (AI-Made):[/b]
+Mod ini menggunakan AI generatif untuk:
+[b]•[/b] Kod / Logik
+[b]•[/b] Tekstur / Sprite (ikon)
+[b]•[/b] Terjemahan / Teks
+(mematuhi garis panduan Steam Workshop)
+[hr][/hr]

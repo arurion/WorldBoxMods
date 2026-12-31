@@ -1,0 +1,34 @@
+UnlockAll låser upp låst innehåll i WorldBox när spelet startar.
+
+Vad den låser upp:
+[list]
+[*]Prestationer
+[*]Egenskaper (enhet, kultur, språk, underart, klan, kungarike, religion)
+[*]Utrustning (vapen och rustning)
+[*]Gener
+[*]Enheter (kunskapsfönstret)
+[*]Komplotter
+[/list]
+Varje kategori kan slås på eller av i NeoModLoaders modinställningar. Ändringar träder i kraft vid nästa spelstart.
+
+Krav:
+[list]
+[*]NeoModLoader (installera den en gång manuellt enligt dess Workshop-sida)
+[*]Experimental Mode aktiverat i spelinställningarna
+[/list]
+Anteckningar:
+[list]
+[*]Upplåsningen är permanent. Att ta bort modden ångrar den inte. Säkerhetskopiera dina framstegsdata (worldboxProgress) innan du installerar om du kanske vill återställa.
+[*]Att låsa upp prestationer låser också upp motsvarande Steam-prestationer.
+[*]Vissa egenskaper, utrustning, gener, enheter och komplotter är knutna till prestationer. Om "Lås upp prestationer" är av, aktivera "Lås upp länkade prestationer" för att bara låsa upp de prestationer som krävs av kategorierna du aktiverade.
+[*]Stöder alla 38 språk i basspelet.
+[/list]
+Källkod: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Upplysning om AI-innehåll (AI-Made):[/b]
+Denna mod använder generativ AI för:
+[b]•[/b] Kod / Logik
+[b]•[/b] Texturer / Sprites (ikon)
+[b]•[/b] Översättningar / Text
+(i enlighet med Steam Workshops riktlinjer)
+[hr][/hr]

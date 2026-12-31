@@ -1,0 +1,32 @@
+AllEditor ist eine Editor-Mod für WorldBox. Die Bearbeitung erfolgt direkt in den Bildschirmen des Spiels selbst.
+
+So funktioniert es:
+[list]
+[*]Doppelklicken Sie auf eine auf einem Detailbildschirm angezeigte Zahl, um sie direkt an Ort und Stelle zu bearbeiten.
+[*]Offizielle Editor-Bildschirme (Merkmale, Ausrüstung, Gene, Weltgesetze) erhalten oben einen Ein-/Ausschalter für „Force edit“ (erzwungene Bearbeitung). Ist er eingeschaltet, können gesperrte, auf bestimmte Arten beschränkte, unveröffentlichte und gegensätzliche Merkmale angewendet werden, Ausrüstung kann Arten gegeben werden, die sie normalerweise nicht ausrüsten können, und Gene können in Verstärker- und Leeren-Loci gesetzt werden.
+[*]Zu den Detailbildschirmen (Einheit, Unterart, Königreich, Stadt, Kultur, Religion, Clan, Sprache, Allianz, Armee, Familie, Krieg, Komplott, Gegenstand) wird ein „Bearbeiten“-Tab mit Bleistiftsymbol hinzugefügt. Er deckt ab, was die offiziellen Bildschirme nicht abdecken: Änderungen der Zugehörigkeit, Festlegen von Beruf und Aufgabe, Schutz vor Löschung, Ressourcen und Nahrungsvorräte von Städten, Ausrüstung im Lagerhaus, Diplomatie und Kriege und mehr.
+[*]Die Ressourcen- und Nahrungspanels der Stadt erhalten eine „+“-Schaltfläche, die den entsprechenden Vorratseditor öffnet.
+[/list]
+Voraussetzungen:
+[list]
+[*]NeoModLoader (einmalig von Hand installieren, gemäß seiner Workshop-Seite)
+[*]Experimental Mode in den Spieleinstellungen aktiviert
+[/list]
+Hinweise:
+[list]
+[*]Bearbeitungen werden in Ihrem Welt-Spielstand gespeichert. Sichern Sie Ihren Spielstand vor dem Bearbeiten, falls Sie Änderungen rückgängig machen möchten.
+[*]Die erzwungene Bearbeitung ist standardmäßig eingeschaltet (sie kann in den Mod-Einstellungen und pro Bildschirm ausgeschaltet werden). Während sie eingeschaltet ist, werden gesperrte Inhalte als freigeschaltet behandelt, was sich auch auf zufällige Vergaben und Spawn-Kandidaten auswirken kann.
+[*]In den Rastern für Merkmale, Ausrüstung und Gene sind gesperrte Einträge abgedunkelt, erzwungene Auswahlen haben einen roten Rahmen und normalerweise nicht zuweisbare Einträge einen Rahmen in Warnfarbe.
+[*]Die direkte Bearbeitung von Zahlen ist unabhängig von der Einstellung für die erzwungene Bearbeitung immer verfügbar.
+[*]Unterstützt alle 38 Sprachen des Basisspiels. Übersetzungen außer Englisch und Japanisch sind maschinell übersetzt.
+[*]Kann zusammen mit Sandbox verwendet werden. Wenn beide Mods denselben Wert bearbeiten, werden die Werte kombiniert.
+[/list]
+Quellcode: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Offenlegung von KI-Inhalten (AI-Made):[/b]
+Diese Mod verwendet generative KI für:
+[b]•[/b] Code / Logik
+[b]•[/b] Texturen / Sprites (Symbol)
+[b]•[/b] Übersetzungen / Text
+(in Übereinstimmung mit den Richtlinien des Steam Workshop)
+[hr][/hr]

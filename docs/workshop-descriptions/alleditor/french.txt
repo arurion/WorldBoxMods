@@ -1,0 +1,32 @@
+AllEditor est un mod d'édition pour WorldBox. L'édition se fait directement dans les écrans du jeu lui-même.
+
+Comment ça fonctionne :
+[list]
+[*]Double-cliquez sur un nombre affiché sur un écran de détails pour le modifier sur place.
+[*]Les écrans d'édition officiels (traits, équipement, gènes, lois du monde) reçoivent en haut un interrupteur marche/arrêt « Force edit » (édition forcée). Lorsqu'il est activé, les traits verrouillés, réservés à certaines espèces, non publiés et opposés peuvent être appliqués, l'équipement peut être donné à des espèces qui ne peuvent normalement pas l'équiper, et les gènes peuvent être placés dans les loci amplificateurs et du vide.
+[*]Un onglet « Modifier » avec une icône de crayon est ajouté aux écrans de détails (unité, sous-espèce, royaume, ville, culture, religion, clan, langue, alliance, armée, famille, guerre, complot, objet). Il couvre ce que les écrans officiels ne couvrent pas : changements d'affiliation, fixation de la profession et du travail, protection contre la suppression, ressources et stocks de nourriture des villes, équipement de l'entrepôt, diplomatie et guerres, et plus encore.
+[*]Les panneaux de ressources et de nourriture de la ville reçoivent un bouton « + » qui ouvre l'éditeur de stocks correspondant.
+[/list]
+Prérequis :
+[list]
+[*]NeoModLoader (à installer une fois manuellement, en suivant sa page Workshop)
+[*]Experimental Mode activé dans les paramètres du jeu
+[/list]
+Remarques :
+[list]
+[*]Les modifications sont enregistrées dans votre sauvegarde du monde. Sauvegardez votre partie avant de modifier si vous souhaitez pouvoir revenir en arrière.
+[*]L'édition forcée est activée par défaut (elle peut être désactivée dans les paramètres du mod et pour chaque écran). Lorsqu'elle est activée, le contenu verrouillé est traité comme déverrouillé, ce qui peut aussi affecter les attributions aléatoires et les candidats à l'apparition.
+[*]Dans les grilles de traits, d'équipement et de gènes, les éléments verrouillés sont assombris, les sélections forcées ont un cadre rouge et les éléments normalement non attribuables ont un cadre de couleur d'avertissement.
+[*]L'édition directe des nombres est toujours disponible, quel que soit le réglage de l'édition forcée.
+[*]Prend en charge les 38 langues du jeu de base. Les traductions autres que l'anglais et le japonais sont des traductions automatiques.
+[*]Peut être utilisé avec Sandbox. Si les deux mods modifient la même statistique, les valeurs se combinent.
+[/list]
+Code source : https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Divulgation de contenu IA (AI-Made) :[/b]
+Ce mod utilise l'IA générative pour :
+[b]•[/b] Code / Logique
+[b]•[/b] Textures / Sprites (icône)
+[b]•[/b] Traductions / Texte
+(conformément aux directives du Steam Workshop)
+[hr][/hr]

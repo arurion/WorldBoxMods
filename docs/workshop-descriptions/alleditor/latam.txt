@@ -1,0 +1,32 @@
+AllEditor es un mod de edición para WorldBox. La edición se realiza dentro de las propias pantallas del juego.
+
+Cómo funciona:
+[list]
+[*]Haz doble clic en un número que se muestra en una pantalla de detalles para editarlo en el lugar.
+[*]Las pantallas de edición oficiales (rasgos, equipamiento, genes, leyes del mundo) reciben en la parte superior un interruptor de encendido/apagado «Force edit» (edición forzada). Cuando está activado, se pueden aplicar rasgos bloqueados, restringidos por especie, no lanzados y opuestos, se puede dar equipamiento a especies que normalmente no pueden equiparlo, y los genes se pueden colocar en loci amplificadores y del vacío.
+[*]Se agrega una pestaña «Editar» con un ícono de lápiz a las pantallas de detalles (unidad, subespecie, reino, ciudad, cultura, religión, clan, idioma, alianza, ejército, familia, guerra, complot, objeto). Cubre lo que las pantallas oficiales no cubren: cambios de afiliación, fijación de profesión y trabajo, protección contra la eliminación, recursos y reservas de comida de las ciudades, equipamiento del almacén, diplomacia y guerras, y más.
+[*]Los paneles de recursos y comida de la ciudad reciben un botón «+» que abre el editor de reservas correspondiente.
+[/list]
+Requisitos:
+[list]
+[*]NeoModLoader (instálalo una vez manualmente, siguiendo su página de Workshop)
+[*]Experimental Mode activado en la configuración del juego
+[/list]
+Notas:
+[list]
+[*]Las ediciones se guardan en tu archivo de guardado del mundo. Haz una copia de respaldo de tu guardado antes de editar si es posible que quieras revertir los cambios.
+[*]La edición forzada está activada por defecto (se puede desactivar en la configuración del mod y por pantalla). Mientras está activada, el contenido bloqueado se trata como desbloqueado, lo que también puede afectar las asignaciones aleatorias y los candidatos de aparición.
+[*]En las cuadrículas de rasgos, equipamiento y genes, los elementos bloqueados se oscurecen, las selecciones forzadas tienen un marco rojo y los elementos que normalmente no se pueden asignar tienen un marco de color de advertencia.
+[*]La edición directa de números está siempre disponible, sin importar la configuración de edición forzada.
+[*]Es compatible con los 38 idiomas del juego base. Las traducciones que no sean inglés y japonés son traducciones automáticas.
+[*]Se puede usar junto con Sandbox. Si ambos mods editan la misma estadística, los valores se combinan.
+[/list]
+Código fuente: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Divulgación de contenido de IA (AI-Made):[/b]
+Este mod utiliza IA generativa para:
+[b]•[/b] Código / Lógica
+[b]•[/b] Texturas / Sprites (ícono)
+[b]•[/b] Traducciones / Texto
+(de acuerdo con las pautas de Steam Workshop)
+[hr][/hr]

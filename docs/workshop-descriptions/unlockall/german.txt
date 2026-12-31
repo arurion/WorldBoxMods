@@ -1,0 +1,34 @@
+UnlockAll schaltet beim Start des Spiels gesperrte Inhalte in WorldBox frei.
+
+Was freigeschaltet wird:
+[list]
+[*]Errungenschaften
+[*]Merkmale (Einheit, Kultur, Sprache, Unterart, Clan, Königreich, Religion)
+[*]Ausrüstung (Waffen und Rüstung)
+[*]Gene
+[*]Einheiten (Wissensfenster)
+[*]Komplotte
+[/list]
+Jede Kategorie kann in den Mod-Einstellungen von NeoModLoader ein- oder ausgeschaltet werden. Änderungen werden beim nächsten Spielstart wirksam.
+
+Voraussetzungen:
+[list]
+[*]NeoModLoader (einmalig von Hand installieren, gemäß seiner Workshop-Seite)
+[*]Experimental Mode in den Spieleinstellungen aktiviert
+[/list]
+Hinweise:
+[list]
+[*]Das Freischalten ist dauerhaft. Das Entfernen der Mod macht es nicht rückgängig. Sichern Sie Ihre Fortschrittsdaten (worldboxProgress) vor der Installation, falls Sie dies rückgängig machen möchten.
+[*]Das Freischalten von Errungenschaften schaltet auch die entsprechenden Steam-Errungenschaften frei.
+[*]Einige Merkmale, Ausrüstung, Gene, Einheiten und Komplotte sind an Errungenschaften gebunden. Wenn „Errungenschaften freischalten“ ausgeschaltet ist, aktivieren Sie „Verknüpfte Errungenschaften freischalten“, um nur die Errungenschaften freizuschalten, die von den aktivierten Kategorien benötigt werden.
+[*]Unterstützt alle 38 Sprachen des Basisspiels.
+[/list]
+Quellcode: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Offenlegung von KI-Inhalten (AI-Made):[/b]
+Diese Mod verwendet generative KI für:
+[b]•[/b] Code / Logik
+[b]•[/b] Texturen / Sprites (Symbol)
+[b]•[/b] Übersetzungen / Text
+(in Übereinstimmung mit den Richtlinien des Steam Workshop)
+[hr][/hr]

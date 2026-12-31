@@ -1,0 +1,32 @@
+AllEditor adalah mod editor untuk WorldBox. Pengeditan dilakukan di dalam layar game itu sendiri.
+
+Cara kerjanya:
+[list]
+[*]Klik dua kali angka yang ditampilkan di layar detail untuk mengeditnya di tempat.
+[*]Layar editor resmi (sifat, perlengkapan, gen, hukum dunia) mendapat tombol ON/OFF "Edit paksa" di bagian atas. Saat aktif, sifat yang terkunci, terbatas pada spesies tertentu, belum dirilis, dan yang berlawanan dapat diterapkan, perlengkapan dapat diberikan ke spesies yang biasanya tidak dapat memakainya, dan gen dapat ditempatkan di lokus amplifier dan void.
+[*]Tab "Edit" bergambar pensil ditambahkan ke layar detail (unit, subspesies, kerajaan, kota, budaya, agama, klan, bahasa, aliansi, pasukan, keluarga, perang, plot, item). Tab ini mencakup hal-hal yang tidak dicakup layar resmi: perubahan afiliasi, penguncian profesi dan pekerjaan, pencegahan penghapusan, sumber daya dan stok makanan kota, perlengkapan gudang, diplomasi dan perang, dan lainnya.
+[*]Panel sumber daya dan makanan kota mendapat tombol "+" yang membuka editor stok terkait.
+[/list]
+Persyaratan:
+[list]
+[*]NeoModLoader (instal sekali secara manual, mengikuti halaman Workshop-nya)
+[*]Experimental Mode diaktifkan di pengaturan game
+[/list]
+Catatan:
+[list]
+[*]Hasil edit disimpan ke save dunia Anda. Cadangkan save Anda sebelum mengedit jika Anda mungkin ingin mengembalikannya.
+[*]Edit paksa aktif secara default (dapat dimatikan di pengaturan mod dan per layar). Selama aktif, konten yang terkunci diperlakukan sebagai terbuka, yang juga dapat memengaruhi pemberian acak dan kandidat kemunculan.
+[*]Di grid sifat, perlengkapan, dan gen, item yang terkunci digelapkan, pilihan paksa berbingkai merah, dan item yang biasanya tidak dapat ditetapkan berbingkai warna peringatan.
+[*]Pengeditan angka secara langsung selalu tersedia terlepas dari pengaturan edit paksa.
+[*]Mendukung semua 38 bahasa game dasar. Terjemahan selain bahasa Inggris dan Jepang adalah terjemahan mesin.
+[*]Dapat digunakan bersama Sandbox. Jika kedua mod mengedit statistik yang sama, nilainya akan digabungkan.
+[/list]
+Kode sumber: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Pengungkapan Konten AI (AI-Made):[/b]
+Mod ini menggunakan AI generatif untuk:
+[b]•[/b] Kode / Logika
+[b]•[/b] Tekstur / Sprite (ikon)
+[b]•[/b] Terjemahan / Teks
+(sesuai dengan pedoman Steam Workshop)
+[hr][/hr]

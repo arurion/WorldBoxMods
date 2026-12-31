@@ -1,0 +1,34 @@
+UnlockAll unlocks locked content in WorldBox when the game starts.
+
+What it unlocks:
+[list]
+[*]Achievements
+[*]Traits (unit, culture, language, subspecies, clan, kingdom, religion)
+[*]Equipment (weapons and armor)
+[*]Genes
+[*]Units (knowledge window)
+[*]Plots
+[/list]
+Each category can be turned on or off in the NeoModLoader mod settings. Changes take effect on the next game start.
+
+Requirements:
+[list]
+[*]NeoModLoader (install it once by hand, following its Workshop page)
+[*]Experimental Mode enabled in the game settings
+[/list]
+Notes:
+[list]
+[*]Unlocking is permanent. Removing the mod does not undo it. Back up your progress data (worldboxProgress) before installing if you may want to revert.
+[*]Unlocking achievements also unlocks the corresponding Steam achievements.
+[*]Some traits, equipment, genes, units and plots are tied to achievements. If "Unlock achievements" is off, enable "Unlock linked achievements" to unlock only the achievements required by the categories you enabled.
+[*]Supports all 38 languages of the base game.
+[/list]
+Source code: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+This mod utilizes generative AI for:
+[b]•[/b] Code / Logic
+[b]•[/b] Textures / Sprites (icon)
+[b]•[/b] Translations / Text
+(in compliance with Steam Workshop guidelines)
+[hr][/hr]

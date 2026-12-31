@@ -1,0 +1,34 @@
+UnlockAll ontgrendelt vergrendelde inhoud in WorldBox wanneer het spel start.
+
+Wat het ontgrendelt:
+[list]
+[*]Prestaties
+[*]Eigenschappen (eenheid, cultuur, taal, ondersoort, clan, koninkrijk, religie)
+[*]Uitrusting (wapens en pantser)
+[*]Genen
+[*]Eenheden (kennisvenster)
+[*]Complotten
+[/list]
+Elke categorie kan worden in- of uitgeschakeld in de mod-instellingen van NeoModLoader. Wijzigingen worden van kracht bij de volgende start van het spel.
+
+Vereisten:
+[list]
+[*]NeoModLoader (installeer deze eenmalig handmatig volgens de Workshop-pagina ervan)
+[*]Experimental Mode ingeschakeld in de spelinstellingen
+[/list]
+Opmerkingen:
+[list]
+[*]Ontgrendelen is permanent. Het verwijderen van de mod maakt het niet ongedaan. Maak een back-up van je voortgangsgegevens (worldboxProgress) voordat je installeert, als je mogelijk wilt terugdraaien.
+[*]Het ontgrendelen van prestaties ontgrendelt ook de bijbehorende Steam-prestaties.
+[*]Sommige eigenschappen, uitrusting, genen, eenheden en complotten zijn gekoppeld aan prestaties. Als "Prestaties ontgrendelen" uit staat, schakel dan "Gekoppelde prestaties ontgrendelen" in om alleen de prestaties te ontgrendelen die vereist zijn voor de categorieën die je hebt ingeschakeld.
+[*]Ondersteunt alle 38 talen van het basisspel.
+[/list]
+Broncode: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Openbaarmaking van AI-inhoud (AI-Made):[/b]
+Deze mod gebruikt generatieve AI voor:
+[b]•[/b] Code / Logica
+[b]•[/b] Texturen / Sprites (pictogram)
+[b]•[/b] Vertalingen / Tekst
+(in overeenstemming met de richtlijnen van Steam Workshop)
+[hr][/hr]

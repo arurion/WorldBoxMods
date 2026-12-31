@@ -1,0 +1,32 @@
+AllEditor on muokkausmodi WorldBoxille. Muokkaus tehdään pelin omilla näytöillä.
+
+Näin se toimii:
+[list]
+[*]Kaksoisnapsauta yksityiskohtanäytöllä näkyvää lukua muokataksesi sitä paikan päällä.
+[*]Viralliset muokkausnäytöt (ominaisuudet, varusteet, geenit, maailman lait) saavat yläosaan "Pakota muokkaus" PÄÄLLÄ/POIS -kytkimen. Kun se on päällä, lukittuja, lajirajoitettuja, julkaisemattomia ja vastakkaisia ominaisuuksia voidaan soveltaa, varusteita voidaan antaa lajeille, jotka eivät normaalisti voi varustaa niitä, ja geenejä voidaan sijoittaa vahvistin- ja tyhjiölokuksiin.
+[*]Yksityiskohtanäytöille (yksikkö, alalaji, kuningaskunta, kaupunki, kulttuuri, uskonto, klaani, kieli, liittouma, armeija, perhe, sota, juoni, esine) lisätään kynäkuvakkeellinen "Muokkaa"-välilehti. Se kattaa sen, mitä viralliset näytöt eivät kata: kuuluvuuden muutokset, ammatin ja työn lukitseminen, poistamisen estäminen, kaupungin resurssit ja ruokavarastot, varaston varusteet, diplomatian ja sodat sekä paljon muuta.
+[*]Kaupungin resurssi- ja ruokapaneelit saavat "+"-painikkeen, joka avaa vastaavan varastomuokkaimen.
+[/list]
+Vaatimukset:
+[list]
+[*]NeoModLoader (asenna se kerran käsin sen Workshop-sivun ohjeiden mukaan)
+[*]Experimental Mode käytössä peliasetuksissa
+[/list]
+Huomautukset:
+[list]
+[*]Muokkaukset tallennetaan maailmatallennukseesi. Varmuuskopioi tallennuksesi ennen muokkausta, jos haluat ehkä palauttaa.
+[*]Pakotettu muokkaus on oletuksena päällä (sen voi kytkeä pois modin asetuksista ja näyttökohtaisesti). Kun se on päällä, lukittua sisältöä käsitellään avattuna, mikä voi vaikuttaa myös satunnaisiin myöntöihin ja syntyehdokkaisiin.
+[*]Ominaisuus-, varuste- ja geeniruudukoissa lukitut kohteet ovat tummennettuja, pakotetuilla valinnoilla on punainen kehys, ja normaalisti määrittämättömissä olevilla kohteilla on varoitusvärinen kehys.
+[*]Suora lukujen muokkaus on aina käytettävissä pakotetun muokkauksen asetuksesta riippumatta.
+[*]Tukee kaikkia peruspelin 38 kieltä. Muut kuin englannin- ja japaninkieliset käännökset ovat konekäännettyjä.
+[*]Voidaan käyttää yhdessä Sandboxin kanssa. Jos molemmat modit muokkaavat samaa tilastoa, arvot yhdistyvät.
+[/list]
+Lähdekoodi: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Ilmoitus tekoälysisällöstä (AI-Made):[/b]
+Tämä modi hyödyntää generatiivista tekoälyä seuraaviin:
+[b]•[/b] Koodi / Logiikka
+[b]•[/b] Tekstuurit / Spritet (kuvake)
+[b]•[/b] Käännökset / Teksti
+(Steam Workshopin ohjeiden mukaisesti)
+[hr][/hr]

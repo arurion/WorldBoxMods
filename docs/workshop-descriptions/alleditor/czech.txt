@@ -1,0 +1,32 @@
+AllEditor je mod editoru pro WorldBox. Úpravy se provádějí přímo na obrazovkách hry.
+
+Jak to funguje:
+[list]
+[*]Dvojitým kliknutím na zobrazené číslo na obrazovce podrobností ho můžete upravit na místě.
+[*]Oficiální obrazovky editoru (vlastnosti, vybavení, geny, zákony světa) dostanou nahoře přepínač „Force edit“ ON/OFF. Když je zapnutý, lze použít uzamčené, druhově omezené, nevydané a protichůdné vlastnosti, dát vybavení druhům, které ho normálně nemohou používat, a umístit geny do zesilovacích a prázdných lokusů.
+[*]Na obrazovky podrobností (jednotka, poddruh, království, město, kultura, náboženství, klan, jazyk, aliance, armáda, rodina, válka, intrika, předmět) je přidána záložka „Upravit“ s ikonou tužky. Zahrnuje to, co oficiální obrazovky nezahrnují: změny příslušnosti, upevnění profese a práce, zabránění smazání, zdroje města a zásoby potravin, vybavení ve skladu, diplomacii a války a další.
+[*]Panely zdrojů a potravin města dostanou tlačítko „+“, které otevře příslušný editor zásob.
+[/list]
+Požadavky:
+[list]
+[*]NeoModLoader (nainstalujte ho jednou ručně podle jeho stránky ve Workshopu)
+[*]Zapnutý Experimental Mode v nastavení hry
+[/list]
+Poznámky:
+[list]
+[*]Úpravy se ukládají do vašeho uložení světa. Před úpravami si uložení zálohujte, pokud byste je mohli chtít vrátit zpět.
+[*]Force edit je ve výchozím nastavení zapnuté (lze ho vypnout v nastavení modu i pro jednotlivé obrazovky). Když je zapnuté, uzamčený obsah je považován za odemčený, což může ovlivnit i náhodná udělení a kandidáty na objevení.
+[*]V mřížkách vlastností, vybavení a genů jsou uzamčené položky ztmavené, vynucené volby mají červený rámeček a normálně nepřiřaditelné položky mají rámeček ve výstražné barvě.
+[*]Přímá úprava čísel je vždy dostupná bez ohledu na nastavení force edit.
+[*]Podporuje všech 38 jazyků základní hry. Překlady jiné než anglický a japonský jsou strojové.
+[*]Lze používat společně s Sandbox. Pokud oba mody upravují stejnou statistiku, hodnoty se spojí.
+[/list]
+Zdrojový kód: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Zveřejnění obsahu AI (AI-Made):[/b]
+Tento mod využívá generativní AI pro:
+[b]•[/b] Kód / Logiku
+[b]•[/b] Textury / Sprity (ikona)
+[b]•[/b] Překlady / Text
+(v souladu s pokyny Steam Workshopu)
+[hr][/hr]

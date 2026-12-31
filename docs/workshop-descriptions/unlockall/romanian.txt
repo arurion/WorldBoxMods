@@ -1,0 +1,34 @@
+UnlockAll deblochează conținutul blocat din WorldBox când jocul pornește.
+
+Ce deblochează:
+[list]
+[*]Realizări
+[*]Trăsături (unitate, cultură, limbă, subspecie, clan, regat, religie)
+[*]Echipament (arme și armură)
+[*]Gene
+[*]Unități (fereastra de cunoștințe)
+[*]Comploturi
+[/list]
+Fiecare categorie poate fi activată sau dezactivată în setările modurilor NeoModLoader. Schimbările intră în vigoare la următoarea pornire a jocului.
+
+Cerințe:
+[list]
+[*]NeoModLoader (instalați-l o dată manual, urmând pagina sa din Workshop)
+[*]Experimental Mode activat în setările jocului
+[/list]
+Note:
+[list]
+[*]Deblocarea este permanentă. Eliminarea modului nu o anulează. Faceți o copie de rezervă a datelor de progres (worldboxProgress) înainte de instalare, dacă ați putea dori să reveniți.
+[*]Deblocarea realizărilor deblochează și realizările Steam corespunzătoare.
+[*]Unele trăsături, echipamente, gene, unități și comploturi sunt legate de realizări. Dacă „Unlock achievements” este dezactivat, activați „Unlock linked achievements” pentru a debloca doar realizările cerute de categoriile activate.
+[*]Acceptă toate cele 38 de limbi ale jocului de bază.
+[/list]
+Cod sursă: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Divulgarea conținutului AI (AI-Made):[/b]
+Acest mod utilizează AI generativă pentru:
+[b]•[/b] Cod / Logică
+[b]•[/b] Texturi / Sprite-uri (pictogramă)
+[b]•[/b] Traduceri / Text
+(în conformitate cu regulile Steam Workshop)
+[hr][/hr]

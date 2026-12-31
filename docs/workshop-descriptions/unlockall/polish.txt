@@ -1,0 +1,34 @@
+UnlockAll odblokowuje zablokowaną zawartość w WorldBox po uruchomieniu gry.
+
+Co odblokowuje:
+[list]
+[*]Osiągnięcia
+[*]Cechy (jednostka, kultura, język, podgatunek, klan, królestwo, religia)
+[*]Wyposażenie (broń i zbroja)
+[*]Geny
+[*]Jednostki (okno wiedzy)
+[*]Intrygi
+[/list]
+Każdą kategorię można włączyć lub wyłączyć w ustawieniach modów NeoModLoader. Zmiany zaczną obowiązywać przy następnym uruchomieniu gry.
+
+Wymagania:
+[list]
+[*]NeoModLoader (zainstaluj go raz ręcznie, zgodnie z jego stroną w Warsztacie)
+[*]Włączony Experimental Mode w ustawieniach gry
+[/list]
+Uwagi:
+[list]
+[*]Odblokowanie jest trwałe. Usunięcie moda go nie cofa. Utwórz kopię zapasową danych postępu (worldboxProgress) przed instalacją, jeśli możesz chcieć cofnąć zmiany.
+[*]Odblokowanie osiągnięć odblokowuje również odpowiednie osiągnięcia Steam.
+[*]Niektóre cechy, wyposażenie, geny, jednostki i intrygi są powiązane z osiągnięciami. Jeśli „Unlock achievements” jest wyłączone, włącz „Unlock linked achievements”, aby odblokować tylko osiągnięcia wymagane przez włączone kategorie.
+[*]Obsługuje wszystkie 38 języków gry podstawowej.
+[/list]
+Kod źródłowy: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Ujawnienie treści AI (AI-Made):[/b]
+Ten mod wykorzystuje generatywną AI do:
+[b]•[/b] Kodu / Logiki
+[b]•[/b] Tekstur / Sprite'ów (ikona)
+[b]•[/b] Tłumaczeń / Tekstu
+(zgodnie z wytycznymi Warsztatu Steam)
+[hr][/hr]

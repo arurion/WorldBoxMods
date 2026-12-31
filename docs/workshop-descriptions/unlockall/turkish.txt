@@ -1,0 +1,34 @@
+UnlockAll, oyun başladığında WorldBox'taki kilitli içeriğin kilidini açar.
+
+Kilidini açtıkları:
+[list]
+[*]Başarımlar
+[*]Özellikler (birim, kültür, dil, alt tür, klan, krallık, din)
+[*]Ekipman (silahlar ve zırhlar)
+[*]Genler
+[*]Birimler (bilgi penceresi)
+[*]Entrikalar
+[/list]
+Her kategori, NeoModLoader mod ayarlarından açılıp kapatılabilir. Değişiklikler bir sonraki oyun başlangıcında geçerli olur.
+
+Gereksinimler:
+[list]
+[*]NeoModLoader (Workshop sayfasını izleyerek bir kez elle kurun)
+[*]Oyun ayarlarında Experimental Mode etkin olmalı
+[/list]
+Notlar:
+[list]
+[*]Kilidi açmak kalıcıdır. Modu kaldırmak bunu geri almaz. Geri almak isteyebilecekseniz kurmadan önce ilerleme verilerinizi (worldboxProgress) yedekleyin.
+[*]Başarımların kilidini açmak, ilgili Steam başarımlarının da kilidini açar.
+[*]Bazı özellikler, ekipman, genler, birimler ve entrikalar başarımlara bağlıdır. "Başarımların kilidini aç" kapalıysa, yalnızca etkinleştirdiğiniz kategorilerin gerektirdiği başarımların kilidini açmak için "Bağlı başarımların kilidini aç" seçeneğini etkinleştirin.
+[*]Temel oyunun 38 dilinin tamamını destekler.
+[/list]
+Kaynak kodu: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Yapay Zekâ İçeriği Açıklaması (AI-Made):[/b]
+Bu mod, üretken yapay zekâyı şunlar için kullanır:
+[b]•[/b] Kod / Mantık
+[b]•[/b] Dokular / Sprite'lar (simge)
+[b]•[/b] Çeviriler / Metin
+(Steam Workshop yönergelerine uygun olarak)
+[hr][/hr]

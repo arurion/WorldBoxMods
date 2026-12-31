@@ -1,0 +1,32 @@
+AllEditor è una mod di editing per WorldBox. Le modifiche vengono apportate direttamente nelle schermate del gioco stesso.
+
+Come funziona:
+[list]
+[*]Fai doppio clic su un numero visualizzato in una schermata di dettaglio per modificarlo sul posto.
+[*]Le schermate di editing ufficiali (tratti, equipaggiamento, geni, leggi del mondo) ricevono in alto un interruttore ON/OFF «Force edit» (modifica forzata). Quando è attivo, è possibile applicare tratti bloccati, limitati a determinate specie, non rilasciati e opposti, dare equipaggiamento a specie che normalmente non possono equipaggiarlo e collocare geni nei loci amplificatori e del vuoto.
+[*]Alle schermate di dettaglio (unità, sottospecie, regno, città, cultura, religione, clan, lingua, alleanza, esercito, famiglia, guerra, complotto, oggetto) viene aggiunta una scheda «Modifica» con un'icona a matita. Copre ciò che le schermate ufficiali non coprono: cambiamenti di appartenenza, fissazione di professione e lavoro, protezione dalla cancellazione, risorse e scorte di cibo delle città, equipaggiamento del magazzino, diplomazia e guerre, e altro ancora.
+[*]I pannelli delle risorse e del cibo della città ricevono un pulsante «+» che apre l'editor delle scorte corrispondente.
+[/list]
+Requisiti:
+[list]
+[*]NeoModLoader (installarlo una volta manualmente, seguendo la sua pagina Workshop)
+[*]Experimental Mode attivata nelle impostazioni del gioco
+[/list]
+Note:
+[list]
+[*]Le modifiche vengono salvate nel salvataggio del tuo mondo. Fai una copia di backup del salvataggio prima di modificare, se potresti voler tornare indietro.
+[*]La modifica forzata è attiva per impostazione predefinita (può essere disattivata nelle impostazioni della mod e per singola schermata). Mentre è attiva, i contenuti bloccati vengono trattati come sbloccati, il che può influire anche sulle assegnazioni casuali e sui candidati alla generazione.
+[*]Nelle griglie di tratti, equipaggiamento e geni, gli elementi bloccati sono oscurati, le selezioni forzate hanno una cornice rossa e gli elementi normalmente non assegnabili hanno una cornice di colore di avviso.
+[*]La modifica diretta dei numeri è sempre disponibile, indipendentemente dall'impostazione della modifica forzata.
+[*]Supporta tutte le 38 lingue del gioco base. Le traduzioni diverse dall'inglese e dal giapponese sono traduzioni automatiche.
+[*]Può essere usato insieme a Sandbox. Se entrambe le mod modificano la stessa statistica, i valori si combinano.
+[/list]
+Codice sorgente: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Divulgazione sui contenuti IA (AI-Made):[/b]
+Questa mod utilizza l'IA generativa per:
+[b]•[/b] Codice / Logica
+[b]•[/b] Texture / Sprite (icona)
+[b]•[/b] Traduzioni / Testo
+(in conformità con le linee guida di Steam Workshop)
+[hr][/hr]

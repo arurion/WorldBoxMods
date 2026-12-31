@@ -1,0 +1,32 @@
+Az AllEditor egy szerkesztőmod a WorldBoxhoz. A szerkesztés a játék saját képernyőin történik.
+
+Így működik:
+[list]
+[*]Kattints duplán egy részletező képernyőn megjelenő számra, hogy helyben szerkeszd.
+[*]A hivatalos szerkesztőképernyők (tulajdonságok, felszerelés, gének, világtörvények) tetejére „Force edit” ON/OFF kapcsoló kerül. Bekapcsolva zárolt, fajhoz kötött, kiadatlan és egymással ellentétes tulajdonságok is alkalmazhatók, olyan fajok is kaphatnak felszerelést, amelyek normálisan nem használhatják, és gének helyezhetők erősítő és üresség lókuszokba.
+[*]A részletező képernyőkhöz (egység, alfaj, királyság, város, kultúra, vallás, klán, nyelv, szövetség, hadsereg, család, háború, cselszövés, tárgy) ceruza ikonú „Szerkesztés” fül kerül. Lefedi azt, amit a hivatalos képernyők nem: hovatartozás-változtatás, foglalkozás és munka rögzítése, törlés megakadályozása, városi erőforrások és élelmiszerkészletek, raktári felszerelés, diplomácia és háborúk, és még több.
+[*]A város erőforrás- és élelmiszerpaneljei „+” gombot kapnak, amely megnyitja a megfelelő készletszerkesztőt.
+[/list]
+Követelmények:
+[list]
+[*]NeoModLoader (egyszer kézzel telepítsd a Workshop-oldala alapján)
+[*]Experimental Mode engedélyezve a játék beállításaiban
+[/list]
+Megjegyzések:
+[list]
+[*]A szerkesztések a világmentésedbe kerülnek. Szerkesztés előtt készíts biztonsági másolatot a mentésről, ha esetleg vissza szeretnéd állítani.
+[*]A Force edit alapértelmezés szerint be van kapcsolva (kikapcsolható a mod beállításaiban és képernyőnként is). Amíg be van kapcsolva, a zárolt tartalom feloldottnak számít, ami a véletlen adományozásokat és a megjelenési jelölteket is befolyásolhatja.
+[*]A tulajdonság-, felszerelés- és génrácsokban a zárolt elemek sötétebbek, a kényszerített választások piros keretet kapnak, a normálisan hozzá nem rendelhető elemek pedig figyelmeztető színű keretet.
+[*]A számok közvetlen szerkesztése a force edit beállítástól függetlenül mindig elérhető.
+[*]Támogatja az alapjáték mind a 38 nyelvét. Az angolon és japánon kívüli fordítások gépi fordítások.
+[*]Együtt használható a Sandboxszal. Ha mindkét mod ugyanazt a statisztikát szerkeszti, az értékek összeadódnak.
+[/list]
+Forráskód: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI-tartalom közzététele (AI-Made):[/b]
+Ez a mod generatív AI-t használ a következőkhöz:
+[b]•[/b] Kód / Logika
+[b]•[/b] Textúrák / Sprite-ok (ikon)
+[b]•[/b] Fordítások / Szöveg
+(a Steam Workshop irányelveivel összhangban)
+[hr][/hr]

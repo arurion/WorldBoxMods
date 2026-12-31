@@ -1,0 +1,32 @@
+AllEditor, WorldBox için bir düzenleyici modudur. Düzenleme, oyunun kendi ekranlarında yapılır.
+
+Nasıl çalışır:
+[list]
+[*]Bir ayrıntı ekranında görüntülenen bir sayıya çift tıklayarak onu yerinde düzenleyin.
+[*]Resmî düzenleyici ekranlarına (özellikler, ekipman, genler, dünya yasaları) üstte bir "Zorla düzenle" AÇIK/KAPALI düğmesi eklenir. Açıkken kilitli, türe özel, henüz yayınlanmamış ve karşıt özellikler uygulanabilir, normalde kuşanamayan türlere ekipman verilebilir ve genler yükseltici ve boşluk lokuslarına yerleştirilebilir.
+[*]Ayrıntı ekranlarına (birim, alt tür, krallık, şehir, kültür, din, klan, dil, ittifak, ordu, aile, savaş, entrika, eşya) kalem simgeli bir "Düzenle" sekmesi eklenir. Resmî ekranların kapsamadıklarını kapsar: bağlılık değişiklikleri, meslek ve iş sabitleme, silinmeyi önleme, şehir kaynakları ve yiyecek stokları, depo ekipmanı, diplomasi ve savaşlar ve daha fazlası.
+[*]Şehir kaynağı ve yiyecek panellerine, ilgili stok düzenleyicisini açan bir "+" düğmesi eklenir.
+[/list]
+Gereksinimler:
+[list]
+[*]NeoModLoader (Workshop sayfasını izleyerek bir kez elle kurun)
+[*]Oyun ayarlarında Experimental Mode etkin olmalı
+[/list]
+Notlar:
+[list]
+[*]Düzenlemeler dünya kaydınıza kaydedilir. Geri almak isteyebilecekseniz düzenlemeden önce kaydınızı yedekleyin.
+[*]Zorla düzenleme varsayılan olarak açıktır (mod ayarlarından ve ekran başına kapatılabilir). Açıkken kilitli içerik kilidi açık sayılır; bu, rastgele verilenleri ve ortaya çıkma adaylarını da etkileyebilir.
+[*]Özellik, ekipman ve gen ızgaralarında kilitli öğeler karartılır, zorla seçilenlerin kırmızı çerçevesi, normalde atanamayanların ise uyarı renginde çerçevesi olur.
+[*]Doğrudan sayı düzenleme, zorla düzenleme ayarından bağımsız olarak her zaman kullanılabilir.
+[*]Temel oyunun 38 dilinin tamamını destekler. İngilizce ve Japonca dışındaki çeviriler makine çevirisidir.
+[*]Sandbox ile birlikte kullanılabilir. İki mod da aynı istatistiği düzenlerse değerler birleşir.
+[/list]
+Kaynak kodu: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]Yapay Zekâ İçeriği Açıklaması (AI-Made):[/b]
+Bu mod, üretken yapay zekâyı şunlar için kullanır:
+[b]•[/b] Kod / Mantık
+[b]•[/b] Dokular / Sprite'lar (simge)
+[b]•[/b] Çeviriler / Metin
+(Steam Workshop yönergelerine uygun olarak)
+[hr][/hr]
