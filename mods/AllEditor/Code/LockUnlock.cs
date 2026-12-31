@@ -306,6 +306,29 @@ namespace AllEditor
         private static readonly object _syncLock = new object();
 
         /// <summary>
+        /// 強制編集のフラグ書き換えを除いた自然な can_be_given。
+        /// 格子の警告枠・警告バッジ判定はこちらを使う。書き換え後の
+        /// can_be_given をそのまま使うと強制 ON 中は全て付与可能扱いに
+        /// なり、警告表示が消えてしまう（実機確認で発覚）。
+        /// </summary>
+        public static bool NaturalCanBeGiven(BaseAugmentationAsset asset)
+        {
+            if (asset == null)
+            {
+                return true;
+            }
+            lock (_syncLock)
+            {
+                AugOriginal original;
+                if (_augOriginals.TryGetValue(asset, out original) && original.Applied)
+                {
+                    return original.CanBeGiven;
+                }
+            }
+            return asset.can_be_given;
+        }
+
+        /// <summary>
         /// アセットフラグを force 状態へ同期する。UI の入口
         /// （エディタ再描画・ユニット画面表示・世界法則画面表示・
         /// 対象クリック）から呼ばれ、force ON で書き換え、OFF で復元する。

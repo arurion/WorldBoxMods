@@ -33,6 +33,56 @@ namespace AllEditor
         }
 
         /// <summary>
+        /// 強制編集のパッチ（isAvailable 強制 true）を除いた自然な解放状態。
+        /// 格子の黒化・赤枠・バッジ判定はこちらを使う。isAvailable() を
+        /// そのまま使うと強制 ON 中は全て解放済み扱いになり、未解放表示が
+        /// 消えてしまう（実機確認で発覚）。本体 isAvailable() の内訳
+        /// （デバッグ全解放・呪われた世界・実績/探索）から強制分だけを
+        /// 除いたものが isUnlockedByPlayer() + isCheatEnabled() +
+        /// デバッグ全解放オプションになる。
+        /// </summary>
+        internal static bool NaturallyAvailable(BaseUnlockableAsset asset)
+        {
+            if (asset == null)
+            {
+                return true;
+            }
+            try
+            {
+                if (asset.isUnlockedByPlayer() || asset.isCheatEnabled())
+                {
+                    return true;
+                }
+                DebugOption option;
+                if (asset is ActorAsset)
+                {
+                    option = DebugOption.UnlockAllActors;
+                }
+                else if (asset is GeneAsset)
+                {
+                    option = DebugOption.UnlockAllGenes;
+                }
+                else if (asset is ItemAsset)
+                {
+                    option = DebugOption.UnlockAllEquipment;
+                }
+                else if (asset is PlotAsset)
+                {
+                    option = DebugOption.UnlockAllPlots;
+                }
+                else
+                {
+                    option = DebugOption.UnlockAllTraits;
+                }
+                return DebugConfig.isOn(option);
+            }
+            catch (Exception)
+            {
+                return true;
+            }
+        }
+
+        /// <summary>
         /// 公式アイコン明度（AugmentationButton.updateIconColor）:
         /// 未解放=黒（選択中でも黒が優先）、選択中=白、未選択=0.7。
         /// </summary>
@@ -48,19 +98,21 @@ namespace AllEditor
         }
 
         /// <summary>
-        /// 公式選択枠: 通常選択=緑、強制維持/除去維持=赤、
+        /// 公式選択枠: 通常選択=緑、未解放なのに選択中（強制付与）=赤、
         /// 付与不可なのに所持中=警告色、未選択=枠なし。
+        /// 付与不可と未解放が重なる場合は公式エディタと同じく警告色を
+        /// 優先し、未解放であることは黒化とバッジで示す。
         /// </summary>
         internal static Color? FrameColor(bool selected, bool forced,
             bool cannotGive)
         {
-            if (forced)
-            {
-                return EditorRowButton.FrameRemove;
-            }
             if (selected && cannotGive)
             {
                 return EditorRowButton.FrameWarning;
+            }
+            if (selected && forced)
+            {
+                return EditorRowButton.FrameRemove;
             }
             if (selected)
             {

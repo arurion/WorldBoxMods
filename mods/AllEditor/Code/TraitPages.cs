@@ -79,13 +79,14 @@ namespace AllEditor
                         () => has(captured),
                         v => set(captured, v),
                         () => OfficialUi.IconColor(has(captured),
-                            captured.isAvailable()),
+                            OfficialUi.NaturallyAvailable(captured)),
                         () => OfficialUi.FrameColor(has(captured),
-                            false, !captured.can_be_given),
+                            !OfficialUi.NaturallyAvailable(captured),
+                            !LockUnlock.NaturalCanBeGiven(captured)),
                         asset: captured,
-                        badgeColor: () => !captured.can_be_given
+                        badgeColor: () => !LockUnlock.NaturalCanBeGiven(captured)
                             ? (Color?)EditorRowButton.FrameWarning
-                            : !captured.isAvailable()
+                            : !OfficialUi.NaturallyAvailable(captured)
                                 ? (Color?)Color.black : null,
                         onAfterToggle: onAfterToggle);
                 });

@@ -973,9 +973,11 @@ namespace AllEditor
                     w.AddIconTile(
                         AssetName(SafeTranslatedName(captured), captured.id),
                         OfficialUi.SafeSprite(() => captured.getSprite()),
-                        OfficialUi.IconColor(equipped, captured.isAvailable()),
-                        OfficialUi.FrameColor(equipped, false,
-                            !captured.can_be_given),
+                        OfficialUi.IconColor(equipped,
+                            OfficialUi.NaturallyAvailable(captured)),
+                        OfficialUi.FrameColor(equipped,
+                            !OfficialUi.NaturallyAvailable(captured),
+                            !LockUnlock.NaturalCanBeGiven(captured)),
                         OfficialUi.ShowTooltip("equipment_in_editor",
                             () => new TooltipData
                             {
@@ -988,9 +990,9 @@ namespace AllEditor
                             w.Rebuild();
                         },
                         asset: captured,
-                        badgeColor: !captured.can_be_given
+                        badgeColor: !LockUnlock.NaturalCanBeGiven(captured)
                             ? (Color?)EditorRowButton.FrameWarning
-                            : !captured.isAvailable()
+                            : !OfficialUi.NaturallyAvailable(captured)
                                 ? (Color?)Color.black : null);
                 });
             if (tooMany)
@@ -1224,10 +1226,11 @@ namespace AllEditor
                         ModGroupIcon(type),
                         OfficialUi.IconColor(
                             modTarget.hasMod(captured.id),
-                            captured.isAvailable()),
+                            OfficialUi.NaturallyAvailable(captured)),
                         OfficialUi.FrameColor(
                             modTarget.hasMod(captured.id),
-                            false, !captured.mod_can_be_given),
+                            !OfficialUi.NaturallyAvailable(captured),
+                            !captured.mod_can_be_given),
                         Tip(ModName(captured)
                             + ModStatSummary(captured)),
                         () => modTarget.hasMod(captured.id),
@@ -1238,10 +1241,11 @@ namespace AllEditor
                         },
                         () => OfficialUi.IconColor(
                             modTarget.hasMod(captured.id),
-                            captured.isAvailable()),
+                            OfficialUi.NaturallyAvailable(captured)),
                         () => OfficialUi.FrameColor(
                             modTarget.hasMod(captured.id),
-                            false, !captured.mod_can_be_given));
+                            !OfficialUi.NaturallyAvailable(captured),
+                            !captured.mod_can_be_given));
                 }
             }
         }
@@ -2655,9 +2659,10 @@ namespace AllEditor
                     w.AddIconTile(TraitPages.TraitName(captured),
                         OfficialUi.SafeSprite(() => captured.getSprite()),
                         OfficialUi.IconColor(captured == current,
-                            captured.isAvailable()),
+                            OfficialUi.NaturallyAvailable(captured)),
                         OfficialUi.FrameColor(captured == current,
-                            false, !captured.can_be_given),
+                            !OfficialUi.NaturallyAvailable(captured),
+                            !LockUnlock.NaturalCanBeGiven(captured)),
                         OfficialUi.TraitTooltip(captured),
                         () =>
                         {
@@ -2665,9 +2670,9 @@ namespace AllEditor
                             w.Rebuild();
                         },
                         asset: captured,
-                        badgeColor: !captured.can_be_given
+                        badgeColor: !LockUnlock.NaturalCanBeGiven(captured)
                             ? (Color?)EditorRowButton.FrameWarning
-                            : !captured.isAvailable()
+                            : !OfficialUi.NaturallyAvailable(captured)
                                 ? (Color?)Color.black : null);
                 });
         }

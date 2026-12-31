@@ -2193,9 +2193,10 @@ namespace AllEditor
                     EquipmentAsset captured = asset;
                     w.AddIconTile(captured.id,
                         OfficialUi.SafeSprite(() => captured.getSprite()),
-                        OfficialUi.IconColor(false, captured.isAvailable()),
+                        OfficialUi.IconColor(false,
+                            OfficialUi.NaturallyAvailable(captured)),
                         OfficialUi.FrameColor(false, false,
-                            !captured.can_be_given),
+                            !LockUnlock.NaturalCanBeGiven(captured)),
                         OfficialUi.ShowTooltip("equipment_in_editor",
                             () => new TooltipData
                             {
