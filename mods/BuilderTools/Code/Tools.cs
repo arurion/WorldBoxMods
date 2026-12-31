@@ -203,19 +203,88 @@ namespace BuilderTools
             }
             assets.Sort((a, b) =>
             {
-                int group = GroupOf(a).CompareTo(GroupOf(b));
+                int group = CategoryOf(a).CompareTo(CategoryOf(b));
                 return group != 0 ? group : string.CompareOrdinal(a.id, b.id);
             });
             return assets;
         }
 
-        private static int GroupOf(BuildingAsset asset)
+        // カテゴリ（表示順）。都市建物は本体の BuildingAsset.type
+        // （type_house、type_hall 等。本体の建築順序 order_* に対応する
+        // 分類で、文明別の複製にも引き継がれる）で細分化し、それ以外は
+        // 本体の BuildingType で分ける。
+        internal static readonly (string Key, string Fallback)[] Categories =
+        {
+            ("builder_category_housing", "Housing"),
+            ("builder_category_hall", "Halls"),
+            ("builder_category_temple", "Temples"),
+            ("builder_category_library", "Libraries"),
+            ("builder_category_market", "Markets"),
+            ("builder_category_military", "Military"),
+            ("builder_category_docks", "Docks"),
+            ("builder_category_production", "Production"),
+            ("builder_category_public", "Public"),
+            ("builder_category_city_other", "Other city buildings"),
+            ("builder_category_tree", "Trees"),
+            ("builder_category_plant", "Plants"),
+            ("builder_category_food", "Food flora"),
+            ("builder_category_mineral", "Minerals"),
+            ("builder_category_nature", "Nature"),
+            ("builder_category_other", "Other"),
+        };
+
+        internal static int CategoryOf(BuildingAsset asset)
         {
             if (asset.city_building)
             {
-                return 0;
+                switch (asset.type)
+                {
+                    case "type_house":
+                        return 0;
+                    case "type_hall":
+                        return 1;
+                    case "type_temple":
+                        return 2;
+                    case "type_library":
+                        return 3;
+                    case "type_market":
+                        return 4;
+                    case "type_barracks":
+                    case "type_watch_tower":
+                    case "type_training_dummies":
+                        return 5;
+                    case "type_docks":
+                        return 6;
+                    case "type_windmill":
+                    case "type_mine":
+                        return 7;
+                    case "type_well":
+                    case "type_bonfire":
+                    case "type_statue":
+                    case "type_stockpile":
+                        return 8;
+                    default:
+                        return 9;
+                }
             }
-            return asset.flora ? 1 : 2;
+            switch (asset.building_type)
+            {
+                case BuildingType.Building_Tree:
+                    return 10;
+                case BuildingType.Building_Plant:
+                    return 11;
+                case BuildingType.Building_Fruits:
+                case BuildingType.Building_Wheat:
+                case BuildingType.Building_Hives:
+                    return 12;
+                case BuildingType.Building_Mineral:
+                    return 13;
+                case BuildingType.Building_Nature:
+                case BuildingType.Building_Creep:
+                    return 14;
+                default:
+                    return 15;
+            }
         }
 
         internal static string DisplayName(BuildingAsset asset)
@@ -1092,43 +1161,7 @@ namespace BuilderTools
             RebuildIfNeeded();
         }
 
-        // 公式分類に寄せたカテゴリ（表示順）
-        private static readonly (string Key, string Fallback)[] Categories =
-        {
-            ("builder_category_city", "City buildings"),
-            ("builder_category_tree", "Trees"),
-            ("builder_category_plant", "Plants"),
-            ("builder_category_food", "Food flora"),
-            ("builder_category_mineral", "Minerals"),
-            ("builder_category_nature", "Nature"),
-            ("builder_category_other", "Other"),
-        };
-
-        private static int CategoryOf(BuildingAsset asset)
-        {
-            if (asset.city_building)
-            {
-                return 0;
-            }
-            switch (asset.building_type)
-            {
-                case BuildingType.Building_Tree:
-                    return 1;
-                case BuildingType.Building_Plant:
-                    return 2;
-                case BuildingType.Building_Fruits:
-                case BuildingType.Building_Wheat:
-                case BuildingType.Building_Hives:
-                    return 3;
-                case BuildingType.Building_Mineral:
-                    return 4;
-                case BuildingType.Building_Nature:
-                case BuildingType.Building_Creep:
-                    return 5;
-                default:
-                    return 6;
-            }
-        }
+        // カテゴリ定義と判定は BuilderToolset 側（並び順と共通）
 
         private void RebuildIfNeeded()
         {
@@ -1158,16 +1191,17 @@ namespace BuilderTools
                     "ui/Icons/iconHoused");
             }
 
-            for (int category = 0; category < Categories.Length; category++)
+            for (int category = 0; category < BuilderToolset.Categories.Length; category++)
             {
                 List<BuildingAsset> inCategory = assets.FindAll(
-                    a => CategoryOf(a) == category);
+                    a => BuilderToolset.CategoryOf(a) == category);
                 if (inCategory.Count == 0)
                 {
                     continue;
                 }
                 AutoGridLayoutGroup grid = AddSection(
-                    Categories[category].Key, Categories[category].Fallback);
+                    BuilderToolset.Categories[category].Key,
+                    BuilderToolset.Categories[category].Fallback);
                 foreach (BuildingAsset asset in inCategory)
                 {
                     string displayName = BuilderToolset.DisplayName(asset);
