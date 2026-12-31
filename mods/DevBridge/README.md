@@ -33,6 +33,16 @@ MODがファイルキューを監視し、JSONコマンドを実行して結果J
 | `screenshot` | `name`（任意） | `ScreenCapture.CaptureScreenshot` で撮影しパスを返す |
 | `set_speed` | `speed`（slow_mo/x1/x2/x3/x4/x5/x10/x15/x20/x40）または `multiplier` | ゲーム速度変更 |
 | `set_debug` | `on` | Debugボタン（x40速度の前提）のオン/オフ |
+| `new_world` | `template` / `size`（任意） | デバッグ用新規ワールド生成（セーブスロット紐付け解除・オートセーブ無効） |
+| `make_civ` | `species`（human/elf/orc/dwarf） | 適地に文明種族を配置し建国＋市民99人配置＋資源注入（同期） |
+| `ensure_meta` | - | 不足している同盟・戦争・陰謀・軍団・家族・アイテムを生成 |
+| `open_meta` | `type` | 対象種別の先頭オブジェクトの詳細ウィンドウを開く |
+| `click_plus` | `kind`（resources/food） | 都市の資源/食料「+」ボタンを押す |
+| `set_language` | `lang` | 言語切替（本体設定に永続化される） |
+| `list_buttons` | - | 現在ウィンドウの有効ボタン一覧（名前・テキスト・親） |
+| `open_mod_config` | `mod`（任意） | NMLのMOD設定ウィンドウを開く |
+| `hide_console` | - | エラーコンソール表示を閉じる |
+| `scroll_window` | `amount` | 現在ウィンドウをスクロール |
 
 結果JSONは `{"id":..., "ok":true/false, ...}` 形式です。
 
@@ -62,7 +72,10 @@ SSH接続先などは `DEVBRIDGE_SSH_HOST` 等の環境変数で上書きでき�
 ツールは `worldbox_ping` / `worldbox_state_dump` / `worldbox_list_windows` /
 `worldbox_open_window` / `worldbox_close_window` / `worldbox_open_pencil` /
 `worldbox_click_button` / `worldbox_screenshot`（画像も返す）/
-`worldbox_set_speed` / `worldbox_set_debug` です。
+`worldbox_set_speed` / `worldbox_set_debug` / `worldbox_new_world` /
+`worldbox_make_civ` / `worldbox_ensure_meta` / `worldbox_open_meta` /
+`worldbox_click_plus` / `worldbox_set_language` / `worldbox_list_buttons` /
+`worldbox_open_mod_config` / `worldbox_scroll_window` です。
 
 ## 注意
 

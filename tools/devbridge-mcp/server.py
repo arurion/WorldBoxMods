@@ -101,6 +101,56 @@ TOOLS = [
             "required": ["on"],
         },
     },
+    {
+        "name": "worldbox_new_world",
+        "description": "Generate a new debug world (clears save slot link, disables autosaves).",
+        "inputSchema": {"type": "object", "properties": {"template": {"type": "string"}, "size": {"type": "string"}}},
+    },
+    {
+        "name": "worldbox_make_civ",
+        "description": "Spawn a civilization species (human/elf/orc/dwarf) on suitable land and build it up via AutoCivilization.",
+        "inputSchema": {"type": "object", "properties": {"species": {"type": "string"}}},
+    },
+    {
+        "name": "worldbox_ensure_meta",
+        "description": "Create missing alliance/war/plot/army/family/item for verification.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "worldbox_open_meta",
+        "description": "Open detail window for first object of type: unit/species... (unit, subspecies, kingdom, city, culture, religion, clan, language, alliance, army, family, war, plot, item).",
+        "inputSchema": {"type": "object", "properties": {"type": {"type": "string"}}, "required": ["type"]},
+    },
+    {
+        "name": "worldbox_click_plus",
+        "description": "Click AllEditor city resources/food plus button (kind: resources/food).",
+        "inputSchema": {"type": "object", "properties": {"kind": {"type": "string"}}},
+    },
+    {
+        "name": "worldbox_set_language",
+        "description": "Set game language (en/ja/de/ar...). Persisted by the game.",
+        "inputSchema": {"type": "object", "properties": {"lang": {"type": "string"}}, "required": ["lang"]},
+    },
+    {
+        "name": "worldbox_list_buttons",
+        "description": "List active buttons in current window with name/text/parent.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "worldbox_open_mod_config",
+        "description": "Open NML mod config window for a mod by name (default AllEditor).",
+        "inputSchema": {"type": "object", "properties": {"mod": {"type": "string"}}},
+    },
+    {
+        "name": "worldbox_hide_console",
+        "description": "Hide the in-game error console overlay.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "worldbox_scroll_window",
+        "description": "Scroll current window content by amount (pixels).",
+        "inputSchema": {"type": "object", "properties": {"amount": {"type": "number"}}},
+    },
 ]
 
 CMD_BY_TOOL = {
@@ -114,6 +164,7 @@ CMD_BY_TOOL = {
     "worldbox_screenshot": "screenshot",
     "worldbox_set_speed": "set_speed",
     "worldbox_set_debug": "set_debug",
+    "worldbox_new_world": "new_world",
 }
 
 

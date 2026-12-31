@@ -147,6 +147,7 @@ namespace AllEditor
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.color = textColor;
             text.text = label ?? "";
+            NativePanel.ApplyRtl(text);
             text.raycastTarget = false;
             if (icon != null)
             {
@@ -1216,6 +1217,44 @@ namespace AllEditor
             }
         }
 
+        /// <summary>
+        /// RTL言語（アラビア語等）では本体LocalizedTextと同じ整形を掛ける。
+        /// 掛けないと字形が分離し逆順表示になって読めない。
+        /// </summary>
+        internal static void ApplyRtl(Text text)
+        {
+            try
+            {
+                GameLanguageAsset language = LocalizedTextManager.current_language;
+                if (language == null || !language.isRTL() ||
+                    string.IsNullOrEmpty(text.text))
+                {
+                    return;
+                }
+                string fixedText = LocalizedText.getRTLText(text, text.text);
+                if (!string.IsNullOrEmpty(fixedText))
+                {
+                    text.text = fixedText;
+                }
+                switch (text.alignment)
+                {
+                    case TextAnchor.UpperLeft:
+                        text.alignment = TextAnchor.UpperRight;
+                        break;
+                    case TextAnchor.MiddleLeft:
+                        text.alignment = TextAnchor.MiddleRight;
+                        break;
+                    case TextAnchor.LowerLeft:
+                        text.alignment = TextAnchor.LowerRight;
+                        break;
+                }
+            }
+            catch (Exception)
+            {
+                // 整形失敗時は元の表示のままにする
+            }
+        }
+
         private static Text CreateText(Transform parent, string value, int size,
             TextAnchor anchor, Color color)
         {
@@ -1235,6 +1274,7 @@ namespace AllEditor
             text.verticalOverflow = VerticalWrapMode.Truncate;
             text.color = color;
             text.text = value ?? "";
+            ApplyRtl(text);
             text.raycastTarget = false;
             return text;
         }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Reflection;
 using NeoModLoader.api;
 using UnityEngine;
 using UnityEngine.UI;
@@ -146,7 +147,7 @@ namespace DevBridge
                         break;
                     case "open_pencil":
                         WriteResult(resultPath, id, true,
-                            "\"clicked\":" + (ClickButtonByName("AllEditorEditButton") ? "true" : "false"));
+                            "\"clicked\":" + (ClickButtonByName("tab_alleditor") || ClickButtonByName("AllEditorEditButton") ? "true" : "false"));
                         break;
                     case "click_button":
                         string buttonName = Json.GetString(text, "name");
@@ -169,6 +170,46 @@ namespace DevBridge
                         WriteResult(resultPath, id, true,
                             "\"debug_enabled\":" + (DebugConfig.debug_enabled ? "true" : "false"));
                         break;
+                    case "new_world":
+                        WriteResult(resultPath, id, true, NewWorld(text));
+                        break;
+                    case "make_civ":
+                        WriteResult(resultPath, id, true, MakeCiv(Json.GetString(text, "species") ?? "human"));
+                        break;
+                    case "ensure_meta":
+                        WriteResult(resultPath, id, true, EnsureMeta());
+                        break;
+                    case "open_meta":
+                        WriteResult(resultPath, id, true, OpenMeta(Json.GetString(text, "type")));
+                        break;
+                    case "click_plus":
+                        WriteResult(resultPath, id, true,
+                            "\"clicked\":" + (ClickCityPlus(Json.GetString(text, "kind")) ? "true" : "false"));
+                        break;
+                    case "set_language":
+                        string lang = Json.GetString(text, "lang") ?? "ja";
+                        LocalizedTextManager.instance.setLanguage(lang);
+                        WriteResult(resultPath, id, true, "\"lang\":" + Json.Str(lang));
+                        break;
+                    case "list_buttons":
+                        WriteResult(resultPath, id, true, ListButtons());
+                        break;
+                    case "open_mod_config":
+                        WriteResult(resultPath, id, true, OpenModConfig(Json.GetString(text, "mod") ?? "AllEditor"));
+                        break;
+                    case "hide_console":
+                        WorldBoxConsole.Console console =
+                            UnityEngine.Object.FindObjectOfType<WorldBoxConsole.Console>();
+                        if (console != null)
+                        {
+                            console.Hide();
+                        }
+                        WriteResult(resultPath, id, true,
+                            "\"hidden\":" + (console != null ? "true" : "false"));
+                        break;
+                    case "scroll_window":
+                        WriteResult(resultPath, id, true, ScrollCurrentWindow(Json.GetNumber(text, "amount") ?? 1));
+                        break;
                     default:
                         WriteResult(resultPath, id, false,
                             "\"error\":" + Json.Str("unknown cmd: " + cmd));
@@ -179,6 +220,441 @@ namespace DevBridge
             {
                 WriteResult(resultPath, id, false, "\"error\":" + Json.Str(e.ToString()));
             }
+        }
+
+
+        // ---- 検証用コマンド（デバッグワールド構築・対象指定ウィンドウ） ----
+
+        private static string NewWorld(string text)
+        {
+            SaveManager.clearCurrentSelectedWorld();
+            Config.autosaves = false;
+            Config.current_map_template = Json.GetString(text, "template") ?? "continent";
+            string size = Json.GetString(text, "size") ?? "standard";
+            Config.customMapSize = size;
+            Config.customMapSizeDefault = size;
+            World.world.generateNewMap();
+            return "\"generating\":true,\"template\":" + Json.Str(Config.current_map_template) +
+                   ",\"size\":" + Json.Str(size);
+        }
+
+        private string MakeCiv(string species)
+        {
+            // 適地タイルを探して建国する。失敗したら別タイルで再試行
+            for (int attempt = 0; attempt < 200; attempt++)
+            {
+                WorldTile tile = FindCityTile(attempt);
+                if (tile == null)
+                {
+                    break;
+                }
+                Actor founder = World.world.units.spawnNewUnitByPlayer(
+                    species, tile, pSpawnSound: false, pMiracleSpawn: true, pSpawnHeight: 3f);
+                if (founder == null)
+                {
+                    continue;
+                }
+                // AutoCivilizationは死亡したユニットを保持したまま
+                // コルーチンで参照し続けNREを繰り返すため使わない。
+                // 建国＋市民配置＋資源注入を同期的に行う。
+                if (founder.buildCityAndStartCivilization())
+                {
+                    Religion religion = World.world.religions.newReligion(founder, pAddDefaultTraits: true);
+                    founder.setReligion(religion);
+                    City city = founder.city;
+                    founder.kingdom.setCapital(city);
+                    for (int i = 0; i < 99; i++)
+                    {
+                        Actor citizen = World.world.units.spawnNewUnit(
+                            species, city.zones.GetRandom().centerTile,
+                            pSpawnSound: false, pMiracleSpawn: true, pSpawnHeight: 3f);
+                        if (citizen != null)
+                        {
+                            citizen.joinCity(city);
+                            citizen.setReligion(religion);
+                        }
+                    }
+                    city.addResourcesToRandomStockpile("wood", 500);
+                    city.addResourcesToRandomStockpile("stone", 500);
+                    city.addResourcesToRandomStockpile("common_metals", 200);
+                    city.addResourcesToRandomStockpile("gold", 100);
+                    city.addResourcesToRandomStockpile("wheat", 500);
+                }
+                if (founder.kingdom != null && founder.city != null)
+                {
+                    return "\"species\":" + Json.Str(species) +
+                           ",\"kingdom\":" + Json.Str(founder.kingdom.data.name) +
+                           ",\"city\":" + Json.Str(founder.city.data.name) +
+                           ",\"tile\":[" + tile.x + "," + tile.y + "]";
+                }
+                // 建国できなかった創設者は残さない
+                founder.dieAndDestroy(AttackType.Divine);
+            }
+            return "\"species\":" + Json.Str(species) + ",\"kingdom\":null,\"error\":\"no suitable tile\"";
+        }
+
+        private static WorldTile FindCityTile(int seedOffset)
+        {
+            int w = MapBox.width;
+            int h = MapBox.height;
+            // 走査開始位置をずらして、複数文明が別々の場所に建つようにする
+            int startX = (seedOffset * 37) % Math.Max(1, w);
+            int startY = (seedOffset * 53) % Math.Max(1, h);
+            for (int i = 0; i < w; i += 4)
+            {
+                for (int j = 0; j < h; j += 4)
+                {
+                    int x = (startX + i) % w;
+                    int y = (startY + j) % h;
+                    WorldTile t = World.world.GetTile(x, y);
+                    if (t != null && t.Type.ground && t.zone != null && t.zone.isGoodForNewCity() &&
+                        t.zone.city == null)
+                    {
+                        return t;
+                    }
+                }
+            }
+            return null;
+        }
+
+        private static string EnsureMeta()
+        {
+            var notes = new List<string>();
+            MapBox world = World.world;
+            var kingdoms = new List<Kingdom>();
+            foreach (Kingdom k in world.kingdoms)
+            {
+                if (k.isCiv())
+                {
+                    kingdoms.Add(k);
+                }
+            }
+            if (kingdoms.Count >= 2)
+            {
+                if (world.alliances.Count == 0)
+                {
+                    world.alliances.forceAlliance(kingdoms[0], kingdoms[1]);
+                    notes.Add("alliance");
+                }
+                if (world.wars.Count == 0 && kingdoms.Count >= 3)
+                {
+                    world.diplomacy.startWar(kingdoms[0], kingdoms[2], WarTypeLibrary.normal);
+                    notes.Add("war");
+                }
+                else if (world.wars.Count == 0)
+                {
+                    // 同盟相手とは戦争できない場合があるため直接生成する
+                    world.wars.newWar(kingdoms[0], kingdoms[1], WarTypeLibrary.normal);
+                    notes.Add("war_direct");
+                }
+            }
+            Actor king = kingdoms.Count > 0 ? kingdoms[0].king : null;
+            if (world.plots.Count == 0 && king != null)
+            {
+                foreach (PlotAsset asset in AssetManager.plots_library.list)
+                {
+                    try
+                    {
+                        if (asset.id == "rebellion")
+                        {
+                            continue; // 即座に戦争化して陰謀が残らない
+                        }
+                        if (world.plots.tryStartPlot(king, asset, pForced: true) &&
+                            world.plots.Count > 0)
+                        {
+                            notes.Add("plot:" + asset.id);
+                            break;
+                        }
+                    }
+                    catch (Exception)
+                    {
+                        // 次の陰謀種別を試す
+                    }
+                }
+            }
+            if (world.armies.Count == 0 && king != null && king.city != null)
+            {
+                world.armies.newArmy(king, king.city);
+                notes.Add("army");
+            }
+            if (world.families.Count == 0 && king != null)
+            {
+                world.families.newFamily(king, king.current_tile, null);
+                notes.Add("family");
+            }
+            if (CountItems() == 0)
+            {
+                foreach (EquipmentAsset asset in AssetManager.items.list)
+                {
+                    Item item = world.items.generateItem(asset, kingdoms.Count > 0 ? kingdoms[0] : null);
+                    if (item != null)
+                    {
+                        notes.Add("item:" + asset.id);
+                        break;
+                    }
+                }
+            }
+            var sb = new StringBuilder();
+            sb.Append("\"created\":[");
+            for (int i = 0; i < notes.Count; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append(Json.Str(notes[i]));
+            }
+            sb.Append(']');
+            return sb.ToString();
+        }
+
+        private static int CountItems()
+        {
+            int count = 0;
+            foreach (Item item in World.world.items)
+            {
+                count++;
+            }
+            return count;
+        }
+
+        private static string OpenMeta(string type)
+        {
+            MapBox world = World.world;
+            string window = type;
+            bool found = true;
+            switch (type)
+            {
+                case "unit":
+                    Actor actor = FirstUnit();
+                    if (actor == null) { found = false; break; }
+                    ActionLibrary.openUnitWindow(actor);
+                    break;
+                case "subspecies":
+                    Subspecies subspecies = FirstOf(world.subspecies);
+                    if (subspecies == null) { found = false; break; }
+                    SelectedMetas.selected_subspecies = subspecies;
+                    ScrollWindow.showWindow("subspecies");
+                    break;
+                case "kingdom":
+                    Kingdom kingdom = FirstCivKingdom();
+                    if (kingdom == null) { found = false; break; }
+                    SelectedMetas.selected_kingdom = kingdom;
+                    ScrollWindow.showWindow("kingdom");
+                    break;
+                case "city":
+                    City city = FirstOf(world.cities);
+                    if (city == null) { found = false; break; }
+                    SelectedMetas.selected_city = city;
+                    ScrollWindow.showWindow("city");
+                    break;
+                case "culture":
+                    Culture culture = FirstOf(world.cultures);
+                    if (culture == null) { found = false; break; }
+                    SelectedMetas.selected_culture = culture;
+                    ScrollWindow.showWindow("culture");
+                    break;
+                case "religion":
+                    Religion religion = FirstOf(world.religions);
+                    if (religion == null) { found = false; break; }
+                    SelectedMetas.selected_religion = religion;
+                    ScrollWindow.showWindow("religion");
+                    break;
+                case "clan":
+                    Clan clan = FirstOf(world.clans);
+                    if (clan == null) { found = false; break; }
+                    SelectedMetas.selected_clan = clan;
+                    ScrollWindow.showWindow("clan");
+                    break;
+                case "language":
+                    Language language = FirstOf(world.languages);
+                    if (language == null) { found = false; break; }
+                    SelectedMetas.selected_language = language;
+                    ScrollWindow.showWindow("language");
+                    break;
+                case "alliance":
+                    Alliance alliance = FirstOf(world.alliances);
+                    if (alliance == null) { found = false; break; }
+                    SelectedMetas.selected_alliance = alliance;
+                    ScrollWindow.showWindow("alliance");
+                    break;
+                case "army":
+                    Army army = FirstOf(world.armies);
+                    if (army == null) { found = false; break; }
+                    SelectedMetas.selected_army = army;
+                    ScrollWindow.showWindow("army");
+                    break;
+                case "family":
+                    Family family = FirstOf(world.families);
+                    if (family == null) { found = false; break; }
+                    SelectedMetas.selected_family = family;
+                    ScrollWindow.showWindow("family");
+                    break;
+                case "war":
+                    War war = FirstOf(world.wars);
+                    if (war == null) { found = false; break; }
+                    SelectedMetas.selected_war = war;
+                    ScrollWindow.showWindow("war");
+                    break;
+                case "plot":
+                    if (world.plots.Count == 0)
+                    {
+                        EnsureMeta(); // 陰謀はすぐ終わるため生成と同時に開く
+                    }
+                    Plot plot = FirstOf(world.plots);
+                    if (plot == null) { found = false; break; }
+                    SelectedMetas.selected_plot = plot;
+                    ScrollWindow.showWindow("plot");
+                    break;
+                case "item":
+                    Item item = FirstOf(world.items);
+                    if (item == null) { found = false; break; }
+                    SelectedMetas.selected_item = item;
+                    ScrollWindow.showWindow("item");
+                    break;
+                default:
+                    throw new ArgumentException("unknown meta type: " + type);
+            }
+            return "\"type\":" + Json.Str(type) +
+                   ",\"found\":" + (found ? "true" : "false") +
+                   ",\"current_window\":" + Json.Str(CurrentWindowId());
+        }
+
+        private static T FirstOf<T>(IEnumerable<T> source) where T : class
+        {
+            foreach (T item in source)
+            {
+                return item;
+            }
+            return null;
+        }
+
+        private static Actor FirstUnit()
+        {
+            foreach (Actor actor in World.world.units)
+            {
+                if (actor.isSapient() && actor.city != null)
+                {
+                    return actor;
+                }
+            }
+            return FirstOf(World.world.units);
+        }
+
+        private static Kingdom FirstCivKingdom()
+        {
+            foreach (Kingdom kingdom in World.world.kingdoms)
+            {
+                if (kingdom.isCiv())
+                {
+                    return kingdom;
+                }
+            }
+            return FirstOf(World.world.kingdoms);
+        }
+
+        private static bool ClickCityPlus(string kind)
+        {
+            string parentName = kind == "food" ? "content_food" : "content_resources";
+            ScrollWindow current = ScrollWindow.getCurrentWindow();
+            if (current == null)
+            {
+                return false;
+            }
+            foreach (Button button in current.GetComponentsInChildren<Button>(true))
+            {
+                if (button.gameObject.name == "AllEditorPlusButton" &&
+                    button.transform.parent != null &&
+                    button.transform.parent.name == parentName &&
+                    button.gameObject.activeInHierarchy)
+                {
+                    button.onClick.Invoke();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static string ListButtons()
+        {
+            ScrollWindow current = ScrollWindow.getCurrentWindow();
+            var sb = new StringBuilder();
+            sb.Append("\"current_window\":").Append(Json.Str(CurrentWindowId()));
+            sb.Append(",\"buttons\":[");
+            bool first = true;
+            if (current != null)
+            {
+                foreach (Button button in current.GetComponentsInChildren<Button>(true))
+                {
+                    if (!button.gameObject.activeInHierarchy)
+                    {
+                        continue;
+                    }
+                    if (!first) sb.Append(',');
+                    first = false;
+                    Text label = button.GetComponentInChildren<Text>(true);
+                    sb.Append("{\"name\":").Append(Json.Str(button.gameObject.name));
+                    sb.Append(",\"text\":").Append(Json.Str(label != null ? label.text : null));
+                    sb.Append(",\"parent\":").Append(Json.Str(
+                        button.transform.parent != null ? button.transform.parent.name : null));
+                    sb.Append('}');
+                }
+            }
+            sb.Append(']');
+            return sb.ToString();
+        }
+
+        private static string ScrollCurrentWindow(double amount)
+        {
+            ScrollWindow current = ScrollWindow.getCurrentWindow();
+            if (current == null)
+            {
+                return "\"scrolled\":false";
+            }
+            ScrollRect scroll = current.GetComponentInChildren<ScrollRect>(true);
+            if (scroll == null || scroll.content == null)
+            {
+                return "\"scrolled\":false";
+            }
+            Vector2 pos = scroll.content.anchoredPosition;
+            pos.y += (float)amount;
+            scroll.content.anchoredPosition = pos;
+            return "\"scrolled\":true,\"y\":" + Num(pos.y);
+        }
+
+        private static string OpenModConfig(string modName)
+        {
+            // NML内部APIのためリフレクションで呼ぶ
+            Assembly nml = typeof(BasicMod<Main>).Assembly;
+            Type worldBoxMod = nml.GetType("NeoModLoader.WorldBoxMod");
+            FieldInfo recognized = worldBoxMod.GetField("AllRecognizedMods",
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            var mods = recognized.GetValue(null) as System.Collections.IDictionary;
+            object declaration = null;
+            foreach (System.Collections.DictionaryEntry entry in mods)
+            {
+                PropertyInfo nameProp = entry.Key.GetType().GetProperty("Name");
+                string name = nameProp != null ? nameProp.GetValue(entry.Key) as string : null;
+                if (name == modName)
+                {
+                    declaration = entry.Key;
+                    break;
+                }
+            }
+            if (declaration == null)
+            {
+                return "\"found\":false";
+            }
+            Type service = nml.GetType("NeoModLoader.services.ModManagerService");
+            MethodInfo getConfig = service.GetMethod("GetConfig",
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            object config = getConfig.Invoke(null, new[] { declaration });
+            if (config == null)
+            {
+                return "\"found\":true,\"config\":false";
+            }
+            Type configureWindow = nml.GetType("NeoModLoader.ui.ModConfigureWindow");
+            MethodInfo show = configureWindow.GetMethod("ShowWindow",
+                BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
+            show.Invoke(null, new[] { config });
+            return "\"found\":true,\"config\":true,\"current_window\":" + Json.Str(CurrentWindowId());
         }
 
         private static string CurrentWindowId()
