@@ -4,7 +4,9 @@ references/
 *.dll
 *.pdb
 NOTES.local.md
-docs/
+docs/alleditor-gemini-review/
+docs/unlockall-workshop-upload.md
+docs/gemini-ux-consult-prompt.md
 tools/*
 !tools/devbridge-mcp/
 !tools/devbridge-mcp/**

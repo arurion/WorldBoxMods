@@ -1,0 +1,79 @@
+# WorldBox MOD用解析仕様書（完全版：全73冊、`00`〜`72` + README）
+
+同梱ファイル一覧:
+- `00_overview_and_architecture.md` — 全体構造とアーキテクチャ（構成統計・CanvasMain 4レイヤー・データフロー全体像）
+- `01_file_mapping.md` — ファイル対応表（Assembly-CSharp と NeoModLoader UI ファイルの役割一覧）
+- `02_windows_registry.md` — 全99ウィンドウ登録表（WindowLibrary 全ID・親子階層・継承インターフェース）
+- `03_official_ui_io_matrix.md` — 公式UIの入口と出口（コンポーネント別の起動トリガー・参照元・遷移先まとめ）
+- `04_selection_and_navigation_flow.md` — 選択状態・遷移・キー定義（Selected系ストア・MetaType・Hotkey・Tooltip 78件）
+- `05_mod_hook_and_nml_guide.md` — NeoModLoader拡張 & フック（WindowCreator・PowerButtonCreator・Harmony推奨点）
+- `06_sandbox_mod_ui_analysis.md` — 参考MOD分析: Sandbox UI拡張（実在MODのPrefab借用・ButtonBuilder・プロキシButton・パッチ設計）
+- `07_ui_visual_and_ux.md` — UI見た目・UX解析（DOTween定数・色設計・多言語フォント・PC/モバイル分岐・操作UX）
+- `08_ui_dimensions_and_layout.md` — UI寸法・幅・グリッド定数（有効幅190-214px・sizeDelta・6列32px・NML/Sandbox実測値）
+- `09_list_and_favorites_ux.md` — 一覧・お気に入りUI/UX解析（ListWindow共通構造・仮想スクロール・3状態ソート・全14一覧比較）
+- `10_remaining_ui_systems.md` — 補完解析: グラフ・編集・空間UI（統計グラフ・Onomastics・神経網・QuantumSprite・NML設定UI）
+- `11_niche_ui_helpers_and_extensions.md` — ニッチUIヘルパー & 拡張（LayoutGroupExt・RectTransform/Tween拡張・StatsMetaRows・カーソル）
+- `12_prefabs_static_geometry.md` — Prefab静的寸法・階層実測（全499プレハブのRectTransform・210px行・Tooltip幅・完全パス）
+- `13_backend_architecture_and_loop.md` — バックエンド構造・メインループ（MapBox更新順・20マネージャ・時間スケール・BatchActors・129ライブラリ）
+- `14_entities_and_meta_managers.md` — エンティティ・Meta・空間構造（NanoObject階層・BaseSystemDataカスタム領域・CRUD・Tile/Zone/Chunk）
+- `15_ai_and_behaviour_system.md` — AI・意思決定・経路探索（AiSystem・Job/Task・DecisionsLibrary 127件・NeuroLayer・TaxiManager）
+- `16_persistence_db_and_mod_hooks.md` — 永続化・SQLite DB・MODフック（SavedMap v17・loadData順・DBトリガー・DataExtension・Sandbox実例）
+- `17_combat_stats_traits_and_systems.md` — 戦闘・ステータス・特性・神の力（全65ステータス・getHit計算式・特性/状態/魔法/装備/時代/法則）
+- `18_worldgen_biomes_sprites_audio_locales.md` — ワールド生成・バイオーム・素材・音声（MapGenerator・8マップサイズ・29バイオーム・DynamicSprites・FMOD）
+- `19_mod_development_complete_guide.md` — MOD開発完全リファレンス（フォルダ構成・mod.json・NMLライフサイクル・注意点・全73書逆引き）
+- `20_base_stats_parameters_detailed.md` — パラメータ完全仕様（全65種）（BaseStats実値・updateStats順・幸福67/忠誠29/好感24/法則49）
+- `21_actor_and_subspecies_traits_catalog.md` — ユニット・亜種特性完全カタログ（ActorTrait 116件・SubspeciesTrait 静的156件・実行時208件の補正・排他・確率）
+- `22_meta_traits_genes_and_statuses_catalog.md` — メタ特性・遺伝子・状態異常完全表（文化78/氏族29/言語26/宗教42/王国5・遺伝子47・状態58）
+- `23_system_only_flags_and_locks.md` — システム専用・神の傷痕・ロック要素（全エディタの改変マーカー・編集不可特性・隠しBaseStats・課金/法則制約）
+- `24_ui_lock_mechanisms_and_unlock_flow.md` — UIロックの仕組み・解除永続化フロー（isAvailable・GameProgressData・TraitsEditor・GeneEditor・iconLock）
+- `25_core_algorithms_combat_and_genetics.md` — 主要アルゴリズム① 戦闘・育成・遺伝（AttackData・軽減/スタン抑止・装備摩耗・レベル式・染色体シナジー）
+- `26_core_algorithms_diplomacy_city_and_economy.md` — 主要アルゴリズム② 外交・都市・経済（好感24/忠誠29・開戦・占領・建築・領土奪取・兵士枠・都市間補給）
+- `27_harmony_transpiler_and_reflection_reference.md` — Harmony/Transpiler/Reflection検証（Transpiler11件・override差異・privateメンバー実在と型突合）
+- `28_stat_pipeline_save_and_prefab_verification.md` — ステータス合成・復元・Prefab突合（updateStats16段階・Chromosome/Load・Asset名・24Prefab突合）
+- `29_items_equipment_modifiers_and_crafting.md` — アイテム・装備・修飾子・クラフト（装備111件・修飾子59件・6スロット・価値/耐久/修理/変換/製作）
+- `30_spells_plots_and_books_catalog.md` — 呪文・計画・書籍完全カタログ（呪文12件・計画9カテゴリ/28件・書籍12件・開始/進行/寿命ルール）
+- `31_meta_lifecycle_succession_and_ai_transitions.md` — メタ寿命・継承・所属変更とAI追従（isReadyForRemoval・王位/指導者継承・同盟戦争連鎖・職業/市民職）
+- `32_actor_assets_and_species_catalog.md` — ユニット・種族アセット完全カタログ（ActorAsset 246件・継承解決済み（civ40/items101/editEq105/boat107））
+- `33_buildings_and_architecture_catalog.md` — 建物・建築様式完全カタログ（BuildingLibrary 193件・住居/書籍枠・コスト・強化先・建築様式）
+- `34_god_powers_drops_and_terraforming.md` — 神の力・ドロップ・ブラシ・地形改変（PowerLibrary 353件・Drops 113件・課金/実績・Brush/Terraform）
+- `35_world_ages_disasters_and_phenotypes.md` — 時代・災害・表現型・命名規則仕様（時代11件・災害17件・表現型52件・Onomastics 33件 / Evo 64件）
+- `36_decisions_jobs_tasks_and_projectiles.md` — AI意思決定・ジョブ・飛翔物・戦争種別（Decisions 127件・ActorJob 31件・Projectile 16件・WarType 5件）
+- `37_kingdoms_sim_globals_and_achievements.md` — 野生王国・定数・実績アンロック横断表（KingdomLibrary 134件・SimGlobalAsset 60件・実績96件→解放対象）
+- `38_resources_biomes_tiles_and_onomastics.md` — 資源・バイオーム・タイル・タグ・Debug定数（資源・バイオーム・タイル・命名トークン・addTag 72種・DebugOption）
+- `39_save_data_schema_complete.md` — セーブデータ全スキーマ完全表（全23永続Dataクラス・SavedMap・MapStats・GameStatsData）
+- `40_world_laws_actions_and_effects_catalog.md` — Action・Effect・定期処理・Overlay横断表（ActionLibrary・WorldBehaviour・Effects・QuantumSprite全ID）
+- `41_neo_mod_loader_and_core_apis.md` — NeoModLoader & AssetManager API完全索引（AssetManager全ライブラリ型・NML公開APIシグネチャ完全一覧）
+- `42_harmony_hook_and_patch_cookbook.md` — Harmonyフック・パッチ実践カタログ（全領域の実シグネチャ検証済みフック点・スニペット・共存原則）
+- `43_custom_asset_creation_templates.md` — カスタムアセット作成テンプレート集（種族・特性7種・装備/修飾子・呪文・状態・計画・神の力・スプライト）
+- `44_ui_injection_and_mod_window_patterns.md` — UI構築・公式画面注入・設定画面パターン（TabManager・PowerButtonCreator・WindowCreator・Tooltip・ModConfig）
+- `45_data_persistence_interop_and_diagnostics.md` — 永続データ・多言語・共存・診断最適化（custom_data/DataExtension・LM多言語・LoadedMods・GC削減チェック）
+- `46_editors_lifecycle_and_trait_tools_deep.md` — 公式エディタ内部・TraitTools詳細（TraitTools正確な型・反対特性4経路・Dropsレイン・マーカー全呼出元）
+- `47_gene_editor_and_chromosome_deep.md` — 遺伝子エディタ・Chromosome深層解析（Update NRE・OnDrop二重GMO・loadずれ・DNA再生成・Prefabツリー）
+- `48_ui_events_tween_scroll_and_prefab_hierarchy.md` — UIイベント・Scroll・Prefab階層完全図（TipButton/Tween・Hotkey干渉・tab_button_vertical解決・全階層ツリー）
+- `49_detail_windows_stats_and_render_pipeline.md` — 詳細画面統計行・描画パイプライン詳細（全9画面showStatRow・UnitBars・並列描画NRE・UnitAvatarLoader）
+- `50_basestats_internals_and_edge_case_landmines.md` — BaseStats内部実装・強制編集の地雷一覧（mergeStats/乗算/正規化・use_items全参照・ActorBag/在庫/War/DB地雷）
+- `51_editors_ui_rebuild_rain_and_world_laws_deep.md` — 公式エディタUI構築・レイン・世界法則（OnEnable/reloadButtons/PlotButton/rain分岐/WorldLawsWindow安全再呼出）
+- `52_gene_editor_ui_dnd_hover_tween_and_prefab.md` — 遺伝子UI・D&D・ホバー競合・Prefab階層（Update NRE全文・AugmentationButton 0.8f競合・content_gene_editor）
+- `53_detail_windows_tabs_toolbar_and_layout_components.md` — 詳細10画面Content・タブ・ツールバー（全Content子一覧・PlatformRemover・SendMessageToAll・Layout設定）
+- `54_stats_elements_city_res_render_tooltips_and_lists.md` — 統計要素・都市資源分類・描画/Tooltip契約（全12 StatsElement・ResType実配列・LogError/NRE・ListElement）
+- `55_save_load_equipment_null_parallel_and_edge_audit.md` — 保存復元・equipment null・並列境界監査（prepareForSave・equipment24箇所・cloneCustomDataFrom・Parallel16）
+- `56_equipment_tabs_tooltips_formats_and_load_order.md` — 装備スロット・タブ配線・Tooltip・書式・ロード順（ActorEquipment・10画面tab_elements・Tooltip12種契約・数値書式・loadData順）
+- `57_item_editors_null_safety_and_loaders_deep.md` — Item・エディタ判定・null耐性・復元・再入（Itemキャッシュ・canEditItem・check_can_be_forced・loadObject・メタ8種save/load・再入特性）
+- `58_tabs_tooltips_render_lists_and_nml_deep.md` — タブ・Tooltip・描画・ListElement・NML内部（hideAllTabContent・UnitAvatarLoader破綻・ListElement null監査・NML3クラス・特殊王国）
+- `59_startup_timeline_nml_build_and_resources.md` — 起動順・ビルド環境・NML基盤・リソース規約（InitLibraries/NML起動順・csproj参照・Compile/Reload・Sprite/Bundle/Audio）
+- `60_sprites_colors_banners_architecture_and_build_orders.md` — スプライト置換・建築自動生成・色/バナー・特殊種（全8 ColorsLibrary・ColorStyleAsset・Toolbox.color_light* RGB・全7 BannerLibrary・SubspeciesBanner アイコン解決追記）
+- `61_lifecycle_death_trait_xref_combat_and_actions.md` — 死亡処理・メタ特性逆引き・戦闘・投射物・Action（`rite_*` 15種↔`PlotsLibrary`対応・`hasTrait`所有者別整理・`has*Trait`ヘルパー有無明記）
+- `62_reproduction_ai_tasks_decisions_economy_and_linguistics.md` — 繁殖・進化・AI契約・都市経済・読書/言語/経路（BabyMaker・Monolith・税/生産/船・BehFinishReading確率・RegionPathFinder）
+- `63_tiles_input_audio_shaders_utilities_and_uninstall_safety.md` — タイルDirty・入力・Log/Signal・MOD削除耐性（`GameLanguageLibrary` 40件訂正・TileZIndexes・Dirty契約・欠損ID表）
+- `64_decisions_and_behaviour_tasks_complete.md` — Decisions全127件＆BehaviourTask全236件完全表（長文`action_check_launch` 64件の全文復元・`||`エスケープ修正・Actor217/City15/Kingdom4全ID）
+- `65_registries_and_fmod_events_complete.md` — システムレジストリ10種＆FMOD全314イベント辞書（`GameLanguageLibrary` 40件/`he`・`hi`デコード・`event:/SFX/UNITS/`接頭辞・`DropRainOmeaga`実リテラル注記）
+- `66_input_godpower_and_possession.md` — 入力・`GodPower`実行フロー・憑依モード（`PlayerControl.clickedFinal`呼出順・`PowerActionType`・UI貫通防止・`ControllableUnit`/`PossessionUI`/`TouchPossessionController`/`PossessionActionMode`）
+- `67_rendering_camera_3d_boundaries_and_platforms.md` — レンダリング置換・カメラ・3D化境界・空間オーディオ・マルチプラットフォーム描画（`renderStuff`/`CameraRender`/`WorldTilemap`/`LibraryMaterials`/`Resources/effects` 55種/`QuantumSprite` 99種/GPU差分同期/FMOD 2D距離前提/`AssetBundle`分岐）
+- `68_vanilla_mod_loader_console_and_platforms.md` — 本体標準ローダー（NML無し）と周辺基盤（`Assembly-CSharp/ModLoader.cs`・`PlatformRemover`・`PCInputSystem`所在・`ModWorkshopService*`・`NCMSCompatibleLayer`・`Console.cs`・`DebugToolLibrary` 105件・`KnowledgeLibrary`）
+- `69_custom_metatype_mapmodes_and_zones.md` — カスタム`MetaType`・マップモード・ゾーン描画（`MetaZoneDrawAction`/`MetaZoneClickAction`/`ZoneMetaData`/`Zones`/`MapShowMeta`訂正/`ZoneCalculator`）
+- `70_world_actions_disasters_combat_and_effects_full.md` — 環境・地形改変・災害・雲・戦闘・状態異常・`ActionLibrary`・`DropsLibrary`実処理（`MapAction`/`TileActionLibrary`/`WorldBehaviourAction*`/`Disaster` 17/`Cloud` 10/`CombatAction` 11/`Status` 58/`Action` 122/`Drops` 113）
+- `71_genetics_economy_linguistics_pathfinding_and_tasks.md` — 生態・遺伝・進化・都市経済・言語・経路探索・全217 AIタスク内部アルゴリズム（`BabyMaker`/`BabyHelper`/Monolith/`CityBehBuild`/`TownPlans`/言語系/`ActorMove`/`BehaviourTaskActorLibrary` 217タスク×`Beh*`構成）
+- `72_official_utilities_and_missing_id_safety.md` — 公式ユーティリティ辞書＆MOD削除耐性検証（`Toolbox`/`Randy`/`Date`/`StatsHelper`/Pool系API辞書・欠落ID 7種の読込時挙動）
+
+解析対象: decompiled.zip (Assembly-CSharp / NeoModLoader), prefabs.zip, Sandbox v1.2.4
+補完反映: タスク1（既存6冊の不整合修正）・タスク2（`66`〜`72`新規7冊）・タスク3（`29`/`30`/`32`/`33`/`35`/`37`/`38`の追補表）
