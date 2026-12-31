@@ -343,6 +343,20 @@ namespace AllEditor
             {
                 if (container == null) return null;
 
+                // 行幅は配置先コンテナの実幅に揃える。スイッチ部品
+                // （NML SwitchButton、設定UI用、実寸50×18）は圧縮
+                // できないため、固定210のまま狭いコンテナへ入れると
+                // ラベル側だけが潰れてギチギチに見える
+                float rowWidth = NativePanel.PanelWidth;
+                RectTransform containerRect =
+                    container as RectTransform;
+                if (containerRect != null &&
+                    containerRect.rect.width >= 100f &&
+                    containerRect.rect.width <= 260f)
+                {
+                    rowWidth = containerRect.rect.width;
+                }
+
                 string name = ToggleName(scope);
                 Transform existing = container.Find(name);
                 if (existing != null)
@@ -351,6 +365,20 @@ namespace AllEditor
                     // siblingIndex が競合しても順序が崩れないように）
                     existing.SetSiblingIndex(Mathf.Clamp(
                         siblingIndex, 0, container.childCount - 1));
+                    RectTransform existingRect =
+                        existing.GetComponent<RectTransform>();
+                    if (existingRect != null)
+                    {
+                        existingRect.sizeDelta =
+                            new Vector2(rowWidth, 18f);
+                    }
+                    LayoutElement existingElement =
+                        existing.GetComponent<LayoutElement>();
+                    if (existingElement != null)
+                    {
+                        existingElement.preferredWidth = rowWidth;
+                        existingElement.minWidth = rowWidth;
+                    }
                     UpdateVisual(existing.gameObject, scope, labelText);
                     return existing.gameObject;
                 }
@@ -359,7 +387,7 @@ namespace AllEditor
                 row.transform.SetParent(container, false);
                 row.transform.localScale = Vector3.one;
                 row.GetComponent<RectTransform>().sizeDelta =
-                    new Vector2(NativePanel.PanelWidth, 18f);
+                    new Vector2(rowWidth, 18f);
                 Image bg = row.GetComponent<Image>();
                 // 表の縞ではなく、ボタンと同じ windowInnerSliced 枠の
                 // 均一背景。ON の緑強調は UpdateVisual が色で付ける
@@ -377,8 +405,8 @@ namespace AllEditor
                 layout.spacing = 1f;
                 layout.padding = new RectOffset(2, 2, 0, 0);
                 var element = row.AddComponent<LayoutElement>();
-                element.preferredWidth = NativePanel.PanelWidth;
-                element.minWidth = NativePanel.PanelWidth;
+                element.preferredWidth = rowWidth;
+                element.minWidth = rowWidth;
                 element.preferredHeight = 18f;
                 element.minHeight = 18f;
 
