@@ -1,0 +1,1 @@
+{"author":"arurion","description":"Development-only bridge: accepts local file-queue commands (state dump, open window, screenshot, speed, debug toggle) for CLI/MCP automation. Not for distribution.","name":"DevBridge","version":"0.1.0"}

@@ -4,5 +4,7 @@ references/
 *.dll
 *.pdb
 NOTES.local.md
-tools/
 docs/
+tools/*
+!tools/devbridge-mcp/
+!tools/devbridge-mcp/**
