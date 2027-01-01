@@ -4,7 +4,7 @@
 タグ案: UI & QoL、Quality of Life、Utility、AI-Made（+ Mod は自動）
 
 ```text
-SpeedControl adds custom speed steps to the WorldBox speed cycle (clock button, Ctrl+mouse wheel). You type the multiplier yourself: 0 freezes the simulation, 0.1 is slow motion, 7.5 sits between x5 and x10, and 100 or more goes beyond the debug-only x40. There is no upper limit in the settings.
+SpeedControl adds custom speed steps to the WorldBox clock button cycle. You type the multiplier yourself: 0 freezes the simulation, 0.1 is slow motion, 7.5 sits between x5 and x10, and 100 or more goes beyond the debug-only x40. There is no upper limit in the settings.
 
 By default two steps are added, x0.1 and x100, so the cycle becomes:
 x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
@@ -15,9 +15,9 @@ How it works:
 [*]Up to 3 custom slots in the mod settings. Type any multiplier (0, 0.1, 7.5, 100, 1000, x100 and 1e3 also work). Leave a slot empty to disable it.
 [*]Custom steps are inserted into the cycle in multiplier order, so slow motion goes before x0.5 and high speeds go after x20.
 [*]High multipliers use the same method as the vanilla x40 (20x elapsed time, repeated simulation steps): x100 runs 5 steps per frame, x1000 runs 50.
-[*]Speed panel above the clock button: - / + buttons change the speed by 1 (by 0.1 below x1), from x0 (frozen) through slow motion to x100, and a slider sets whole-number speeds from x0 to x100. Hold the buttons to repeat. Above x100, use the custom speed slots.
-[*]Smooth speed transitions (toggleable): the multiplier eases to the new value over about two seconds instead of jumping instantly.
-[*]Optional render skipping on custom speeds (renders every third frame) to help frame rate at very high multipliers.
+[*]Ctrl+mouse wheel adjusts the speed in fine steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button); scrolling up resumes at x0.1. Ctrl+Shift+wheel keeps the vanilla step switching.
+[*]Right-click the clock button to open a small speed popup with - / + buttons (hold to repeat) and a slider (whole-number speeds from x0 to x100). It is not shown permanently; pin it to keep it open. Above x100, use the custom speed slots.
+[*]Optional render skipping while the effective speed is above x20 (renders every third frame) to help frame rate at very high multipliers.
 [*]Turning the mod off in the settings restores the vanilla speed cycle.
 [/list]
 Requirements:
@@ -35,7 +35,7 @@ Notes:
 Source code: https://github.com/arurion/WorldBoxMods
 
 [hr][/hr]
-SpeedControlは、WorldBoxの速度切り替え（時計ボタン、Ctrl+マウスホイール）に、倍率を自分で指定できるカスタム速度の段を追加するMODです。0でシミュレーション停止、0.1でスローモーション、7.5ならx5とx10の間、100以上はデバッグ専用のx40を超える速さになります。設定上の上限はありません。
+SpeedControlは、WorldBoxの時計ボタンの速度切り替えに、倍率を自分で指定できるカスタム速度の段を追加するMODです。0でシミュレーション停止、0.1でスローモーション、7.5ならx5とx10の間、100以上はデバッグ専用のx40を超える速さになります。設定上の上限はありません。
 
 既定ではx0.1とx100の2段が追加され、速度の並びは次のようになります。
 x0.1、x0.5、x1、x2、x3、x4、x5、x10、x15、x20、x40、x100
@@ -46,9 +46,9 @@ x0.1、x0.5、x1、x2、x3、x4、x5、x10、x15、x20、x40、x100
 [*]MOD設定にカスタム枠が3つあります。倍率を自由に入力できます（0、0.1、7.5、100、1000のほか、x100や1e3のような書き方も可）。空欄にするとその枠は無効になります。
 [*]カスタム段は倍率順に並びへ差し込まれます。スローモーションはx0.5の前、高速はx20の後に入ります。
 [*]高速側は本体x40と同じ方式（経過時間20倍×シミュレーション更新の繰り返し）です。x100なら1フレーム5回、x1000なら50回更新します。
-[*]時計ボタンの上の速度パネル: − / ＋ボタンで倍率を1ずつ（x1未満は0.1ずつ）増減でき、x0（停止）からスローモーションを経てx100まで調整できます。スライダーはx0〜x100の整数倍率を設定します。ボタンは長押しで連打できます。x100を超える倍率はカスタム速度枠を使ってください。
-[*]滑らかな速度切り替え（ON/OFF可）: 速度を切り替えるとき、倍率が一気に跳ねず約2秒かけて遷移します。
-[*]任意で、カスタム速度の間だけ描画を3フレームに1回へ間引けます。超高速時のフレームレート改善用です。
+[*]Ctrl+マウスホイールで倍率を細かく増減できます。x1未満は0.1刻み、x1〜x20は1刻み、それ以上は5刻み・10刻みでx100まで調整できます。x0.1からさらに下げると一時停止（本体の一時停止ボタンと同じ）になり、上へ回すとx0.1で再開します。Ctrl+Shift+ホイールでは本体どおり段送りになります。
+[*]時計ボタンを右クリックすると小さな速度ポップアップが開きます。− / ＋ボタン（長押しで連打可）とスライダー（x0〜x100の整数倍率）で調整できます。常時表示はせず、ピン留めもできます。x100を超える倍率はカスタム速度枠を使ってください。
+[*]任意で、実効倍率がx20を超えている間だけ描画を3フレームに1回へ間引けます。超高速時のフレームレート改善用です。
 [*]設定でOFFにすると、本体の速度切り替えに戻ります。
 [/list]
 必要環境:

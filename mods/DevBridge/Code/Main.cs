@@ -246,6 +246,9 @@ namespace DevBridge
                     case "power_names":
                         WriteResult(resultPath, id, true, PowerNames(text));
                         break;
+                    case "speed_control":
+                        WriteResult(resultPath, id, true, SpeedControl(text));
+                        break;
                     default:
                         WriteResult(resultPath, id, false,
                             "\"error\":" + Json.Str("unknown cmd: " + cmd));
@@ -934,6 +937,51 @@ namespace DevBridge
             Config.setWorldSpeed(speedId);
             return "\"speed\":" + Json.Str(Config.time_scale_asset.id) +
                    ",\"multiplier\":" + Num(Config.time_scale_asset.multiplier);
+        }
+
+        // SpeedControl の検証用。action: step_up / step_down / popup /
+        // state。SpeedControl 側の型をリフレクションで呼ぶため、
+        // SpeedControl が無い環境ではエラーになる。
+        private static string SpeedControl(string text)
+        {
+            string action = Json.GetString(text, "action") ?? "state";
+            Type fine = null;
+            Type popup = null;
+            foreach (System.Reflection.Assembly asm in
+                     AppDomain.CurrentDomain.GetAssemblies())
+            {
+                fine = fine ?? asm.GetType("SpeedControl.FineSpeed");
+                popup = popup ?? asm.GetType("SpeedControl.SpeedPopupOverlay");
+            }
+            if (fine == null)
+            {
+                throw new InvalidOperationException("SpeedControl not loaded");
+            }
+            if (action == "step_up" || action == "step_down")
+            {
+                fine.GetMethod("Step",
+                    System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.Static)
+                    .Invoke(null, new object[] { action == "step_up" ? 1 : -1 });
+            }
+            else if (action == "popup" && popup != null)
+            {
+                popup.GetMethod("ToggleFromOutside",
+                    System.Reflection.BindingFlags.Public |
+                    System.Reflection.BindingFlags.Static)
+                    .Invoke(null, null);
+            }
+            double effective = (double)fine.GetMethod("CurrentEffective",
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.Static).Invoke(null, null);
+            bool open = popup != null && (bool)popup.GetMethod(
+                "IsOpenFromOutside",
+                System.Reflection.BindingFlags.Public |
+                System.Reflection.BindingFlags.Static).Invoke(null, null);
+            return "\"speed\":" + Json.Str(Config.time_scale_asset.id) +
+                   ",\"effective\":" + Num((float)effective) +
+                   ",\"paused\":" + (Config.paused ? "true" : "false") +
+                   ",\"popup_open\":" + (open ? "true" : "false");
         }
 
         // 指定した神の力ID（カンマ区切り）の表示名・説明文を現在の

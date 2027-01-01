@@ -64,13 +64,13 @@ namespace SpeedControl
             CustomSpeeds.Refresh();
             try
             {
-                var panel = new UnityEngine.GameObject("SpeedControlPanel");
-                panel.AddComponent<SpeedPanelOverlay>();
-                UnityEngine.Object.DontDestroyOnLoad(panel);
+                var popup = new UnityEngine.GameObject("SpeedControlPopup");
+                popup.AddComponent<SpeedPopupOverlay>();
+                UnityEngine.Object.DontDestroyOnLoad(popup);
             }
             catch (Exception e)
             {
-                LogError("Failed to create SpeedControl panel: " + e);
+                LogError("Failed to create SpeedControl popup: " + e);
             }
         }
 
@@ -84,8 +84,6 @@ namespace SpeedControl
 
         private void Update()
         {
-            // 滑らかな速度遷移は毎フレーム進める
-            SmoothSpeed.Update();
             // 設定画面での変更 (TEXT は入力確定時) を拾うための定期確認。
             // 変更がなければ Refresh 側で何もしない。
             if (UnityEngine.Time.unscaledTime < _nextRefresh)
@@ -103,8 +101,9 @@ namespace SpeedControl
 
         public static bool Enabled => GetBool("speedcontrol_enabled", true);
         public static bool RenderSkip => GetBool("speedcontrol_render_skip", false);
-        public static bool Smooth => GetBool("speedcontrol_smooth", true);
-        public static bool UiPanel => GetBool("speedcontrol_ui_panel", true);
+        // Ctrl+ホイールを段送りではなく1刻み調整にする (既定ON)。
+        // OFFのときは本体どおり段送り。Shift併用時はONでも段送り。
+        public static bool WheelStep => GetBool("speedcontrol_wheel_step", true);
 
         public static string SlotText(int slot)
         {
@@ -294,6 +293,7 @@ namespace SpeedControl
             if (signature == _appliedSignature && present)
             {
                 UpdateLabels(active, values);
+                WheelSpeed.EnsureInstalled();
                 return;
             }
 
@@ -332,8 +332,23 @@ namespace SpeedControl
                 }
             }
 
+            // 描画間引きは「カスタム枠かどうか」ではなく実効倍率で決める。
+            // 本体段 (x40等) も x20 超なら対象にし、OFF時は本体どおり戻す。
+            foreach (WorldTimeScaleAsset other in library.list)
+            {
+                if (IsCustom(other))
+                {
+                    continue;
+                }
+                double speed = other.ticks == 0
+                    ? 0
+                    : (double)other.multiplier * other.ticks;
+                other.render_skip = enabled && renderSkip && speed > 20;
+            }
+
             _appliedSignature = signature;
             UpdateLabels(active, values);
+            WheelSpeed.EnsureInstalled();
         }
 
         private static WorldTimeScaleAsset GetOrCreateAsset(int slot)
@@ -383,7 +398,9 @@ namespace SpeedControl
                 // 本体 x40 と同じ高速域の扱い (移動の補正省略・雲のフェード)
                 asset.sonic = value >= 40;
             }
-            asset.render_skip = renderSkip;
+            // 描画間引きは実効倍率 x20 超 (更新回数2回以上) のときだけ。
+            // x0.1 のようなスロー側でカクつかせない。
+            asset.render_skip = renderSkip && value > 20;
             asset.path_icon = IconFor(value);
         }
 
@@ -454,168 +471,103 @@ namespace SpeedControl
     }
 
     /// <summary>
-    /// 速度切り替え時の滑らかな遷移。切り替え直後に倍率が跳ねる
-    /// 代わりに、実効倍率を約2秒かけて対数スケールで目標へ寄せる。
-    /// 遷移中は選択中の段アセットの multiplier / ticks を一時的に
-    /// 書き換え、終了・中断時に元の値へ戻す（カスタム段は設定値で
-    /// 組み直す）。途中で切り替え直した場合は、その時点の倍率から
-    /// 新しい目標へ遷移し直す。
+    /// Ctrl+マウスホイールの差し替え。本体は HotkeyAsset "world_speed"
+    /// の holding_action で段送り (prev/nextWorldSpeed) をする。
+    /// ここではその delegate を差し替え、既定では1刻み調整
+    /// (FineSpeed.Step) にする。Shift併用時と設定OFF時は
+    /// 本体の段送りをそのまま呼ぶ。時計ボタン左クリックの段送り
+    /// (nextWorldSpeed(pCycle: true)) には触らない。
     /// </summary>
-    internal static class SmoothSpeed
+    internal static class WheelSpeed
     {
-        private const float Duration = 2f;
-        private const double Floor = 0.01;
+        private static HotkeyAction _original;
+        private static HotkeyAction _ours;
 
-        private static WorldTimeScaleAsset _target;
-        private static float _origMultiplier;
-        private static int _origTicks;
-        private static int _origConwayTicks;
-        private static bool _origSonic;
-        private static double _from;
-        private static double _to;
-        private static double _current;
-        private static float _elapsed;
-        private static bool _active;
-
-        public static double Effective(WorldTimeScaleAsset asset)
-        {
-            if (asset == null)
-            {
-                return 1;
-            }
-            return asset.ticks == 0 ? 0 : (double)asset.multiplier * asset.ticks;
-        }
-
-        /// <summary>速度切り替え直前（setWorldSpeed の Prefix）で呼ぶ。</summary>
-        public static void OnSwitch(WorldTimeScaleAsset next)
-        {
-            if (next == null || Config.time_scale_asset == null ||
-                next == Config.time_scale_asset)
-            {
-                return;
-            }
-            double from = _active ? _current : Effective(Config.time_scale_asset);
-            Cancel();
-            if (!SpeedControlConfig.Smooth)
-            {
-                return;
-            }
-            _target = next;
-            _origMultiplier = next.multiplier;
-            _origTicks = next.ticks;
-            _origConwayTicks = next.conway_ticks;
-            _origSonic = next.sonic;
-            _from = from;
-            _to = Effective(next);
-            _current = from;
-            _elapsed = 0f;
-            _active = true;
-            Apply(_current);
-        }
-
-        public static void Update()
-        {
-            if (!_active)
-            {
-                return;
-            }
-            if (!SpeedControlConfig.Smooth ||
-                Config.time_scale_asset != _target)
-            {
-                Cancel();
-                return;
-            }
-            _elapsed += UnityEngine.Time.unscaledDeltaTime;
-            float t = Math.Min(1f, _elapsed / Duration);
-            // easeInOut
-            double eased = t < 0.5f
-                ? 2.0 * t * t
-                : 1.0 - Math.Pow(-2.0 * t + 2.0, 2.0) / 2.0;
-            double logFrom = Math.Log(_from + Floor);
-            double logTo = Math.Log(_to + Floor);
-            _current = Math.Max(0,
-                Math.Exp(logFrom + (logTo - logFrom) * eased) - Floor);
-            if (t >= 1f)
-            {
-                Cancel();
-                return;
-            }
-            Apply(_current);
-        }
-
-        private static void Apply(double value)
-        {
-            if (_target == null)
-            {
-                return;
-            }
-            if (value <= 0.001)
-            {
-                _target.multiplier = 0.0001f;
-                _target.ticks = 0;
-                _target.conway_ticks = 0;
-                _target.sonic = false;
-            }
-            else if (value <= 20)
-            {
-                _target.multiplier = (float)value;
-                _target.ticks = 1;
-                _target.conway_ticks = Math.Max(1, (int)Math.Round(value));
-                _target.sonic = false;
-            }
-            else
-            {
-                double ticks = Math.Min(1000, Math.Ceiling(value / 20.0));
-                _target.ticks = (int)ticks;
-                _target.multiplier = (float)(value / ticks);
-                _target.conway_ticks = 40;
-                _target.sonic = value >= 40;
-            }
-        }
-
-        /// <summary>UIパネルから倍率を直接変える前に遷移を止める。</summary>
-        public static void CancelExternal()
-        {
-            Cancel();
-        }
-
-        private static void Cancel()
-        {
-            if (!_active || _target == null)
-            {
-                _active = false;
-                _target = null;
-                return;
-            }
-            WorldTimeScaleAsset target = _target;
-            target.multiplier = _origMultiplier;
-            target.ticks = _origTicks;
-            target.conway_ticks = _origConwayTicks;
-            target.sonic = _origSonic;
-            _active = false;
-            _target = null;
-            // カスタム段は遷移中に設定変更されていた場合に備え、
-            // 現在の設定値で組み直す
-            if (CustomSpeeds.IsCustom(target))
-            {
-                CustomSpeeds.ForceRefresh();
-            }
-        }
-    }
-
-    [HarmonyPatch(typeof(Config), nameof(Config.setWorldSpeed),
-        new[] { typeof(WorldTimeScaleAsset), typeof(bool) })]
-    internal static class SetWorldSpeedPatch
-    {
-        private static void Prefix(WorldTimeScaleAsset pAsset)
+        public static void EnsureInstalled()
         {
             try
             {
-                SmoothSpeed.OnSwitch(pAsset);
+                if (AssetManager.hotkey_library == null)
+                {
+                    return;
+                }
+                HotkeyAsset asset = AssetManager.hotkey_library.get("world_speed");
+                if (asset == null)
+                {
+                    return;
+                }
+                if (_ours == null)
+                {
+                    _ours = OnWheel;
+                }
+                if (asset.holding_action != _ours)
+                {
+                    // 本体 (または他MOD) の処理を退避してから差し替える
+                    _original = asset.holding_action;
+                    asset.holding_action = _ours;
+                }
+            }
+            catch (Exception e)
+            {
+                Main.LogError("SpeedControl wheel install failed: " + e);
+            }
+        }
+
+        private static void OnWheel(HotkeyAsset asset)
+        {
+            float y = UnityEngine.Input.mouseScrollDelta.y;
+            bool shift = UnityEngine.Input.GetKey(UnityEngine.KeyCode.LeftShift) ||
+                         UnityEngine.Input.GetKey(UnityEngine.KeyCode.RightShift);
+            if (!SpeedControlConfig.Enabled ||
+                !SpeedControlConfig.WheelStep || shift)
+            {
+                _original?.Invoke(asset);
+                return;
+            }
+            if (y == 0f)
+            {
+                return;
+            }
+            WorldTimeScaleAsset before = Config.time_scale_asset;
+            bool pausedBefore = Config.paused;
+            double valueBefore = FineSpeed.CurrentEffective();
+            FineSpeed.Step(y > 0f ? 1 : -1);
+            if (Config.paused != pausedBefore && Config.paused)
+            {
+                // 本体の一時停止ボタンと同じ表示にする
+                try
+                {
+                    WorldTip.instance.setText("game_paused");
+                }
+                catch (Exception)
+                {
+                }
+                return;
+            }
+            if (before != Config.time_scale_asset ||
+                Math.Abs(FineSpeed.CurrentEffective() - valueBefore) > 0.0001 ||
+                Config.paused != pausedBefore)
+            {
+                ShowSpeedTip();
+            }
+        }
+
+        /// <summary>本体のCtrl+ホイールと同じ速度変更表示を出す。</summary>
+        internal static void ShowSpeedTip()
+        {
+            try
+            {
+                string text = LocalizedTextManager.getText("changed_worldspeed");
+                string speed = Config.time_scale_asset.getLocaleID() == null
+                    ? Toolbox.coloredText(Config.time_scale_asset.id, "#95DD5D")
+                    : Toolbox.coloredText(Config.time_scale_asset.getLocaleID(),
+                        "#95DD5D", pLocalize: true);
+                text = text.Replace("$speed$", speed);
+                WorldTip.instance.showToolbarText(text);
             }
             catch (Exception)
             {
-                // 遷移表示だけの処理なので切り替え自体は止めない
+                // 表示だけの処理なので調整自体は止めない
             }
         }
     }
@@ -633,11 +585,11 @@ namespace SpeedControl
             {
                 return true;
             }
-            // UIパネルの速度段はサイクルのリストに入っていないため、
+            // 1刻み調整の速度段はサイクルのリストに入っていないため、
             // 現在値より大きい一番近い段へ進む
-            if (__instance == UiSpeed.AssetOrNull)
+            if (__instance == FineSpeed.AssetOrNull)
             {
-                __result = UiSpeed.NearestStep(1, pCycle);
+                __result = FineSpeed.NearestStep(1, pCycle);
                 return false;
             }
             var list = AssetManager.time_scales.list;
@@ -656,7 +608,7 @@ namespace SpeedControl
         }
     }
 
-    // UIパネルの速度段から戻るときだけ、現在値より小さい
+    // 1刻み調整の速度段から戻るときだけ、現在値より小さい
     // 一番近い段へ戻す。それ以外は本体どおり。
     [HarmonyPatch(typeof(WorldTimeScaleAsset),
         nameof(WorldTimeScaleAsset.getPrevious))]
@@ -666,11 +618,11 @@ namespace SpeedControl
             ref WorldTimeScaleAsset __result)
         {
             if (!SpeedControlConfig.Enabled ||
-                __instance != UiSpeed.AssetOrNull)
+                __instance != FineSpeed.AssetOrNull)
             {
                 return true;
             }
-            __result = UiSpeed.NearestStep(-1, pCycle);
+            __result = FineSpeed.NearestStep(-1, pCycle);
             return false;
         }
     }

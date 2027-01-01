@@ -7,16 +7,15 @@
   "speedcontrol_custom_3": "ความเร็วที่กำหนดเอง 3 (ตัวคูณ)",
   "speedcontrol_custom_3 Description": "พิมพ์ตัวคูณใดก็ได้: 0 คือหยุดการจำลอง, 0.1 คือสโลว์โมชัน, 7.5 อยู่ระหว่าง x5 กับ x10, 100 ขึ้นไปเร็วกว่า x40 โหมดดีบัก เว้นว่างไว้เพื่อปิดช่องนี้ ค่าที่ใหญ่มากอาจทำให้เกมดูเหมือนค้าง เพราะแต่ละเฟรมต้องจำลองเวลามากขนาดนั้น หากเกมไม่ตอบสนอง ให้ลดค่าหรือเริ่มใหม่ Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "เปิดใช้ความเร็วที่กำหนดเอง",
-  "speedcontrol_enabled Description": "เพิ่มความเร็วที่กำหนดเองด้านล่างเข้าไปในวงจรความเร็ว (ปุ่มนาฬิกา, Ctrl+ล้อเมาส์) ขั้น x40 ที่มีเฉพาะโหมดดีบักก็เลือกได้ด้วย ปิดตัวเลือกนี้เพื่อกลับไปใช้วงจรเดิม",
+  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
   "speedcontrol_label_1": "ความเร็วที่กำหนดเอง",
   "speedcontrol_label_2": "ความเร็วที่กำหนดเอง",
   "speedcontrol_label_3": "ความเร็วที่กำหนดเอง",
   "speedcontrol_label_ui": "Custom speed",
   "speedcontrol_panel_title": "Speed",
-  "speedcontrol_render_skip": "ข้ามการเรนเดอร์ที่ความเร็วที่กำหนดเอง",
-  "speedcontrol_render_skip Description": "เรนเดอร์เพียงหนึ่งในสามเฟรมขณะใช้ความเร็วที่กำหนดเอง อาจช่วย FPS ที่ตัวคูณสูงมาก แต่ภาพจะกระตุกกว่า",
-  "speedcontrol_smooth": "Smooth speed transitions",
-  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly.",
-  "speedcontrol_ui_panel": "Show speed panel",
-  "speedcontrol_ui_panel Description": "Show a small panel above the clock button with - / + buttons and a slider. The buttons change the speed by 1 (by 0.1 below x1), from x0 (frozen) through slow motion to x100. The slider sets whole-number speeds from x0 to x100. For speeds above x100, use the custom speed slots above."
+  "speedcontrol_popup_pin": "Pin",
+  "speedcontrol_render_skip": "Skip rendering at high speeds",
+  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
+  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
+  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
 }

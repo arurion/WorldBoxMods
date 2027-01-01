@@ -27,12 +27,7 @@
     },
     {
       "BoolVal": true,
-      "Id": "speedcontrol_smooth",
-      "Type": "SWITCH"
-    },
-    {
-      "BoolVal": true,
-      "Id": "speedcontrol_ui_panel",
+      "Id": "speedcontrol_wheel_step",
       "Type": "SWITCH"
     }
   ]

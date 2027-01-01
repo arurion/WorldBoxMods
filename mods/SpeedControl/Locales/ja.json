@@ -7,16 +7,15 @@
   "speedcontrol_custom_3": "カスタム速度3（倍率）",
   "speedcontrol_custom_3 Description": "倍率を自由に入力できます。0でシミュレーション停止、0.1でスローモーション、7.5ならx5とx10の間、100以上はデバッグ用x40より高速です。空欄にするとこの枠は無効になります。大きすぎる倍率は1フレームでその分を計算するため、ゲームが止まったように見えることがあります。その場合は倍率を下げるか再起動してください。注意: 速度を上げすぎるとシミュレーション計算が追いつかず、文明が死滅することがあります。",
   "speedcontrol_enabled": "カスタム速度を有効化",
-  "speedcontrol_enabled Description": "下のカスタム速度を速度切り替え（時計ボタン、Ctrl+マウスホイール）に追加します。デバッグ専用のx40も選べるようになります。OFFにすると本体の速度切り替えに戻ります。",
+  "speedcontrol_enabled Description": "下のカスタム速度を時計ボタンの速度切り替えに追加します。デバッグ専用のx40も選べるようになります。Ctrl+マウスホイールで倍率を1刻み調整でき、時計ボタンを右クリックすると小さな速度ポップアップが開きます。OFFにすると本体の速度操作に戻ります。",
   "speedcontrol_label_1": "カスタム速度",
   "speedcontrol_label_2": "カスタム速度",
   "speedcontrol_label_3": "カスタム速度",
   "speedcontrol_label_ui": "カスタム速度",
   "speedcontrol_panel_title": "速度",
-  "speedcontrol_render_skip": "カスタム速度で描画を間引く",
-  "speedcontrol_render_skip Description": "カスタム速度の間、描画を3フレームに1回にします。超高速時のフレームレート改善に効くことがありますが、見た目はカクつきます。",
-  "speedcontrol_smooth": "滑らかな速度切り替え",
-  "speedcontrol_smooth Description": "速度を切り替えるとき、倍率が一気に跳ねず、約2秒かけて滑らかに遷移します。",
-  "speedcontrol_ui_panel": "速度パネルを表示",
-  "speedcontrol_ui_panel Description": "時計ボタンの上に、− / ＋ボタンとスライダーの小さなパネルを表示します。ボタンは倍率を1ずつ（x1未満は0.1ずつ）増減し、x0（停止）からスローモーションを経てx100まで調整できます。スライダーはx0〜x100の整数倍率を設定します。x100を超える倍率は上のカスタム速度枠を使ってください。"
+  "speedcontrol_popup_pin": "固定",
+  "speedcontrol_render_skip": "高速時に描画を間引く",
+  "speedcontrol_render_skip Description": "実効倍率がx20を超えている間、描画を3フレームに1回にします。超高速時のフレームレート改善に効くことがありますが、見た目はカクつきます。スローモーション側には影響しません。",
+  "speedcontrol_wheel_step": "Ctrl+ホイールで1刻み調整",
+  "speedcontrol_wheel_step Description": "Ctrl+マウスホイールで、段送りではなく倍率を細かく増減します。x1未満は0.1刻み、x1〜x20は1刻み、それ以上は5刻み・10刻みでx100まで調整できます。x0.1からさらに下げると一時停止（本体の一時停止ボタンと同じ）になり、上へ回すとx0.1で再開します。Shiftも押す（Ctrl+Shift+ホイール）と本体どおり段送りになります。時計ボタンは従来どおりプリセット段とカスタム段を切り替えます。"
 }

@@ -7,16 +7,15 @@
   "speedcontrol_custom_3": "사용자 지정 속도 3 (배율)",
   "speedcontrol_custom_3 Description": "배율을 자유롭게 입력하세요. 0은 시뮬레이션 정지, 0.1은 슬로모션, 7.5는 x5와 x10 사이, 100 이상은 디버그용 x40보다 빠릅니다. 비워 두면 이 칸은 비활성화됩니다. 너무 큰 배율은 프레임마다 그만큼 계산하므로 게임이 멈춘 것처럼 보일 수 있습니다. 그럴 때는 배율을 낮추거나 다시 시작하세요. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "사용자 지정 속도 활성화",
-  "speedcontrol_enabled Description": "아래 사용자 지정 속도를 속도 순환(시계 버튼, Ctrl+마우스 휠)에 추가합니다. 디버그 전용 x40 단계도 선택할 수 있게 됩니다. 끄면 원래 속도 순환으로 돌아갑니다.",
+  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
   "speedcontrol_label_1": "사용자 지정 속도",
   "speedcontrol_label_2": "사용자 지정 속도",
   "speedcontrol_label_3": "사용자 지정 속도",
   "speedcontrol_label_ui": "Custom speed",
   "speedcontrol_panel_title": "Speed",
-  "speedcontrol_render_skip": "사용자 지정 속도에서 렌더링 건너뛰기",
-  "speedcontrol_render_skip Description": "사용자 지정 속도인 동안 3프레임에 1번만 렌더링합니다. 초고속에서 프레임 개선에 도움이 될 수 있지만 화면은 끊겨 보입니다.",
-  "speedcontrol_smooth": "Smooth speed transitions",
-  "speedcontrol_smooth Description": "When switching speed, the multiplier eases to the new value over about two seconds instead of jumping instantly.",
-  "speedcontrol_ui_panel": "Show speed panel",
-  "speedcontrol_ui_panel Description": "Show a small panel above the clock button with - / + buttons and a slider. The buttons change the speed by 1 (by 0.1 below x1), from x0 (frozen) through slow motion to x100. The slider sets whole-number speeds from x0 to x100. For speeds above x100, use the custom speed slots above."
+  "speedcontrol_popup_pin": "Pin",
+  "speedcontrol_render_skip": "Skip rendering at high speeds",
+  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
+  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
+  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
 }
