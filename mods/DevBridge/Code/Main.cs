@@ -252,6 +252,9 @@ namespace DevBridge
                     case "clock_ui":
                         WriteResult(resultPath, id, true, ClockUi(text));
                         break;
+                    case "alleditor_treasury":
+                        WriteResult(resultPath, id, true, AllEditorTreasury());
+                        break;
                     default:
                         WriteResult(resultPath, id, false,
                             "\"error\":" + Json.Str("unknown cmd: " + cmd));
@@ -264,6 +267,187 @@ namespace DevBridge
             }
         }
 
+
+        // AllEditor 王国国庫編集と ActorUpdateGuard の検証用。
+        // 王国ウィンドウ→鉛筆タブ→基本ページを開き、国庫行の
+        // +/- ボタンと直接入力、王不在時の表示を一括で確認する。
+        // 確認後は元の値と王を戻す。
+        private static string AllEditorTreasury()
+        {
+            var sb = new StringBuilder();
+            // ActorUpdateGuard: asset / current_tile が null の Actor で
+            // 対象メソッドを呼んでも例外にならないこと
+            string guard;
+            try
+            {
+                var disposed = new Actor();
+                disposed.u5_curTileAction();
+                disposed.precalcMovementSpeed();
+                guard = "ok";
+            }
+            catch (Exception e)
+            {
+                guard = e.GetType().Name;
+            }
+            sb.Append("\"guard\":").Append(Json.Str(guard));
+
+            Kingdom kingdom = FirstCivKingdom();
+            Actor king = kingdom != null ? kingdom.king : null;
+            if (kingdom == null || king == null || !king.isAlive())
+            {
+                sb.Append(",\"found\":false");
+                return sb.ToString();
+            }
+            int money0 = king.data.money;
+            int loot0 = king.data.loot;
+            sb.Append(",\"found\":true");
+            sb.Append(",\"kingdom\":").Append(Json.Str(kingdom.name));
+            sb.Append(",\"money_before\":").Append(money0);
+            sb.Append(",\"loot_before\":").Append(loot0);
+            try
+            {
+                OpenMeta("kingdom");
+                ClickButtonByName("tab_alleditor");
+                ClickButtonByText("基本・旗・保護");
+                Transform moneyRow = FindRowByLabel("国庫（王の所持金）");
+                Transform lootRow = FindRowByLabel("loot");
+                sb.Append(",\"money_row\":").Append(moneyRow != null ? "true" : "false");
+                sb.Append(",\"loot_row\":").Append(lootRow != null ? "true" : "false");
+                if (moneyRow != null)
+                {
+                    ClickRowButton(moneyRow, "+");
+                    sb.Append(",\"money_after_plus\":").Append(king.data.money);
+                    ClickRowButton(moneyRow, "-");
+                    sb.Append(",\"money_after_minus\":").Append(king.data.money);
+                    SetRowInput(moneyRow, "12345");
+                    sb.Append(",\"money_after_input\":").Append(king.data.money);
+                }
+                if (lootRow != null)
+                {
+                    ClickRowButton(lootRow, "+");
+                    sb.Append(",\"loot_after_plus\":").Append(king.data.loot);
+                    SetRowInput(lootRow, "777");
+                    sb.Append(",\"loot_after_input\":").Append(king.data.loot);
+                }
+                // 王不在時の表示
+                kingdom.king = null;
+                try
+                {
+                    ClickButtonByText("戻る");
+                    ClickButtonByText("基本・旗・保護");
+                    sb.Append(",\"no_king_label\":")
+                      .Append(HasWindowText("王がいない") ? "true" : "false");
+                    sb.Append(",\"no_king_money_row\":")
+                      .Append(FindRowByLabel("国庫（王の所持金）") != null ? "true" : "false");
+                }
+                finally
+                {
+                    kingdom.king = king;
+                }
+                ClickButtonByText("戻る");
+                ClickButtonByText("基本・旗・保護");
+                sb.Append(",\"king_restored_row\":")
+                  .Append(FindRowByLabel("国庫（王の所持金）") != null ? "true" : "false");
+            }
+            finally
+            {
+                king.data.money = money0;
+                king.data.loot = loot0;
+                kingdom.king = king;
+            }
+            sb.Append(",\"money_restored\":").Append(king.data.money);
+            sb.Append(",\"loot_restored\":").Append(king.data.loot);
+            sb.Append(",\"current_window\":").Append(Json.Str(CurrentWindowId()));
+            return sb.ToString();
+        }
+
+        private static Transform FindRowByLabel(string labelPart)
+        {
+            ScrollWindow current = ScrollWindow.getCurrentWindow();
+            if (current == null)
+            {
+                return null;
+            }
+            foreach (UnityEngine.UI.Text label in
+                current.GetComponentsInChildren<UnityEngine.UI.Text>(true))
+            {
+                if (label.text == null || !label.text.Contains(labelPart))
+                {
+                    continue;
+                }
+                // 公式画面側の同名表示を拾わないよう AllEditor 本文内に限る
+                bool inEditorBody = false;
+                for (Transform p = label.transform; p != null; p = p.parent)
+                {
+                    if (p.gameObject.name == "AllEditorNativeBody")
+                    {
+                        inEditorBody = true;
+                        break;
+                    }
+                }
+                if (!inEditorBody)
+                {
+                    continue;
+                }
+                Transform node = label.transform;
+                for (int depth = 0; depth < 6 && node != null; depth++)
+                {
+                    if (node.GetComponentInChildren<InputField>(true) != null)
+                    {
+                        return node;
+                    }
+                    node = node.parent;
+                }
+            }
+            return null;
+        }
+
+        private static bool HasWindowText(string part)
+        {
+            ScrollWindow current = ScrollWindow.getCurrentWindow();
+            if (current == null)
+            {
+                return false;
+            }
+            foreach (UnityEngine.UI.Text label in
+                current.GetComponentsInChildren<UnityEngine.UI.Text>(true))
+            {
+                if (label.text != null && label.text.Contains(part))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool ClickRowButton(Transform row, string text)
+        {
+            foreach (Button button in row.GetComponentsInChildren<Button>(true))
+            {
+                foreach (UnityEngine.UI.Text label in
+                    button.GetComponentsInChildren<UnityEngine.UI.Text>(true))
+                {
+                    if (label.text == text)
+                    {
+                        button.onClick.Invoke();
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private static bool SetRowInput(Transform row, string value)
+        {
+            InputField input = row.GetComponentInChildren<InputField>(true);
+            if (input == null)
+            {
+                return false;
+            }
+            input.text = value;
+            input.onEndEdit.Invoke(value);
+            return true;
+        }
 
         // 神の力を指定タイルへ直接適用する（配置系MODの実動作確認用）
         private static string UsePower(string text)
