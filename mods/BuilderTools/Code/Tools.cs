@@ -33,7 +33,8 @@ namespace BuilderTools
     ///
     /// 所属都市は本体仕様でタイルのゾーンから決まる（Building.city は
     /// current_tile.zone.city）。都市のゾーン内に置けばその都市の建物に
-    /// なり、ゾーン外では無所属になる。保存される所属フィールドは
+    /// なり、ゾーン外では放棄状態（野生王国 abandoned）になる
+    /// （下記 BuildingKingdomPatch 参照）。保存される所属フィールドは
     /// 無いため、設定での切り替えは設けていない。
     ///
     /// 取り壊しは種類（建物アセット）で絞れる。AnarchyMod 併用で
@@ -1467,6 +1468,48 @@ namespace BuilderTools
                 // 失敗時はタイル参照だけに任せる
             }
             return new List<Building>();
+        }
+    }
+
+    /// <summary>
+    /// 都市建物を都市ゾーン外へ置いたときの王国未設定を塞ぐ。
+    ///
+    /// 本体 Building.setBuilding は、都市建物について「都市があれば
+    /// その王国」「都市が無く放棄状態なら makeAbandoned()」の2分岐
+    /// しか持たない。ところが生成直後の state_ownership は None で、
+    /// isAbandoned() は World のときだけ true のため、都市ゾーン外へ
+    /// 新規配置された都市建物はどちらの分岐にも入らず kingdom が
+    /// null のまま残る（本体の都市AIはゾーン内にしか建てないため
+    /// 通常は表面化しない）。この状態でミニマップ再描画が走ると
+    /// BuildingMapIcon.getColor が pBuilding.kingdom.getColor() で
+    /// NullReferenceException を出す（2027-01-02 実機ログ）。
+    ///
+    /// 配置・読込の両経路が通る setBuilding の直後に、王国未設定の
+    /// 都市建物へ放棄王国（abandoned）を割り当てる。makeAbandoned()
+    /// は使わない（can_be_abandoned=false の焚き火等を廃墟化・破壊
+    /// してしまうため）。既に壊れた状態で保存された建物も、次回
+    /// 読込時にここで直る。
+    /// </summary>
+    [HarmonyLib.HarmonyPatch(typeof(Building), "setBuilding")]
+    internal static class BuildingKingdomPatch
+    {
+        private static void Postfix(Building __instance)
+        {
+            try
+            {
+                if (__instance.kingdom == null &&
+                    __instance.asset != null &&
+                    __instance.asset.city_building &&
+                    WildKingdomsManager.abandoned != null)
+                {
+                    __instance.setKingdom(WildKingdomsManager.abandoned);
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogError(
+                    "[BuilderTools] Failed to assign abandoned kingdom: " + e);
+            }
         }
     }
 
