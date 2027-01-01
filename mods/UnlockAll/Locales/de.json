@@ -1,17 +1,17 @@
 {
   "unlock_all": "Alles freischalten",
-  "unlock_achievements": "Errungenschaften freischalten",
-  "unlock_achievements Description": "Alle Errungenschaften beim Spielstart freischalten.\nHinweis: Dies schaltet auch die entsprechenden Steam-Errungenschaften frei.",
-  "unlock_linked_achievements": "Verknüpfte Errungenschaften freischalten",
-  "unlock_linked_achievements Description": "Wird nur verwendet, wenn „Errungenschaften freischalten“ deaktiviert ist. Schaltet nur die Errungenschaften frei, die für die unten aktivierten Kategorien erforderlich sind, sodass an Errungenschaften gebundene Merkmale, Ausrüstung, Gene, Einheiten und Pläne verfügbar werden.\nHinweis: Dies schaltet auch die entsprechenden Steam-Errungenschaften frei. Ist auch dies deaktiviert, bleiben an Errungenschaften gebundene Einträge gesperrt.",
+  "unlock_achievements": "Erfolge freischalten",
+  "unlock_achievements Description": "Schaltet alle Erfolge beim Spielstart frei.\nHinweis: Dies schaltet auch die entsprechenden Steam-Erfolge frei.",
+  "unlock_linked_achievements": "Verknüpfte Erfolge freischalten",
+  "unlock_linked_achievements Description": "Wird nur verwendet, wenn „Erfolge freischalten“ deaktiviert ist. Schaltet nur die Erfolge frei, die für die unten aktivierten Kategorien erforderlich sind, sodass erfolgsverknüpfte Merkmale, Ausrüstung, Gene, Einheiten und Verschwörungen verfügbar werden.\nHinweis: Dies schaltet auch die entsprechenden Steam-Erfolge frei. Wenn dies ebenfalls deaktiviert ist, bleiben erfolgsverknüpfte Einträge gesperrt.",
   "unlock_traits": "Merkmale freischalten",
-  "unlock_traits Description": "Alle Merkmale freischalten (Einheit, Kulturen, Sprache, Unterart, Stamm, Königreich, Religion). An Errungenschaften gebundene Merkmale benötigen auch ihre Errungenschaft (siehe oben).",
+  "unlock_traits Description": "Schaltet alle Merkmale frei (Einheit, Kultur, Sprache, Unterart, Clan, Königreich, Religion). Erfolgsverknüpfte Merkmale benötigen zusätzlich ihren Erfolg (siehe oben).",
   "unlock_equipment": "Ausrüstung freischalten",
-  "unlock_equipment Description": "Alle Waffen und Rüstung freischalten. An Errungenschaften gebundene Ausrüstung benötigt auch ihre Errungenschaft (siehe oben).",
+  "unlock_equipment Description": "Schaltet alle Waffen und Rüstungen frei. Erfolgsverknüpfte Ausrüstung benötigt zusätzlich ihren Erfolg (siehe oben).",
   "unlock_genes": "Gene freischalten",
-  "unlock_genes Description": "Alle Gene freischalten. An Errungenschaften gebundene Gene benötigen auch ihre Errungenschaft (siehe oben).",
+  "unlock_genes Description": "Schaltet alle Gene frei. Erfolgsverknüpfte Gene benötigen zusätzlich ihren Erfolg (siehe oben).",
   "unlock_actors": "Einheiten freischalten",
-  "unlock_actors Description": "Alle Einheiten im Wissensfenster freischalten. An Errungenschaften gebundene Einheiten benötigen auch ihre Errungenschaft (siehe oben).",
-  "unlock_plots": "Pläne freischalten",
-  "unlock_plots Description": "Alle Pläne freischalten. An Errungenschaften gebundene Pläne benötigen auch ihre Errungenschaft (siehe oben)."
+  "unlock_actors Description": "Schaltet alle Einheiten im Wissensfenster frei. Erfolgsverknüpfte Einheiten benötigen zusätzlich ihren Erfolg (siehe oben).",
+  "unlock_plots": "Verschwörungen freischalten",
+  "unlock_plots Description": "Schaltet alle Verschwörungen frei. Erfolgsverknüpfte Verschwörungen benötigen zusätzlich ihren Erfolg (siehe oben)."
 }

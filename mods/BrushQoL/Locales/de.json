@@ -1,9 +1,9 @@
 {
   "brush_qol": "Brush QoL",
   "unlock_brushes": "Alle Pinsel freischalten",
-  "unlock_brushes Description": "Versteckte Pinselgrößen im Pinselfenster anzeigen und kontinuierliches Ziehen mit großen Pinseln erlauben.",
-  "ignore_force_brush": "Feste Pinselgröße ignorieren",
-  "ignore_force_brush Description": "Kräfte mit festem Pinsel (Mauern, Hitzestrahl, Gebäudeabwürfe) können jede Pinselgröße verwenden.",
-  "shovel_instant": "Sofortige Schaufel",
-  "shovel_instant Description": "Eine Anwendung der Schaufel ändert die Kachelhöhe um eine Stufe."
+  "unlock_brushes Description": "Zeigt versteckte Pinselgrößen im Pinsel-Fenster an und ermöglicht kontinuierliches Ziehen mit großen Pinseln.",
+  "ignore_force_brush": "Festgelegte Pinselgröße ignorieren",
+  "ignore_force_brush Description": "Kräfte mit festem Pinsel (Mauern, Hitzestrahl, Gebäude-Drops) können jede Pinselgröße verwenden.",
+  "shovel_instant": "Sofort-Schaufel",
+  "shovel_instant Description": "Eine Anwendung der Schaufel ändert die Feldhöhe um eine Stufe."
 }
