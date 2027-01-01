@@ -4,7 +4,7 @@ Hoe het werkt:
 [list]
 [*]Dubbelklik op een weergegeven getal op een detailscherm om het ter plaatse te bewerken.
 [*]Officiële editorschermen (eigenschappen, uitrusting, genen, wereldwetten) krijgen bovenaan een aan/uit-schakelaar "Forceer bewerken". Als deze aan staat, kunnen vergrendelde, soortgebonden, niet-uitgebrachte en tegengestelde eigenschappen worden toegepast, kan uitrusting worden gegeven aan soorten die deze normaal niet kunnen dragen, en kunnen genen in versterker- en leegte-loci worden geplaatst.
-[*]Aan detailschermen (eenheid, ondersoort, koninkrijk, stad, cultuur, religie, clan, taal, alliantie, leger, familie, oorlog, complot, item) wordt een potloodtabblad "Bewerken" toegevoegd. Het dekt wat de officiële schermen niet dekken: wijzigingen in verbondenheid, vastzetten van beroep en werk, verwijderingsbescherming, stadsbronnen en voedselvoorraden, magazijnuitrusting, diplomatie en oorlogen, en meer.
+[*]Aan detailschermen (eenheid, ondersoort, koninkrijk, stad, cultuur, religie, clan, taal, alliantie, leger, familie, oorlog, complot, item) wordt een potloodtabblad "Bewerken" toegevoegd. Het dekt wat de officiële schermen niet dekken: wijzigingen in verbondenheid, vastzetten van beroep en werk, verwijderingsbescherming, stadsbronnen en voedselvoorraden, magazijnuitrusting, diplomatie en oorlogen, en meer. Op de koninkrijkpagina kun je ook de schatkist bewerken: het geld van de koning en niet-omgezette buit. (WorldBox heeft geen aparte koninkrijksschatkist; belastingen stromen naar de buit van de koning en daarna naar het geld van de koning.)
 [*]Panelen voor stadsbronnen en voedsel krijgen een "+"-knop die de bijbehorende voorraadeditor opent.
 [/list]
 Vereisten:

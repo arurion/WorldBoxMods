@@ -4,7 +4,7 @@ Cách hoạt động:
 [list]
 [*]Nhấp đúp vào một con số hiển thị trên màn hình chi tiết để chỉnh sửa ngay tại chỗ.
 [*]Các màn hình chỉnh sửa chính thức (đặc điểm, trang bị, gen, luật thế giới) có thêm công tắc BẬT/TẮT "Chỉnh sửa cưỡng bức" ở phía trên. Khi bật, bạn có thể áp dụng các đặc điểm bị khóa, bị giới hạn theo loài, chưa phát hành và đối lập nhau, trang bị cho các loài bình thường không thể mặc đồ, và đặt gen vào vị trí khuếch đại và vị trí hư không.
-[*]Màn hình chi tiết (đơn vị, phân loài, vương quốc, thành phố, văn hóa, tôn giáo, thị tộc, ngôn ngữ, liên minh, quân đội, gia đình, chiến tranh, âm mưu, vật phẩm) có thêm thẻ "Chỉnh sửa" hình bút chì. Thẻ này bao gồm những gì màn hình chính thức không có: thay đổi thuộc về, cố định nghề nghiệp và công việc, ngăn xóa, tài nguyên thành phố và kho lương thực, trang bị trong kho, ngoại giao và chiến tranh, v.v.
+[*]Màn hình chi tiết (đơn vị, phân loài, vương quốc, thành phố, văn hóa, tôn giáo, thị tộc, ngôn ngữ, liên minh, quân đội, gia đình, chiến tranh, âm mưu, vật phẩm) có thêm thẻ "Chỉnh sửa" hình bút chì. Thẻ này bao gồm những gì màn hình chính thức không có: thay đổi thuộc về, cố định nghề nghiệp và công việc, ngăn xóa, tài nguyên thành phố và kho lương thực, trang bị trong kho, ngoại giao và chiến tranh, v.v. Trang vương quốc cũng cho phép chỉnh sửa kho bạc: tiền của vua và chiến lợi phẩm chưa quy đổi. (WorldBox không có kho bạc vương quốc riêng; thuế chảy vào chiến lợi phẩm của vua rồi thành tiền của vua.)
 [*]Bảng tài nguyên và lương thực của thành phố có thêm nút "+" để mở trình chỉnh sửa kho tương ứng.
 [/list]
 Yêu cầu:

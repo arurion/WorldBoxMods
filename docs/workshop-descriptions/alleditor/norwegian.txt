@@ -4,7 +4,7 @@ Slik fungerer det:
 [list]
 [*]Dobbeltklikk på et vist tall på en detaljskjerm for å redigere det på stedet.
 [*]Offisielle redigeringsskjermer (egenskaper, utstyr, gener, verdenslover) får en PÅ/AV-bryter for «Tving redigering» øverst. Når den er på, kan låste, artsbegrensede, uutgitte og motsatte egenskaper brukes, utstyr kan gis til arter som normalt ikke kan bære det, og gener kan plasseres i forsterker- og tomromsloci.
-[*]En blyantfane «Rediger» legges til på detaljskjermer (enhet, underart, kongerike, by, kultur, religion, klan, språk, allianse, hær, familie, krig, komplott, gjenstand). Den dekker det de offisielle skjermene ikke dekker: endringer av tilhørighet, låsing av yrke og jobb, slettevern, byressurser og matlagre, lagerutstyr, diplomati og kriger, og mer.
+[*]En blyantfane «Rediger» legges til på detaljskjermer (enhet, underart, kongerike, by, kultur, religion, klan, språk, allianse, hær, familie, krig, komplott, gjenstand). Den dekker det de offisielle skjermene ikke dekker: endringer av tilhørighet, låsing av yrke og jobb, slettevern, byressurser og matlagre, lagerutstyr, diplomati og kriger, og mer. På kongerikesiden kan du også redigere statskassen: kongens penger og uomregnet bytte. (WorldBox har ingen separat statskasse for kongeriket; skatter går til kongens bytte og deretter til kongens penger.)
 [*]Paneler for byressurser og mat får en «+»-knapp som åpner den tilsvarende lagerredigereren.
 [/list]
 Krav:

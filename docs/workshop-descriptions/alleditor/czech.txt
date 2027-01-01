@@ -4,7 +4,7 @@ Jak to funguje:
 [list]
 [*]Dvojitým kliknutím na zobrazené číslo na obrazovce podrobností ho můžete upravit na místě.
 [*]Oficiální obrazovky editoru (vlastnosti, vybavení, geny, zákony světa) dostanou nahoře přepínač „Force edit“ ON/OFF. Když je zapnutý, lze použít uzamčené, druhově omezené, nevydané a protichůdné vlastnosti, dát vybavení druhům, které ho normálně nemohou používat, a umístit geny do zesilovacích a prázdných lokusů.
-[*]Na obrazovky podrobností (jednotka, poddruh, království, město, kultura, náboženství, klan, jazyk, aliance, armáda, rodina, válka, intrika, předmět) je přidána záložka „Upravit“ s ikonou tužky. Zahrnuje to, co oficiální obrazovky nezahrnují: změny příslušnosti, upevnění profese a práce, zabránění smazání, zdroje města a zásoby potravin, vybavení ve skladu, diplomacii a války a další.
+[*]Na obrazovky podrobností (jednotka, poddruh, království, město, kultura, náboženství, klan, jazyk, aliance, armáda, rodina, válka, intrika, předmět) je přidána záložka „Upravit“ s ikonou tužky. Zahrnuje to, co oficiální obrazovky nezahrnují: změny příslušnosti, upevnění profese a práce, zabránění smazání, zdroje města a zásoby potravin, vybavení ve skladu, diplomacii a války a další. Na stránce království lze upravit také pokladnu: královy peníze a nepřeměněný lup. (WorldBox nemá samostatnou královskou pokladnu; daně plynou do králova lupu a poté do králových peněz.)
 [*]Panely zdrojů a potravin města dostanou tlačítko „+“, které otevře příslušný editor zásob.
 [/list]
 Požadavky:

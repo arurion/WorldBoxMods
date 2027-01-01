@@ -4,7 +4,7 @@ How it works:
 [list]
 [*]Double-click a displayed number on a detail screen to edit it in place.
 [*]Official editor screens (traits, equipment, genes, world laws) get a "Force edit" ON/OFF toggle at the top. With it on, locked, species-restricted, unreleased and opposing traits can be applied, equipment can be given to species that normally cannot equip it, and genes can be placed in amplifier and void loci.
-[*]A pencil "Edit" tab is added to detail screens (unit, subspecies, kingdom, city, culture, religion, clan, language, alliance, army, family, war, plot, item). It covers what the official screens do not: affiliation changes, profession and job fixing, deletion prevention, city resources and food stocks, warehouse equipment, diplomacy and wars, and more.
+[*]A pencil "Edit" tab is added to detail screens (unit, subspecies, kingdom, city, culture, religion, clan, language, alliance, army, family, war, plot, item). It covers what the official screens do not: affiliation changes, profession and job fixing, deletion prevention, city resources and food stocks, warehouse equipment, diplomacy and wars, and more. The kingdom page also lets you edit the treasury: the king's money and unconverted loot. (WorldBox has no separate kingdom treasury; taxes flow into the king's loot and then into the king's money.)
 [*]City resource and food panels get a "+" button that opens the corresponding stock editor.
 [/list]
 Requirements:

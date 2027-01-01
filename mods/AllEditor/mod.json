@@ -2,6 +2,6 @@
   "author": "arurion",
   "description": "Edit everything inside the game's own screens: units, subspecies, kingdoms, cities, cultures, religions, clans, languages, alliances, armies, families, wars, plots, items, ages and world info. Double-click numbers to edit them, and use the force-edit toggle on official editor screens to apply locked, species-restricted and opposing traits, equipment and genes.",
   "name": "AllEditor",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "iconPath": "icon.png"
 }

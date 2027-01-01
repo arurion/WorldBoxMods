@@ -4,7 +4,7 @@ Jak to działa:
 [list]
 [*]Kliknij dwukrotnie wyświetlaną liczbę na ekranie szczegółów, aby edytować ją w miejscu.
 [*]Oficjalne ekrany edytora (cechy, wyposażenie, geny, prawa świata) otrzymują u góry przełącznik „Force edit” ON/OFF. Po jego włączeniu można stosować zablokowane, ograniczone gatunkowo, niewydane i przeciwstawne cechy, dawać wyposażenie gatunkom, które normalnie nie mogą go używać, oraz umieszczać geny w loci wzmacniacza i pustki.
-[*]Do ekranów szczegółów (jednostka, podgatunek, królestwo, miasto, kultura, religia, klan, język, sojusz, armia, rodzina, wojna, intryga, przedmiot) dodawana jest zakładka „Edytuj” z ikoną ołówka. Obejmuje to, czego nie obejmują oficjalne ekrany: zmiany przynależności, ustalanie profesji i pracy, zapobieganie usunięciu, zasoby miasta i zapasy żywności, wyposażenie magazynu, dyplomację i wojny oraz więcej.
+[*]Do ekranów szczegółów (jednostka, podgatunek, królestwo, miasto, kultura, religia, klan, język, sojusz, armia, rodzina, wojna, intryga, przedmiot) dodawana jest zakładka „Edytuj” z ikoną ołówka. Obejmuje to, czego nie obejmują oficjalne ekrany: zmiany przynależności, ustalanie profesji i pracy, zapobieganie usunięciu, zasoby miasta i zapasy żywności, wyposażenie magazynu, dyplomację i wojny oraz więcej. Na stronie królestwa można też edytować skarbiec: pieniądze króla i nieprzeliczony łup. (WorldBox nie ma osobnego skarbca królestwa; podatki trafiają do łupu króla, a potem do pieniędzy króla.)
 [*]Panele zasobów i żywności miasta otrzymują przycisk „+”, który otwiera odpowiedni edytor zapasów.
 [/list]
 Wymagania:

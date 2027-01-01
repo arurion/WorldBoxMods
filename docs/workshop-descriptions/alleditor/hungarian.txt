@@ -4,7 +4,7 @@ Az AllEditor egy szerkesztőmod a WorldBoxhoz. A szerkesztés a játék saját k
 [list]
 [*]Kattints duplán egy részletező képernyőn megjelenő számra, hogy helyben szerkeszd.
 [*]A hivatalos szerkesztőképernyők (tulajdonságok, felszerelés, gének, világtörvények) tetejére „Force edit” ON/OFF kapcsoló kerül. Bekapcsolva zárolt, fajhoz kötött, kiadatlan és egymással ellentétes tulajdonságok is alkalmazhatók, olyan fajok is kaphatnak felszerelést, amelyek normálisan nem használhatják, és gének helyezhetők erősítő és üresség lókuszokba.
-[*]A részletező képernyőkhöz (egység, alfaj, királyság, város, kultúra, vallás, klán, nyelv, szövetség, hadsereg, család, háború, cselszövés, tárgy) ceruza ikonú „Szerkesztés” fül kerül. Lefedi azt, amit a hivatalos képernyők nem: hovatartozás-változtatás, foglalkozás és munka rögzítése, törlés megakadályozása, városi erőforrások és élelmiszerkészletek, raktári felszerelés, diplomácia és háborúk, és még több.
+[*]A részletező képernyőkhöz (egység, alfaj, királyság, város, kultúra, vallás, klán, nyelv, szövetség, hadsereg, család, háború, cselszövés, tárgy) ceruza ikonú „Szerkesztés” fül kerül. Lefedi azt, amit a hivatalos képernyők nem: hovatartozás-változtatás, foglalkozás és munka rögzítése, törlés megakadályozása, városi erőforrások és élelmiszerkészletek, raktári felszerelés, diplomácia és háborúk, és még több. A királyság oldalán a kincstár is szerkeszthető: a király pénze és a be nem váltott zsákmány. (A WorldBoxban nincs külön királysági kincstár; az adók a király zsákmányába, majd a király pénzébe folynak.)
 [*]A város erőforrás- és élelmiszerpaneljei „+” gombot kapnak, amely megnyitja a megfelelő készletszerkesztőt.
 [/list]
 Követelmények:

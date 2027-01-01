@@ -4,7 +4,7 @@ Nasıl çalışır:
 [list]
 [*]Bir ayrıntı ekranında görüntülenen bir sayıya çift tıklayarak onu yerinde düzenleyin.
 [*]Resmî düzenleyici ekranlarına (özellikler, ekipman, genler, dünya yasaları) üstte bir "Zorla düzenle" AÇIK/KAPALI düğmesi eklenir. Açıkken kilitli, türe özel, henüz yayınlanmamış ve karşıt özellikler uygulanabilir, normalde kuşanamayan türlere ekipman verilebilir ve genler yükseltici ve boşluk lokuslarına yerleştirilebilir.
-[*]Ayrıntı ekranlarına (birim, alt tür, krallık, şehir, kültür, din, klan, dil, ittifak, ordu, aile, savaş, entrika, eşya) kalem simgeli bir "Düzenle" sekmesi eklenir. Resmî ekranların kapsamadıklarını kapsar: bağlılık değişiklikleri, meslek ve iş sabitleme, silinmeyi önleme, şehir kaynakları ve yiyecek stokları, depo ekipmanı, diplomasi ve savaşlar ve daha fazlası.
+[*]Ayrıntı ekranlarına (birim, alt tür, krallık, şehir, kültür, din, klan, dil, ittifak, ordu, aile, savaş, entrika, eşya) kalem simgeli bir "Düzenle" sekmesi eklenir. Resmî ekranların kapsamadıklarını kapsar: bağlılık değişiklikleri, meslek ve iş sabitleme, silinmeyi önleme, şehir kaynakları ve yiyecek stokları, depo ekipmanı, diplomasi ve savaşlar ve daha fazlası. Krallık sayfası hazineyi de düzenlemeye izin verir: kralın parası ve dönüştürülmemiş ganimet. (WorldBox'ta ayrı bir krallık hazinesi yoktur; vergiler kralın ganimetine, ardından kralın parasına akar.)
 [*]Şehir kaynağı ve yiyecek panellerine, ilgili stok düzenleyicisini açan bir "+" düğmesi eklenir.
 [/list]
 Gereksinimler:
