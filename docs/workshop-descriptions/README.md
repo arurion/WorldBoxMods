@@ -46,10 +46,11 @@ Steam Workshop（Steamworks API）が対応するのはFull Platform Supportの3
 | fn | finnish | フィンランド語 |
 
 本体に無くSteam側だけにある言語も登録してある:
-latam（スペイン語・ラテンアメリカ）、bulgarian（ブルガリア語）。
-malay（マレー語）は説明文を用意したが、Steam-Uploader v1.0.0の対応言語一覧に
-無く「Invalid language code」で登録できなかった（Steam側の対応言語には含まれている）。
-登録済みは合計30言語。
+latam（スペイン語・ラテンアメリカ）、bulgarian（ブルガリア語）、
+malay（マレー語）。malayはSteam-Uploader v1.0.0の有効言語一覧に無く
+「Invalid language code」で弾かれるため、一覧内の `vietnamese` を
+`malay` に差し替えたコピーで登録した（2027-01-02、3MODとも成功）。
+登録済みは合計31言語。
 
 注意: アラビア語はSteamクライアントUI自体が未対応のため、閲覧側で表示される場面は限られる。
 
