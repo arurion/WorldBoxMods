@@ -15,7 +15,7 @@
   "speedcontrol_render_skip": "उच्च गति पर रेंडर छोड़ें",
   "speedcontrol_render_skip Description": "x20 से ऊपर हर तीसरा फ्रेम बनता है।",
   "speedcontrol_wheel_step": "Ctrl+व्हील महीन समायोजन",
-  "speedcontrol_wheel_step Description": "Ctrl+पहिया गति बदलता है (x1 से नीचे 0.1, x100 तक 1, x0.1 से नीचे विराम)। Shift से मूल चक्र।",
+  "speedcontrol_wheel_step Description": "Ctrl+व्हील गति बदलता है (x1 से नीचे 0.1, x100 तक 1, x0.1 से नीचे विराम)। Shift से मूल चक्र।",
   "speedcontrol_unlock_limits": "गति सीमाएँ हटाएँ",
   "speedcontrol_unlock_limits Description": "x1000 सीमा और 0.0001 न्यूनतम हटाता है। चालू करने पर पुष्टि चेतावनी दिखती है।",
   "speedcontrol_unlock_confirm_title": "सीमाएँ हटाएँ",

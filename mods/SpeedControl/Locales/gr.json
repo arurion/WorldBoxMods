@@ -14,7 +14,7 @@
   "speedcontrol_label_ui": "Προσαρμοσμένη ταχύτητα",
   "speedcontrol_render_skip": "Παράλειψη απόδοσης σε υψηλή ταχύτητα",
   "speedcontrol_render_skip Description": "Πάνω από x20 σχεδιάζει κάθε 3ο καρέ.",
-  "speedcontrol_wheel_step": "Λεπτή ρύθμιση Ctrl+ροδέλα",
+  "speedcontrol_wheel_step": "Λεπτή ρύθμιση Ctrl+τροχός",
   "speedcontrol_wheel_step Description": "Ctrl+τροχός ρυθμίζει την ταχύτητα (0.1 κάτω από x1, 1 έως x100, κάτω από x0.1 παύση). Shift για αρχική εναλλαγή.",
   "speedcontrol_unlock_limits": "Αφαίρεση ορίων ταχύτητας",
   "speedcontrol_unlock_limits Description": "Αφαιρεί το όριο x1000 και το ελάχιστο 0.0001. Η ενεργοποίηση δείχνει προειδοποίηση επιβεβαίωσης.",

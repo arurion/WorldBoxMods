@@ -91,11 +91,13 @@ namespace SpeedControl
             layout.spacing = 2f;
             LayoutElement element = root.GetComponent<LayoutElement>();
             element.flexibleWidth = 1f;
-            // Text の preferredHeight は幅未確定だと 0 になるため
-            // 高さを明示する（2行×2件＋余白）
             element.preferredWidth = 168f;
-            element.preferredHeight = 96f;
-            element.minHeight = 96f;
+            // 高さは固定しない。長文言語（独・露・希等）で3行以上に
+            // 折り返されても下の設定項目と重ならないよう、
+            // 中身の行数に合わせて伸びる形にする
+            ContentSizeFitter fitter =
+                root.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             // 橙: 極端な倍率では固まる / 赤: 生命が死に絶える
             MakeLine(root.transform, "SpeedControlNoteFreeze",
@@ -125,13 +127,17 @@ namespace SpeedControl
             {
                 text.font = LocalizedTextManager.current_font;
             }
+            // LocalizedText は本体側で RTL 整形（getRTLText）を
+            // 行うため、ar/fa/he でも語順は崩れない
             LocalizedText localized = obj.AddComponent<LocalizedText>();
             localized.key = localeKey;
             LayoutElement element = obj.GetComponent<LayoutElement>();
             element.flexibleWidth = 1f;
             element.preferredWidth = 160f;
-            element.preferredHeight = 44f;
-            element.minHeight = 44f;
+            element.minHeight = 22f;
+            ContentSizeFitter fitter =
+                obj.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             obj.GetComponent<RectTransform>().sizeDelta =
                 new Vector2(160f, 44f);
         }

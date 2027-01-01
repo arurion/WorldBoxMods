@@ -1,7 +1,11 @@
 {
   "author": "arurion",
-  "description": "Custom game speeds from 0 (frozen) and slow motion to any multiplier you type, added to the clock button cycle and speed panel. Ctrl+mouse wheel and the fine-adjustment bar in the official clock panel adjust speed in 0.1 steps below x1 and 1 steps up to x100. Effective speed is capped at x1000 by default; an optional setting removes the cap after a warning confirmation.",
+  "description": "Custom game speeds from 0 (frozen) and slow motion to any multiplier you type, plus debug x40, added to the clock button cycle and speed panel. Ctrl+mouse wheel and the fine-adjustment bar in the official clock panel adjust speed in 0.1 steps below x1 and 1 steps up to x100. Effective speed is capped at x1000 by default; an optional setting removes the cap after a warning confirmation.",
   "name": "SpeedControl",
   "version": "0.3.0",
-  "iconPath": "icon.png"
+  "iconPath": "icon.png",
+  "ai_attribution": "ai_made",
+  "ai_check_code": true,
+  "ai_check_art": true,
+  "ai_check_translation": true
 }

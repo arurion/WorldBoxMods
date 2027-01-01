@@ -225,11 +225,13 @@ namespace SpeedControl
                 new Color(0.9433962f, 0.21804914f, 0.28670585f),
                 12, -108f, 124f);
 
-            // ボタン行: 実行（赤）/ キャンセル（灰色）、各90x25.3
+            // ボタン行: 実行（赤）/ キャンセル（灰色）。
+            // 本体は各90x25.3だが、長文言語で文字が極端に
+            // 縮まないよう100幅・中心±55に広げる
             MakeButton(content, "Confirm", confirmSprite, confirmIcon,
-                "speedcontrol_unlock_confirm_button", 10, -51f, Confirm);
+                "speedcontrol_unlock_confirm_button", 10, -55f, Confirm);
             MakeButton(content, "Cancel", cancelSprite, cancelIcon,
-                "window_cancel", 12, 51f, Cancel);
+                "window_cancel", 12, 55f, Cancel);
 
             _root.SetActive(false);
             return true;
@@ -300,6 +302,8 @@ namespace SpeedControl
             text.horizontalOverflow = HorizontalWrapMode.Wrap;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             ApplyFont(text);
+            // LocalizedText は本体側で RTL 整形（getRTLText）を
+            // 行うため、ar/fa/he でも語順は崩れない
             LocalizedText localized = obj.AddComponent<LocalizedText>();
             localized.key = localeKey;
             RectTransform rect = obj.GetComponent<RectTransform>();
@@ -336,7 +340,7 @@ namespace SpeedControl
             rect.anchorMax = new Vector2(0.5f, 1f);
             rect.pivot = new Vector2(0.5f, 0.5f);
             rect.anchoredPosition = new Vector2(x, -188f);
-            rect.sizeDelta = new Vector2(90f, 25.3f);
+            rect.sizeDelta = new Vector2(100f, 25.3f);
 
             if (icon != null)
             {
@@ -363,9 +367,10 @@ namespace SpeedControl
             text.color = Color.white;
             text.raycastTarget = false;
             text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 4;
+            text.resizeTextMinSize = 6;
             text.resizeTextMaxSize = fontSize;
             ApplyFont(text);
+            // RTL 整形は LocalizedText 本体側が行う（上記と同じ）
             LocalizedText localized = labelObj.AddComponent<LocalizedText>();
             localized.key = localeKey;
             RectTransform labelRect = labelObj.GetComponent<RectTransform>();

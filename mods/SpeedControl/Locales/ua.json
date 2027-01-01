@@ -14,7 +14,7 @@
   "speedcontrol_label_ui": "Користувацька швидкість",
   "speedcontrol_render_skip": "Пропускати рендер на високій швидкості",
   "speedcontrol_render_skip Description": "Вище x20 малює кожен 3-й кадр.",
-  "speedcontrol_wheel_step": "Точне налаштування Ctrl+коліщатко",
+  "speedcontrol_wheel_step": "Точне налаштування Ctrl+колесо",
   "speedcontrol_wheel_step Description": "Ctrl+колесо регулює швидкість (0.1 нижче x1, 1 до x100, нижче x0.1 пауза). Shift для оригінального перемикання.",
   "speedcontrol_unlock_limits": "Зняти обмеження швидкості",
   "speedcontrol_unlock_limits Description": "Знімає ліміт x1000 і мінімум 0.0001. Увімкнення показує попередження з підтвердженням.",
