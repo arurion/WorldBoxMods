@@ -11,8 +11,10 @@ namespace SpeedControl
     /// <summary>
     /// 1刻み調整用の速度段。速度サイクルのリストには入れず、
     /// Ctrl+ホイールと時計UIのバー（− / スライダー / ＋）で倍率を
-    /// 直接変える。刻みは x1 未満が0.1、1〜20が1、20超〜40が5、
-    /// 40超〜100が10で、上限は x100。x100 超はカスタム速度枠の担当。
+    /// 直接変える。刻みは x1 未満が0.1、それ以上は x100 まで
+    /// ずっと1刻み。x100 超へ上げるのはカスタム速度枠の担当で、
+    /// カスタム枠で x100 超を選んでいる状態から下げる場合は
+    /// そこから1刻みで下げられる。
     ///
     /// アセットは時計アイコンの帯ごとに分ける。公式の
     /// PowerClockButton.Update() は Config.time_scale_asset.id が
@@ -65,6 +67,13 @@ namespace SpeedControl
             {
                 return 1;
             }
+            // 1刻み段は保持している値そのものを返す。float の
+            // multiplier × ticks を逆算すると 41→40.999… のような
+            // 誤差で次の刻みに進めなくなる帯がある
+            if (IsFine(asset))
+            {
+                return _value;
+            }
             return asset.ticks == 0 ? 0 : (double)asset.multiplier * asset.ticks;
         }
 
@@ -95,7 +104,19 @@ namespace SpeedControl
                 return;
             }
             double current = CurrentEffective();
+            // x100以上（カスタム枠含む）で上へ回しても何もしない。
+            // アセットだけすり替わって嘘の通知が出るのを防ぐ
+            if (direction > 0 && current >= MaxValue)
+            {
+                return;
+            }
             double next = direction > 0 ? NextUp(current) : NextDown(current);
+            // 手動一時停止中に x0.1 からさらに下げても何もしない
+            // （連動停止へすり替えると通知がおかしくなる）
+            if (next <= 0 && Config.paused)
+            {
+                return;
+            }
             if (next <= 0)
             {
                 SetValue(MinValue);
@@ -103,7 +124,8 @@ namespace SpeedControl
                 _pauseLinked = true;
                 return;
             }
-            SetValue(next);
+            // x100超から下げる場合だけ上限を超えた値を許可する
+            SetValue(next, pAllowAboveMax: current > MaxValue);
         }
 
         private static double NextUp(double current)
@@ -112,17 +134,9 @@ namespace SpeedControl
             {
                 return Math.Round((current + 0.1) * 10) / 10;
             }
-            if (current < 20)
-            {
-                return Math.Floor(current) + 1;
-            }
-            if (current < 40)
-            {
-                return Math.Floor(current / 5) * 5 + 5;
-            }
             if (current < MaxValue)
             {
-                return Math.Min(MaxValue, Math.Floor(current / 10) * 10 + 10);
+                return Math.Min(MaxValue, Math.Floor(current) + 1);
             }
             return current;
         }
@@ -133,15 +147,9 @@ namespace SpeedControl
             {
                 return Math.Round((current - 0.1) * 10) / 10;
             }
-            if (current <= 20)
-            {
-                return Math.Ceiling(current) - 1;
-            }
-            if (current <= 40)
-            {
-                return Math.Ceiling(current / 5) * 5 - 5;
-            }
-            return Math.Ceiling(current / 10) * 10 - 10;
+            // x100超（カスタム枠）からも1刻みで下げられるよう、
+            // ここでは上限で丸めない。SetValue 側で許可する
+            return Math.Ceiling(current) - 1;
         }
 
         private static int BandFor(double value)
@@ -155,7 +163,8 @@ namespace SpeedControl
             return 6;
         }
 
-        public static void SetValue(double value)
+        public static void SetValue(double value,
+            bool pAllowAboveMax = false)
         {
             if (value <= 0)
             {
@@ -165,7 +174,9 @@ namespace SpeedControl
                 return;
             }
             ClearPauseLink();
-            value = Math.Max(MinValue, Math.Min(MaxValue, value));
+            value = Math.Max(MinValue, pAllowAboveMax
+                ? value
+                : Math.Min(MaxValue, value));
             if (value < 1)
             {
                 value = Math.Round(value * 10) / 10;
@@ -338,7 +349,7 @@ namespace SpeedControl
         private const float CustomLabelMaxWidth = 27f;
         private const float ValueLabelMaxWidth = 34f;
 
-        // スライダーの離散段: 0, 0.1〜0.9, 1〜20, 25〜40, 50〜100
+        // スライダーの離散段: 0, 0.1〜0.9, 1〜100（ずっと1刻み）
         private static readonly double[] SliderSteps = BuildSliderSteps();
 
         private static ClockSpeedBar _instance;
@@ -353,14 +364,13 @@ namespace SpeedControl
         private float _presetRight;
         private float _presetY;
         private int _presetCount;
+        private string _lastSyncSignature;
 
         private static double[] BuildSliderSteps()
         {
             var steps = new List<double> { 0 };
             for (int i = 1; i <= 9; i++) steps.Add(i / 10.0);
-            for (int i = 1; i <= 20; i++) steps.Add(i);
-            for (int i = 25; i <= 40; i += 5) steps.Add(i);
-            for (int i = 50; i <= 100; i += 10) steps.Add(i);
+            for (int i = 1; i <= 100; i++) steps.Add(i);
             return steps.ToArray();
         }
 
@@ -558,6 +568,22 @@ namespace SpeedControl
                 }
             }
 
+            // 変更がなければ組み直さない（0.25秒ごとの定期確認対策）
+            string signature = SpeedControlConfig.Enabled.ToString();
+            foreach (WorldTimeScaleAsset asset in wanted)
+            {
+                double speed = asset.ticks == 0
+                    ? 0
+                    : Math.Round((double)asset.multiplier * asset.ticks, 6);
+                signature += "|" + asset.id + "=" +
+                    CustomSpeeds.FormatCompactLabel(speed);
+            }
+            if (signature == _lastSyncSignature)
+            {
+                return;
+            }
+            _lastSyncSignature = signature;
+
             // 不要なものを消す
             foreach (KeyValuePair<string, GameObject> pair in existing)
             {
@@ -599,6 +625,7 @@ namespace SpeedControl
                     tip = obj.AddComponent<TipButton>();
                 }
                 tip.textOnClick = asset.locale_key;
+                tip.textOnClickDescription = "";
                 tip.text_description_2 = "";
                 RectTransform rect = obj.GetComponent<RectTransform>();
                 rect.anchorMin = new Vector2(0.5f, 0.5f);
@@ -610,7 +637,7 @@ namespace SpeedControl
 
                 double speed = asset.ticks == 0
                     ? 0
-                    : (double)asset.multiplier * asset.ticks;
+                    : Math.Round((double)asset.multiplier * asset.ticks, 6);
                 Transform icon = obj.transform.Find("Icon");
                 if (icon != null)
                 {
@@ -722,9 +749,11 @@ namespace SpeedControl
             var obj = new GameObject("SpeedControlSlider");
             obj.transform.SetParent(transform, false);
             _slider = obj.AddComponent<Slider>();
+            // 位置は非線形配分（SliderPositionToSpeed 参照）。
+            // 段そのものは離散のまま、狙いやすさだけ配分する
             _slider.minValue = 0f;
-            _slider.maxValue = SliderSteps.Length - 1;
-            _slider.wholeNumbers = true;
+            _slider.maxValue = 1f;
+            _slider.wholeNumbers = false;
             _slider.navigation = new Navigation { mode = Navigation.Mode.None };
             LayoutElement element = obj.AddComponent<LayoutElement>();
             element.flexibleWidth = 1f;
@@ -796,7 +825,7 @@ namespace SpeedControl
             handleRect.sizeDelta = new Vector2(10f, 0f);
             _slider.handleRect = handleRect;
             _slider.targetGraphic = handle;
-            _slider.value = NearestSliderIndex(1);
+            _slider.value = SpeedToSliderPosition(1);
             _slider.onValueChanged.AddListener(OnSliderChanged);
         }
 
@@ -806,25 +835,51 @@ namespace SpeedControl
             {
                 return;
             }
-            int index = Math.Max(0,
-                Math.Min(SliderSteps.Length - 1, (int)Math.Round(value)));
-            FineSpeed.SetValue(SliderSteps[index]);
+            FineSpeed.SetValue(SliderPositionToSpeed(value));
         }
 
-        private static int NearestSliderIndex(double speed)
+        // スライダー配分: 左25%で x0〜x1（0.1刻み）、残り75%で
+        // x1〜x100（1刻み）。線形だと x0〜x1 が全体の1割弱しか
+        // なく狙いづらいため。段への丸めはここで行う
+        private const float LowRangeShare = 0.25f;
+
+        private static double SliderPositionToSpeed(float position)
         {
-            int best = 0;
+            position = Math.Max(0f, Math.Min(1f, position));
+            double raw = position <= LowRangeShare
+                ? position / LowRangeShare
+                : 1 + (position - LowRangeShare) /
+                    (1f - LowRangeShare) * 99;
+            double best = SliderSteps[0];
             double bestDiff = double.MaxValue;
-            for (int i = 0; i < SliderSteps.Length; i++)
+            foreach (double step in SliderSteps)
             {
-                double diff = Math.Abs(SliderSteps[i] - speed);
+                double diff = Math.Abs(step - raw);
                 if (diff < bestDiff)
                 {
                     bestDiff = diff;
-                    best = i;
+                    best = step;
                 }
             }
             return best;
+        }
+
+        private static float SpeedToSliderPosition(double speed)
+        {
+            if (speed <= 0)
+            {
+                return 0f;
+            }
+            if (speed <= 1)
+            {
+                return (float)(speed * LowRangeShare);
+            }
+            if (speed >= 100)
+            {
+                return 1f;
+            }
+            return LowRangeShare +
+                (float)((speed - 1) / 99 * (1f - LowRangeShare));
         }
 
         private static Sprite SafeSprite(string path)
@@ -879,11 +934,11 @@ namespace SpeedControl
                 DigitFont.SetLabel(_valueLabel, label,
                     ValueLabelMaxWidth, DigitHeight);
             }
-            int index = NearestSliderIndex(current);
-            if (Math.Abs(_slider.value - index) > 0.01f)
+            float position = SpeedToSliderPosition(current);
+            if (Math.Abs(_slider.value - position) > 0.001f)
             {
                 _syncingSlider = true;
-                _slider.value = index;
+                _slider.value = position;
                 _syncingSlider = false;
             }
         }

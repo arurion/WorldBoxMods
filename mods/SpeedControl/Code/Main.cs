@@ -33,15 +33,17 @@ namespace SpeedControl
     /// - 0 超〜20: multiplier = 倍率、ticks 1 (スローモーション含む)。
     /// - 20 超: multiplier を 20 以下に抑え、残りを ticks で稼ぐ
     ///   (x100 = 20 × 5回、x1000 = 20 × 50回)。
-    /// 実効倍率は x1000 で頭打ちにする。それ以上 (例: 2000000) を
-    /// そのまま通すと、ticks 1000回 × multiplier 2000 のような
-    /// 分解になり、1フレームの計算が終わらずゲームが固まった
-    /// ように見える (2027-01-01 実機で確認)。設定文字列自体は
-    /// 書き換えず、読み取り時に頭打ちにするため、ボタン表示と
-    /// ツールチップには実効値 (x1000) が出る。
-    /// 極小値 (0 超 0.0001 未満) も 0.0001 で頭打ちにする。
+    /// 実効倍率は既定で x1000 で頭打ちにする。それ以上
+    /// (例: 2000000) をそのまま通すと、ticks 1000回 ×
+    /// multiplier 2000 のような分解になり、1フレームの計算が
+    /// 終わらずゲームが固まったように見える (2027-01-01 実機で
+    /// 確認)。設定文字列自体は書き換えず、読み取り時に頭打ちに
+    /// するため、ボタン表示とツールチップには実効値 (x1000) が
+    /// 出る。極小値 (0 超 0.0001 未満) も 0.0001 で頭打ちにする。
     /// float へ落とすと 0 になり、本体エフェクトが multiplier で
     /// 割って NaN になるため。
+    /// 設定「制限を解除」を警告確認のうえでONにすると、頭打ちを
+    /// 外して入力値どおりの倍率が効く (UnlockGuard)。
     /// </summary>
     public class Main : BasicMod<Main>
     {
@@ -71,6 +73,7 @@ namespace SpeedControl
         public override void PostInit()
         {
             base.PostInit();
+            UnlockGuard.Check();
             CustomSpeeds.Refresh();
         }
 
@@ -85,6 +88,7 @@ namespace SpeedControl
                 return;
             }
             _nextRefresh = UnityEngine.Time.unscaledTime + 0.25f;
+            UnlockGuard.Check();
             CustomSpeeds.Refresh();
             ClockSpeedBar.EnsureInstalled();
         }
@@ -99,6 +103,27 @@ namespace SpeedControl
         // Ctrl+ホイールを段送りではなく1刻み調整にする (既定ON)。
         // OFFのときは本体どおり段送り。Shift併用時はONでも段送り。
         public static bool WheelStep => GetBool("speedcontrol_wheel_step", true);
+        // 実効倍率の頭打ち (x1000 / 0.0001) を外す。既定OFF。
+        // ONにした直後は警告確認が済むまで効かない (UnlockGuard)
+        public static bool UnlockLimits =>
+            GetBool("speedcontrol_unlock_limits", false);
+
+        public static void SetUnlockLimits(bool value)
+        {
+            try
+            {
+                if (Main.Instance != null)
+                {
+                    Main.Instance.GetConfig()[Group]
+                        ["speedcontrol_unlock_limits"]
+                        .SetValue(value, pSkipCallback: true);
+                    Main.Instance.GetConfig().Save();
+                }
+            }
+            catch (Exception)
+            {
+            }
+        }
 
         public static string SlotText(int slot)
         {
@@ -216,13 +241,16 @@ namespace SpeedControl
             {
                 value = 0;
             }
-            if (value > 0 && value < MinEffectiveSpeed)
+            if (!UnlockGuard.EffectiveUnlock)
             {
-                value = MinEffectiveSpeed;
-            }
-            if (value > MaxEffectiveSpeed)
-            {
-                value = MaxEffectiveSpeed;
+                if (value > 0 && value < MinEffectiveSpeed)
+                {
+                    value = MinEffectiveSpeed;
+                }
+                if (value > MaxEffectiveSpeed)
+                {
+                    value = MaxEffectiveSpeed;
+                }
             }
             return true;
         }
@@ -341,7 +369,8 @@ namespace SpeedControl
             bool renderSkip = SpeedControlConfig.RenderSkip;
             var values = new double[SlotCount];
             var active = new bool[SlotCount];
-            string signature = enabled + "|" + renderSkip;
+            string signature = enabled + "|" + renderSkip + "|" +
+                UnlockGuard.EffectiveUnlock;
             for (int i = 0; i < SlotCount; i++)
             {
                 string raw = SpeedControlConfig.SlotText(i);
@@ -442,12 +471,14 @@ namespace SpeedControl
             bool renderSkip)
         {
             // 呼び出し側でも丸めているが、極端な値が直接来ても
-            // ticks × multiplier が暴れないようここでも頭打ちにする
-            if (value > MaxEffectiveSpeed)
+            // ticks × multiplier が暴れないようここでも頭打ちにする。
+            // 「制限を解除」確認済みのときだけ頭打ちを外す
+            bool unlocked = UnlockGuard.EffectiveUnlock;
+            if (!unlocked && value > MaxEffectiveSpeed)
             {
                 value = MaxEffectiveSpeed;
             }
-            if (value > 0 && value < MinEffectiveSpeed)
+            if (!unlocked && value > 0 && value < MinEffectiveSpeed)
             {
                 value = MinEffectiveSpeed;
             }
@@ -471,12 +502,20 @@ namespace SpeedControl
             else
             {
                 double ticks = Math.Ceiling(value / MaxStepMultiplier);
-                if (ticks > MaxTicks)
+                // 制限解除時は ticks の頭打ちも外す。int の範囲と
+                // float 化で無限大にならないことだけは守る
+                double maxTicks = unlocked ? int.MaxValue : MaxTicks;
+                if (ticks > maxTicks)
                 {
-                    ticks = MaxTicks;
+                    ticks = maxTicks;
                 }
                 asset.ticks = (int)ticks;
-                asset.multiplier = (float)(value / ticks);
+                double multiplier = value / ticks;
+                if (multiplier > float.MaxValue)
+                {
+                    multiplier = float.MaxValue;
+                }
+                asset.multiplier = (float)multiplier;
                 // 本体の conway_ticks 最大は x40 の 40。それ以上は増やさない
                 asset.conway_ticks = 40;
                 // 本体 x40 と同じ高速域の扱い (移動の補正省略・雲のフェード)
@@ -566,6 +605,10 @@ namespace SpeedControl
     {
         private static HotkeyAction _original;
         private static HotkeyAction _ours;
+        // ホイール量の端数持ち越し。1ノッチ未満の細かいスクロール
+        // （トラックパッド等）を切り上げると暴走するため、溜めて
+        // 1ノッチ分たまったときだけ刻む
+        private static float _wheelAccum;
 
         public static void EnsureInstalled()
         {
@@ -605,6 +648,7 @@ namespace SpeedControl
             if (!SpeedControlConfig.Enabled ||
                 !SpeedControlConfig.WheelStep || shift)
             {
+                _wheelAccum = 0f;
                 _original?.Invoke(asset);
                 return;
             }
@@ -612,11 +656,29 @@ namespace SpeedControl
             {
                 return;
             }
+            _wheelAccum += y;
+            int notch = (int)_wheelAccum;
+            if (notch == 0)
+            {
+                return;
+            }
+            _wheelAccum -= notch;
+            if (Math.Abs(notch) > 20)
+            {
+                // 速く回した分は最大20刻みまで。余りは持ち越さない
+                notch = 20 * Math.Sign(notch);
+                _wheelAccum = 0f;
+            }
             WorldTimeScaleAsset before = Config.time_scale_asset;
             bool pausedBefore = Config.paused;
             double valueBefore = FineSpeed.CurrentEffective();
-            FineSpeed.Step(y > 0f ? 1 : -1);
-            if (Config.paused != pausedBefore && Config.paused)
+            for (int i = 0; i < Math.Abs(notch); i++)
+            {
+                FineSpeed.Step(notch > 0 ? 1 : -1);
+            }
+            if (Config.paused && FineSpeed.PauseLinked &&
+                (!pausedBefore ||
+                 Math.Abs(valueBefore) > 0.0001))
             {
                 // 本体の一時停止ボタンと同じ表示にする
                 try

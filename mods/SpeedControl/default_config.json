@@ -29,6 +29,11 @@
       "BoolVal": true,
       "Id": "speedcontrol_wheel_step",
       "Type": "SWITCH"
+    },
+    {
+      "BoolVal": false,
+      "Id": "speedcontrol_unlock_limits",
+      "Type": "SWITCH"
     }
   ]
 }
