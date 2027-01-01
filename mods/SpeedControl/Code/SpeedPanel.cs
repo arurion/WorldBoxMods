@@ -325,7 +325,7 @@ namespace SpeedControl
             var fillAreaObj = new GameObject("Fill Area");
             fillAreaObj.transform.SetParent(obj.transform, false);
             RectTransform fillAreaRect =
-                fillAreaObj.GetComponent<RectTransform>();
+                fillAreaObj.AddComponent<RectTransform>();
             fillAreaRect.anchorMin = new Vector2(0f, 0.5f);
             fillAreaRect.anchorMax = new Vector2(1f, 0.5f);
             fillAreaRect.pivot = new Vector2(0.5f, 0.5f);
@@ -346,7 +346,7 @@ namespace SpeedControl
             var handleAreaObj = new GameObject("Handle Slide Area");
             handleAreaObj.transform.SetParent(obj.transform, false);
             RectTransform handleAreaRect =
-                handleAreaObj.GetComponent<RectTransform>();
+                handleAreaObj.AddComponent<RectTransform>();
             handleAreaRect.anchorMin = Vector2.zero;
             handleAreaRect.anchorMax = Vector2.one;
             handleAreaRect.offsetMin = new Vector2(8f, 0f);
