@@ -4,7 +4,7 @@
 タグ案: UI & QoL、Quality of Life、Utility、AI-Made（+ Mod は自動）
 
 ```text
-SpeedControl adds custom speed steps to the WorldBox clock button cycle. You type the multiplier yourself: 0 freezes the simulation, 0.1 is slow motion, 7.5 sits between x5 and x10, and 100 or more goes beyond the debug-only x40. There is no upper limit in the settings.
+SpeedControl adds custom speed steps to the WorldBox clock button cycle. You type the multiplier yourself: 0 freezes the simulation, 0.1 is slow motion, 7.5 sits between x5 and x10, and 100 or more goes beyond the debug-only x40. The effective speed is capped at x1000 by default; an optional setting removes the cap after a warning confirmation.
 
 By default two steps are added, x0.1 and x100, so the cycle becomes:
 x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
@@ -36,7 +36,7 @@ Notes:
 Source code: https://github.com/arurion/WorldBoxMods
 
 [hr][/hr]
-SpeedControlは、WorldBoxの時計ボタンの速度切り替えに、倍率を自分で指定できるカスタム速度の段を追加するMODです。0でシミュレーション停止、0.1でスローモーション、7.5ならx5とx10の間、100以上はデバッグ専用のx40を超える速さになります。設定上の上限はありません。
+SpeedControlは、WorldBoxの時計ボタンの速度切り替えに、倍率を自分で指定できるカスタム速度の段を追加するMODです。0でシミュレーション停止、0.1でスローモーション、7.5ならx5とx10の間、100以上はデバッグ専用のx40を超える速さになります。実効倍率は既定でx1000で頭打ちになり、任意設定で警告確認のうえ頭打ちを外せます。
 
 既定ではx0.1とx100の2段が追加され、速度の並びは次のようになります。
 x0.1、x0.5、x1、x2、x3、x4、x5、x10、x15、x20、x40、x100
@@ -72,4 +72,6 @@ This mod utilizes generative AI for:
 [b]•[/b] Code / Logic
 [b]•[/b] Textures / Sprites
 [b]•[/b] Translations / Text
+(in compliance with Steam Workshop guidelines)
+[hr][/hr]
 ```

@@ -305,7 +305,9 @@ namespace SpeedControl
             // LocalizedText は本体側で RTL 整形（getRTLText）を
             // 行うため、ar/fa/he でも語順は崩れない
             LocalizedText localized = obj.AddComponent<LocalizedText>();
-            localized.key = localeKey;
+            // 直代入だと Awake 時点では key が空のままになるため、
+            // 確実に反映される setKeyAndUpdate を使う
+            localized.setKeyAndUpdate(localeKey);
             RectTransform rect = obj.GetComponent<RectTransform>();
             rect.anchorMin = new Vector2(0.5f, 1f);
             rect.anchorMax = new Vector2(0.5f, 1f);
@@ -372,7 +374,7 @@ namespace SpeedControl
             ApplyFont(text);
             // RTL 整形は LocalizedText 本体側が行う（上記と同じ）
             LocalizedText localized = labelObj.AddComponent<LocalizedText>();
-            localized.key = localeKey;
+            localized.setKeyAndUpdate(localeKey);
             RectTransform labelRect = labelObj.GetComponent<RectTransform>();
             labelRect.anchorMin = Vector2.zero;
             labelRect.anchorMax = Vector2.one;

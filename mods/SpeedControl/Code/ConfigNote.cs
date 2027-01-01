@@ -53,6 +53,11 @@ namespace SpeedControl
                 }
                 _note.SetActive(true);
                 _note.transform.SetAsFirstSibling();
+                // 子側を先に確定させてから親を再構築する。
+                // 両方に ContentSizeFitter があるため、親だけ回すと
+                // 1回目のレイアウトで高さが確定しきらず重なることがある
+                LayoutRebuilder.ForceRebuildLayoutImmediate(
+                    _note.transform as RectTransform);
                 LayoutRebuilder.ForceRebuildLayoutImmediate(
                     content as RectTransform);
             }
@@ -92,6 +97,12 @@ namespace SpeedControl
             LayoutElement element = root.GetComponent<LayoutElement>();
             element.flexibleWidth = 1f;
             element.preferredWidth = 168f;
+            // 親の VerticalLayoutGroup は childControlWidth=false が
+            // 既定（仕様書58 §4.1）のため、preferredWidth だけだと
+            // 無視されて Unity 初期値の幅100pxに潰れる恐れがある。
+            // sizeDelta を明示しておけばどちらでも安全
+            root.GetComponent<RectTransform>().sizeDelta =
+                new Vector2(168f, 44f);
             // 高さは固定しない。長文言語（独・露・希等）で3行以上に
             // 折り返されても下の設定項目と重ならないよう、
             // 中身の行数に合わせて伸びる形にする
@@ -130,7 +141,9 @@ namespace SpeedControl
             // LocalizedText は本体側で RTL 整形（getRTLText）を
             // 行うため、ar/fa/he でも語順は崩れない
             LocalizedText localized = obj.AddComponent<LocalizedText>();
-            localized.key = localeKey;
+            // 直代入だと Awake 時点では key が空のままになるため、
+            // 確実に反映される setKeyAndUpdate を使う
+            localized.setKeyAndUpdate(localeKey);
             LayoutElement element = obj.GetComponent<LayoutElement>();
             element.flexibleWidth = 1f;
             element.preferredWidth = 160f;

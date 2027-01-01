@@ -378,6 +378,18 @@ namespace SpeedControl
                 signature += "|" + raw;
             }
 
+            // 制限解除ONで x1000 超の FineSpeed（カスタム枠から
+            // 1刻みで下げた状態）を選んだまま制限解除をOFFへ戻すと、
+            // FineSpeed は段リスト外のため組み直し対象にならず
+            // x15000 等のまま残る。頭打ちの x1000 へ丸め直す
+            if (!UnlockGuard.EffectiveUnlock &&
+                FineSpeed.IsFine(Config.time_scale_asset) &&
+                FineSpeed.CurrentEffective() > MaxEffectiveSpeed)
+            {
+                FineSpeed.SetValue(MaxEffectiveSpeed,
+                    pAllowAboveMax: true);
+            }
+
             bool present = true;
             for (int i = 0; i < SlotCount; i++)
             {
@@ -609,6 +621,7 @@ namespace SpeedControl
         // （トラックパッド等）を切り上げると暴走するため、溜めて
         // 1ノッチ分たまったときだけ刻む
         private static float _wheelAccum;
+        private static float _wheelLastTime;
 
         public static void EnsureInstalled()
         {
@@ -656,6 +669,14 @@ namespace SpeedControl
             {
                 return;
             }
+            // 古い端数が残っていると、逆向きに回し始めた最初の
+            // 1回が相殺されて無反応になる。0.5秒入力が無ければ捨てる
+            float now = UnityEngine.Time.unscaledTime;
+            if (now - _wheelLastTime > 0.5f)
+            {
+                _wheelAccum = 0f;
+            }
+            _wheelLastTime = now;
             _wheelAccum += y;
             int notch = (int)_wheelAccum;
             if (notch == 0)

@@ -1028,6 +1028,10 @@ namespace SpeedControl
 
         public static Sprite SpriteFor(string text)
         {
+            if (string.IsNullOrEmpty(text))
+            {
+                text = " ";
+            }
             Sprite cached;
             if (Cache.TryGetValue(text, out cached))
             {
