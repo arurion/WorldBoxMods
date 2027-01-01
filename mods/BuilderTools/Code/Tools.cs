@@ -214,25 +214,90 @@ namespace BuilderTools
             }
         }
 
-        /// <summary>鍬アイコン。本体の手持ち道具スプライト
-        /// （items/tools/tool_hoe、UnitHandToolLibrary の hoe）を流用し、
-        /// 取れなければ農民ジョブアイコンへ落とす。</summary>
+        private static Sprite _hoeIcon;
+
+        /// <summary>鍬アイコン。他のパワーアイコンと同じ28×28で
+        /// 描いた自前ドット絵（本体の手持ち道具 tool_hoe は5×7で、
+        /// 並ぶと解像度が低くぼやけるため使わない）。色は本体の
+        /// 斧アイコン等の木・金属の色調に合わせている。
+        /// 生成に失敗したら農民ジョブアイコンへ落とす。</summary>
         internal static Sprite HoeIcon()
         {
+            if (_hoeIcon != null)
+            {
+                return _hoeIcon;
+            }
             try
             {
-                Sprite sprite =
-                    SpriteTextureLoader.getSprite("items/tools/tool_hoe");
-                if (sprite != null)
+                // D/M/L=木（暗/中/明）、d/m/l/h=金属（暗/中/明/光）
+                string[] rows =
                 {
-                    return sprite;
+                "............................",
+                "............................",
+                "............................",
+                "............................",
+                "..............ddddddddddd...",
+                "..............dhhhhmmmmmd...",
+                ".............dmmmmmmmmmmld..",
+                "..............dmmmmmlhhhld..",
+                "..............dddmmmlhhhld..",
+                "..............Mdmmmdllhhhld.",
+                ".............MLMdmddllhhhld.",
+                "............MMLMMd.dllhhhld.",
+                "...........MMLMMD..dllhhhld.",
+                "..........MMLMMD...dlllhldd.",
+                "..........MLMMD....dddllld..",
+                ".........MMLDD.......ddld...",
+                "........MMLMMD.........d....",
+                ".......MMLMMD...............",
+                "......MMLMMD................",
+                "......MMLDD.................",
+                ".....MMLMD..................",
+                "....MMMMMD..................",
+                "....DMMDD...................",
+                "....DMMD....................",
+                "....DDDD....................",
+                ".....DD.....................",
+                "............................",
+                "............................",
+                };
+                Texture2D texture = new Texture2D(28, 28,
+                    TextureFormat.RGBA32, false);
+                texture.filterMode = FilterMode.Point;
+                texture.anisoLevel = 0;
+                for (int y = 0; y < 28; y++)
+                {
+                    for (int x = 0; x < 28; x++)
+                    {
+                        texture.SetPixel(x, 27 - y,
+                            HoePixel(rows[y][x]));
+                    }
                 }
+                texture.Apply();
+                _hoeIcon = Sprite.Create(texture,
+                    new Rect(0f, 0f, 28f, 28f),
+                    new Vector2(0.5f, 0.5f), 1f);
+                return _hoeIcon;
             }
             catch (Exception)
             {
-                // フォールバックへ
+                return Icon("ui/Icons/citizen_jobs/iconCitizenJobFarmer");
             }
-            return Icon("ui/Icons/citizen_jobs/iconCitizenJobFarmer");
+        }
+
+        private static Color32 HoePixel(char c)
+        {
+            switch (c)
+            {
+                case 'D': return new Color32(79, 52, 9, 255);
+                case 'M': return new Color32(132, 92, 28, 255);
+                case 'L': return new Color32(185, 138, 62, 255);
+                case 'd': return new Color32(52, 57, 57, 255);
+                case 'm': return new Color32(98, 119, 119, 255);
+                case 'l': return new Color32(160, 180, 180, 255);
+                case 'h': return new Color32(211, 230, 230, 255);
+                default: return new Color32(0, 0, 0, 0);
+            }
         }
 
         /// <summary>選択肢に出す建物アセット（テンプレートを除く）。</summary>
