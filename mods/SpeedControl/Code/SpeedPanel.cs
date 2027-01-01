@@ -421,26 +421,10 @@ namespace SpeedControl
                 return;
             }
 
-            // 時計ボタンの真上に寄せる（解像度・UIスケールに追随）
-            RectTransform clockRect =
-                _clock.GetComponent<RectTransform>();
-            var corners = new Vector3[4];
-            clockRect.GetWorldCorners(corners);
-            float scale = _canvas.scaleFactor > 0 ? _canvas.scaleFactor : 1f;
-            // 本体キャンバスはカメラ空間で、world corners は画面座標では
-            // ない。時計側キャンバスのカメラで画面座標へ変換してから
-            // 自前オーバーレイキャンバスの座標へ戻す。
-            Canvas clockCanvas = _clock.GetComponentInParent<Canvas>();
-            Camera clockCamera = clockCanvas != null &&
-                clockCanvas.renderMode != RenderMode.ScreenSpaceOverlay
-                ? clockCanvas.worldCamera : null;
-            Vector2 bottomLeft = RectTransformUtility.WorldToScreenPoint(
-                clockCamera, corners[0]);
-            Vector2 topLeft = RectTransformUtility.WorldToScreenPoint(
-                clockCamera, corners[1]);
-            _panelRect.anchoredPosition = new Vector2(
-                bottomLeft.x / scale,
-                topLeft.y / scale + 6f);
+            // 時計ボタンの真上（左下・下部バーの上）に固定する。
+            // 本体キャンバスの world corners は画面座標と一致せず
+            // 変換も安定しないため、実画面のバーの高さに合わせる。
+            _panelRect.anchoredPosition = new Vector2(16f, 202f);
 
             ApplyFont(_title);
             ApplyFont(_valueLabel);
