@@ -7,7 +7,7 @@ namespace BuilderTools
 {
     /// <summary>
     /// 建造物コンストラクタ・種類別取り壊し・移動・道路ブラシ・
-    /// 畑ブラシ。
+    /// 鍬。
     /// AnarchyMod から分離したツール群で、単体でも通常ルール下で
     /// 動く。AnarchyMod 併用時は、配置が本体 canBuildFrom を通る
     /// ため制限解除の設定が自然に効く（ハード依存なし）。

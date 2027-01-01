@@ -13,7 +13,7 @@ using UnityEngine.UI;
 namespace BuilderTools
 {
     /// <summary>
-    /// 建造物の配置・種類別取り壊し・移動・道路ブラシ・畑ブラシの
+    /// 建造物の配置・種類別取り壊し・移動・道路ブラシ・鍬の
     /// ツール群。
     /// AnarchyMod から分離したもので、単体でも通常ルール下で動く。
     ///
@@ -108,9 +108,9 @@ namespace BuilderTools
             TryInit(() =>
             {
                 GodPower fieldPower = EnsurePower("builder_field_tool",
-                    () => LocText("builder_field_tool", "Farm field brush"),
+                    () => LocText("builder_field_tool", "Hoe"),
                     () => LocText("builder_field_tool_description",
-                        "Paint farm fields so wheat can be planted on them. Only farmable terrain (soil, grass and the like) can be painted, and tiles with buildings are skipped. With AnarchyMod's ignore-terrain setting on, the terrain restriction is lifted."),
+                        "Till farm fields with a hoe so wheat can be planted on them. Only farmable terrain (soil, grass and the like) can be painted, and tiles with buildings are skipped. With AnarchyMod's ignore-terrain setting on, the terrain restriction is lifted."),
                     PaintField);
                 fieldPower.force_brush = null;
                 fieldPower.show_tool_sizes = true;
@@ -119,7 +119,7 @@ namespace BuilderTools
                 fieldPower.click_power_action = null;
                 fieldPower.click_power_brush_action = PaintFieldBrush;
                 fieldButton = PowerButtonCreator.CreateGodPowerButton(
-                    "builder_field_tool", Icon("ui/Icons/citizen_jobs/iconCitizenJobFarmer"));
+                    "builder_field_tool", HoeIcon());
             });
             try
             {
@@ -212,6 +212,27 @@ namespace BuilderTools
             {
                 return null;
             }
+        }
+
+        /// <summary>鍬アイコン。本体の手持ち道具スプライト
+        /// （items/tools/tool_hoe、UnitHandToolLibrary の hoe）を流用し、
+        /// 取れなければ農民ジョブアイコンへ落とす。</summary>
+        internal static Sprite HoeIcon()
+        {
+            try
+            {
+                Sprite sprite =
+                    SpriteTextureLoader.getSprite("items/tools/tool_hoe");
+                if (sprite != null)
+                {
+                    return sprite;
+                }
+            }
+            catch (Exception)
+            {
+                // フォールバックへ
+            }
+            return Icon("ui/Icons/citizen_jobs/iconCitizenJobFarmer");
         }
 
         /// <summary>選択肢に出す建物アセット（テンプレートを除く）。</summary>
@@ -1143,7 +1164,7 @@ namespace BuilderTools
             }
         }
 
-        // ---- 畑ブラシ ----
+        // ---- 鍬 ----
 
         /// <summary>
         /// 本体にプレイヤー用畑パワーが無いため新設する。畑は topタイル
