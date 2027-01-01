@@ -1135,6 +1135,27 @@ namespace AllEditor
                     v => kingdom.data.banner_background_id = v,
                     () => kingdom.data.banner_icon_id,
                     v => kingdom.data.banner_icon_id = v);
+                // 国庫: 本体に王国専用の国庫フィールドは無く、貢納は王の
+                // loot を経て王の所持金 (money) になる。公式の王国画面が
+                // ruler_money として表示するのも王の money。
+                w.AddHeader(L("alleditor_meta_treasury", "国庫"));
+                Actor king = kingdom.king;
+                if (Alive(king))
+                {
+                    NumberInt(w, L("alleditor_meta_treasury_money", "国庫（王の所持金）"),
+                        () => king.data.money,
+                        v => king.data.money = Mathf.Clamp(v, 0, 99999),
+                        10f, 0, 99999);
+                    NumberInt(w, L("alleditor_meta_treasury_loot", "王のloot（未換金）"),
+                        () => king.data.loot,
+                        v => king.data.loot = Mathf.Clamp(v, 0, 99999),
+                        10f, 0, 99999);
+                }
+                else
+                {
+                    w.AddLabel(L("alleditor_meta_treasury_no_king",
+                        "王がいないため国庫はありません"));
+                }
                 return;
             }
             if (category == "traits")
