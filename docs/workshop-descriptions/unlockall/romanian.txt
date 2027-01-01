@@ -1,34 +1,34 @@
-UnlockAll deblochează conținutul blocat din WorldBox când jocul pornește.
+UnlockAll deblochează conținutul blocat din WorldBox la pornirea jocului.
 
 Ce deblochează:
 [list]
 [*]Realizări
 [*]Trăsături (unitate, cultură, limbă, subspecie, clan, regat, religie)
-[*]Echipament (arme și armură)
+[*]Echipament (arme și armuri)
 [*]Gene
 [*]Unități (fereastra de cunoștințe)
 [*]Comploturi
 [/list]
-Fiecare categorie poate fi activată sau dezactivată în setările modurilor NeoModLoader. Schimbările intră în vigoare la următoarea pornire a jocului.
+Fiecare categorie poate fi pornită sau oprită în setările modurilor NeoModLoader. Modificările se aplică la următoarea pornire a jocului.
 
 Cerințe:
 [list]
-[*]NeoModLoader (instalați-l o dată manual, urmând pagina sa din Workshop)
+[*]NeoModLoader (instalează-l o singură dată manual după pagina de Workshop)
 [*]Experimental Mode activat în setările jocului
 [/list]
 Note:
 [list]
-[*]Deblocarea este permanentă. Eliminarea modului nu o anulează. Faceți o copie de rezervă a datelor de progres (worldboxProgress) înainte de instalare, dacă ați putea dori să reveniți.
+[*]Deblocarea este permanentă. Eliminarea modului nu o anulează. Fă copie de rezervă pentru datele de progres (worldboxProgress) înainte de instalare dacă vrei să poți reveni.
 [*]Deblocarea realizărilor deblochează și realizările Steam corespunzătoare.
-[*]Unele trăsături, echipamente, gene, unități și comploturi sunt legate de realizări. Dacă „Unlock achievements” este dezactivat, activați „Unlock linked achievements” pentru a debloca doar realizările cerute de categoriile activate.
-[*]Acceptă toate cele 38 de limbi ale jocului de bază.
+[*]Unele trăsături, echipamente, gene, unități și comploturi depind de realizări. Dacă „Deblochează realizările” este oprit, activează „Deblochează realizările legate” pentru a le debloca doar pe cele cerute de categoriile activate.
+[*]Suportă toate cele 38 de limbi ale jocului de bază.
 [/list]
 Cod sursă: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Divulgarea conținutului AI (AI-Made):[/b]
-Acest mod utilizează AI generativă pentru:
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Acest mod folosește AI generativ pentru:
 [b]•[/b] Cod / Logică
 [b]•[/b] Texturi / Sprite-uri (pictogramă)
 [b]•[/b] Traduceri / Text
-(în conformitate cu regulile Steam Workshop)
+(în conformitate cu ghidul Steam Workshop)
 [hr][/hr]

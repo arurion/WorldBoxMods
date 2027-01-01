@@ -1,0 +1,38 @@
+A SpeedControl egyéni sebességfokozatokat ad a WorldBox óragombjának ciklusához. A szorzót magad adod meg: a 0 megállítja a szimulációt, a 0.1 lassítás, a 7.5 az x5 és x10 közé kerül, a 100 vagy nagyobb pedig túllép a hibakeresési x40-en. A tényleges sebesség alapértelmezetten x1000-nél korlátozva van; egy opcionális beállítás figyelmeztetés után feloldja a korlátot.
+
+Alapértelmezetten két fokozat kerül be, x0.1 és x100, így a sorrend:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(A hibakeresési x40 is elérhető, amíg a mod aktív.)
+
+Így működik:
+[list]
+[*]Legfeljebb 3 egyéni hely a mod beállításaiban. Írj be bármilyen szorzót (0, 0.1, 7.5, 100, 1000; az x100 és 1e3 is működik). Üresen hagyva kikapcsol.
+[*]Az egyéni fokozatok szorzó szerint kerülnek be: a lassítás az x0.5 elé, a nagy sebességek az x20 mögé.
+[*]A nagy szorzók ugyanazt a módszert használják, mint az alap x40 (20x eltelt idő, ismételt szimulációs lépések): x100 képkockánként 5 lépést futtat, x1000 pedig 50-et.
+[*]A Ctrl+egérgörgő finoman állítja a sebességet: x1 alatt 0.1-es, x100-ig 1-es lépésekben. x0.1 alá menve szünetelteti a játékot (mint a szünet gomb); felfelé görgetve x0.1-nél folytatja. A Ctrl+Shift+görgő megtartja az alap váltást.
+[*]A hivatalos órapanel felül egy finombeállító sávot kap: aktuális sebesség, - / + gombok (nyomva tartva ismétel) és egy x0–x100 csúszka lassítással együtt. Az egyéni gombok az alapok mellett állnak. Semmi nem marad állandóan látható. x100 felett az egyéni helyeket használd.
+[*]A tényleges sebesség alapból x1000-nél korlátozva van, hogy a szélsőséges értékek ne fagyasszák le a játékot. A „Sebességkorlátok eltávolítása” beállítás megerősítés után leveszi a korlátot; szélsőséges szorzók lefagyaszthatják a játékot.
+[*]Opcionális képkocka-kihagyás x20 felett (minden 3. képkockát rajzolja) a jobb képkockasebességért nagyon nagy szorzóknál.
+[*]A mod kikapcsolása a beállításokban visszaállítja az alap sebességciklust.
+[/list]
+Követelmények:
+[list]
+[*]NeoModLoader (telepítsd egyszer kézzel a Workshop-oldala szerint)
+[*]Experimental Mode bekapcsolva a játék beállításaiban
+[/list]
+Megjegyzések:
+[list]
+[*]Figyelmeztetés: ha a sebesség túl magas, a szimuláció nem bírja követni és az élet kipusztulhat. Fontos világokban ne emeld túl magasra a szorzót.
+[*]A nagy szorzók megterhelőek: minden képkocka annyi időt szimulál, így esik az FPS, szélsőséges értékeknél pedig lefagyhat a játék. Csökkentsd az értéket, vagy indítsd újra a játékot, ha nem válaszol. A sebesség nem kerül a mentésbe, így a mod eltávolítása nem rontja el a mentéseket.
+[*]Amíg egy ablak nyitva van, az alapjáték képkockánként egy lépésre korlátozza a szimulációt, így a nagyon nagy sebességek lassabbak a szorzójuknál (akárcsak az x40).
+[*]Támogatja az alapjáték mind a 38 nyelvét. Az angolon és japánon kívüli fordítások gépi fordítások.
+[/list]
+Forráskód: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Ez a mod generatív AI-t használ az alábbiakhoz:
+[b]•[/b] Kód / Logika
+[b]•[/b] Textúrák / Sprite-ok
+[b]•[/b] Fordítások / Szöveg
+(a Steam Workshop irányelveivel összhangban)
+[hr][/hr]

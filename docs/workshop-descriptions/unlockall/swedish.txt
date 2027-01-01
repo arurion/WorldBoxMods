@@ -1,31 +1,31 @@
 UnlockAll låser upp låst innehåll i WorldBox när spelet startar.
 
-Vad den låser upp:
+Vad som låses upp:
 [list]
 [*]Prestationer
 [*]Egenskaper (enhet, kultur, språk, underart, klan, kungarike, religion)
-[*]Utrustning (vapen och rustning)
+[*]Utrustning (vapen och rustningar)
 [*]Gener
 [*]Enheter (kunskapsfönstret)
 [*]Komplotter
 [/list]
-Varje kategori kan slås på eller av i NeoModLoaders modinställningar. Ändringar träder i kraft vid nästa spelstart.
+Varje kategori kan slås på eller av i NeoModLoaders moddinställningar. Ändringar gäller vid nästa start.
 
 Krav:
 [list]
-[*]NeoModLoader (installera den en gång manuellt enligt dess Workshop-sida)
+[*]NeoModLoader (installera en gång manuellt enligt dess Workshop-sida)
 [*]Experimental Mode aktiverat i spelinställningarna
 [/list]
 Anteckningar:
 [list]
-[*]Upplåsningen är permanent. Att ta bort modden ångrar den inte. Säkerhetskopiera dina framstegsdata (worldboxProgress) innan du installerar om du kanske vill återställa.
-[*]Att låsa upp prestationer låser också upp motsvarande Steam-prestationer.
-[*]Vissa egenskaper, utrustning, gener, enheter och komplotter är knutna till prestationer. Om "Lås upp prestationer" är av, aktivera "Lås upp länkade prestationer" för att bara låsa upp de prestationer som krävs av kategorierna du aktiverade.
-[*]Stöder alla 38 språk i basspelet.
+[*]Upplåsningen är permanent. Att ta bort modden återställer den inte. Säkerhetskopiera din framstegsdata (worldboxProgress) före installation om du vill kunna ångra.
+[*]Att låsa upp prestationer låser även upp motsvarande Steam-prestationer.
+[*]Vissa egenskaper, utrustning, gener, enheter och komplotter är kopplade till prestationer. Om "Lås upp prestationer" är av, aktivera "Lås upp länkade prestationer" för att bara låsa upp de som krävs av dina aktiva kategorier.
+[*]Stöder alla 38 språk i grundspelet.
 [/list]
 Källkod: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Upplysning om AI-innehåll (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Denna mod använder generativ AI för:
 [b]•[/b] Kod / Logik
 [b]•[/b] Texturer / Sprites (ikon)

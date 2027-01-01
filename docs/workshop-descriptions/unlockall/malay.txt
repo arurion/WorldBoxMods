@@ -1,31 +1,31 @@
-UnlockAll membuka kandungan yang berkunci dalam WorldBox apabila permainan bermula.
+UnlockAll membuka kandungan yang dikunci dalam WorldBox apabila permainan dimulakan.
 
-Yang dibukanya:
+Apa yang dibuka:
 [list]
 [*]Pencapaian
-[*]Sifat (unit, budaya, bahasa, subspesies, puak, kerajaan, agama)
+[*]Ciri (unit, budaya, bahasa, subspesies, puak, kerajaan, agama)
 [*]Peralatan (senjata dan perisai)
 [*]Gen
 [*]Unit (tetingkap pengetahuan)
-[*]Plot
+[*]Komplot
 [/list]
-Setiap kategori boleh dihidupkan atau dimatikan dalam tetapan mod NeoModLoader. Perubahan berkuat kuasa pada permulaan permainan yang berikutnya.
+Setiap kategori boleh dihidupkan atau dimatikan dalam tetapan mod NeoModLoader. Perubahan berkuat kuasa pada permulaan permainan seterusnya.
 
 Keperluan:
 [list]
-[*]NeoModLoader (pasang sekali secara manual, mengikut halaman Workshop-nya)
-[*]Experimental Mode dihidupkan dalam tetapan permainan
+[*]NeoModLoader (pasang sekali secara manual mengikut halaman Workshop)
+[*]Experimental Mode diaktifkan dalam tetapan permainan
 [/list]
 Nota:
 [list]
-[*]Pembukaan adalah kekal. Mengalih keluar mod tidak membatalkannya. Sandarkan data kemajuan anda (worldboxProgress) sebelum memasang jika anda mungkin ingin mengembalikannya.
-[*]Membuka pencapaian juga membuka pencapaian Steam yang berkenaan.
-[*]Sesetengah sifat, peralatan, gen, unit dan plot terikat pada pencapaian. Jika "Buka pencapaian" dimatikan, hidupkan "Buka pencapaian berkaitan" untuk membuka hanya pencapaian yang diperlukan oleh kategori yang anda hidupkan.
+[*]Pembukaan adalah kekal. Membuang mod tidak mengembalikannya. Sandarkan data kemajuan (worldboxProgress) sebelum memasang jika anda mungkin mahu kembali.
+[*]Membuka pencapaian turut membuka pencapaian Steam yang sepadan.
+[*]Sesetengah ciri, peralatan, gen, unit dan komplot terikat kepada pencapaian. Jika "Buka pencapaian" dimatikan, aktifkan "Buka pencapaian berkaitan" untuk hanya membuka pencapaian yang diperlukan oleh kategori yang diaktifkan.
 [*]Menyokong kesemua 38 bahasa permainan asas.
 [/list]
 Kod sumber: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Pendedahan Kandungan AI (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Mod ini menggunakan AI generatif untuk:
 [b]•[/b] Kod / Logik
 [b]•[/b] Tekstur / Sprite (ikon)

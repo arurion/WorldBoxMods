@@ -1,29 +1,29 @@
-AllEditor är en redigeringsmod för WorldBox. Redigeringen görs på spelets egna skärmar.
+AllEditor är en editormod för WorldBox. Redigeringen sker direkt inuti spelets egna skärmar.
 
 Så fungerar det:
 [list]
-[*]Dubbelklicka på ett visat nummer på en detaljskärm för att redigera det på plats.
-[*]Officiella redigeringsskärmar (egenskaper, utrustning, gener, världslagar) får en PÅ/AV-växel för "Tvinga redigering" längst upp. När den är på kan låsta (ännu inte upplåsta), artbegränsade och motsatta egenskaper tillämpas, utrustning kan ges till arter som normalt inte kan bära den, och gener kan placeras i förstärkar- och tomrumsloci.
-[*]En pennflik "Redigera" läggs till på detaljskärmar (enhet, underart, kungarike, stad, kultur, religion, klan, språk, allians, armé, familj, krig, komplott, föremål). På komplottsskärmen finns i stället för en flik en hopfällbar panel med en fristående pennknapp. Den täcker det som de officiella skärmarna inte täcker: ändringar av tillhörighet, låsning av yrke och jobb, raderingsskydd, stadsresurser och matlager, lagerutrustning, diplomati och krig, med mera. På kungarikets sida kan du också redigera statskassan: kungens pengar och oomvandlat byte. (WorldBox har ingen separat statskassa för kungariket; skatter går till kungens byte och sedan till kungens pengar.)
-[*]Paneler för stadsresurser och mat får en "+"-knapp som öppnar motsvarande lagerredigerare.
+[*]Dubbelklicka på ett visat värde i en detaljskärm för att redigera det på plats.
+[*]Officiella redigeringsskärmar (egenskaper, utrustning, gener, världslagar) får knappen "Tvingad redigering" PÅ/AV överst. När den är på kan du lägga till låsta (ännu inte upplåsta), artbegränsade och motsatta egenskaper, ge utrustning till arter som normalt inte kan bära den samt placera gener i förstärkar- och tomma loci.
+[*]En pennflik "Redigera" läggs till i detaljskärmar (enhet, underart, kungarike, stad, kultur, religion, klan, språk, allians, armé, familj, krig, komplott, föremål). Komplottskärmen är undantaget: i stället för en pennflik får den en hopfällbar panel med en fristående pennknapp. Den täcker det som saknas i spelet: byta tillhörighet, låsa yrke och arbete, raderingsskydd, stadens resurs- och matlager, lagerutrustning, diplomati, krig med mera. På kungarikessidan kan du även redigera skattkammaren: kungens pengar och oomvandlat byte. (WorldBox har ingen separat riksskattkammare; skatt går via kungens byte till hans pengar.)
+[*]Stadens resurs- och matpaneler får en "+"-knapp som öppnar motsvarande lagereditor.
 [/list]
 Krav:
 [list]
-[*]NeoModLoader (installera den en gång manuellt enligt dess Workshop-sida)
+[*]NeoModLoader (installera en gång manuellt enligt dess Workshop-sida)
 [*]Experimental Mode aktiverat i spelinställningarna
 [/list]
 Anteckningar:
 [list]
-[*]Redigeringar sparas i din världssparfil. Säkerhetskopiera din sparfil innan du redigerar om du kanske vill återställa.
-[*]Tvingad redigering är på som standard (den kan stängas av i modinställningarna och per skärm). Medan den är på behandlas låst innehåll som upplåst, vilket också kan påverka slumpmässiga tilldelningar och spawnkandidater.
-[*]I rutnät för egenskaper, utrustning och gener är låsta föremål mörkare, tvingade val har en röd ram, och föremål som normalt inte kan tilldelas har en ram i varningsfärg.
-[*]Direkt nummerredigering är alltid tillgänglig oavsett inställningen för tvingad redigering.
-[*]Stöder alla 38 språk i basspelet. Översättningar andra än engelska och japanska är maskinöversatta.
-[*]Kan användas tillsammans med Sandbox. Om båda moddarna redigerar samma statistik kombineras värdena.
+[*]Ändringar sparas i din världssparfil. Ta en säkerhetskopia innan du redigerar om du vill kunna ångra.
+[*]Tvingad redigering är på som standard (kan stängas av i moddinställningarna och per skärm). När den är på behandlas låst innehåll som upplåst, vilket även kan påverka slumpmässiga utdelningar och spawnkandidater.
+[*]I rutnäten för egenskaper, utrustning och gener är låsta poster mörkare, tvingade val har röd ram och normalt ej tilldelningsbara poster har varningsfärgad ram.
+[*]Direkt sifferredigering är alltid tillgänglig oavsett inställningen.
+[*]Stöder alla 38 språk i grundspelet. Översättningar utöver engelska och japanska är maskinöversatta.
+[*]Kan användas tillsammans med Sandbox. Om båda moddarna ändrar samma värde slås värdena samman.
 [/list]
 Källkod: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Upplysning om AI-innehåll (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Denna mod använder generativ AI för:
 [b]•[/b] Kod / Logik
 [b]•[/b] Texturer / Sprites (ikon)

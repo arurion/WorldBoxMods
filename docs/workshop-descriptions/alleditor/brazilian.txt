@@ -1,32 +1,32 @@
-AllEditor é um mod de edição para WorldBox. A edição é feita nas próprias telas do jogo.
+AllEditor é um mod editor para WorldBox. Toda a edição é feita dentro das próprias telas do jogo.
 
 Como funciona:
 [list]
-[*]Clique duas vezes em um número exibido em uma tela de detalhes para editá-lo no local.
-[*]As telas oficiais do editor (características, equipamentos, genes, leis do mundo) ganham um botão de alternância "Edição forçada" LIGADO/DESLIGADO na parte superior. Com ele ligado, características bloqueadas (ainda não desbloqueadas), restritas a espécies e opostas podem ser aplicadas, equipamentos podem ser dados a espécies que normalmente não podem equipá-los, e genes podem ser colocados em loci amplificadores e do vazio.
-[*]Uma aba "Editar" com ícone de lápis é adicionada às telas de detalhes (unidade, subespécie, reino, cidade, cultura, religião, clã, idioma, aliança, exército, família, guerra, conspiração, item). Na tela de conspiração, em vez de uma aba, há um painel recolhível com um botão de lápis independente. Ela cobre o que as telas oficiais não cobrem: mudanças de afiliação, fixação de profissão e trabalho, prevenção de exclusão, recursos da cidade e estoques de alimentos, equipamentos do armazém, diplomacia e guerras, e muito mais. A página do reino também permite editar o tesouro: o dinheiro do rei e o saque ainda não convertido. (WorldBox não tem um tesouro de reino separado; os impostos vão para o saque do rei e depois para o dinheiro do rei.)
-[*]Os painéis de recursos e alimentos da cidade ganham um botão "+" que abre o editor de estoque correspondente.
+[*]Dê um duplo clique em um número exibido em uma tela de detalhe para editá-lo na hora.
+[*]Os editores oficiais (traços, equipamentos, genes, leis do mundo) ganham um botão "Edição forçada" ON/OFF no topo. Ligado, ele permite aplicar traços bloqueados (ainda não desbloqueados), exclusivos de espécie e opostos, dar equipamentos a espécies que normalmente não equipam e colocar genes em loci amplificadores e vazios.
+[*]Uma aba de lápis "Editar" é adicionada às telas de detalhe (unidade, subespécie, reino, cidade, cultura, religião, clã, idioma, aliança, exército, família, guerra, conspiração, item). A tela de conspirações é exceção: em vez de aba, ela ganha um painel recolhível com botão de lápis separado. Isso cobre o que as telas oficiais não têm: troca de afiliação, travar profissão e trabalho, proteção contra exclusão, estoques de recursos e comida da cidade, equipamentos do armazém, diplomacia, guerras e mais. A página do reino também deixa editar o tesouro: dinheiro do rei e saque não convertido. (O WorldBox não tem um tesouro separado do reino; os impostos vão para o saque do rei e depois para o dinheiro dele.)
+[*]Os painéis de recursos e comida da cidade ganham um botão "+" que abre o editor de estoque correspondente.
 [/list]
 Requisitos:
 [list]
-[*]NeoModLoader (instale-o uma vez manualmente, seguindo sua página na Workshop)
+[*]NeoModLoader (instale uma vez manualmente seguindo a página do Workshop)
 [*]Experimental Mode ativado nas configurações do jogo
 [/list]
-Observações:
+Notas:
 [list]
-[*]As edições são salvas no seu salvamento do mundo. Faça backup do seu salvamento antes de editar, caso queira reverter.
-[*]A edição forçada vem ativada por padrão (pode ser desativada nas configurações do mod e por tela). Enquanto estiver ativada, o conteúdo bloqueado é tratado como desbloqueado, o que também pode afetar concessões aleatórias e candidatos a surgimento.
-[*]Nas grades de características, equipamentos e genes, itens bloqueados ficam escurecidos, seleções forçadas têm uma moldura vermelha, e itens normalmente não atribuíveis têm uma moldura de cor de aviso.
-[*]A edição direta de números está sempre disponível, independentemente da configuração de edição forçada.
-[*]Suporta todos os 38 idiomas do jogo base. Traduções diferentes de inglês e japonês são traduzidas por máquina.
-[*]Pode ser usado junto com Sandbox. Se ambos os mods editarem o mesmo atributo, os valores se combinam.
+[*]As edições ficam salvas no seu mundo. Faça backup do save antes de editar se quiser poder reverter.
+[*]A edição forçada vem ligada por padrão (dá para desligar nas configurações do mod e em cada tela). Enquanto estiver ligada, o conteúdo bloqueado é tratado como desbloqueado, o que também pode afetar sorteios e candidatos de spawn.
+[*]Nas grades de traços, equipamentos e genes, itens bloqueados ficam escurecidos, seleções forçadas têm borda vermelha e itens normalmente não atribuíveis têm borda em cor de aviso.
+[*]A edição direta de números está sempre disponível, independentemente da edição forçada.
+[*]Suporta todos os 38 idiomas do jogo base. Traduções além de inglês e japonês são automáticas.
+[*]Pode ser usado junto com Sandbox. Se os dois mods editarem o mesmo status, os valores se somam.
 [/list]
 Código-fonte: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Divulgação de conteúdo de IA (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Este mod utiliza IA generativa para:
 [b]•[/b] Código / Lógica
 [b]•[/b] Texturas / Sprites (ícone)
-[b]•[/b] Traduções / Texto
-(em conformidade com as diretrizes da Steam Workshop)
+[b]•[/b] Traduções / Textos
+(em conformidade com as diretrizes do Steam Workshop)
 [hr][/hr]

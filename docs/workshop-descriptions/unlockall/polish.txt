@@ -1,34 +1,34 @@
-UnlockAll odblokowuje zablokowaną zawartość w WorldBox po uruchomieniu gry.
+UnlockAll odblokowuje zablokowaną zawartość w WorldBox podczas uruchamiania gry.
 
 Co odblokowuje:
 [list]
 [*]Osiągnięcia
 [*]Cechy (jednostka, kultura, język, podgatunek, klan, królestwo, religia)
-[*]Wyposażenie (broń i zbroja)
+[*]Ekwipunek (broń i pancerze)
 [*]Geny
 [*]Jednostki (okno wiedzy)
 [*]Intrygi
 [/list]
-Każdą kategorię można włączyć lub wyłączyć w ustawieniach modów NeoModLoader. Zmiany zaczną obowiązywać przy następnym uruchomieniu gry.
+Każdą kategorię można włączyć lub wyłączyć w ustawieniach modów NeoModLoader. Zmiany zadziałają przy następnym uruchomieniu.
 
 Wymagania:
 [list]
-[*]NeoModLoader (zainstaluj go raz ręcznie, zgodnie z jego stroną w Warsztacie)
-[*]Włączony Experimental Mode w ustawieniach gry
+[*]NeoModLoader (zainstaluj raz ręcznie według strony Workshop)
+[*]Experimental Mode włączony w ustawieniach gry
 [/list]
 Uwagi:
 [list]
-[*]Odblokowanie jest trwałe. Usunięcie moda go nie cofa. Utwórz kopię zapasową danych postępu (worldboxProgress) przed instalacją, jeśli możesz chcieć cofnąć zmiany.
-[*]Odblokowanie osiągnięć odblokowuje również odpowiednie osiągnięcia Steam.
-[*]Niektóre cechy, wyposażenie, geny, jednostki i intrygi są powiązane z osiągnięciami. Jeśli „Unlock achievements” jest wyłączone, włącz „Unlock linked achievements”, aby odblokować tylko osiągnięcia wymagane przez włączone kategorie.
-[*]Obsługuje wszystkie 38 języków gry podstawowej.
+[*]Odblokowanie jest trwałe. Usunięcie moda go nie cofa. Zrób kopię zapasową danych postępu (worldboxProgress) przed instalacją, jeśli chcesz mieć możliwość powrotu.
+[*]Odblokowanie osiągnięć odblokowuje również odpowiadające im osiągnięcia Steam.
+[*]Część cech, ekwipunku, genów, jednostek i intryg jest powiązana z osiągnięciami. Jeśli opcja „Odblokuj osiągnięcia” jest wyłączona, włącz „Odblokuj powiązane osiągnięcia”, aby odblokować tylko te wymagane przez wybrane kategorie.
+[*]Obsługuje wszystkie 38 języków gry.
 [/list]
 Kod źródłowy: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Ujawnienie treści AI (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Ten mod wykorzystuje generatywną AI do:
-[b]•[/b] Kodu / Logiki
-[b]•[/b] Tekstur / Sprite'ów (ikona)
-[b]•[/b] Tłumaczeń / Tekstu
-(zgodnie z wytycznymi Warsztatu Steam)
+[b]•[/b] Kod / Logika
+[b]•[/b] Tekstury / Sprite'y (ikona)
+[b]•[/b] Tłumaczenia / Tekst
+(zgodnie z wytycznymi Steam Workshop)
 [hr][/hr]

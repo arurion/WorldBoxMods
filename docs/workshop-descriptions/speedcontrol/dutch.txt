@@ -1,0 +1,38 @@
+SpeedControl voegt aangepaste snelheidsstappen toe aan de klokknop van WorldBox. Je typt zelf de vermenigvuldiger: 0 zet de simulatie stil, 0.1 is slow motion, 7.5 zit tussen x5 en x10, en 100 of hoger gaat voorbij de debug-x40. De effectieve snelheid is standaard begrensd op x1000; een optionele instelling verwijdert die limiet na een waarschuwing.
+
+Standaard worden twee stappen toegevoegd, x0.1 en x100, zodat de volgorde wordt:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(De debug-x40 is ook bereikbaar zolang deze mod aanstaat.)
+
+Hoe het werkt:
+[list]
+[*]Tot 3 aangepaste plekken in de modinstellingen. Typ elke gewenste vermenigvuldiger (0, 0.1, 7.5, 100, 1000; x100 en 1e3 werken ook). Laat leeg om uit te schakelen.
+[*]Aangepaste stappen worden op volgorde ingevoegd: slow motion vóór x0.5 en hoge snelheden ná x20.
+[*]Hoge vermenigvuldigers gebruiken dezelfde methode als de standaard x40 (20x verstreken tijd, herhaalde simulatiestappen): x100 doet 5 stappen per frame, x1000 doet er 50.
+[*]Ctrl+muiswiel regelt de snelheid fijn: stappen van 0.1 onder x1 en van 1 tot x100. Onder x0.1 pauzeert het spel (zoals de pauzeknop); omhoog scrollen hervat op x0.1. Ctrl+Shift+wiel houdt de standaardwissel aan.
+[*]Het officiële klokpaneel krijgt bovenaan een fijnregelbalk: huidige snelheid, knoppen - / + (ingedrukt houden om te herhalen) en een schuifbalk van x0 tot x100 inclusief slow motion. Aangepaste knoppen staan naast de standaardpresets. Niets blijft permanent zichtbaar. Gebruik boven x100 de aangepaste plekken.
+[*]De effectieve snelheid is standaard begrensd op x1000 zodat extreme waarden het spel niet laten vastlopen. "Snelheidslimieten verwijderen" heft de limiet op na bevestiging; extreme waarden kunnen het spel bevriezen.
+[*]Optioneel overslaan van frames boven x20 (tekent elk 3e frame) om de framerate te helpen bij zeer hoge snelheden.
+[*]Uitschakelen van de mod in de instellingen herstelt de standaardsnelheden.
+[/list]
+Vereisten:
+[list]
+[*]NeoModLoader (eenmalig handmatig installeren via de Workshop-pagina)
+[*]Experimental Mode ingeschakeld in de spelinstellingen
+[/list]
+Opmerkingen:
+[list]
+[*]Waarschuwing: als de snelheid te hoog is, kan de simulatie het niet bijhouden en kan het leven uitsterven. Zet de vermenigvuldiger niet te hoog in belangrijke werelden.
+[*]Grote vermenigvuldigers zijn zwaar: elk frame simuleert al die tijd, waardoor de framerate daalt en extreme waarden het spel kunnen laten vastlopen. Verlaag de waarde of herstart het spel als het niet meer reageert. De snelheid wordt niet in saves opgeslagen, dus verwijderen breekt geen saves.
+[*]Terwijl een venster openstaat beperkt het basisspel de simulatie tot één stap per frame, dus zeer hoge snelheden draaien langzamer dan hun vermenigvuldiger (net als standaard x40).
+[*]Ondersteunt alle 38 talen van het basisspel. Vertalingen anders dan Engels en Japans zijn machinaal vertaald.
+[/list]
+Broncode: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Deze mod gebruikt generatieve AI voor:
+[b]•[/b] Code / Logica
+[b]•[/b] Texturen / Sprites
+[b]•[/b] Vertalingen / Tekst
+(volgens de richtlijnen van Steam Workshop)
+[hr][/hr]

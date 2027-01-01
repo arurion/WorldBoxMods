@@ -1,0 +1,38 @@
+SpeedControl menambah tahap kelajuan tersuai ke dalam pusingan butang jam WorldBox. Anda menaip sendiri pengganda: 0 menghentikan simulasi, 0.1 ialah gerak perlahan, 7.5 berada antara x5 dan x10, dan 100 ke atas melebihi x40 khas nyahpepijat. Kelajuan berkesan dihadkan pada x1000 secara lalai; tetapan pilihan membuang had selepas amaran pengesahan.
+
+Secara lalai dua tahap ditambah, x0.1 dan x100, menjadikan turutan seperti berikut:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(x40 khas nyahpepijat juga boleh dipilih semasa mod ini diaktifkan.)
+
+Cara ia berfungsi:
+[list]
+[*]Sehingga 3 slot tersuai dalam tetapan mod. Taip sebarang pengganda (0, 0.1, 7.5, 100, 1000; x100 dan 1e3 juga berfungsi). Biarkan kosong untuk menyahaktifkan.
+[*]Tahap tersuai diselitkan mengikut turutan pengganda: gerak perlahan sebelum x0.5 dan kelajuan tinggi selepas x20.
+[*]Pengganda tinggi menggunakan kaedah yang sama seperti x40 asal (masa 20x, langkah simulasi berulang): x100 menjalankan 5 langkah setiap bingkai, x1000 menjalankan 50.
+[*]Ctrl+roda tetikus melaras kelajuan secara halus: langkah 0.1 di bawah x1 dan langkah 1 hingga x100. Turun di bawah x0.1 menjeda permainan (sama seperti butang jeda); skrol ke atas menyambung semula pada x0.1. Ctrl+Shift+roda mengekalkan pertukaran asal.
+[*]Panel jam rasmi mendapat bar pelarasan halus di bahagian atas: kelajuan semasa, butang - / + (tahan untuk mengulang) dan gelangsar x0 hingga x100 termasuk gerak perlahan. Butang tersuai terletak di sebelah pratetap rasmi. Tiada apa dipaparkan secara kekal. Melebihi x100 gunakan slot tersuai.
+[*]Kelajuan berkesan dihadkan pada x1000 secara lalai supaya nilai melampau tidak membekukan permainan. Tetapan "Buang had kelajuan" membuang had selepas pengesahan; pengganda melampau boleh menyebabkan permainan tersekat.
+[*]Pilihan langkau pemaparan semasa melebihi x20 (melukis setiap bingkai ke-3) bagi membantu kadar bingkai pada pengganda sangat tinggi.
+[*]Mematikan mod dalam tetapan memulihkan pusingan kelajuan asal.
+[/list]
+Keperluan:
+[list]
+[*]NeoModLoader (pasang sekali secara manual mengikut halaman Workshop)
+[*]Experimental Mode diaktifkan dalam tetapan permainan
+[/list]
+Nota:
+[list]
+[*]Amaran: jika kelajuan terlalu tinggi, pengiraan simulasi tidak dapat mengejar dan hidupan boleh pupus. Jangan naikkan pengganda terlalu tinggi pada dunia penting.
+[*]Pengganda besar sangat berat: setiap bingkai mensimulasikan masa sebanyak itu, menyebabkan kadar bingkai menurun dan nilai melampau boleh membuat permainan kelihatan tersekat. Turunkan nilai atau mulakan semula permainan jika tidak bertindak balas. Kelajuan tidak disimpan dalam fail simpanan, jadi membuang mod tidak merosakkan simpanan.
+[*]Semasa tetingkap dibuka, permainan asas mengehadkan simulasi kepada satu langkah setiap bingkai, jadi kelajuan sangat tinggi berjalan lebih perlahan daripada penggandanya (sama seperti x40).
+[*]Menyokong kesemua 38 bahasa permainan asas. Terjemahan selain bahasa Inggeris dan Jepun ialah terjemahan mesin.
+[/list]
+Kod sumber: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Mod ini menggunakan AI generatif untuk:
+[b]•[/b] Kod / Logik
+[b]•[/b] Tekstur / Sprite
+[b]•[/b] Terjemahan / Teks
+(mematuhi garis panduan Steam Workshop)
+[hr][/hr]

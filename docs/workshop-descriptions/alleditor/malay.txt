@@ -1,29 +1,29 @@
-AllEditor ialah mod editor untuk WorldBox. Penyuntingan dilakukan di dalam skrin permainan itu sendiri.
+AllEditor ialah mod penyunting untuk WorldBox. Penyuntingan dilakukan terus di dalam skrin permainan itu sendiri.
 
 Cara ia berfungsi:
 [list]
-[*]Klik dua kali nombor yang dipaparkan pada skrin perincian untuk menyuntingnya di tempat.
-[*]Skrin editor rasmi (sifat, peralatan, gen, undang-undang dunia) mendapat togol ON/OFF "Sunting paksa" di bahagian atas. Apabila dihidupkan, sifat yang berkunci (belum dibuka), terhad kepada spesies tertentu dan yang bertentangan boleh digunakan, peralatan boleh diberikan kepada spesies yang biasanya tidak boleh memakainya, dan gen boleh diletakkan di lokus penguat dan void.
-[*]Tab "Sunting" bergambar pensel ditambah pada skrin perincian (unit, subspesies, kerajaan, bandar, budaya, agama, puak, bahasa, perikatan, tentera, keluarga, perang, plot, item). Pada skrin plot, bukannya tab, terdapat panel boleh lipat dengan butang pensel tersendiri. Ia merangkumi perkara yang tidak dirangkumi skrin rasmi: perubahan pertalian, penetapan profesion dan kerja, pencegahan pemadaman, sumber dan stok makanan bandar, peralatan gudang, diplomasi dan peperangan, dan banyak lagi. Halaman kerajaan juga membenarkan penyuntingan perbendaharaan: wang raja dan hasil rampasan yang belum ditukar. (WorldBox tiada perbendaharaan kerajaan yang berasingan; cukai mengalir ke hasil rampasan raja dan kemudian ke wang raja.)
-[*]Panel sumber dan makanan bandar mendapat butang "+" yang membuka editor stok yang berkenaan.
+[*]Klik dua kali nombor yang dipaparkan pada skrin butiran untuk menyuntingnya terus di situ.
+[*]Skrin penyunting rasmi (ciri, peralatan, gen, hukum dunia) mendapat suis "Sunting paksa" HIDUP/MATI di bahagian atas. Apabila aktif, anda boleh menetapkan ciri terkunci (belum dibuka), terhad spesies dan bertentangan, memberi peralatan kepada spesies yang biasanya tidak boleh memakainya, serta meletakkan gen dalam lokus penguat dan kosong.
+[*]Tab pensel "Sunting" ditambah ke skrin butiran (unit, subspesies, kerajaan, bandar, budaya, agama, puak, bahasa, pakatan, tentera, keluarga, perang, komplot, item). Skrin komplot ialah pengecualian: ia mendapat panel boleh lipat dengan butang pensel berasingan, bukannya tab. Ia merangkumi perkara yang tiada pada skrin rasmi: penukaran gabungan, penetapan profesion dan kerja, pencegahan padam, stok sumber dan makanan bandar, peralatan gudang, diplomasi, perang dan banyak lagi. Halaman kerajaan turut membenarkan suntingan perbendaharaan: wang raja dan rampasan belum ditukar. (WorldBox tiada perbendaharaan kerajaan berasingan; cukai mengalir ke rampasan raja lalu ke wangnya.)
+[*]Panel sumber dan makanan bandar mendapat butang "+" yang membuka penyunting stok berkaitan.
 [/list]
 Keperluan:
 [list]
-[*]NeoModLoader (pasang sekali secara manual, mengikut halaman Workshop-nya)
-[*]Experimental Mode dihidupkan dalam tetapan permainan
+[*]NeoModLoader (pasang sekali secara manual mengikut halaman Workshop)
+[*]Experimental Mode diaktifkan dalam tetapan permainan
 [/list]
 Nota:
 [list]
-[*]Suntingan disimpan ke dalam simpanan dunia anda. Sandarkan simpanan anda sebelum menyunting jika anda mungkin ingin mengembalikannya.
-[*]Sunting paksa dihidupkan secara lalai (boleh dimatikan dalam tetapan mod dan mengikut skrin). Semasa dihidupkan, kandungan yang berkunci dianggap telah dibuka, yang juga boleh menjejaskan pemberian rawak dan calon kemunculan.
-[*]Dalam grid sifat, peralatan dan gen, item yang berkunci digelapkan, pilihan paksa berbingkai merah, dan item yang biasanya tidak boleh ditetapkan berbingkai warna amaran.
-[*]Penyuntingan nombor secara langsung sentiasa tersedia tanpa mengira tetapan sunting paksa.
+[*]Suntingan disimpan dalam fail simpanan dunia anda. Sandarkan fail simpanan sebelum menyunting jika anda mungkin mahu kembali.
+[*]Sunting paksa diaktifkan secara lalai (boleh dimatikan dalam tetapan mod dan setiap skrin). Semasa aktif, kandungan terkunci dianggap dibuka, yang juga boleh menjejaskan pemberian rawak dan calon kemunculan.
+[*]Dalam grid ciri, peralatan dan gen, item terkunci digelapkan, pilihan paksa berbingkai merah dan item yang biasanya tidak boleh ditetapkan berbingkai warna amaran.
+[*]Suntingan nombor terus sentiasa tersedia tanpa mengira tetapan sunting paksa.
 [*]Menyokong kesemua 38 bahasa permainan asas. Terjemahan selain bahasa Inggeris dan Jepun ialah terjemahan mesin.
-[*]Boleh digunakan bersama Sandbox. Jika kedua-dua mod menyunting statistik yang sama, nilainya akan digabungkan.
+[*]Boleh digunakan bersama Sandbox. Jika kedua-dua mod menyunting statistik yang sama, nilainya digabungkan.
 [/list]
 Kod sumber: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Pendedahan Kandungan AI (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Mod ini menggunakan AI generatif untuk:
 [b]•[/b] Kod / Logik
 [b]•[/b] Tekstur / Sprite (ikon)

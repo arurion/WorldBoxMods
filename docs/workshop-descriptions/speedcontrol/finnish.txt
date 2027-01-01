@@ -1,0 +1,38 @@
+SpeedControl lisää mukautettuja nopeusportaita WorldBoxin kellopainikkeeseen. Syötät kertoimen itse: 0 pysäyttää simulaation, 0.1 on hidastus, 7.5 sijoittuu x5:n ja x10:n väliin ja 100 tai enemmän ylittää debug-tilan x40:n. Tehollinen nopeus on oletuksena rajattu arvoon x1000; valinnainen asetus poistaa rajan vahvistusvaroituksen jälkeen.
+
+Oletuksena lisätään kaksi porrasta, x0.1 ja x100, joten järjestys on:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(Debug-tilan x40 on myös valittavissa, kun modi on päällä.)
+
+Toiminta:
+[list]
+[*]Enintään 3 mukautettua paikkaa modin asetuksissa. Syötä haluamasi kerroin (0, 0.1, 7.5, 100, 1000; myös x100 ja 1e3 toimivat). Jätä tyhjäksi poistaaksesi käytöstä.
+[*]Mukautetut portaat lisätään kertoimen mukaiseen järjestykseen: hidastus ennen x0.5:tä ja suuret nopeudet x20:n jälkeen.
+[*]Suuret kertoimet käyttävät samaa tapaa kuin alkuperäinen x40 (20x aika, toistetut simulaatioaskeleet): x100 ajaa 5 askelta ruutua kohden, x1000 ajaa 50.
+[*]Ctrl+hiiren rulla säätää nopeutta hienovaraisesti: 0.1 askelin alle x1:ssä ja 1 askelin x100:aan asti. Alle x0.1:n peli menee tauolle (kuten taukopainike); ylöspäin rullaaminen jatkaa x0.1:ssä. Ctrl+Shift+rulla säilyttää alkuperäisen vaihdon.
+[*]Viralliseen kellopaneeliin tulee ylös hienosäätöpalkki: nykyinen nopeus, - / + painikkeet (pidä pohjassa toistaaksesi) ja liukusäädin x0:sta x100:aan hidastus mukaan lukien. Mukautetut painikkeet ovat oletusvalintojen vieressä. Mikään ei näy pysyvästi. Yli x100:n arvoille käytä mukautettuja paikkoja.
+[*]Tehollinen nopeus on oletuksena rajattu arvoon x1000, etteivät äärimmäiset arvot jumita peliä. Asetus "Poista nopeusrajat" poistaa rajan varoituksen jälkeen; äärimmäiset kertoimet voivat jäädyttää pelin.
+[*]Valinnainen piirron ohitus yli x20:n nopeuksilla (piirtää joka 3. ruudun) parantamaan ruudunpäivitystä erittäin suurilla kertoimilla.
+[*]Modin kytkeminen pois asetuksista palauttaa alkuperäiset nopeusportaat.
+[/list]
+Vaatimukset:
+[list]
+[*]NeoModLoader (asenna kerran käsin sen Workshop-sivun ohjeilla)
+[*]Experimental Mode käytössä pelin asetuksissa
+[/list]
+Huomioita:
+[list]
+[*]Varoitus: jos nopeus on liian suuri, simulaatio ei pysy mukana ja elämä voi kuolla sukupuuttoon. Älä nosta kerrointa liikaa tärkeissä maailmoissa.
+[*]Suuret kertoimet ovat raskaita: jokainen ruutu simuloi kaiken sen ajan, joten ruudunpäivitys laskee ja äärimmäiset arvot voivat saada pelin näyttämään jumiutuneelta. Laske arvoa tai käynnistä peli uudelleen, jos se ei vastaa. Nopeutta ei tallenneta tallennuksiin, joten modin poistaminen ei riko tallennuksia.
+[*]Ikkunan ollessa auki peruspeli rajoittaa simulaation yhteen askeleeseen ruutua kohden, joten erittäin suuret nopeudet kulkevat kerrointaan hitaammin (kuten x40).
+[*]Tukee kaikkia peruspelin 38 kieltä. Muut kuin englannin- ja japaninkieliset käännökset ovat konekäännöksiä.
+[/list]
+Lähdekoodi: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Tämä modi käyttää generatiivista tekoälyä:
+[b]•[/b] Koodi / Logiikka
+[b]•[/b] Tekstuurit / Spritet
+[b]•[/b] Käännökset / Teksti
+(Steam Workshopin ohjeiden mukaisesti)
+[hr][/hr]

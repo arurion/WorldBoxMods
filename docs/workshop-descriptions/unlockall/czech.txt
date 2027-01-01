@@ -1,4 +1,4 @@
-UnlockAll při spuštění hry odemkne uzamčený obsah ve WorldBox.
+UnlockAll odemkne při spuštění hry zamčený obsah ve WorldBoxu.
 
 Co odemyká:
 [list]
@@ -7,28 +7,28 @@ Co odemyká:
 [*]Vybavení (zbraně a zbroj)
 [*]Geny
 [*]Jednotky (okno znalostí)
-[*]Intriky
+[*]Spiknutí
 [/list]
 Každou kategorii lze zapnout nebo vypnout v nastavení modů NeoModLoader. Změny se projeví při příštím spuštění hry.
 
 Požadavky:
 [list]
-[*]NeoModLoader (nainstalujte ho jednou ručně podle jeho stránky ve Workshopu)
-[*]Zapnutý Experimental Mode v nastavení hry
+[*]NeoModLoader (nainstaluj jednou ručně podle jeho stránky na Workshopu)
+[*]Experimental Mode zapnutý v nastavení hry
 [/list]
 Poznámky:
 [list]
-[*]Odemčení je trvalé. Odebrání modu ho nevrátí zpět. Před instalací si zálohujte data postupu (worldboxProgress), pokud byste je mohli chtít vrátit zpět.
+[*]Odemčení je trvalé. Odebrání modu jej nevrátí. Před instalací si zálohuj data postupu (worldboxProgress), pokud se chceš mít možnost vrátit.
 [*]Odemčení úspěchů odemkne také odpovídající úspěchy na Steamu.
-[*]Některé vlastnosti, vybavení, geny, jednotky a intriky jsou vázány na úspěchy. Pokud je „Unlock achievements“ vypnuté, zapněte „Unlock linked achievements“, abyste odemkli pouze úspěchy požadované zapnutými kategoriemi.
+[*]Některé vlastnosti, vybavení, geny, jednotky a spiknutí jsou navázané na úspěchy. Pokud je „Odemknout úspěchy“ vypnuto, zapni „Odemknout propojené úspěchy“, aby se odemkly pouze úspěchy potřebné pro zapnuté kategorie.
 [*]Podporuje všech 38 jazyků základní hry.
 [/list]
 Zdrojový kód: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Zveřejnění obsahu AI (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Tento mod využívá generativní AI pro:
-[b]•[/b] Kód / Logiku
+[b]•[/b] Kód / Logika
 [b]•[/b] Textury / Sprity (ikona)
-[b]•[/b] Překlady / Text
-(v souladu s pokyny Steam Workshopu)
+[b]•[/b] Překlady / Texty
+(v souladu s pravidly Steam Workshopu)
 [hr][/hr]

@@ -1,0 +1,38 @@
+SpeedControl adaugă trepte personalizate de viteză la butonul ceasului din WorldBox. Introduci chiar tu multiplicatorul: 0 oprește simularea, 0.1 este încetinire, 7.5 stă între x5 și x10, iar 100 sau mai mult depășește x40 de depanare. Viteza efectivă este limitată implicit la x1000; o setare opțională elimină limita după o avertizare de confirmare.
+
+Implicit sunt adăugate două trepte, x0.1 și x100, astfel încât ciclul devine:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(Și x40 de depanare devine accesibil cât timp modul este activ.)
+
+Cum funcționează:
+[list]
+[*]Până la 3 sloturi personalizate în setările modului. Introdu orice multiplicator (0, 0.1, 7.5, 100, 1000; merg și x100 și 1e3). Lasă gol pentru a dezactiva.
+[*]Treptele personalizate sunt inserate în ordinea multiplicatorului: încetinirea înainte de x0.5 și vitezele mari după x20.
+[*]Multiplicatorii mari folosesc aceeași metodă ca x40 original (timp scurs x20, pași de simulare repetați): x100 rulează 5 pași pe cadru, x1000 rulează 50.
+[*]Ctrl+rotița mouse-ului ajustează fin viteza: pași de 0.1 sub x1 și de 1 până la x100. Sub x0.1 pune jocul pe pauză (ca butonul de pauză); derularea în sus reia la x0.1. Ctrl+Shift+rotiță păstrează schimbarea standard.
+[*]Panoul oficial al ceasului primește sus o bară de reglaj fin: viteza curentă, butoanele - / + (ține apăsat pentru repetare) și un cursor de la x0 la x100 cu încetinire. Butoanele personalizate stau lângă presetările oficiale. Nimic nu rămâne afișat permanent. Peste x100 folosește sloturile personalizate.
+[*]Viteza efectivă este limitată implicit la x1000 ca valorile extreme să nu blocheze jocul. Opțiunea „Elimină limitele de viteză” scoate limita după confirmare; multiplicatorii extremi pot bloca jocul.
+[*]Omitere opțională a randării peste x20 (desenează fiecare al 3-lea cadru) pentru a ajuta FPS-ul la multiplicatori foarte mari.
+[*]Dezactivarea modului din setări restabilește ciclul standard de viteze.
+[/list]
+Cerințe:
+[list]
+[*]NeoModLoader (instalează-l o singură dată manual după pagina de Workshop)
+[*]Experimental Mode activat în setările jocului
+[/list]
+Note:
+[list]
+[*]Avertisment: dacă viteza este prea mare, simularea nu ține pasul și viața poate dispărea. Nu crește prea mult multiplicatorul în lumile importante.
+[*]Multiplicatorii mari sunt grei: fiecare cadru simulează atât de mult timp, așa că FPS-ul scade și valorile extreme pot face jocul să pară blocat. Scade valoarea sau repornește jocul dacă nu mai răspunde. Viteza nu se salvează în salvări, deci eliminarea modului nu le strică.
+[*]Cât timp o fereastră este deschisă, jocul de bază limitează simularea la un pas pe cadru, așa că vitezele foarte mari rulează mai încet decât multiplicatorul lor (la fel ca x40).
+[*]Suportă toate cele 38 de limbi ale jocului de bază. Traducerile altele decât engleza și japoneza sunt automate.
+[/list]
+Cod sursă: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Acest mod folosește AI generativ pentru:
+[b]•[/b] Cod / Logică
+[b]•[/b] Texturi / Sprite-uri
+[b]•[/b] Traduceri / Text
+(în conformitate cu ghidul Steam Workshop)
+[hr][/hr]

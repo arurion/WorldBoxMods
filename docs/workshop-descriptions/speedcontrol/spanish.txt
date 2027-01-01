@@ -1,0 +1,38 @@
+SpeedControl añade niveles de velocidad personalizados al botón del reloj de WorldBox. Tú escribes el multiplicador: 0 detiene la simulación, 0.1 es cámara lenta, 7.5 se sitúa entre x5 y x10, y 100 o más supera el x40 de depuración. La velocidad efectiva está limitada a x1000 por defecto; un ajuste opcional quita el límite tras una advertencia de confirmación.
+
+Por defecto se añaden dos niveles, x0.1 y x100, así que el ciclo queda así:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(El x40 de depuración también pasa a ser accesible mientras este mod está activo.)
+
+Cómo funciona:
+[list]
+[*]Hasta 3 espacios personalizados en los ajustes del mod. Introduce cualquier multiplicador (0, 0.1, 7.5, 100, 1000; también valen x100 y 1e3). Deja un espacio vacío para desactivarlo.
+[*]Los niveles personalizados se insertan por orden de multiplicador: la cámara lenta va antes de x0.5 y las velocidades altas después de x20.
+[*]Los multiplicadores altos usan el mismo método que el x40 original (tiempo transcurrido x20, pasos de simulación repetidos): x100 ejecuta 5 pasos por fotograma y x1000 ejecuta 50.
+[*]Ctrl+rueda del ratón ajusta la velocidad con precisión: pasos de 0.1 bajo x1 y de 1 hasta x100. Bajar de x0.1 pausa el juego (igual que el botón de pausa); subir reanuda en x0.1. Ctrl+Mayús+rueda mantiene el cambio estándar.
+[*]El panel oficial del reloj añade una barra de ajuste fino arriba: velocidad actual, botones - / + (mantén pulsado para repetir) y un deslizador de x0 a x100 que incluye la cámara lenta. Los botones personalizados aparecen junto a los preajustes oficiales. No hay nada visible de forma permanente. Por encima de x100 usa los espacios personalizados.
+[*]La velocidad efectiva está limitada a x1000 por defecto para evitar que valores extremos bloqueen el juego. El ajuste «Quitar los límites de velocidad» elimina el tope tras una confirmación; los multiplicadores extremos pueden bloquear el juego.
+[*]Omisión de renderizado opcional por encima de x20 (dibuja 1 de cada 3 fotogramas) para mejorar el rendimiento a multiplicadores muy altos.
+[*]Desactivar el mod en los ajustes restaura el ciclo de velocidad estándar.
+[/list]
+Requisitos:
+[list]
+[*]NeoModLoader (instálalo una vez a mano siguiendo su página del Workshop)
+[*]Experimental Mode activado en los ajustes del juego
+[/list]
+Notas:
+[list]
+[*]Aviso: si la velocidad es demasiado alta, la simulación no da abasto y la vida puede extinguirse. No subas demasiado el multiplicador en tus mundos importantes.
+[*]Los multiplicadores grandes son pesados: cada fotograma simula todo ese tiempo, así que bajan los FPS y los valores extremos pueden hacer que el juego parezca bloqueado. Baja el valor o reinicia el juego si deja de responder. La velocidad no se guarda en la partida, por lo que quitar el mod no daña tus guardados.
+[*]Mientras haya una ventana abierta, el juego base limita la simulación a un paso por fotograma, así que las velocidades muy altas van más lentas que su multiplicador (igual que el x40 original).
+[*]Compatible con los 38 idiomas del juego base. Las traducciones distintas del inglés y el japonés son automáticas.
+[/list]
+Código fuente: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Este mod utiliza IA generativa para:
+[b]•[/b] Código / Lógica
+[b]•[/b] Texturas / Sprites
+[b]•[/b] Traducciones / Textos
+(en cumplimiento de las directrices de Steam Workshop)
+[hr][/hr]

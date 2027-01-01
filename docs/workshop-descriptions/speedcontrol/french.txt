@@ -1,0 +1,38 @@
+SpeedControl ajoute des paliers de vitesse personnalisés au bouton d'horloge de WorldBox. Vous saisissez vous-même le multiplicateur : 0 fige la simulation, 0.1 active le ralenti, 7.5 se place entre x5 et x10, et 100 ou plus dépasse le x40 réservé au débogage. La vitesse effective est plafonnée à x1000 par défaut ; une option permet de retirer ce plafond après un avertissement de confirmation.
+
+Par défaut, deux paliers sont ajoutés (x0.1 et x100), ce qui donne :
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(Le x40 de débogage devient également accessible tant que ce mod est activé.)
+
+Fonctionnement :
+[list]
+[*]Jusqu'à 3 emplacements personnalisés dans les paramètres du mod. Saisissez n'importe quel multiplicateur (0, 0.1, 7.5, 100, 1000, ainsi que x100 et 1e3). Laissez un emplacement vide pour le désactiver.
+[*]Les paliers personnalisés sont insérés par ordre de multiplicateur : le ralenti avant x0.5 et les vitesses élevées après x20.
+[*]Les multiplicateurs élevés utilisent la même méthode que le x40 standard (temps écoulé x20, étapes de simulation répétées) : x100 exécute 5 étapes par image, x1000 en exécute 50.
+[*]Ctrl+molette ajuste finement la vitesse : pas de 0.1 sous x1, puis pas de 1 jusqu'à x100. Descendre sous x0.1 met le jeu en pause (comme le bouton pause) ; remonter reprend à x0.1. Ctrl+Maj+molette conserve le cycle standard.
+[*]Le panneau officiel de l'horloge gagne une barre de réglage fin en haut : vitesse actuelle, boutons - / + (maintenir pour répéter) et curseur de x0 à x100 avec le ralenti. Les boutons personnalisés se placent à côté des préréglages officiels. Rien n'est affiché en permanence. Au-delà de x100, utilisez les emplacements personnalisés.
+[*]La vitesse effective est plafonnée à x1000 par défaut pour éviter que des valeurs extrêmes ne figent le jeu. L'option « Retirer les limites de vitesse » enlève ce plafond après confirmation ; des multiplicateurs extrêmes peuvent figer le jeu.
+[*]Saut de rendu optionnel au-delà de x20 (affiche 1 image sur 3) pour améliorer la fluidité à très haute vitesse.
+[*]Désactiver le mod dans les paramètres rétablit le cycle de vitesse standard.
+[/list]
+Prérequis :
+[list]
+[*]NeoModLoader (à installer une fois manuellement selon sa page Workshop)
+[*]Mode expérimental activé dans les paramètres du jeu
+[/list]
+Remarques :
+[list]
+[*]Avertissement : si la vitesse est trop élevée, la simulation ne suit plus et la vie peut disparaître. N'augmentez pas trop le multiplicateur sur vos mondes importants.
+[*]Les grands multiplicateurs sont lourds : chaque image simule d'autant plus de temps, ce qui réduit la fluidité et peut faire paraître le jeu figé. Baissez la valeur ou redémarrez le jeu s'il ne répond plus. La vitesse n'est pas enregistrée dans la sauvegarde ; retirer le mod n'abîme pas vos sauvegardes.
+[*]Lorsqu'une fenêtre est ouverte, le jeu limite la simulation à une étape par image : les très hautes vitesses tournent alors moins vite que leur multiplicateur (comme le x40 standard).
+[*]Prend en charge les 38 langues du jeu de base. Les traductions autres que l'anglais et le japonais sont automatiques.
+[/list]
+Code source : https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Ce mod utilise l'IA générative pour :
+[b]•[/b] Code / Logique
+[b]•[/b] Textures / Sprites
+[b]•[/b] Traductions / Textes
+(conformément aux directives du Steam Workshop)
+[hr][/hr]

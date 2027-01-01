@@ -1,32 +1,32 @@
-AllEditor è una mod di editing per WorldBox. Le modifiche vengono apportate direttamente nelle schermate del gioco stesso.
+AllEditor è una mod editor per WorldBox. Tutte le modifiche si fanno dentro le schermate stesse del gioco.
 
 Come funziona:
 [list]
-[*]Fai doppio clic su un numero visualizzato in una schermata di dettaglio per modificarlo sul posto.
-[*]Le schermate di editing ufficiali (tratti, equipaggiamento, geni, leggi del mondo) ricevono in alto un interruttore ON/OFF «Modifica forzata». Quando è attivo, è possibile applicare tratti bloccati (non ancora sbloccati), limitati a determinate specie e opposti, dare equipaggiamento a specie che normalmente non possono equipaggiarlo e collocare geni nei loci amplificatori e del vuoto.
-[*]Alle schermate di dettaglio (unità, sottospecie, regno, città, cultura, religione, clan, lingua, alleanza, esercito, famiglia, guerra, complotto, oggetto) viene aggiunta una scheda «Modifica» con un'icona a matita. Nella schermata del complotto, invece di una scheda, c'è un pannello richiudibile con un pulsante matita indipendente. Copre ciò che le schermate ufficiali non coprono: cambiamenti di appartenenza, fissazione di professione e lavoro, protezione dalla cancellazione, risorse e scorte di cibo delle città, equipaggiamento del magazzino, diplomazia e guerre, e altro ancora. La pagina del regno consente anche di modificare il tesoro: il denaro del re e il bottino non convertito. (WorldBox non ha un tesoro del regno separato; le tasse confluiscono nel bottino del re e poi nel denaro del re.)
-[*]I pannelli delle risorse e del cibo della città ricevono un pulsante «+» che apre l'editor delle scorte corrispondente.
+[*]Fai doppio clic su un numero mostrato in una schermata di dettaglio per modificarlo sul posto.
+[*]Gli editor ufficiali (tratti, equipaggiamento, geni, leggi del mondo) ottengono in alto l'interruttore "Modifica forzata" ON/OFF. Quando è attivo puoi applicare tratti bloccati (non ancora sbloccati), riservati a una specie o opposti, dare equipaggiamento a specie che normalmente non possono usarlo e inserire geni nei loci amplificatori e vuoti.
+[*]Una scheda a matita "Modifica" viene aggiunta alle schermate di dettaglio (unità, sottospecie, regno, città, cultura, religione, clan, lingua, alleanza, esercito, famiglia, guerra, complotto, oggetto). Fa eccezione la schermata dei complotti: invece di una scheda riceve un pannello richiudibile con un pulsante matita dedicato. Copre ciò che manca alle schermate ufficiali: cambi di affiliazione, blocco di professione e lavoro, protezione dall'eliminazione, scorte di risorse e cibo delle città, equipaggiamento del magazzino, diplomazia, guerre e altro. Nella pagina del regno puoi modificare anche il tesoro: il denaro del re e il bottino non convertito. (WorldBox non ha un tesoro separato del regno; le tasse finiscono nel bottino del re e poi nel suo denaro.)
+[*]I pannelli risorse e cibo delle città ottengono un pulsante "+" che apre il relativo editor di scorte.
 [/list]
 Requisiti:
 [list]
-[*]NeoModLoader (installarlo una volta manualmente, seguendo la sua pagina Workshop)
+[*]NeoModLoader (installalo una volta manualmente seguendo la sua pagina Workshop)
 [*]Experimental Mode attivata nelle impostazioni del gioco
 [/list]
 Note:
 [list]
-[*]Le modifiche vengono salvate nel salvataggio del tuo mondo. Fai una copia di backup del salvataggio prima di modificare, se potresti voler tornare indietro.
-[*]La modifica forzata è attiva per impostazione predefinita (può essere disattivata nelle impostazioni della mod e per singola schermata). Mentre è attiva, i contenuti bloccati vengono trattati come sbloccati, il che può influire anche sulle assegnazioni casuali e sui candidati alla generazione.
-[*]Nelle griglie di tratti, equipaggiamento e geni, gli elementi bloccati sono oscurati, le selezioni forzate hanno una cornice rossa e gli elementi normalmente non assegnabili hanno una cornice di colore di avviso.
-[*]La modifica diretta dei numeri è sempre disponibile, indipendentemente dall'impostazione della modifica forzata.
-[*]Supporta tutte le 38 lingue del gioco base. Le traduzioni diverse dall'inglese e dal giapponese sono traduzioni automatiche.
-[*]Può essere usato insieme a Sandbox. Se entrambe le mod modificano la stessa statistica, i valori si combinano.
+[*]Le modifiche vengono salvate nel mondo. Fai un backup del salvataggio prima di modificare se potresti voler tornare indietro.
+[*]La modifica forzata è attiva per impostazione predefinita (disattivabile nelle impostazioni della mod e per schermata). Finché è attiva, i contenuti bloccati sono trattati come sbloccati, il che può influenzare anche assegnazioni casuali e candidati di spawn.
+[*]Nelle griglie di tratti, equipaggiamento e geni gli elementi bloccati sono oscurati, le selezioni forzate hanno un bordo rosso e quelli normalmente non assegnabili hanno un bordo di avviso.
+[*]La modifica diretta dei numeri è sempre disponibile indipendentemente dall'impostazione.
+[*]Supporta tutte le 38 lingue del gioco base. Le traduzioni diverse da inglese e giapponese sono automatiche.
+[*]Può essere usata insieme a Sandbox. Se entrambe le mod modificano la stessa statistica, i valori si sommano.
 [/list]
 Codice sorgente: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Divulgazione sui contenuti IA (AI-Made):[/b]
-Questa mod utilizza l'IA generativa per:
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Questa mod utilizza IA generativa per:
 [b]•[/b] Codice / Logica
 [b]•[/b] Texture / Sprite (icona)
-[b]•[/b] Traduzioni / Testo
+[b]•[/b] Traduzioni / Testi
 (in conformità con le linee guida di Steam Workshop)
 [hr][/hr]

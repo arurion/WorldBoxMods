@@ -1,34 +1,34 @@
-UnlockAll, oyun başladığında WorldBox'taki kilitli içeriğin kilidini açar.
+UnlockAll, oyun başladığında WorldBox'taki kilitli içerikleri açar.
 
-Kilidini açtıkları:
+Neler açılır:
 [list]
 [*]Başarımlar
 [*]Özellikler (birim, kültür, dil, alt tür, klan, krallık, din)
 [*]Ekipman (silahlar ve zırhlar)
 [*]Genler
 [*]Birimler (bilgi penceresi)
-[*]Entrikalar
+[*]Komplolar
 [/list]
-Her kategori, NeoModLoader mod ayarlarından açılıp kapatılabilir. Değişiklikler bir sonraki oyun başlangıcında geçerli olur.
+Her kategori NeoModLoader mod ayarlarından açılıp kapatılabilir. Değişiklikler bir sonraki oyun başlatmada geçerli olur.
 
 Gereksinimler:
 [list]
-[*]NeoModLoader (Workshop sayfasını izleyerek bir kez elle kurun)
-[*]Oyun ayarlarında Experimental Mode etkin olmalı
+[*]NeoModLoader (Workshop sayfasındaki adımlara göre bir kez elle kurun)
+[*]Oyun ayarlarında Experimental Mode etkinleştirilmiş olmalı
 [/list]
 Notlar:
 [list]
-[*]Kilidi açmak kalıcıdır. Modu kaldırmak bunu geri almaz. Geri almak isteyebilecekseniz kurmadan önce ilerleme verilerinizi (worldboxProgress) yedekleyin.
-[*]Başarımların kilidini açmak, ilgili Steam başarımlarının da kilidini açar.
-[*]Bazı özellikler, ekipman, genler, birimler ve entrikalar başarımlara bağlıdır. "Başarımların kilidini aç" kapalıysa, yalnızca etkinleştirdiğiniz kategorilerin gerektirdiği başarımların kilidini açmak için "Bağlı başarımların kilidini aç" seçeneğini etkinleştirin.
+[*]Kilit açma kalıcıdır. Modu kaldırmak geri almaz. Geri dönmek isteyebilirsiniz diye kurmadan önce ilerleme verilerinizi (worldboxProgress) yedekleyin.
+[*]Başarımları açmak ilgili Steam başarımlarını da açar.
+[*]Bazı özellikler, ekipmanlar, genler, birimler ve komplolar başarımlara bağlıdır. "Başarımları aç" kapalıysa, yalnızca etkinleştirdiğiniz kategorilerin gerektirdiği başarımları açmak için "Bağlı başarımları aç" seçeneğini etkinleştirin.
 [*]Temel oyunun 38 dilinin tamamını destekler.
 [/list]
 Kaynak kodu: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Yapay Zekâ İçeriği Açıklaması (AI-Made):[/b]
-Bu mod, üretken yapay zekâyı şunlar için kullanır:
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Bu mod şunlar için üretken yapay zekâ kullanır:
 [b]•[/b] Kod / Mantık
 [b]•[/b] Dokular / Sprite'lar (simge)
 [b]•[/b] Çeviriler / Metin
-(Steam Workshop yönergelerine uygun olarak)
+(Steam Workshop yönergelerine uygundur)
 [hr][/hr]

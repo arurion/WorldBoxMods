@@ -1,32 +1,32 @@
-AllEditor ist eine Editor-Mod für WorldBox. Die Bearbeitung erfolgt direkt in den Spielbildschirmen.
+AllEditor ist eine Editor-Mod für WorldBox. Das Bearbeiten findet direkt in den spielinternen Fenstern statt.
 
 So funktioniert es:
 [list]
-[*]Doppelklicke auf eine angezeigte Zahl in einem Detailbildschirm, um sie direkt vor Ort zu bearbeiten.
-[*]Offizielle Editor-Bildschirme (Merkmale, Ausrüstung, Gene, Weltgesetze) erhalten oben einen „Erzwingen“-Ein-/Aus-Schalter. Wenn dieser aktiviert ist, können gesperrte (noch nicht freigeschaltete), speziesbeschränkte und gegensätzliche Merkmale zugewiesen, Ausrüstung an Spezies gegeben werden, die normalerweise keine tragen können, und Gene in Verstärker- und leeren Loci platziert werden.
-[*]Ein Bleistift-„Bearbeiten“-Tab wird zu Detailbildschirmen hinzugefügt (Einheit, Unterart, Königreich, Stadt, Kultur, Religion, Clan, Sprache, Allianz, Armee, Familie, Krieg, Verschwörung, Gegenstand). Der Verschwörungs-Bildschirm ist die Ausnahme: Statt eines Bleistift-Tabs erhält er ein ausklappbares Panel mit einer separaten Bleistift-Schaltfläche. Er deckt ab, was die offiziellen Bildschirme nicht tun: Änderungen der Zugehörigkeit, Fixierung von Beruf und Job, Löschungsschutz, Ressourcen und Nahrungsvorräte der Stadt, Lager-Ausrüstung, Diplomatie und Kriege und mehr. Die Königreich-Seite ermöglicht zudem die Bearbeitung der Schatzkammer: das Geld des Königs und die nicht konvertierte Beute. (WorldBox hat keine separate Königreich-Schatzkammer; Steuern fließen in die Beute des Königs und dann in sein Geld.)
-[*]Ressourcen- und Nahrungspanels von Städten erhalten eine „+“-Schaltfläche, die den entsprechenden Vorrats-Editor öffnet.
+[*]Doppelklicke auf eine angezeigte Zahl in einer Detailansicht, um sie direkt zu bearbeiten.
+[*]Offizielle Editor-Fenster (Eigenschaften, Ausrüstung, Gene, Weltgesetze) erhalten oben einen Schalter „Erzwungenes Bearbeiten“ (EIN/AUS). Wenn aktiv, lassen sich gesperrte (noch nicht freigeschaltete), artspezifische und gegensätzliche Eigenschaften zuweisen, Ausrüstung an sonst ungeeignete Spezies vergeben sowie Gene in Verstärker- und Leer-Loci einsetzen.
+[*]Detailansichten (Einheit, Unterart, Königreich, Stadt, Kultur, Religion, Clan, Sprache, Bündnis, Armee, Familie, Krieg, Komplott, Gegenstand) erhalten einen Stift-Tab „Bearbeiten“. Ausnahme ist das Komplott-Fenster: Statt eines Tabs gibt es dort ein einklappbares Panel mit einem einzelnen Stift-Button. Bearbeitet werden Dinge, die offizielle Fenster nicht bieten: Zugehörigkeit, Fixieren von Beruf und Arbeit, Löschschutz, Ressourcen- und Nahrungsbestände von Städten, Lagerausrüstung, Diplomatie, Kriege und mehr. Auf der Königreich-Seite lässt sich auch die Schatzkammer bearbeiten: das Geld des Königs und nicht umgewandelte Beute. (WorldBox hat keine separate Königreich-Schatzkammer; Steuern fließen in die Beute des Königs und danach in sein Geld.)
+[*]Ressourcen- und Nahrungspanels von Städten erhalten einen „+“-Button, der den jeweiligen Bestandseditor öffnet.
 [/list]
 Voraussetzungen:
 [list]
-[*]NeoModLoader (einmalig manuell installieren, folge dazu der Workshop-Seite)
-[*]Experimental Mode in den Spieleinstellungen aktiviert
+[*]NeoModLoader (einmalig manuell gemäß der Workshop-Seite installieren)
+[*]Experimental Mode in den Spieleinstellungen aktivieren
 [/list]
 Hinweise:
 [list]
-[*]Bearbeitungen werden in deinem Welt-Spielstand gespeichert. Erstelle eine Sicherung deines Spielstands, bevor du Änderungen vornimmst, falls du diese rückgängig machen möchtest.
-[*]„Erzwingen“ ist standardmäßig aktiviert (kann in den Mod-Einstellungen und pro Bildschirm deaktiviert werden). Wenn es aktiv ist, werden gesperrte Inhalte als freigeschaltet behandelt, was sich auch auf zufällige Zuweisungen und Spawn-Kandidaten auswirken kann.
-[*]In den Rastern für Merkmale, Ausrüstung und Gene sind gesperrte Elemente abgedunkelt, erzwungene Auswahlen haben einen roten Rahmen und normalerweise nicht zuweisbare Elemente haben einen warnfarbenen Rahmen.
-[*]Die direkte Zahlenbearbeitung ist unabhängig von der „Erzwingen“-Einstellung immer verfügbar.
-[*]Unterstützt alle 38 Sprachen des Basisspiels. Übersetzungen außer Englisch und Japanisch sind maschinell übersetzt.
-[*]Kann zusammen mit Sandbox verwendet werden. Wenn beide Mods denselben Status bearbeiten, werden die Werte kombiniert.
+[*]Änderungen werden im Spielstand gespeichert. Erstelle vorher ein Backup, falls du sie später rückgängig machen möchtest.
+[*]Erzwungenes Bearbeiten ist standardmäßig an (in den Mod-Einstellungen und pro Fenster abschaltbar). Solange es an ist, gelten gesperrte Inhalte als freigeschaltet, was auch zufällige Vergaben und Spawn-Kandidaten beeinflussen kann.
+[*]In den Gittern für Eigenschaften, Ausrüstung und Gene sind gesperrte Einträge abgedunkelt, erzwungene Auswahlen rot umrahmt und normalerweise nicht zuweisbare Einträge in Warnfarbe umrahmt.
+[*]Direkte Zahlenbearbeitung ist unabhängig von dieser Einstellung immer verfügbar.
+[*]Unterstützt alle 38 Sprachen des Grundspiels. Übersetzungen außer Englisch und Japanisch sind maschinell erstellt.
+[*]Kann zusammen mit Sandbox verwendet werden. Bearbeiten beide Mods denselben Wert, werden die Werte kombiniert.
 [/list]
 Quellcode: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Offenlegung von KI-Inhalten (KI-erstellt):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Diese Mod nutzt generative KI für:
 [b]•[/b] Code / Logik
 [b]•[/b] Texturen / Sprites (Icon)
 [b]•[/b] Übersetzungen / Texte
-(in Übereinstimmung mit den Steam-Workshop-Richtlinien)
+(gemäß den Steam-Workshop-Richtlinien)
 [hr][/hr]

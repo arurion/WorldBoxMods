@@ -1,0 +1,38 @@
+SpeedControl přidává vlastní rychlostní stupně do tlačítka hodin ve WorldBoxu. Násobič zadáváš sám: 0 zastaví simulaci, 0.1 je zpomalení, 7.5 spadá mezi x5 a x10 a 100 či více přesahuje ladicí x40. Efektivní rychlost je ve výchozím nastavení omezena na x1000; volitelné nastavení limit zruší po potvrzovacím varování.
+
+Ve výchozím nastavení jsou přidány dva stupně, x0.1 a x100, takže pořadí vypadá takto:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(Ladicí x40 je také dostupné, dokud je tento mod zapnutý.)
+
+Jak to funguje:
+[list]
+[*]Až 3 vlastní pozice v nastavení modu. Zadej libovolný násobič (0, 0.1, 7.5, 100, 1000; fungují i x100 a 1e3). Prázdné pole pozici vypne.
+[*]Vlastní stupně se vkládají podle velikosti násobiče: zpomalení před x0.5 a vysoké rychlosti za x20.
+[*]Vysoké násobiče používají stejný způsob jako původní x40 (20x čas, opakované kroky simulace): x100 provede 5 kroků na snímek, x1000 jich provede 50.
+[*]Ctrl+kolečko myši jemně upravuje rychlost: krok 0.1 pod x1 a krok 1 až do x100. Pod x0.1 se hra pozastaví (stejně jako tlačítko pauzy); pohyb nahoru obnoví rychlost x0.1. Ctrl+Shift+kolečko ponechává původní přepínání.
+[*]Oficiální panel hodin získá nahoře lištu jemného nastavení: aktuální rychlost, tlačítka - / + (podržením se opakují) a posuvník od x0 do x100 včetně zpomalení. Vlastní tlačítka jsou vedle výchozích. Nic nezůstává trvale zobrazeno. Nad x100 použij vlastní pozice.
+[*]Efektivní rychlost je ve výchozím nastavení omezena na x1000, aby extrémní hodnoty hru nezasekly. Nastavení „Odstranit limity rychlosti“ omezení zruší po varování; extrémní násobiče mohou hru zaseknout.
+[*]Volitelné přeskakování vykreslování nad x20 (vykresluje každý 3. snímek) pro zlepšení FPS při velmi vysokých násobičích.
+[*]Vypnutí modu v nastavení obnoví výchozí cyklus rychlostí.
+[/list]
+Požadavky:
+[list]
+[*]NeoModLoader (nainstaluj jednou ručně podle jeho stránky na Workshopu)
+[*]Experimental Mode zapnutý v nastavení hry
+[/list]
+Poznámky:
+[list]
+[*]Varování: při příliš vysoké rychlosti simulace nestíhá a život může vymřít. V důležitých světech násobič nezvyšuj příliš.
+[*]Velké násobiče jsou náročné: každý snímek simuluje tolik času, takže klesá FPS a extrémní hodnoty mohou hru zaseknout. Sniž hodnotu nebo hru restartuj, pokud přestane reagovat. Rychlost se do uložení neukládá, takže odebrání modu nepoškodí uložené hry.
+[*]Když je otevřené okno, základní hra omezuje simulaci na jeden krok za snímek, takže velmi vysoké rychlosti běží pomaleji než jejich násobič (stejně jako x40).
+[*]Podporuje všech 38 jazyků základní hry. Překlady kromě angličtiny a japonštiny jsou strojové.
+[/list]
+Zdrojový kód: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Tento mod využívá generativní AI pro:
+[b]•[/b] Kód / Logika
+[b]•[/b] Textury / Sprity
+[b]•[/b] Překlady / Texty
+(v souladu s pravidly Steam Workshopu)
+[hr][/hr]

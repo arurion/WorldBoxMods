@@ -3,32 +3,32 @@ UnlockAll schaltet gesperrte Inhalte in WorldBox beim Spielstart frei.
 Was freigeschaltet wird:
 [list]
 [*]Erfolge
-[*]Merkmale (Einheit, Kultur, Sprache, Unterart, Clan, Königreich, Religion)
-[*]Ausrüstung (Waffen und Rüstungen)
+[*]Eigenschaften (Einheit, Kultur, Sprache, Unterart, Clan, Königreich, Religion)
+[*]Ausrüstung (Waffen und Rüstung)
 [*]Gene
 [*]Einheiten (Wissensfenster)
-[*]Verschwörungen
+[*]Komplotte
 [/list]
-Jede Kategorie kann in den NeoModLoader-Mod-Einstellungen ein- oder ausgeschaltet werden. Änderungen treten beim nächsten Spielstart in Kraft.
+Jede Kategorie lässt sich in den NeoModLoader-Mod-Einstellungen ein- oder ausschalten. Änderungen greifen beim nächsten Spielstart.
 
 Voraussetzungen:
 [list]
-[*]NeoModLoader (einmalig manuell installieren, folge dazu der Workshop-Seite)
-[*]Experimental Mode in den Spieleinstellungen aktiviert
+[*]NeoModLoader (einmalig manuell gemäß der Workshop-Seite installieren)
+[*]Experimental Mode in den Spieleinstellungen aktivieren
 [/list]
 Hinweise:
 [list]
-[*]Das Freischalten ist permanent. Das Entfernen der Mod macht dies nicht rückgängig. Sichere deine Fortschrittsdaten (worldboxProgress), bevor du die Mod installierst, falls du den Zustand wiederherstellen möchtest.
-[*]Das Freischalten von Erfolgen schaltet auch die entsprechenden Steam-Erfolgen frei.
-[*]Einige Merkmale, Ausrüstung, Gene, Einheiten und Verschwörungen sind an Erfolge gebunden. Wenn „Erfolge freischalten“ deaktiviert ist, aktiviere „Verknüpfte Erfolge freischalten“, um nur die Erfolge freizuschalten, die für deine aktivierten Kategorien erforderlich sind.
-[*]Unterstützt alle 38 Sprachen des Basisspiels.
+[*]Die Freischaltung ist dauerhaft. Das Entfernen der Mod macht sie nicht rückgängig. Sichere vorher deine Fortschrittsdaten (worldboxProgress), falls du zurücksetzen möchtest.
+[*]Das Freischalten von Erfolgen schaltet auch die entsprechenden Steam-Erfolge frei.
+[*]Einige Eigenschaften, Ausrüstungen, Gene, Einheiten und Komplotte sind an Erfolge gekoppelt. Wenn „Erfolge freischalten“ aus ist, aktiviere „Verknüpfte Erfolge freischalten“, um nur die für deine gewählten Kategorien nötigen Erfolge freizuschalten.
+[*]Unterstützt alle 38 Sprachen des Grundspiels.
 [/list]
 Quellcode: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Offenlegung von KI-Inhalten (KI-erstellt):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Diese Mod nutzt generative KI für:
 [b]•[/b] Code / Logik
 [b]•[/b] Texturen / Sprites (Icon)
 [b]•[/b] Übersetzungen / Texte
-(in Übereinstimmung mit den Steam-Workshop-Richtlinien)
+(gemäß den Steam-Workshop-Richtlinien)
 [hr][/hr]

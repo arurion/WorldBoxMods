@@ -1,34 +1,34 @@
-UnlockAll desbloqueia o conteúdo bloqueado em WorldBox quando o jogo é iniciado.
+UnlockAll desbloqueia o conteúdo bloqueado do WorldBox quando o jogo inicia.
 
 O que desbloqueia:
 [list]
-[*]Conquistas
-[*]Características (unidade, cultura, idioma, subespécie, clã, reino, religião)
+[*]Proezas
+[*]Traços (unidade, cultura, idioma, subespécie, clã, reino, religião)
 [*]Equipamento (armas e armaduras)
 [*]Genes
-[*]Unidades (janela de conhecimento)
+[*]Unidades (janela do conhecimento)
 [*]Conspirações
 [/list]
-Cada categoria pode ser ligada ou desligada nas definições do mod do NeoModLoader. As alterações têm efeito no próximo arranque do jogo.
+Cada categoria pode ser ligada ou desligada nas definições de mods do NeoModLoader. As alterações entram em vigor no próximo arranque.
 
 Requisitos:
 [list]
-[*]NeoModLoader (instale-o uma vez manualmente, seguindo a respetiva página Workshop)
+[*]NeoModLoader (instale uma vez manualmente seguindo a página no Workshop)
 [*]Experimental Mode ativado nas definições do jogo
 [/list]
 Notas:
 [list]
-[*]O desbloqueio é permanente. Remover o mod não o anula. Faça uma cópia de segurança dos seus dados de progresso (worldboxProgress) antes de instalar, se puder querer reverter.
-[*]Desbloquear as conquistas também desbloqueia as conquistas correspondentes do Steam.
-[*]Algumas características, equipamentos, genes, unidades e conspirações estão ligados a conquistas. Se «Desbloquear conquistas» estiver desligado, ative «Desbloquear conquistas ligadas» para desbloquear apenas as conquistas exigidas pelas categorias que ativou.
+[*]O desbloqueio é permanente. Remover o mod não o desfaz. Faça cópia de segurança dos seus dados de progresso (worldboxProgress) antes de instalar se quiser poder reverter.
+[*]Desbloquear proezas também desbloqueia as proezas correspondentes na Steam.
+[*]Alguns traços, equipamentos, genes, unidades e conspirações estão ligados a proezas. Se «Desbloquear proezas» estiver desligado, ative «Desbloquear proezas associadas» para desbloquear apenas as necessárias às categorias ativas.
 [*]Suporta todos os 38 idiomas do jogo base.
 [/list]
 Código-fonte: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Divulgação de conteúdo de IA (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Este mod utiliza IA generativa para:
 [b]•[/b] Código / Lógica
 [b]•[/b] Texturas / Sprites (ícone)
-[b]•[/b] Traduções / Texto
+[b]•[/b] Traduções / Textos
 (em conformidade com as diretrizes do Steam Workshop)
 [hr][/hr]

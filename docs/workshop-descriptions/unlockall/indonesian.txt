@@ -1,34 +1,34 @@
-UnlockAll membuka konten yang terkunci di WorldBox saat game dimulai.
+UnlockAll membuka konten terkunci di WorldBox saat permainan dimulai.
 
-Yang dibuka:
+Apa yang dibuka:
 [list]
 [*]Pencapaian
 [*]Sifat (unit, budaya, bahasa, subspesies, klan, kerajaan, agama)
-[*]Perlengkapan (senjata dan baju zirah)
+[*]Perlengkapan (senjata dan zirah)
 [*]Gen
 [*]Unit (jendela pengetahuan)
-[*]Plot
+[*]Konspirasi
 [/list]
-Setiap kategori dapat diaktifkan atau dinonaktifkan di pengaturan mod NeoModLoader. Perubahan berlaku pada saat game dimulai berikutnya.
+Setiap kategori bisa dinyalakan atau dimatikan di pengaturan mod NeoModLoader. Perubahan berlaku saat game dijalankan berikutnya.
 
 Persyaratan:
 [list]
-[*]NeoModLoader (instal sekali secara manual, mengikuti halaman Workshop-nya)
-[*]Experimental Mode diaktifkan di pengaturan game
+[*]NeoModLoader (pasang sekali secara manual mengikuti halaman Workshop-nya)
+[*]Experimental Mode aktif di pengaturan game
 [/list]
 Catatan:
 [list]
-[*]Pembukaan bersifat permanen. Menghapus mod tidak membatalkannya. Cadangkan data progres Anda (worldboxProgress) sebelum menginstal jika Anda mungkin ingin mengembalikannya.
-[*]Membuka pencapaian juga membuka pencapaian Steam yang terkait.
-[*]Beberapa sifat, perlengkapan, gen, unit, dan plot terikat pada pencapaian. Jika "Buka pencapaian" nonaktif, aktifkan "Buka pencapaian terkait" untuk membuka hanya pencapaian yang diperlukan oleh kategori yang Anda aktifkan.
+[*]Pembukaan bersifat permanen. Menghapus mod tidak membatalkannya. Cadangkan data progres (worldboxProgress) sebelum memasang jika kamu mungkin ingin mengembalikannya.
+[*]Membuka pencapaian juga membuka pencapaian Steam yang sesuai.
+[*]Beberapa sifat, perlengkapan, gen, unit, dan konspirasi terikat dengan pencapaian. Jika "Buka pencapaian" mati, aktifkan "Buka pencapaian terkait" untuk hanya membuka pencapaian yang diperlukan kategori yang diaktifkan.
 [*]Mendukung semua 38 bahasa game dasar.
 [/list]
 Kode sumber: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Pengungkapan Konten AI (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Mod ini menggunakan AI generatif untuk:
 [b]•[/b] Kode / Logika
 [b]•[/b] Tekstur / Sprite (ikon)
 [b]•[/b] Terjemahan / Teks
-(sesuai dengan pedoman Steam Workshop)
+(sesuai pedoman Steam Workshop)
 [hr][/hr]

@@ -1,34 +1,34 @@
 UnlockAll låser låst indhold op i WorldBox, når spillet starter.
 
-Hvad den låser op:
+Hvad der låses op:
 [list]
 [*]Præstationer
 [*]Egenskaber (enhed, kultur, sprog, underart, klan, kongerige, religion)
 [*]Udstyr (våben og rustning)
 [*]Gener
 [*]Enheder (vidensvinduet)
-[*]Komplotter
+[*]Sammensværgelser
 [/list]
-Hver kategori kan slås til eller fra i NeoModLoaders modindstillinger. Ændringer træder i kraft ved næste spilstart.
+Hver kategori kan slås til eller fra i NeoModLoaders modindstillinger. Ændringer gælder ved næste opstart.
 
 Krav:
 [list]
-[*]NeoModLoader (installer den én gang manuelt i henhold til dens Workshop-side)
+[*]NeoModLoader (installer én gang manuelt ud fra Workshop-siden)
 [*]Experimental Mode aktiveret i spilindstillingerne
 [/list]
 Bemærkninger:
 [list]
-[*]Oplåsningen er permanent. At fjerne modden fortryder den ikke. Lav en sikkerhedskopi af dine fremskridtsdata (worldboxProgress), før du installerer, hvis du måske vil fortryde.
+[*]Oplåsningen er permanent. At fjerne modden fortryder den ikke. Tag en sikkerhedskopi af dine fremskridtsdata (worldboxProgress) før installation, hvis du vil kunne fortryde.
 [*]At låse præstationer op låser også de tilsvarende Steam-præstationer op.
-[*]Nogle egenskaber, udstyr, gener, enheder og komplotter er knyttet til præstationer. Hvis "Lås præstationer op" er slået fra, skal du aktivere "Lås forbundne præstationer op" for kun at låse de præstationer op, der kræves af de kategorier, du aktiverede.
+[*]Nogle egenskaber, udstyr, gener, enheder og sammensværgelser er knyttet til præstationer. Hvis "Lås præstationer op" er slået fra, slå "Lås tilknyttede præstationer op" til for kun at oplåse dem, dine aktive kategorier kræver.
 [*]Understøtter alle 38 sprog i grundspillet.
 [/list]
 Kildekode: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Oplysning om AI-indhold (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Denne mod bruger generativ AI til:
 [b]•[/b] Kode / Logik
 [b]•[/b] Teksturer / Sprites (ikon)
 [b]•[/b] Oversættelser / Tekst
-(i overensstemmelse med retningslinjerne for Steam Workshop)
+(i overensstemmelse med Steam Workshops retningslinjer)
 [hr][/hr]

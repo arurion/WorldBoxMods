@@ -1,32 +1,32 @@
-Az UnlockAll a játék indításakor feloldja a WorldBox zárolt tartalmát.
+Az UnlockAll a játék indításakor feloldja a zárolt tartalmakat a WorldBoxban.
 
-Amit felold:
+Mit old fel:
 [list]
 [*]Teljesítmények
 [*]Tulajdonságok (egység, kultúra, nyelv, alfaj, klán, királyság, vallás)
-[*]Felszerelés (fegyverek és páncél)
+[*]Felszerelés (fegyverek és páncélok)
 [*]Gének
-[*]Egységek (tudásablak)
-[*]Cselszövések
+[*]Egységek (tudás ablak)
+[*]Összeesküvések
 [/list]
-Minden kategória be- vagy kikapcsolható a NeoModLoader modbeállításaiban. A változások a következő játékindításkor lépnek életbe.
+Minden kategória ki- és bekapcsolható a NeoModLoader modbeállításaiban. A változtatások a következő indításkor lépnek életbe.
 
 Követelmények:
 [list]
-[*]NeoModLoader (egyszer kézzel telepítsd a Workshop-oldala alapján)
-[*]Experimental Mode engedélyezve a játék beállításaiban
+[*]NeoModLoader (telepítsd egyszer kézzel a Workshop-oldala szerint)
+[*]Experimental Mode bekapcsolva a játék beállításaiban
 [/list]
 Megjegyzések:
 [list]
-[*]A feloldás végleges. A mod eltávolítása nem vonja vissza. Telepítés előtt készíts biztonsági másolatot a haladási adataidról (worldboxProgress), ha esetleg vissza szeretnéd állítani.
-[*]A teljesítmények feloldása a megfelelő Steam-teljesítményeket is feloldja.
-[*]Egyes tulajdonságok, felszerelések, gének, egységek és cselszövések teljesítményekhez kötődnek. Ha az „Unlock achievements” ki van kapcsolva, kapcsold be az „Unlock linked achievements” opciót, hogy csak az engedélyezett kategóriákhoz szükséges teljesítmények oldódjanak fel.
+[*]A feloldás végleges. A mod eltávolítása nem vonja vissza. Készíts biztonsági mentést a haladási adataidról (worldboxProgress) telepítés előtt, ha vissza szeretnéd állítani.
+[*]A teljesítmények feloldása a hozzájuk tartozó Steam-teljesítményeket is feloldja.
+[*]Néhány tulajdonság, felszerelés, gén, egység és összeesküvés teljesítményhez kötött. Ha a „Teljesítmények feloldása” ki van kapcsolva, kapcsold be a „Kapcsolódó teljesítmények feloldása” opciót, hogy csak a bekapcsolt kategóriákhoz szükségesek oldódjanak fel.
 [*]Támogatja az alapjáték mind a 38 nyelvét.
 [/list]
 Forráskód: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]AI-tartalom közzététele (AI-Made):[/b]
-Ez a mod generatív AI-t használ a következőkhöz:
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Ez a mod generatív AI-t használ az alábbiakhoz:
 [b]•[/b] Kód / Logika
 [b]•[/b] Textúrák / Sprite-ok (ikon)
 [b]•[/b] Fordítások / Szöveg

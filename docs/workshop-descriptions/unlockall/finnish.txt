@@ -1,32 +1,32 @@
-UnlockAll avaa lukitun sisällön WorldBoxissa pelin käynnistyessä.
+UnlockAll avaa WorldBoxin lukitun sisällön pelin käynnistyessä.
 
-Mitä se avaa:
+Mitä avataan:
 [list]
 [*]Saavutukset
-[*]Ominaisuudet (yksikkö, kulttuuri, kieli, alalaji, klaani, kuningaskunta, uskonto)
+[*]Piirteet (yksikkö, kulttuuri, kieli, alalaji, klaani, kuningaskunta, uskonto)
 [*]Varusteet (aseet ja haarniskat)
 [*]Geenit
 [*]Yksiköt (tietoikkuna)
 [*]Juonet
 [/list]
-Jokaisen luokan voi kytkeä päälle tai pois NeoModLoaderin modiasetuksista. Muutokset astuvat voimaan seuraavalla pelin käynnistyksellä.
+Jokaisen luokan voi kytkeä päälle tai pois NeoModLoaderin modiasetuksissa. Muutokset tulevat voimaan seuraavalla käynnistyksellä.
 
 Vaatimukset:
 [list]
-[*]NeoModLoader (asenna se kerran käsin sen Workshop-sivun ohjeiden mukaan)
-[*]Experimental Mode käytössä peliasetuksissa
+[*]NeoModLoader (asenna kerran käsin sen Workshop-sivun ohjeilla)
+[*]Experimental Mode käytössä pelin asetuksissa
 [/list]
-Huomautukset:
+Huomioita:
 [list]
-[*]Avaaminen on pysyvää. Modin poistaminen ei peru sitä. Varmuuskopioi edistymistietosi (worldboxProgress) ennen asentamista, jos haluat ehkä palauttaa.
+[*]Avaaminen on pysyvää. Modin poistaminen ei peruuta sitä. Varmuuskopioi edistymistiedot (worldboxProgress) ennen asennusta, jos haluat ehkä palata aiempaan.
 [*]Saavutusten avaaminen avaa myös vastaavat Steam-saavutukset.
-[*]Jotkin ominaisuudet, varusteet, geenit, yksiköt ja juonet on sidottu saavutuksiin. Jos "Avaa saavutukset" on pois päältä, ota käyttöön "Avaa linkitetyt saavutukset" avataksesi vain ne saavutukset, joita käyttöönotetut luokat edellyttävät.
+[*]Osa piirteistä, varusteista, geeneistä, yksiköistä ja juonista on sidottu saavutuksiin. Jos "Avaa saavutukset" on pois päältä, ota käyttöön "Avaa linkitetyt saavutukset" avataksesi vain aktiivisten luokkien vaatimat saavutukset.
 [*]Tukee kaikkia peruspelin 38 kieltä.
 [/list]
 Lähdekoodi: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Ilmoitus tekoälysisällöstä (AI-Made):[/b]
-Tämä modi hyödyntää generatiivista tekoälyä seuraaviin:
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Tämä modi käyttää generatiivista tekoälyä:
 [b]•[/b] Koodi / Logiikka
 [b]•[/b] Tekstuurit / Spritet (kuvake)
 [b]•[/b] Käännökset / Teksti

@@ -1,6 +1,6 @@
-UnlockAll déverrouille le contenu verrouillé dans WorldBox au démarrage du jeu.
+UnlockAll débloque le contenu verrouillé de WorldBox au lancement du jeu.
 
-Ce qui est déverrouillé :
+Ce qui est débloqué :
 [list]
 [*]Succès
 [*]Traits (unité, culture, langue, sous-espèce, clan, royaume, religion)
@@ -9,26 +9,26 @@ Ce qui est déverrouillé :
 [*]Unités (fenêtre des connaissances)
 [*]Complots
 [/list]
-Chaque catégorie peut être activée ou désactivée dans les paramètres du mod NeoModLoader. Les changements prennent effet au prochain démarrage du jeu.
+Chaque catégorie peut être activée ou désactivée dans les paramètres de mod NeoModLoader. Les changements prennent effet au prochain lancement.
 
 Prérequis :
 [list]
-[*]NeoModLoader (à installer une fois manuellement, en suivant sa page Workshop)
-[*]Experimental Mode activé dans les paramètres du jeu
+[*]NeoModLoader (à installer une fois manuellement selon sa page Workshop)
+[*]Mode expérimental activé dans les paramètres du jeu
 [/list]
 Remarques :
 [list]
-[*]Le déverrouillage est permanent. Retirer le mod ne l'annule pas. Sauvegardez vos données de progression (worldboxProgress) avant l'installation si vous souhaitez pouvoir revenir en arrière.
-[*]Déverrouiller les succès déverrouille aussi les succès Steam correspondants.
-[*]Certains traits, équipements, gènes, unités et complots sont liés à des succès. Si « Déverrouiller les succès » est désactivé, activez « Déverrouiller les succès liés » pour ne déverrouiller que les succès requis par les catégories que vous avez activées.
+[*]Le déblocage est permanent. Retirer le mod ne l'annule pas. Sauvegardez vos données de progression (worldboxProgress) avant l'installation si vous souhaitez pouvoir revenir en arrière.
+[*]Débloquer les succès débloque aussi les succès Steam correspondants.
+[*]Certains traits, équipements, gènes, unités et complots sont liés à des succès. Si « Débloquer les succès » est désactivé, activez « Débloquer les succès liés » pour ne débloquer que ceux requis par vos catégories actives.
 [*]Prend en charge les 38 langues du jeu de base.
 [/list]
 Code source : https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Divulgation de contenu IA (AI-Made) :[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Ce mod utilise l'IA générative pour :
 [b]•[/b] Code / Logique
 [b]•[/b] Textures / Sprites (icône)
-[b]•[/b] Traductions / Texte
+[b]•[/b] Traductions / Textes
 (conformément aux directives du Steam Workshop)
 [hr][/hr]

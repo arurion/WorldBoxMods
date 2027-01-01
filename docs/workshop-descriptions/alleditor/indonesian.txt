@@ -1,32 +1,32 @@
-AllEditor adalah mod editor untuk WorldBox. Pengeditan dilakukan di dalam layar game itu sendiri.
+AllEditor adalah mod editor untuk WorldBox. Semua pengeditan dilakukan di dalam layar bawaan game itu sendiri.
 
-Cara kerjanya:
+Cara kerja:
 [list]
-[*]Klik dua kali angka yang ditampilkan di layar detail untuk mengeditnya di tempat.
-[*]Layar editor resmi (sifat, perlengkapan, gen, hukum dunia) mendapat tombol ON/OFF "Edit paksa" di bagian atas. Saat aktif, sifat yang terkunci (belum terbuka), terbatas pada spesies tertentu, dan yang berlawanan dapat diterapkan, perlengkapan dapat diberikan ke spesies yang biasanya tidak dapat memakainya, dan gen dapat ditempatkan di lokus amplifier dan void.
-[*]Tab "Edit" bergambar pensil ditambahkan ke layar detail (unit, subspesies, kerajaan, kota, budaya, agama, klan, bahasa, aliansi, pasukan, keluarga, perang, plot, item). Pada layar plot, alih-alih tab, ada panel yang dapat dilipat dengan tombol pensil tersendiri. Tab ini mencakup hal-hal yang tidak dicakup layar resmi: perubahan afiliasi, penguncian profesi dan pekerjaan, pencegahan penghapusan, sumber daya dan stok makanan kota, perlengkapan gudang, diplomasi dan perang, dan lainnya. Halaman kerajaan juga memungkinkan pengeditan kas kerajaan: uang raja dan jarahan yang belum dikonversi. (WorldBox tidak memiliki kas kerajaan terpisah; pajak mengalir ke jarahan raja lalu ke uang raja.)
+[*]Klik ganda angka yang tampil di layar detail untuk mengeditnya langsung di tempat.
+[*]Layar editor resmi (sifat, perlengkapan, gen, hukum dunia) mendapat sakelar "Edit paksa" ON/OFF di bagian atas. Saat aktif, kamu dapat memasang sifat yang terkunci (belum terbuka), terbatas spesies, dan saling bertentangan, memberi perlengkapan pada spesies yang biasanya tidak bisa memakainya, serta menempatkan gen di lokus penguat dan kosong.
+[*]Tab pensil "Edit" ditambahkan ke layar detail (unit, subspesies, kerajaan, kota, budaya, agama, klan, bahasa, aliansi, tentara, keluarga, perang, konspirasi, item). Layar konspirasi adalah pengecualian: alih-alih tab pensil, ia mendapat panel lipat dengan tombol pensil terpisah. Ini mencakup hal yang tidak ada di layar resmi: ubah afiliasi, kunci profesi dan pekerjaan, pencegahan hapus, stok sumber daya dan makanan kota, perlengkapan gudang, diplomasi, perang, dan lainnya. Halaman kerajaan juga memungkinkan edit kas: uang raja dan jarahan yang belum dikonversi. (WorldBox tidak punya kas kerajaan terpisah; pajak mengalir ke jarahan raja lalu ke uangnya.)
 [*]Panel sumber daya dan makanan kota mendapat tombol "+" yang membuka editor stok terkait.
 [/list]
 Persyaratan:
 [list]
-[*]NeoModLoader (instal sekali secara manual, mengikuti halaman Workshop-nya)
-[*]Experimental Mode diaktifkan di pengaturan game
+[*]NeoModLoader (pasang sekali secara manual mengikuti halaman Workshop-nya)
+[*]Experimental Mode aktif di pengaturan game
 [/list]
 Catatan:
 [list]
-[*]Hasil edit disimpan ke save dunia Anda. Cadangkan save Anda sebelum mengedit jika Anda mungkin ingin mengembalikannya.
-[*]Edit paksa aktif secara default (dapat dimatikan di pengaturan mod dan per layar). Selama aktif, konten yang terkunci diperlakukan sebagai terbuka, yang juga dapat memengaruhi pemberian acak dan kandidat kemunculan.
-[*]Di grid sifat, perlengkapan, dan gen, item yang terkunci digelapkan, pilihan paksa berbingkai merah, dan item yang biasanya tidak dapat ditetapkan berbingkai warna peringatan.
-[*]Pengeditan angka secara langsung selalu tersedia terlepas dari pengaturan edit paksa.
-[*]Mendukung semua 38 bahasa game dasar. Terjemahan selain bahasa Inggris dan Jepang adalah terjemahan mesin.
-[*]Dapat digunakan bersama Sandbox. Jika kedua mod mengedit statistik yang sama, nilainya akan digabungkan.
+[*]Hasil edit tersimpan di file save dunia. Cadangkan save sebelum mengedit jika kamu mungkin ingin mengembalikannya.
+[*]Edit paksa aktif secara bawaan (bisa dimatikan di pengaturan mod dan per layar). Saat aktif, konten terkunci dianggap terbuka sehingga dapat memengaruhi pemberian acak dan kandidat spawn.
+[*]Pada kisi sifat, perlengkapan, dan gen, item terkunci digelapkan, pilihan paksa diberi bingkai merah, dan item yang biasanya tak bisa dipasang diberi bingkai warna peringatan.
+[*]Pengeditan angka langsung selalu tersedia tanpa bergantung pada pengaturan edit paksa.
+[*]Mendukung semua 38 bahasa game dasar. Terjemahan selain Inggris dan Jepang adalah terjemahan mesin.
+[*]Dapat dipakai bersama Sandbox. Jika kedua mod mengubah statistik yang sama, nilainya digabungkan.
 [/list]
 Kode sumber: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Pengungkapan Konten AI (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Mod ini menggunakan AI generatif untuk:
 [b]•[/b] Kode / Logika
 [b]•[/b] Tekstur / Sprite (ikon)
 [b]•[/b] Terjemahan / Teks
-(sesuai dengan pedoman Steam Workshop)
+(sesuai pedoman Steam Workshop)
 [hr][/hr]

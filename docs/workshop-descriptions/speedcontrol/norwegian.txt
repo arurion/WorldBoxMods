@@ -1,0 +1,38 @@
+SpeedControl legger til egendefinerte hastighetssteg i klokkeknappen i WorldBox. Du skriver inn multiplikatoren selv: 0 stopper simuleringen, 0.1 er sakte film, 7.5 ligger mellom x5 og x10, og 100 eller mer går forbi feilsøkings-x40. Effektiv hastighet er begrenset til x1000 som standard; en valgfri innstilling fjerner grensen etter en bekreftelsesadvarsel.
+
+Som standard legges to steg til, x0.1 og x100, slik at rekken blir:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(Feilsøkings-x40 kan også velges mens denne modden er aktiv.)
+
+Slik fungerer det:
+[list]
+[*]Opptil 3 egendefinerte plasser i moddinnstillingene. Skriv valgfri multiplikator (0, 0.1, 7.5, 100, 1000; x100 og 1e3 virker også). La feltet stå tomt for å deaktivere.
+[*]Egendefinerte steg settes inn i rekkefølge etter multiplikator: sakte film før x0.5 og høye hastigheter etter x20.
+[*]Høye multiplikatorer bruker samme metode som standard x40 (20x tid, gjentatte simuleringssteg): x100 kjører 5 steg per frame, x1000 kjører 50.
+[*]Ctrl+musehjul justerer hastigheten fint: 0.1 om gangen under x1 og 1 om gangen opp til x100. Under x0.1 pauses spillet (samme som pauseknappen); oppover gjenopptar på x0.1. Ctrl+Shift+hjul beholder standardbyttet.
+[*]Det offisielle klokkepanelet får en finjusteringslinje øverst: gjeldende hastighet, - / + knapper (hold inne for gjentakelse) og en glidebryter fra x0 til x100 med sakte film. Egendefinerte knapper ligger ved siden av standardvalgene. Ingenting vises permanent. Over x100 bruker du de egendefinerte plassene.
+[*]Effektiv hastighet er begrenset til x1000 som standard slik at ekstreme verdier ikke låser spillet. Innstillingen "Fjern hastighetsgrenser" fjerner grensen etter advarsel; ekstreme verdier kan låse spillet.
+[*]Valgfri hopp over tegning over x20 (tegner hver 3. frame) for å hjelpe bildefrekvensen ved svært høye multiplikatorer.
+[*]Å slå av modden i innstillingene gjenoppretter standard hastighetsvalg.
+[/list]
+Krav:
+[list]
+[*]NeoModLoader (installer én gang manuelt etter instruksjonene på Workshop-siden)
+[*]Experimental Mode aktivert i spillinnstillingene
+[/list]
+Merknader:
+[list]
+[*]Advarsel: hvis hastigheten er for høy, rekker ikke simuleringen å følge med og liv kan dø ut. Ikke sett multiplikatoren for høyt i viktige verdener.
+[*]Store multiplikatorer er tunge: hver frame simulerer så mye tid, så bildefrekvensen synker og ekstreme verdier kan få spillet til å låse seg. Senk verdien eller start spillet på nytt hvis det ikke svarer. Hastigheten lagres ikke i lagringsfiler, så fjerning av modden ødelegger ikke lagringer.
+[*]Når et vindu er åpent, begrenser grunnspillet simuleringen til ett steg per frame, så svært høye hastigheter går saktere enn multiplikatoren (som standard x40).
+[*]Støtter alle 38 språk i grunnspillet. Oversettelser utover engelsk og japansk er maskinoversatt.
+[/list]
+Kildekode: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Denne modden bruker generativ AI til:
+[b]•[/b] Kode / Logikk
+[b]•[/b] Teksturer / Sprites
+[b]•[/b] Oversettelser / Tekst
+(i samsvar med Steam Workshops retningslinjer)
+[hr][/hr]

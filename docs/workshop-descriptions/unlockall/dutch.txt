@@ -1,34 +1,34 @@
-UnlockAll ontgrendelt vergrendelde inhoud in WorldBox wanneer het spel start.
+UnlockAll ontgrendelt vergrendelde inhoud in WorldBox bij het starten van het spel.
 
-Wat het ontgrendelt:
+Wat wordt ontgrendeld:
 [list]
 [*]Prestaties
 [*]Eigenschappen (eenheid, cultuur, taal, ondersoort, clan, koninkrijk, religie)
-[*]Uitrusting (wapens en pantser)
+[*]Uitrusting (wapens en pantsers)
 [*]Genen
 [*]Eenheden (kennisvenster)
 [*]Complotten
 [/list]
-Elke categorie kan worden in- of uitgeschakeld in de mod-instellingen van NeoModLoader. Wijzigingen worden van kracht bij de volgende start van het spel.
+Elke categorie kan aan of uit in de NeoModLoader-modinstellingen. Wijzigingen gelden bij de volgende start.
 
 Vereisten:
 [list]
-[*]NeoModLoader (installeer deze eenmalig handmatig volgens de Workshop-pagina ervan)
+[*]NeoModLoader (eenmalig handmatig installeren via de Workshop-pagina)
 [*]Experimental Mode ingeschakeld in de spelinstellingen
 [/list]
 Opmerkingen:
 [list]
-[*]Ontgrendelen is permanent. Het verwijderen van de mod maakt het niet ongedaan. Maak een back-up van je voortgangsgegevens (worldboxProgress) voordat je installeert, als je mogelijk wilt terugdraaien.
-[*]Het ontgrendelen van prestaties ontgrendelt ook de bijbehorende Steam-prestaties.
-[*]Sommige eigenschappen, uitrusting, genen, eenheden en complotten zijn gekoppeld aan prestaties. Als "Prestaties ontgrendelen" uit staat, schakel dan "Gekoppelde prestaties ontgrendelen" in om alleen de prestaties te ontgrendelen die vereist zijn voor de categorieën die je hebt ingeschakeld.
+[*]Ontgrendelen is blijvend. De mod verwijderen maakt het niet ongedaan. Maak een back-up van je voortgangsgegevens (worldboxProgress) vóór installatie als je wilt kunnen terugkeren.
+[*]Prestaties ontgrendelen ontgrendelt ook de bijbehorende Steam-prestaties.
+[*]Sommige eigenschappen, uitrusting, genen, eenheden en complotten zijn gekoppeld aan prestaties. Als "Prestaties ontgrendelen" uitstaat, zet dan "Gekoppelde prestaties ontgrendelen" aan om alleen de nodige prestaties voor je actieve categorieën vrij te spelen.
 [*]Ondersteunt alle 38 talen van het basisspel.
 [/list]
 Broncode: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Openbaarmaking van AI-inhoud (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Deze mod gebruikt generatieve AI voor:
 [b]•[/b] Code / Logica
-[b]•[/b] Texturen / Sprites (pictogram)
+[b]•[/b] Texturen / Sprites (icoon)
 [b]•[/b] Vertalingen / Tekst
-(in overeenstemming met de richtlijnen van Steam Workshop)
+(volgens de richtlijnen van Steam Workshop)
 [hr][/hr]

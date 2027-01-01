@@ -1,32 +1,32 @@
-AllEditor je mod editoru pro WorldBox. Úpravy se provádějí přímo na obrazovkách hry.
+AllEditor je editační mod pro WorldBox. Všechny úpravy probíhají přímo uvnitř obrazovek hry.
 
 Jak to funguje:
 [list]
-[*]Dvojitým kliknutím na zobrazené číslo na obrazovce podrobností ho můžete upravit na místě.
-[*]Oficiální obrazovky editoru (vlastnosti, vybavení, geny, zákony světa) dostanou nahoře přepínač „Vynucená úprava“ ON/OFF. Když je zapnutý, lze použít uzamčené (dosud neodemčené), druhově omezené a protichůdné vlastnosti, dát vybavení druhům, které ho normálně nemohou používat, a umístit geny do zesilovacích a prázdných lokusů.
-[*]Na obrazovky podrobností (jednotka, poddruh, království, město, kultura, náboženství, klan, jazyk, aliance, armáda, rodina, válka, intrika, předmět) je přidána záložka „Upravit“ s ikonou tužky. Na obrazovce intriky není záložka, ale sbalitelný panel se samostatným tlačítkem tužky. Zahrnuje to, co oficiální obrazovky nezahrnují: změny příslušnosti, upevnění profese a práce, zabránění smazání, zdroje města a zásoby potravin, vybavení ve skladu, diplomacii a války a další. Na stránce království lze upravit také pokladnu: královy peníze a nepřeměněný lup. (WorldBox nemá samostatnou královskou pokladnu; daně plynou do králova lupu a poté do králových peněz.)
-[*]Panely zdrojů a potravin města dostanou tlačítko „+“, které otevře příslušný editor zásob.
+[*]Dvojklikem na zobrazené číslo na detailní obrazovce jej upravíš na místě.
+[*]Oficiální editory (vlastnosti, vybavení, geny, zákony světa) dostanou nahoře přepínač „Vynucené úpravy“ ZAP/VYP. Když je zapnutý, můžeš přidávat zamčené (ještě neodemčené), druhově omezené a protikladné vlastnosti, dávat vybavení druhům, které je běžně nemohou nosit, a vkládat geny do zesilovacích a prázdných míst.
+[*]Do detailních obrazovek (jednotka, poddruh, království, město, kultura, náboženství, klan, jazyk, aliance, armáda, rodina, válka, spiknutí, předmět) přibude záložka s tužkou „Upravit“. Výjimkou je obrazovka spiknutí: místo záložky dostane sbalitelný panel se samostatným tlačítkem tužky. Obsahuje to, co v oficiálních obrazovkách chybí: změnu příslušnosti, zafixování povolání a práce, ochranu před smazáním, zásoby surovin a jídla města, vybavení ze skladu, diplomacii, války a další. Na stránce království lze upravit i pokladnu: peníze krále a nepřevedenou kořist. (WorldBox nemá oddělenou pokladnu království; daně jdou do kořisti krále a poté do jeho peněz.)
+[*]Panely surovin a jídla města dostanou tlačítko „+“, které otevře příslušný editor zásob.
 [/list]
 Požadavky:
 [list]
-[*]NeoModLoader (nainstalujte ho jednou ručně podle jeho stránky ve Workshopu)
-[*]Zapnutý Experimental Mode v nastavení hry
+[*]NeoModLoader (nainstaluj jednou ručně podle jeho stránky na Workshopu)
+[*]Experimental Mode zapnutý v nastavení hry
 [/list]
 Poznámky:
 [list]
-[*]Úpravy se ukládají do vašeho uložení světa. Před úpravami si uložení zálohujte, pokud byste je mohli chtít vrátit zpět.
-[*]„Vynucená úprava“ je ve výchozím nastavení zapnutá (lze ho vypnout v nastavení modu i pro jednotlivé obrazovky). Když je zapnuté, uzamčený obsah je považován za odemčený, což může ovlivnit i náhodná udělení a kandidáty na objevení.
-[*]V mřížkách vlastností, vybavení a genů jsou uzamčené položky ztmavené, vynucené volby mají červený rámeček a normálně nepřiřaditelné položky mají rámeček ve výstražné barvě.
-[*]Přímá úprava čísel je vždy dostupná bez ohledu na nastavení „Vynucená úprava“.
-[*]Podporuje všech 38 jazyků základní hry. Překlady jiné než anglický a japonský jsou strojové.
-[*]Lze používat společně s Sandbox. Pokud oba mody upravují stejnou statistiku, hodnoty se spojí.
+[*]Úpravy se ukládají do uložené hry. Před úpravami si udělej zálohu, pokud je chceš mít možnost vrátit.
+[*]Vynucené úpravy jsou ve výchozím nastavení zapnuté (lze vypnout v nastavení modu i pro každou obrazovku). Během zapnutí se zamčený obsah bere jako odemčený, což může ovlivnit i náhodné udělování a spawnování.
+[*]V mřížkách vlastností, vybavení a genů jsou zamčené položky ztmavené, vynucené výběry mají červený rámeček a běžně nepřiřaditelné položky mají varovný rámeček.
+[*]Přímá úprava čísel funguje vždy bez ohledu na toto nastavení.
+[*]Podporuje všech 38 jazyků základní hry. Překlady kromě angličtiny a japonštiny jsou strojové.
+[*]Lze používat společně se Sandboxem. Pokud oba mody upraví stejnou statistiku, hodnoty se zkombinují.
 [/list]
 Zdrojový kód: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Zveřejnění obsahu AI (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Tento mod využívá generativní AI pro:
-[b]•[/b] Kód / Logiku
+[b]•[/b] Kód / Logika
 [b]•[/b] Textury / Sprity (ikona)
-[b]•[/b] Překlady / Text
-(v souladu s pokyny Steam Workshopu)
+[b]•[/b] Překlady / Texty
+(v souladu s pravidly Steam Workshopu)
 [hr][/hr]

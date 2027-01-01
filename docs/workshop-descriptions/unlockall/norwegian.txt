@@ -1,34 +1,34 @@
 UnlockAll låser opp låst innhold i WorldBox når spillet starter.
 
-Hva den låser opp:
+Hva som låses opp:
 [list]
 [*]Prestasjoner
 [*]Egenskaper (enhet, kultur, språk, underart, klan, kongerike, religion)
 [*]Utstyr (våpen og rustning)
 [*]Gener
 [*]Enheter (kunnskapsvinduet)
-[*]Komplotter
+[*]Konspirasjoner
 [/list]
-Hver kategori kan slås på eller av i modinnstillingene i NeoModLoader. Endringer trer i kraft ved neste spillstart.
+Hver kategori kan slås av eller på i moddinnstillingene til NeoModLoader. Endringer trer i kraft ved neste oppstart.
 
 Krav:
 [list]
-[*]NeoModLoader (installer den én gang manuelt, i henhold til Workshop-siden)
+[*]NeoModLoader (installer én gang manuelt etter instruksjonene på Workshop-siden)
 [*]Experimental Mode aktivert i spillinnstillingene
 [/list]
 Merknader:
 [list]
-[*]Opplåsingen er permanent. Å fjerne modden gjør den ikke om. Sikkerhetskopier fremgangsdataene dine (worldboxProgress) før du installerer hvis du kanskje vil tilbakestille.
+[*]Opplåsingen er permanent. Å fjerne modden gjør den ikke om. Ta sikkerhetskopi av fremdriftsdataene (worldboxProgress) før installasjon hvis du vil kunne gå tilbake.
 [*]Å låse opp prestasjoner låser også opp de tilsvarende Steam-prestasjonene.
-[*]Noen egenskaper, utstyr, gener, enheter og komplotter er knyttet til prestasjoner. Hvis «Lås opp prestasjoner» er av, aktiver «Lås opp koblede prestasjoner» for bare å låse opp prestasjonene som kreves av kategoriene du aktiverte.
+[*]Noen egenskaper, utstyr, gener, enheter og konspirasjoner er knyttet til prestasjoner. Hvis "Lås opp prestasjoner" er av, slå på "Lås opp koblede prestasjoner" for å bare låse opp dem som kreves av kategoriene du aktiverte.
 [*]Støtter alle 38 språk i grunnspillet.
 [/list]
 Kildekode: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Opplysning om AI-innhold (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Denne modden bruker generativ AI til:
 [b]•[/b] Kode / Logikk
 [b]•[/b] Teksturer / Sprites (ikon)
 [b]•[/b] Oversettelser / Tekst
-(i samsvar med retningslinjene for Steam Workshop)
+(i samsvar med Steam Workshops retningslinjer)
 [hr][/hr]

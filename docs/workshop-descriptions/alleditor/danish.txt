@@ -1,32 +1,32 @@
-AllEditor er en redigeringsmod til WorldBox. Redigeringen foregår på spillets egne skærme.
+AllEditor er en editormod til WorldBox. Redigeringen foregår inde i spillets egne skærme.
 
-Sådan fungerer det:
+Sådan virker det:
 [list]
-[*]Dobbeltklik på et vist tal på en detaljeskærm for at redigere det på stedet.
-[*]Officielle redigeringsskærme (egenskaber, udstyr, gener, verdenslove) får en TIL/FRA-knap til "Tving redigering" øverst. Når den er slået til, kan låste (endnu ikke låst op), artsbegrænsede og modsatte egenskaber anvendes, udstyr kan gives til arter, der normalt ikke kan bære det, og gener kan placeres i forstærker- og tomrumsloci.
-[*]En blyantfane "Rediger" tilføjes til detaljeskærme (enhed, underart, kongerige, by, kultur, religion, klan, sprog, alliance, hær, familie, krig, komplot, genstand). På komplotskærmen er der i stedet for en fane et sammenklappeligt panel med en selvstændig blyantknap. Den dækker det, de officielle skærme ikke dækker: ændringer af tilhørsforhold, fastlåsning af erhverv og job, slettebeskyttelse, byressourcer og madlagre, lagerudstyr, diplomati og krige og mere. På kongerigets side kan du også redigere statskassen: kongens penge og uomregnet bytte. (WorldBox har ingen separat statskasse for kongeriget; skatter går til kongens bytte og derefter til kongens penge.)
-[*]Paneler til byressourcer og mad får en "+"-knap, der åbner den tilsvarende lagerredigerer.
+[*]Dobbeltklik på et vist tal i en detaljeskærm for at redigere det direkte.
+[*]Officielle redigeringsskærme (egenskaber, udstyr, gener, verdenslove) får en "Tvungen redigering" TIL/FRA-knap øverst. Når den er slået til, kan du påføre låste (endnu ikke oplåste), artsbegrænsede og modstridende egenskaber, give udstyr til arter der normalt ikke kan bære det, og placere gener i forstærker- og tomme loci.
+[*]En blyantfane "Rediger" tilføjes til detaljeskærme (enhed, underart, kongerige, by, kultur, religion, klan, sprog, alliance, hær, familie, krig, sammensværgelse, genstand). Sammensværgelsesskærmen er undtagelsen: i stedet for en fane får den et sammenklappeligt panel med en selvstændig blyantknap. Den dækker det officielle skærme mangler: tilhørsforhold, lås af erhverv og arbejde, slettebeskyttelse, byens ressource- og madlagre, lagerudstyr, diplomati, krige med mere. På kongerigets side kan du også redigere skatkammeret: kongens penge og uomregnet bytte. (WorldBox har intet separat kongerigeskatkammer; skat går til kongens bytte og derefter til hans penge.)
+[*]Byens ressource- og madpaneler får en "+"-knap, der åbner den tilhørende lagereditor.
 [/list]
 Krav:
 [list]
-[*]NeoModLoader (installer den én gang manuelt i henhold til dens Workshop-side)
+[*]NeoModLoader (installer én gang manuelt ud fra Workshop-siden)
 [*]Experimental Mode aktiveret i spilindstillingerne
 [/list]
 Bemærkninger:
 [list]
-[*]Redigeringer gemmes i din verdensgemmefil. Lav en sikkerhedskopi af din gemmefil, før du redigerer, hvis du måske vil fortryde.
-[*]Tvungen redigering er slået til som standard (den kan slås fra i modindstillingerne og pr. skærm). Mens den er slået til, behandles låst indhold som ulåst, hvilket også kan påvirke tilfældige tildelinger og spawnkandidater.
-[*]I gitre til egenskaber, udstyr og gener er låste genstande mørkere, tvungne valg har en rød ramme, og genstande, der normalt ikke kan tildeles, har en ramme i advarselsfarve.
-[*]Direkte talredigering er altid tilgængelig uanset indstillingen for tvungen redigering.
-[*]Understøtter alle 38 sprog i grundspillet. Oversættelser andre end engelsk og japansk er maskinoversat.
-[*]Kan bruges sammen med Sandbox. Hvis begge mods redigerer den samme statistik, kombineres værdierne.
+[*]Ændringer gemmes i din verdengemning. Tag en sikkerhedskopi før redigering, hvis du vil kunne fortryde.
+[*]Tvungen redigering er slået til som standard (kan slås fra i modindstillingerne og pr. skærm). Mens den er aktiv, behandles låst indhold som oplåst, hvilket også kan påvirke tilfældige tildelinger og spawnkandidater.
+[*]I gitre for egenskaber, udstyr og gener er låste felter mørkere, tvungne valg har rød ramme, og normalt ikke-tildelbare felter har advarselsfarvet ramme.
+[*]Direkte talredigering er altid mulig uanset indstillingen.
+[*]Understøtter alle 38 sprog i grundspillet. Oversættelser ud over engelsk og japansk er maskinoversatte.
+[*]Kan bruges sammen med Sandbox. Hvis begge mods redigerer samme værdi, kombineres værdierne.
 [/list]
 Kildekode: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Oplysning om AI-indhold (AI-Made):[/b]
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
 Denne mod bruger generativ AI til:
 [b]•[/b] Kode / Logik
 [b]•[/b] Teksturer / Sprites (ikon)
 [b]•[/b] Oversættelser / Tekst
-(i overensstemmelse med retningslinjerne for Steam Workshop)
+(i overensstemmelse med Steam Workshops retningslinjer)
 [hr][/hr]

@@ -1,6 +1,6 @@
 # Workshop説明文（言語別）
 
-AllEditor（Workshop ID 3867175074）とUnlockAll（3866337553）の、Steam Workshop言語別説明文の正本。
+AllEditor（Workshop ID 3867175074）、UnlockAll（3866337553）、SpeedControl（3868060650）の、Steam Workshop言語別説明文の正本。
 登録はSteam-Uploaderの `-L <Steam API言語コード>` で言語ごとに1回ずつ行う。タイトルは全言語ともMOD名のまま。
 
 英語版が正。日本語版は既存の日本語文。その他の言語は機械翻訳水準で、AI開示（AI-Made）も各言語に入れてある。

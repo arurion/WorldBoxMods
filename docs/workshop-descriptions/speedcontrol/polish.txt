@@ -1,0 +1,38 @@
+SpeedControl dodaje własne poziomy prędkości do przycisku zegara w WorldBox. Sam wpisujesz mnożnik: 0 zatrzymuje symulację, 0.1 to spowolnienie, 7.5 trafia między x5 i x10, a 100 lub więcej wykracza poza debugowe x40. Efektywna prędkość jest domyślnie ograniczona do x1000; opcjonalne ustawienie znosi ten limit po ostrzeżeniu.
+
+Domyślnie dodawane są dwa poziomy, x0.1 i x100, więc cykl wygląda tak:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(Debugowe x40 również staje się dostępne, gdy mod jest włączony.)
+
+Jak to działa:
+[list]
+[*]Do 3 własnych miejsc w ustawieniach moda. Wpisz dowolny mnożnik (0, 0.1, 7.5, 100, 1000; działają też x100 i 1e3). Zostaw puste, aby wyłączyć.
+[*]Własne poziomy są wstawiane według wartości mnożnika: spowolnienie przed x0.5, a wysokie prędkości po x20.
+[*]Wysokie mnożniki korzystają z tej samej metody co oryginalne x40 (20x czas, powtarzane kroki symulacji): x100 wykonuje 5 kroków na klatkę, x1000 wykonuje 50.
+[*]Ctrl+kółko myszy precyzyjnie reguluje prędkość: krok 0.1 poniżej x1, potem krok 1 do x100. Zejście poniżej x0.1 pauzuje grę (jak przycisk pauzy); przewinięcie w górę wznawia od x0.1. Ctrl+Shift+kółko zachowuje domyślną zmianę poziomów.
+[*]Oficjalny panel zegara zyskuje na górze pasek precyzyjnej regulacji: aktualna prędkość, przyciski - / + (przytrzymaj, aby powtarzać) oraz suwak od x0 do x100 razem ze spowolnieniem. Własne przyciski stoją obok domyślnych. Nic nie wyświetla się na stałe. Powyżej x100 użyj własnych miejsc.
+[*]Efektywna prędkość jest domyślnie ograniczona do x1000, aby skrajne wartości nie zawiesiły gry. Opcja „Usuń limity prędkości” znosi ograniczenie po potwierdzeniu; skrajne mnożniki mogą zawiesić grę.
+[*]Opcjonalne pomijanie renderowania powyżej x20 (rysuje co 3. klatkę) dla lepszej płynności przy bardzo wysokich mnożnikach.
+[*]Wyłączenie moda w ustawieniach przywraca domyślny cykl prędkości.
+[/list]
+Wymagania:
+[list]
+[*]NeoModLoader (zainstaluj raz ręcznie według strony Workshop)
+[*]Experimental Mode włączony w ustawieniach gry
+[/list]
+Uwagi:
+[list]
+[*]Ostrzeżenie: przy zbyt dużej prędkości symulacja nie nadąża i życie może wymrzeć. Nie podnoś mnożnika zbyt wysoko w ważnych światach.
+[*]Duże mnożniki mocno obciążają komputer: każda klatka symuluje tyle czasu, więc spadają FPS-y, a skrajne wartości mogą zawiesić grę. Zmniejsz wartość lub zrestartuj grę, jeśli przestanie odpowiadać. Prędkość nie jest zapisywana w zapisie, więc usunięcie moda nie psuje zapisów.
+[*]Gdy otwarte jest okno, gra ogranicza symulację do jednego kroku na klatkę, więc bardzo wysokie prędkości działają wolniej niż wskazuje mnożnik (tak samo jak x40).
+[*]Obsługuje wszystkie 38 języków gry. Tłumaczenia inne niż angielskie i japońskie są maszynowe.
+[/list]
+Kod źródłowy: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Ten mod wykorzystuje generatywną AI do:
+[b]•[/b] Kod / Logika
+[b]•[/b] Tekstury / Sprite'y
+[b]•[/b] Tłumaczenia / Tekst
+(zgodnie z wytycznymi Steam Workshop)
+[hr][/hr]

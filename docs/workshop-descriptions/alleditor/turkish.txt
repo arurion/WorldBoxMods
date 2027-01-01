@@ -1,32 +1,32 @@
-AllEditor, WorldBox için bir düzenleyici modudur. Düzenleme, oyunun kendi ekranlarında yapılır.
+AllEditor, WorldBox için bir düzenleyici moddur. Düzenleme doğrudan oyunun kendi ekranları içinde yapılır.
 
 Nasıl çalışır:
 [list]
-[*]Bir ayrıntı ekranında görüntülenen bir sayıya çift tıklayarak onu yerinde düzenleyin.
-[*]Resmî düzenleyici ekranlarına (özellikler, ekipman, genler, dünya yasaları) üstte bir "Zorla düzenle" AÇIK/KAPALI düğmesi eklenir. Açıkken kilitli (henüz açılmamış), türe özel ve karşıt özellikler uygulanabilir, normalde kuşanamayan türlere ekipman verilebilir ve genler yükseltici ve boşluk lokuslarına yerleştirilebilir.
-[*]Ayrıntı ekranlarına (birim, alt tür, krallık, şehir, kültür, din, klan, dil, ittifak, ordu, aile, savaş, entrika, eşya) kalem simgeli bir "Düzenle" sekmesi eklenir. Entrika ekranında sekme yerine katlanabilir bir panel ve bağımsız bir kalem düğmesi vardır. Resmî ekranların kapsamadıklarını kapsar: bağlılık değişiklikleri, meslek ve iş sabitleme, silinmeyi önleme, şehir kaynakları ve yiyecek stokları, depo ekipmanı, diplomasi ve savaşlar ve daha fazlası. Krallık sayfası hazineyi de düzenlemeye izin verir: kralın parası ve dönüştürülmemiş ganimet. (WorldBox'ta ayrı bir krallık hazinesi yoktur; vergiler kralın ganimetine, ardından kralın parasına akar.)
-[*]Şehir kaynağı ve yiyecek panellerine, ilgili stok düzenleyicisini açan bir "+" düğmesi eklenir.
+[*]Ayrıntı ekranında görünen bir sayıya çift tıklayarak doğrudan düzenleyin.
+[*]Resmî düzenleyicilerin (özellikler, ekipman, genler, dünya yasaları) üst kısmına "Zorla düzenleme" AÇIK/KAPALI düğmesi eklenir. Açıkken kilitli (henüz açılmamış), türe özel ve karşıt özellikler uygulanabilir, normalde kullanamayan türlere ekipman verilebilir ve güçlendirici ile boş konumlara gen yerleştirilebilir.
+[*]Ayrıntı ekranlarına (birim, alt tür, krallık, şehir, kültür, din, klan, dil, ittifak, ordu, aile, savaş, komplo, eşya) kalem simgeli "Düzenle" sekmesi eklenir. Komplo ekranı istisnadır: sekme yerine bağımsız kalem düğmeli katlanabilir bir panel alır. Resmî ekranlarda olmayanları kapsar: bağlılık değiştirme, meslek ve iş sabitleme, silme koruması, şehir kaynak ve yiyecek stokları, depo ekipmanı, diplomasi, savaşlar ve fazlası. Krallık sayfasında hazineyi de düzenleyebilirsiniz: kralın parası ve dönüştürülmemiş ganimet. (WorldBox'ta ayrı bir krallık hazinesi yoktur; vergiler kralın ganimetine ve ardından parasına geçer.)
+[*]Şehir kaynak ve yiyecek panellerine ilgili stok düzenleyicisini açan bir "+" düğmesi eklenir.
 [/list]
 Gereksinimler:
 [list]
-[*]NeoModLoader (Workshop sayfasını izleyerek bir kez elle kurun)
-[*]Oyun ayarlarında Experimental Mode etkin olmalı
+[*]NeoModLoader (Workshop sayfasındaki adımlara göre bir kez elle kurun)
+[*]Oyun ayarlarında Experimental Mode etkinleştirilmiş olmalı
 [/list]
 Notlar:
 [list]
-[*]Düzenlemeler dünya kaydınıza kaydedilir. Geri almak isteyebilecekseniz düzenlemeden önce kaydınızı yedekleyin.
-[*]Zorla düzenleme varsayılan olarak açıktır (mod ayarlarından ve ekran başına kapatılabilir). Açıkken kilitli içerik kilidi açık sayılır; bu, rastgele verilenleri ve ortaya çıkma adaylarını da etkileyebilir.
-[*]Özellik, ekipman ve gen ızgaralarında kilitli öğeler karartılır, zorla seçilenlerin kırmızı çerçevesi, normalde atanamayanların ise uyarı renginde çerçevesi olur.
-[*]Doğrudan sayı düzenleme, zorla düzenleme ayarından bağımsız olarak her zaman kullanılabilir.
+[*]Düzenlemeler dünya kaydınıza yazılır. Geri dönmek isteyebilirsiniz diye düzenlemeden önce kaydınızı yedekleyin.
+[*]Zorla düzenleme varsayılan olarak açıktır (mod ayarlarından ve ekran başına kapatılabilir). Açıkken kilitli içerik açık sayılır; bu durum rastgele vermeleri ve doğma adaylarını da etkileyebilir.
+[*]Özellik, ekipman ve gen ızgaralarında kilitli öğeler koyulaştırılır, zorla seçimler kırmızı çerçeveli, normalde atanamayan öğeler uyarı rengi çerçeveli gösterilir.
+[*]Sayıların doğrudan düzenlenmesi bu ayardan bağımsız olarak her zaman kullanılabilir.
 [*]Temel oyunun 38 dilinin tamamını destekler. İngilizce ve Japonca dışındaki çeviriler makine çevirisidir.
-[*]Sandbox ile birlikte kullanılabilir. İki mod da aynı istatistiği düzenlerse değerler birleşir.
+[*]Sandbox ile birlikte kullanılabilir. İki mod aynı istatistiği düzenlerse değerler birleşir.
 [/list]
 Kaynak kodu: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Yapay Zekâ İçeriği Açıklaması (AI-Made):[/b]
-Bu mod, üretken yapay zekâyı şunlar için kullanır:
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Bu mod şunlar için üretken yapay zekâ kullanır:
 [b]•[/b] Kod / Mantık
 [b]•[/b] Dokular / Sprite'lar (simge)
 [b]•[/b] Çeviriler / Metin
-(Steam Workshop yönergelerine uygun olarak)
+(Steam Workshop yönergelerine uygundur)
 [hr][/hr]

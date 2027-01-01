@@ -1,30 +1,30 @@
-AllEditor on muokkausmodi WorldBoxille. Muokkaus tehdään pelin omilla näytöillä.
+AllEditor on muokkausmodi WorldBoxille. Muokkaaminen tapahtuu suoraan pelin omissa näkymissä.
 
-Näin se toimii:
+Toiminta:
 [list]
-[*]Kaksoisnapsauta yksityiskohtanäytöllä näkyvää lukua muokataksesi sitä paikan päällä.
-[*]Viralliset muokkausnäytöt (ominaisuudet, varusteet, geenit, maailman lait) saavat yläosaan "Pakota muokkaus" PÄÄLLÄ/POIS -kytkimen. Kun se on päällä, lukittuja (vielä avaamattomia), lajirajoitettuja ja vastakkaisia ominaisuuksia voidaan soveltaa, varusteita voidaan antaa lajeille, jotka eivät normaalisti voi varustaa niitä, ja geenejä voidaan sijoittaa vahvistin- ja tyhjiölokuksiin.
-[*]Yksityiskohtanäytöille (yksikkö, alalaji, kuningaskunta, kaupunki, kulttuuri, uskonto, klaani, kieli, liittouma, armeija, perhe, sota, juoni, esine) lisätään kynäkuvakkeellinen "Muokkaa"-välilehti. Juoninäytöllä ei ole välilehteä, vaan kokoontaittuva paneeli ja erillinen kynäpainike. Se kattaa sen, mitä viralliset näytöt eivät kata: kuuluvuuden muutokset, ammatin ja työn lukitseminen, poistamisen estäminen, kaupungin resurssit ja ruokavarastot, varaston varusteet, diplomatian ja sodat sekä paljon muuta. Kuningaskuntasivulla voit muokata myös valtionkassaa: kuninkaan rahoja ja muuntamatonta saalista. (WorldBoxissa ei ole erillistä kuningaskunnan valtionkassaa; verot virtaavat kuninkaan saaliiseen ja siitä kuninkaan rahoihin.)
+[*]Kaksoisnapsauta yksityiskohtanäkymässä näkyvää lukua muokataksesi sitä suoraan.
+[*]Viralliset muokkausnäkymät (piirteet, varusteet, geenit, maailmanlait) saavat ylös "Pakotettu muokkaus" PÄÄLLÄ/POIS-kytkimen. Päällä ollessa voit asettaa lukittuja (vielä avaamattomia), lajirajoitettuja ja vastakkaisia piirteitä, antaa varusteita lajeille jotka eivät niitä normaalisti voi käyttää ja sijoittaa geenejä vahvistin- ja tyhjiin lokuksiin.
+[*]Yksityiskohtanäkymiin (yksikkö, alalaji, kuningaskunta, kaupunki, kulttuuri, uskonto, klaani, kieli, liitto, armeija, perhe, sota, juoni, esine) lisätään kynävälilehti "Muokkaa". Juoninäkymä on poikkeus: välilehden sijaan se saa avattavan paneelin ja erillisen kynäpainikkeen. Se kattaa asiat joita virallisissa näkymissä ei ole: kuulumisten vaihtaminen, ammatin ja työn lukitseminen, poistonesto, kaupungin resurssi- ja ruokavarastot, varastovarusteet, diplomatia, sodat ja muuta. Kuningaskunnan sivulla voit muokata myös aarrekammiota: kuninkaan rahoja ja muuntamatonta saalista. (WorldBoxissa ei ole erillistä kuningaskunnan rahastoa; verot kulkevat kuninkaan saaliin kautta hänen rahoihinsa.)
 [*]Kaupungin resurssi- ja ruokapaneelit saavat "+"-painikkeen, joka avaa vastaavan varastomuokkaimen.
 [/list]
 Vaatimukset:
 [list]
-[*]NeoModLoader (asenna se kerran käsin sen Workshop-sivun ohjeiden mukaan)
-[*]Experimental Mode käytössä peliasetuksissa
+[*]NeoModLoader (asenna kerran käsin sen Workshop-sivun ohjeilla)
+[*]Experimental Mode käytössä pelin asetuksissa
 [/list]
-Huomautukset:
+Huomioita:
 [list]
-[*]Muokkaukset tallennetaan maailmatallennukseesi. Varmuuskopioi tallennuksesi ennen muokkausta, jos haluat ehkä palauttaa.
-[*]Pakotettu muokkaus on oletuksena päällä (sen voi kytkeä pois modin asetuksista ja näyttökohtaisesti). Kun se on päällä, lukittua sisältöä käsitellään avattuna, mikä voi vaikuttaa myös satunnaisiin myöntöihin ja syntyehdokkaisiin.
-[*]Ominaisuus-, varuste- ja geeniruudukoissa lukitut kohteet ovat tummennettuja, pakotetuilla valinnoilla on punainen kehys, ja normaalisti määrittämättömissä olevilla kohteilla on varoitusvärinen kehys.
-[*]Suora lukujen muokkaus on aina käytettävissä pakotetun muokkauksen asetuksesta riippumatta.
-[*]Tukee kaikkia peruspelin 38 kieltä. Muut kuin englannin- ja japaninkieliset käännökset ovat konekäännettyjä.
-[*]Voidaan käyttää yhdessä Sandboxin kanssa. Jos molemmat modit muokkaavat samaa tilastoa, arvot yhdistyvät.
+[*]Muutokset tallentuvat maailmatallennukseen. Ota varmuuskopio ennen muokkausta, jos haluat ehkä palata aiempaan.
+[*]Pakotettu muokkaus on oletuksena päällä (voidaan kytkeä pois modin asetuksista ja näkymäkohtaisesti). Päällä ollessa lukittua sisältöä käsitellään avattuna, mikä voi vaikuttaa myös satunnaisiin myöntöihin ja syntyehtoihin.
+[*]Piirre-, varuste- ja geeniruudukoissa lukitut kohteet ovat tummennettuja, pakotetut valinnat punakehyksisiä ja normaalisti asettamattomat varoitusvärisellä kehyksellä.
+[*]Suora lukumuokkaus on aina käytettävissä tästä asetuksesta riippumatta.
+[*]Tukee kaikkia peruspelin 38 kieltä. Muut kuin englannin- ja japaninkieliset käännökset ovat konekäännöksiä.
+[*]Voidaan käyttää yhdessä Sandboxin kanssa. Jos molemmat modit muokkaavat samaa arvoa, arvot yhdistyvät.
 [/list]
 Lähdekoodi: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]Ilmoitus tekoälysisällöstä (AI-Made):[/b]
-Tämä modi hyödyntää generatiivista tekoälyä seuraaviin:
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Tämä modi käyttää generatiivista tekoälyä:
 [b]•[/b] Koodi / Logiikka
 [b]•[/b] Tekstuurit / Spritet (kuvake)
 [b]•[/b] Käännökset / Teksti

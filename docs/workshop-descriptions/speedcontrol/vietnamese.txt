@@ -1,0 +1,38 @@
+SpeedControl thêm các mức tốc độ tùy chỉnh vào vòng chuyển đổi của nút đồng hồ trong WorldBox. Bạn tự nhập hệ số: 0 dừng mô phỏng, 0.1 là quay chậm, 7.5 nằm giữa x5 và x10, còn 100 trở lên vượt qua x40 gỡ lỗi. Tốc độ thực tế mặc định bị giới hạn ở x1000; có tùy chọn bỏ giới hạn sau khi xác nhận cảnh báo.
+
+Mặc định hai mức x0.1 và x100 được thêm vào, nên thứ tự trở thành:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(Mức x40 gỡ lỗi cũng có thể chọn khi bật mod này.)
+
+Cách hoạt động:
+[list]
+[*]Tối đa 3 ô tùy chỉnh trong cài đặt mod. Nhập hệ số bất kỳ (0, 0.1, 7.5, 100, 1000; x100 và 1e3 đều được hỗ trợ). Để trống để tắt ô đó.
+[*]Các mức tùy chỉnh được chèn theo thứ tự hệ số: quay chậm đứng trước x0.5 và tốc độ cao đứng sau x20.
+[*]Hệ số cao dùng cùng cơ chế với x40 gốc (thời gian trôi 20x, lặp bước mô phỏng): x100 chạy 5 bước mỗi khung hình, x1000 chạy 50 bước.
+[*]Ctrl+con lăn chuột chỉnh tốc độ mượt: bước 0.1 dưới x1 và bước 1 lên đến x100. Giảm dưới x0.1 sẽ tạm dừng game (giống nút tạm dừng); cuộn lên tiếp tục từ x0.1. Ctrl+Shift+con lăn giữ nguyên cách chuyển gốc.
+[*]Bảng đồng hồ chính thức có thêm thanh chỉnh tinh ở trên: tốc độ hiện tại, nút - / + (giữ để lặp) và thanh trượt từ x0 đến x100 gồm cả quay chậm. Các nút tùy chỉnh nằm cạnh nút mặc định. Không hiển thị cố định. Trên x100 hãy dùng các ô tùy chỉnh.
+[*]Tốc độ thực tế mặc định giới hạn ở x1000 để tránh giá trị cực đoan làm đứng game. Tùy chọn "Bỏ giới hạn tốc độ" gỡ giới hạn sau xác nhận; hệ số cực đoan có thể làm game bị treo.
+[*]Tùy chọn bỏ qua kết xuất khi vượt x20 (vẽ 1 trong 3 khung hình) để hỗ trợ FPS ở tốc độ rất cao.
+[*]Tắt mod trong cài đặt để khôi phục vòng tốc độ gốc.
+[/list]
+Yêu cầu:
+[list]
+[*]NeoModLoader (cài thủ công một lần theo hướng dẫn trên trang Workshop)
+[*]Bật Experimental Mode trong cài đặt game
+[/list]
+Lưu ý:
+[list]
+[*]Cảnh báo: nếu tốc độ quá cao, mô phỏng có thể không theo kịp và sự sống có thể tuyệt chủng. Đừng tăng hệ số quá cao trên các thế giới quan trọng.
+[*]Hệ số lớn rất nặng: mỗi khung hình phải mô phỏng từng đó thời gian, làm tụt FPS và giá trị cực đoan có thể khiến game như bị treo. Hãy hạ giá trị hoặc khởi động lại game nếu không phản hồi. Tốc độ không lưu vào file save nên gỡ mod không làm hỏng save.
+[*]Khi mở cửa sổ, game gốc giới hạn mô phỏng ở 1 bước mỗi khung hình nên tốc độ rất cao sẽ chạy chậm hơn hệ số (giống x40).
+[*]Hỗ trợ đủ 38 ngôn ngữ của game gốc. Các ngôn ngữ ngoài tiếng Anh và tiếng Nhật là dịch máy.
+[/list]
+Mã nguồn: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Mod này sử dụng AI tạo sinh cho:
+[b]•[/b] Mã nguồn / Logic
+[b]•[/b] Texture / Sprite
+[b]•[/b] Bản dịch / Văn bản
+(tuân thủ hướng dẫn của Steam Workshop)
+[hr][/hr]

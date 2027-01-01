@@ -1,0 +1,38 @@
+SpeedControl fügt der Geschwindigkeitsauswahl der WorldBox-Uhr benutzerdefinierte Stufen hinzu. Du gibst den Multiplikator selbst ein: 0 stoppt die Simulation, 0.1 ist Zeitlupe, 7.5 liegt zwischen x5 und x10, und 100 oder mehr übertrifft das Debug-x40. Die effektive Geschwindigkeit ist standardmäßig bei x1000 begrenzt; eine optionale Einstellung hebt dieses Limit nach einer Bestätigungswarnung auf.
+
+Standardmäßig werden zwei Stufen hinzugefügt, x0.1 und x100, sodass die Reihenfolge so aussieht:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(Das Debug-x40 wird ebenfalls erreichbar, solange diese Mod aktiv ist.)
+
+So funktioniert es:
+[list]
+[*]Bis zu 3 benutzerdefinierte Plätze in den Mod-Einstellungen. Gib einen beliebigen Multiplikator ein (0, 0.1, 7.5, 100, 1000; auch x100 und 1e3 funktionieren). Ein leeres Feld deaktiviert den Platz.
+[*]Benutzerdefinierte Stufen werden nach Multiplikator sortiert eingefügt: Zeitlupe vor x0.5 und hohe Geschwindigkeiten nach x20.
+[*]Hohe Multiplikatoren nutzen dieselbe Methode wie das Standard-x40 (20-fache Zeitspanne, wiederholte Simulationsschritte): x100 berechnet 5 Schritte pro Frame, x1000 berechnet 50.
+[*]Strg+Mausrad regelt die Geschwindigkeit fein: 0.1-Schritte unter x1, darüber 1er-Schritte bis x100. Unter x0.1 wird das Spiel pausiert (wie die Pause-Taste); hochscrollen setzt bei x0.1 fort. Strg+Umschalt+Rad behält den Standardwechsel bei.
+[*]Das offizielle Uhrenpanel erhält oben eine Feinjustierungsleiste: aktuelle Geschwindigkeit, - / + Tasten (gedrückt halten zum Wiederholen) und ein Schieberegler von x0 bis x100 inklusive Zeitlupe. Benutzerdefinierte Buttons stehen neben den Standard-Presets. Es bleibt nichts dauerhaft eingeblendet. Für Werte über x100 nutze die benutzerdefinierten Plätze.
+[*]Die effektive Geschwindigkeit ist standardmäßig bei x1000 gedeckelt, damit extreme Werte das Spiel nicht einfrieren. Die Einstellung „Geschwindigkeitslimits aufheben“ entfernt das Limit nach einer Warnung; extreme Multiplikatoren können das Spiel einfrieren.
+[*]Optionales Überspringen von Frames über x20 (rendert nur jeden 3. Frame), um die Bildrate bei sehr hohen Multiplikatoren zu verbessern.
+[*]Das Deaktivieren der Mod in den Einstellungen stellt die Standard-Geschwindigkeitsstufen wieder her.
+[/list]
+Voraussetzungen:
+[list]
+[*]NeoModLoader (einmalig manuell gemäß der Workshop-Seite installieren)
+[*]Experimental Mode in den Spieleinstellungen aktivieren
+[/list]
+Hinweise:
+[list]
+[*]Warnung: Ist die Geschwindigkeit zu hoch, kommt die Simulation nicht hinterher und Lebewesen können aussterben. Erhöhe den Multiplikator in wichtigen Welten nicht zu stark.
+[*]Hohe Multiplikatoren sind rechenintensiv: Jeder Frame simuliert so viel Zeit, wodurch die Bildrate sinkt und das Spiel bei extremen Werten eingefroren wirken kann. Senke den Wert oder starte das Spiel neu, falls es nicht mehr reagiert. Die Geschwindigkeit wird nicht im Spielstand gespeichert, sodass das Entfernen der Mod keine Spielstände beschädigt.
+[*]Solange ein Fenster geöffnet ist, begrenzt das Grundspiel die Simulation auf einen Schritt pro Frame; sehr hohe Geschwindigkeiten laufen dann langsamer als ihr Multiplikator (wie beim Standard-x40).
+[*]Unterstützt alle 38 Sprachen des Grundspiels. Übersetzungen außer Englisch und Japanisch sind maschinell erstellt.
+[/list]
+Quellcode: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Diese Mod nutzt generative KI für:
+[b]•[/b] Code / Logik
+[b]•[/b] Texturen / Sprites
+[b]•[/b] Übersetzungen / Texte
+(gemäß den Steam-Workshop-Richtlinien)
+[hr][/hr]

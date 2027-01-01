@@ -1,30 +1,30 @@
-Az AllEditor egy szerkesztőmod a WorldBoxhoz. A szerkesztés a játék saját képernyőin történik.
+Az AllEditor egy szerkesztő mod a WorldBoxhoz. A szerkesztés magukban a játék képernyőin történik.
 
 Így működik:
 [list]
-[*]Kattints duplán egy részletező képernyőn megjelenő számra, hogy helyben szerkeszd.
-[*]A hivatalos szerkesztőképernyők (tulajdonságok, felszerelés, gének, világtörvények) tetejére „Kényszerített szerkesztés” ON/OFF kapcsoló kerül. Bekapcsolva zárolt (még fel nem oldott), fajhoz kötött és egymással ellentétes tulajdonságok is alkalmazhatók, olyan fajok is kaphatnak felszerelést, amelyek normálisan nem használhatják, és gének helyezhetők erősítő és üresség lókuszokba.
-[*]A részletező képernyőkhöz (egység, alfaj, királyság, város, kultúra, vallás, klán, nyelv, szövetség, hadsereg, család, háború, cselszövés, tárgy) ceruza ikonú „Szerkesztés” fül kerül. A cselszövés képernyőjén fül helyett összecsukható panel és külön ceruzagomb van. Lefedi azt, amit a hivatalos képernyők nem: hovatartozás-változtatás, foglalkozás és munka rögzítése, törlés megakadályozása, városi erőforrások és élelmiszerkészletek, raktári felszerelés, diplomácia és háborúk, és még több. A királyság oldalán a kincstár is szerkeszthető: a király pénze és a be nem váltott zsákmány. (A WorldBoxban nincs külön királysági kincstár; az adók a király zsákmányába, majd a király pénzébe folynak.)
-[*]A város erőforrás- és élelmiszerpaneljei „+” gombot kapnak, amely megnyitja a megfelelő készletszerkesztőt.
+[*]Kattints duplán egy részletképernyőn látható számra, hogy helyben szerkeszd.
+[*]A hivatalos szerkesztők (tulajdonságok, felszerelés, gének, világtörvények) felül egy „Kényszerített szerkesztés” BE/KI kapcsolót kapnak. Bekapcsolva zárolt (még fel nem oldott), fajhoz kötött és egymással ellentétes tulajdonságokat is alkalmazhatsz, felszerelést adhatsz olyan fajoknak, amelyek alapból nem viselhetik, és géneket helyezhetsz erősítő és üres helyekre.
+[*]A részletképernyőkre (egység, alfaj, királyság, város, kultúra, vallás, klán, nyelv, szövetség, sereg, család, háború, összeesküvés, tárgy) egy ceruzás „Szerkesztés” fül kerül. Az összeesküvés képernyő kivétel: fül helyett összecsukható panelt és külön ceruzagombot kap. Tartalmazza, amit a hivatalos felületek nem: hovatartozás váltása, foglalkozás és munka rögzítése, törlésvédelem, város nyersanyag- és ételkészletei, raktárfelszerelés, diplomácia, háborúk stb. A királyság oldalán a kincstár is szerkeszthető: a király pénze és a még át nem váltott zsákmány. (A WorldBoxban nincs külön királysági kincstár; az adók a király zsákmányán át a pénzébe mennek.)
+[*]A város nyersanyag- és ételpaneljei egy „+” gombot kapnak, amely megnyitja a megfelelő készletszerkesztőt.
 [/list]
 Követelmények:
 [list]
-[*]NeoModLoader (egyszer kézzel telepítsd a Workshop-oldala alapján)
-[*]Experimental Mode engedélyezve a játék beállításaiban
+[*]NeoModLoader (telepítsd egyszer kézzel a Workshop-oldala szerint)
+[*]Experimental Mode bekapcsolva a játék beállításaiban
 [/list]
 Megjegyzések:
 [list]
-[*]A szerkesztések a világmentésedbe kerülnek. Szerkesztés előtt készíts biztonsági másolatot a mentésről, ha esetleg vissza szeretnéd állítani.
-[*]A „Kényszerített szerkesztés” alapértelmezés szerint be van kapcsolva (kikapcsolható a mod beállításaiban és képernyőnként is). Amíg be van kapcsolva, a zárolt tartalom feloldottnak számít, ami a véletlen adományozásokat és a megjelenési jelölteket is befolyásolhatja.
-[*]A tulajdonság-, felszerelés- és génrácsokban a zárolt elemek sötétebbek, a kényszerített választások piros keretet kapnak, a normálisan hozzá nem rendelhető elemek pedig figyelmeztető színű keretet.
-[*]A számok közvetlen szerkesztése a „Kényszerített szerkesztés” beállítástól függetlenül mindig elérhető.
+[*]A módosítások a mentésbe kerülnek. Készíts biztonsági mentést szerkesztés előtt, ha vissza akarod állítani.
+[*]A kényszerített szerkesztés alapból be van kapcsolva (kikapcsolható a mod beállításaiban és képernyőnként). Bekapcsolt állapotban a zárolt tartalom feloldottként kezelődik, ami a véletlen kiosztásokra és megjelenésekre is hathat.
+[*]A tulajdonság-, felszerelés- és génrácsokban a zárolt elemek sötétítettek, a kényszerített választások piros keretet, az alapból nem kiosztható elemek figyelmeztető keretet kapnak.
+[*]A közvetlen számszerkesztés a beállítástól függetlenül mindig elérhető.
 [*]Támogatja az alapjáték mind a 38 nyelvét. Az angolon és japánon kívüli fordítások gépi fordítások.
-[*]Együtt használható a Sandboxszal. Ha mindkét mod ugyanazt a statisztikát szerkeszti, az értékek összeadódnak.
+[*]Használható a Sandboxszal együtt. Ha mindkét mod ugyanazt az értéket módosítja, azok összeadódnak.
 [/list]
 Forráskód: https://github.com/arurion/WorldBoxMods
 
-[hr][/hr][b]AI-tartalom közzététele (AI-Made):[/b]
-Ez a mod generatív AI-t használ a következőkhöz:
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Ez a mod generatív AI-t használ az alábbiakhoz:
 [b]•[/b] Kód / Logika
 [b]•[/b] Textúrák / Sprite-ok (ikon)
 [b]•[/b] Fordítások / Szöveg

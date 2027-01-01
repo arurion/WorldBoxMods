@@ -1,0 +1,38 @@
+SpeedControl, WorldBox saat düğmesi döngüsüne özel hız kademeleri ekler. Çarpanı kendiniz yazarsınız: 0 simülasyonu durdurur, 0.1 ağır çekimdir, 7.5 x5 ile x10 arasına gelir, 100 ve üzeri hata ayıklama x40'ını aşar. Etkin hız varsayılan olarak x1000 ile sınırlıdır; isteğe bağlı bir ayar onay uyarısının ardından bu sınırı kaldırır.
+
+Varsayılan olarak x0.1 ve x100 eklenir, böylece sıra şöyle olur:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(Bu mod etkinken hata ayıklama x40'ına da ulaşılabilir.)
+
+Nasıl çalışır:
+[list]
+[*]Mod ayarlarında en fazla 3 özel yuva. İstediğiniz çarpanı yazın (0, 0.1, 7.5, 100, 1000; x100 ve 1e3 de çalışır). Devre dışı bırakmak için boş bırakın.
+[*]Özel kademeler çarpan sırasına göre eklenir: ağır çekim x0.5'in önüne, yüksek hızlar x20'nin arkasına gelir.
+[*]Yüksek çarpanlar varsayılan x40 ile aynı yöntemi kullanır (20x süre, tekrarlanan simülasyon adımları): x100 kare başına 5 adım, x1000 ise 50 adım çalıştırır.
+[*]Ctrl+fare tekerleği hızı hassas ayarlar: x1 altında 0.1'lik, x100'e kadar 1'lik adımlar. x0.1'in altına inmek oyunu duraklatır (duraklatma düğmesi gibi); yukarı kaydırmak x0.1'de devam ettirir. Ctrl+Shift+tekerlek varsayılan geçişi korur.
+[*]Resmî saat panelinin üstüne bir ince ayar çubuğu eklenir: mevcut hız, - / + düğmeleri (tekrarlamak için basılı tutun) ve ağır çekim dâhil x0–x100 kaydırıcısı. Özel düğmeler varsayılanların yanında yer alır. Kalıcı olarak ekranda hiçbir şey durmaz. x100 üzerinde özel yuvaları kullanın.
+[*]Aşırı değerlerin oyunu dondurmaması için etkin hız varsayılan olarak x1000 ile sınırlıdır. "Hız sınırlarını kaldır" ayarı onaydan sonra sınırı kaldırır; aşırı çarpanlar oyunu dondurabilir.
+[*]Çok yüksek çarpanlarda kare hızına yardımcı olmak için x20 üzerinde isteğe bağlı render atlama (her 3. kareyi çizer).
+[*]Modu ayarlardan kapatmak varsayılan hız döngüsünü geri getirir.
+[/list]
+Gereksinimler:
+[list]
+[*]NeoModLoader (Workshop sayfasındaki adımlara göre bir kez elle kurun)
+[*]Oyun ayarlarında Experimental Mode etkinleştirilmiş olmalı
+[/list]
+Notlar:
+[list]
+[*]Uyarı: hız çok yüksekse simülasyon yetişemez ve yaşam yok olabilir. Önem verdiğiniz dünyalarda çarpanı fazla yükseltmeyin.
+[*]Büyük çarpanlar ağırdır: her kare o kadar süreyi hesaplar, bu yüzden kare hızı düşer ve aşırı değerler oyunu donmuş gibi gösterebilir. Değeri düşürün veya yanıt vermezse oyunu yeniden başlatın. Hız kayda yazılmaz, yani modu kaldırmak kayıtları bozmaz.
+[*]Bir pencere açıkken temel oyun simülasyonu kare başına tek adımla sınırlar; bu yüzden çok yüksek hızlar çarpanından yavaş çalışır (x40 gibi).
+[*]Temel oyunun 38 dilinin tamamını destekler. İngilizce ve Japonca dışındaki çeviriler makine çevirisidir.
+[/list]
+Kaynak kodu: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+Bu mod şunlar için üretken yapay zekâ kullanır:
+[b]•[/b] Kod / Mantık
+[b]•[/b] Dokular / Sprite'lar
+[b]•[/b] Çeviriler / Metin
+(Steam Workshop yönergelerine uygundur)
+[hr][/hr]
