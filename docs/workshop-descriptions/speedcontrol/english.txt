@@ -1,0 +1,38 @@
+SpeedControl adds custom speed steps to the WorldBox clock button cycle. You type the multiplier yourself: 0 freezes the simulation, 0.1 is slow motion, 7.5 sits between x5 and x10, and 100 or more goes beyond the debug-only x40. The effective speed is capped at x1000 by default; an optional setting removes the cap after a warning confirmation.
+
+By default two steps are added, x0.1 and x100, so the cycle becomes:
+x0.1, x0.5, x1, x2, x3, x4, x5, x10, x15, x20, x40, x100
+(The debug-only x40 also becomes reachable while this mod is enabled.)
+
+How it works:
+[list]
+[*]Up to 3 custom slots in the mod settings. Type any multiplier (0, 0.1, 7.5, 100, 1000, x100 and 1e3 also work). Leave a slot empty to disable it.
+[*]Custom steps are inserted into the cycle in multiplier order, so slow motion goes before x0.5 and high speeds go after x20.
+[*]High multipliers use the same method as the vanilla x40 (20x elapsed time, repeated simulation steps): x100 runs 5 steps per frame, x1000 runs 50.
+[*]Ctrl+mouse wheel adjusts the speed in fine steps: 0.1 steps below x1, then 1 step at a time up to x100. Going below x0.1 pauses the game (same as the pause button); scrolling up resumes at x0.1. Ctrl+Shift+wheel keeps the vanilla step switching.
+[*]The official clock speed panel gains a fine-adjustment bar on top: current speed, - / + buttons (hold to repeat) and a slider from x0 to x100 including slow motion. Custom speed buttons sit next to the vanilla presets. Nothing is shown permanently. Above x100, use the custom speed slots.
+[*]The effective speed is capped at x1000 by default so extreme values do not freeze the game. The "Remove speed limits" setting removes the cap after a warning confirmation; extreme multipliers can freeze the game.
+[*]Optional render skipping while the effective speed is above x20 (renders every third frame) to help frame rate at very high multipliers.
+[*]Turning the mod off in the settings restores the vanilla speed cycle.
+[/list]
+Requirements:
+[list]
+[*]NeoModLoader (install it once by hand, following its Workshop page)
+[*]Experimental Mode enabled in the game settings
+[/list]
+Notes:
+[list]
+[*]Warning: if the speed is too high, the simulation calculations cannot keep up and life can die out. Do not raise the multiplier too far on worlds you care about.
+[*]Large multipliers are heavy: each frame simulates that much time, so frame rate drops, and extreme values can make the game appear frozen. Lower the value, or restart the game if it stops responding. Speed is not stored in saves, so removing the mod does not break saves.
+[*]While a window is open, the base game limits simulation to one step per frame, so very high speeds run slower than their multiplier (same as vanilla x40).
+[*]Supports all 38 languages of the base game. Translations other than English and Japanese are machine-translated.
+[/list]
+Source code: https://github.com/arurion/WorldBoxMods
+
+[hr][/hr][b]AI Content Disclosure (AI-Made):[/b]
+This mod utilizes generative AI for:
+[b]•[/b] Code / Logic
+[b]•[/b] Textures / Sprites
+[b]•[/b] Translations / Text
+(in compliance with Steam Workshop guidelines)
+[hr][/hr]

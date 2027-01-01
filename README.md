@@ -22,7 +22,7 @@ arurionのWorldBox用MOD置き場。NeoModLoaderが必要です。
 
 NeoModLoaderを導入し、ゲーム設定のExperimental Modeを有効にしてください。
 
-- Steam Workshop: UnlockAllは[Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3866337553)、AllEditorは[Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867175074)でも配布しています。購読すると自動で更新されます。
+- Steam Workshop: UnlockAllは[Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3866337553)、AllEditorは[Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867175074)、SpeedControlは[Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3868060650)でも配布しています。購読すると自動で更新されます。
 - 手動: MODフォルダをWorldBoxフォルダ直下の `Mods` フォルダへコピーしてください。UnlockAllは[Releases](https://github.com/arurion/WorldBoxMods/releases)からZIPでも入手できます。
 
 ## ライセンス
