@@ -259,8 +259,8 @@ namespace SpeedControl
     /// </summary>
     internal sealed class SpeedPopupOverlay : MonoBehaviour
     {
-        private const float PopupWidth = 156f;
-        private const float PopupHeight = 54f;
+        private const float PopupWidth = 124f;
+        private const float PopupHeight = 48f;
 
         private static SpeedPopupOverlay _instance;
 
@@ -291,6 +291,41 @@ namespace SpeedControl
         public static bool IsOpenFromOutside()
         {
             return _instance != null && _instance._open;
+        }
+
+        public static string DebugStateFromOutside()
+        {
+            if (_instance == null)
+            {
+                return "no instance";
+            }
+            SpeedPopupOverlay o = _instance;
+            string popup = o._popup == null
+                ? "null"
+                : o._popup.transform.localPosition.ToString() +
+                  " anchored=" + o._popupRect.anchoredPosition +
+                  " active=" + o._popup.activeInHierarchy;
+            string clock = "null";
+            if (o._clock != null)
+            {
+                RectTransform r = o._clock.GetComponent<RectTransform>();
+                var corners = new Vector3[4];
+                r.GetWorldCorners(corners);
+                clock = o._clock.gameObject.name +
+                        " local=" + o._clock.transform.localPosition +
+                        " worldTop=" + ((corners[1] + corners[2]) / 2f) +
+                        " rect=" + r.rect;
+            }
+            string parent = "null";
+            if (o._popup != null && o._popup.transform.parent != null)
+            {
+                RectTransform pr = o._popup.transform.parent as RectTransform;
+                parent = o._popup.transform.parent.name +
+                         " rect=" + (pr == null ? "?" : pr.rect.ToString()) +
+                         " scale=" + o._popup.transform.parent.localScale;
+            }
+            return "popup[" + popup + "] clock[" + clock +
+                   "] parent[" + parent + "]";
         }
 
         private void Awake()
@@ -389,11 +424,11 @@ namespace SpeedControl
 
             _title = MakeText(_popup.transform, "SpeedControlPopupTitle",
                 new Vector2(-PopupWidth / 2 + 6f, PopupHeight - 18f),
-                new Vector2(60f, 14f), TextAnchor.MiddleLeft, 8,
+                new Vector2(36f, 14f), TextAnchor.MiddleLeft, 8,
                 new Color(1f, 0.608f, 0.11f, 1f));
             _valueLabel = MakeText(_popup.transform, "SpeedControlPopupValue",
                 new Vector2(-20f, PopupHeight - 19f),
-                new Vector2(52f, 15f), TextAnchor.MiddleRight, 9,
+                new Vector2(38f, 15f), TextAnchor.MiddleRight, 9,
                 new Color(1f, 0.737f, 0.4f, 1f));
             MakePinButton();
             MakeStepButton("SpeedControlMinusButton", "−", -1,
@@ -473,6 +508,7 @@ namespace SpeedControl
             _pinLabel = MakeText(obj.transform, "SpeedControlPinLabel",
                 Vector2.zero, new Vector2(34f, 13f),
                 TextAnchor.MiddleCenter, 7, Color.white);
+            FixButtonLabel(_pinLabel);
             UpdatePinLabel();
         }
 
@@ -515,7 +551,17 @@ namespace SpeedControl
             Text text = MakeText(obj.transform, name + "Label",
                 Vector2.zero, new Vector2(16f, 20f),
                 TextAnchor.MiddleCenter, 10, Color.white);
+            FixButtonLabel(text);
             text.text = label;
+        }
+
+        private static void FixButtonLabel(Text text)
+        {
+            RectTransform rect = text.GetComponent<RectTransform>();
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.zero;
+            rect.pivot = Vector2.zero;
+            rect.anchoredPosition = Vector2.zero;
         }
 
         private void MakeSlider()
@@ -572,15 +618,15 @@ namespace SpeedControl
                 handleAreaObj.AddComponent<RectTransform>();
             handleAreaRect.anchorMin = Vector2.zero;
             handleAreaRect.anchorMax = Vector2.one;
-            handleAreaRect.offsetMin = new Vector2(6f, 3f);
-            handleAreaRect.offsetMax = new Vector2(-6f, -3f);
+            handleAreaRect.offsetMin = new Vector2(4f, 6f);
+            handleAreaRect.offsetMax = new Vector2(-4f, -6f);
 
             var handleObj = new GameObject("Handle");
             handleObj.transform.SetParent(handleAreaObj.transform, false);
             Image handle = handleObj.AddComponent<Image>();
             handle.color = new Color(0.92f, 0.9f, 0.82f, 1f);
             RectTransform handleRect = handleObj.GetComponent<RectTransform>();
-            handleRect.sizeDelta = new Vector2(12f, 0f);
+            handleRect.sizeDelta = new Vector2(8f, 0f);
             _slider.handleRect = handleRect;
             _slider.targetGraphic = handle;
             _slider.value = 1f;
@@ -690,28 +736,21 @@ namespace SpeedControl
 
         private void UpdateFollowPosition()
         {
-            if (_popup == null || _clock == null)
+            if (_popup == null)
             {
                 return;
             }
-            RectTransform clockRect = _clock.GetComponent<RectTransform>();
-            Transform parent = _popup.transform.parent;
-            if (clockRect == null || parent == null)
-            {
-                return;
-            }
-            var corners = new Vector3[4];
-            clockRect.GetWorldCorners(corners);
-            Vector3 topCenter = (corners[1] + corners[2]) / 2f;
-            Vector3 local = parent.InverseTransformPoint(topCenter);
-            float x = local.x;
-            RectTransform parentRect = parent as RectTransform;
-            if (parentRect != null)
-            {
-                float half = parentRect.rect.width / 2f - PopupWidth / 2f - 2f;
-                x = Math.Max(-half, Math.Min(half, x));
-            }
-            Vector3 shown = new Vector3(x, local.y + 4f, 0f);
+            // 時計ボタンは下部バーの左端にある。Canvas同士の座標系が
+            // 一致せず時計の world 座標から正確に変換できないため、
+            // canvas_ui の左下基準でバーの真上に固定配置する。
+            // バーの高さは実画面で約90単位 (1920x1200・125%で実測)。
+            RectTransform parentRect = _popup.transform.parent as RectTransform;
+            float width = parentRect != null ? parentRect.rect.width : 824f;
+            float height = parentRect != null ? parentRect.rect.height : 500f;
+            Vector3 shown = new Vector3(
+                -width / 2f + PopupWidth / 2f + 4f,
+                -height / 2f + 94f,
+                0f);
             _mover.initPos = shown;
             _mover.hidePos = shown + new Vector3(0f, -12f, 0f);
             if (_open && _mover.onVisible &&

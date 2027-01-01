@@ -981,7 +981,12 @@ namespace DevBridge
             return "\"speed\":" + Json.Str(Config.time_scale_asset.id) +
                    ",\"effective\":" + Num((float)effective) +
                    ",\"paused\":" + (Config.paused ? "true" : "false") +
-                   ",\"popup_open\":" + (open ? "true" : "false");
+                   ",\"popup_open\":" + (open ? "true" : "false") +
+                   ",\"debug\":" + Json.Str(popup == null ? "" :
+                       (string)popup.GetMethod("DebugStateFromOutside",
+                           System.Reflection.BindingFlags.Public |
+                           System.Reflection.BindingFlags.Static)
+                           .Invoke(null, null));
         }
 
         // 指定した神の力ID（カンマ区切り）の表示名・説明文を現在の
