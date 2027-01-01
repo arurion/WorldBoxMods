@@ -32,13 +32,16 @@ namespace SpeedControl
     ///   経過時間だけをほぼ 0 にする。
     /// - 0 超〜20: multiplier = 倍率、ticks 1 (スローモーション含む)。
     /// - 20 超: multiplier を 20 以下に抑え、残りを ticks で稼ぐ
-    ///   (x100 = 20 × 5回)。ticks は 1000 で頭打ちにし、それ以上は
-    ///   multiplier 側が増える (1ステップの経過時間が大きくなり、
-    ///   挙動の忠実さは落ちる)。
-    /// 設定値そのものに上限は設けないが、float の溢れを避けるため
-    /// 実効倍率は 1e12 で頭打ちにする。大きな倍率は1フレームの
-    /// 計算量がそのまま増えるため、フレームレート低下や
-    /// 「止まったように見える」状態になる (設定説明と README に明記)。
+    ///   (x100 = 20 × 5回、x1000 = 20 × 50回)。
+    /// 実効倍率は x1000 で頭打ちにする。それ以上 (例: 2000000) を
+    /// そのまま通すと、ticks 1000回 × multiplier 2000 のような
+    /// 分解になり、1フレームの計算が終わらずゲームが固まった
+    /// ように見える (2027-01-01 実機で確認)。設定文字列自体は
+    /// 書き換えず、読み取り時に頭打ちにするため、ボタン表示と
+    /// ツールチップには実効値 (x1000) が出る。
+    /// 極小値 (0 超 0.0001 未満) も 0.0001 で頭打ちにする。
+    /// float へ落とすと 0 になり、本体エフェクトが multiplier で
+    /// 割って NaN になるため。
     /// </summary>
     public class Main : BasicMod<Main>
     {
@@ -148,10 +151,13 @@ namespace SpeedControl
 
         // 1ステップの multiplier 上限。本体の最大 (x20 / x40 の片側) に合わせる
         private const double MaxStepMultiplier = 20.0;
-        // ticks の頭打ち。これを超える分は multiplier が増える
-        private const int MaxTicks = 1000;
-        // float 溢れ回避のための実効倍率の頭打ち
-        private const double MaxEffectiveSpeed = 1e12;
+        // ticks の頭打ち (x1000 = 20 × 50回)
+        private const int MaxTicks = 50;
+        // 実効倍率の頭打ち。これを超える設定は読み取り時にここへ丸める
+        private const double MaxEffectiveSpeed = 1000;
+        // 実効倍率の下限 (0 は停止として別扱い)。float 化で 0 に
+        // なって本体エフェクトがゼロ除算するのを避ける
+        private const double MinEffectiveSpeed = 0.0001;
         // 停止時の multiplier。0 だと本体エフェクトがゼロ除算する
         private const float FrozenMultiplier = 0.0001f;
 
@@ -209,6 +215,10 @@ namespace SpeedControl
             if (value < 0)
             {
                 value = 0;
+            }
+            if (value > 0 && value < MinEffectiveSpeed)
+            {
+                value = MinEffectiveSpeed;
             }
             if (value > MaxEffectiveSpeed)
             {
@@ -431,6 +441,16 @@ namespace SpeedControl
         internal static void ConfigureAsset(WorldTimeScaleAsset asset, double value,
             bool renderSkip)
         {
+            // 呼び出し側でも丸めているが、極端な値が直接来ても
+            // ticks × multiplier が暴れないようここでも頭打ちにする
+            if (value > MaxEffectiveSpeed)
+            {
+                value = MaxEffectiveSpeed;
+            }
+            if (value > 0 && value < MinEffectiveSpeed)
+            {
+                value = MinEffectiveSpeed;
+            }
             if (value <= 0)
             {
                 // 停止: 更新回数 0 + 経過時間ほぼ 0。
