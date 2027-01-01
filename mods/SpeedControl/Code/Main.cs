@@ -231,6 +231,72 @@ namespace SpeedControl
         }
 
         /// <summary>
+        /// 時計パネルのボタンと現在倍率表示用の短い表記。
+        /// 公式プリセットの数字（高さ8）と同じ大きさで読めるよう、
+        /// 桁数が多い倍率は有効数字を絞る。正確な倍率は
+        /// ツールチップ側の FormatLabel で表示する。
+        /// - x10000 以上: x12.3k / x1.23M / x1B / x1T の単位表記
+        /// - x0.01 未満: x1e-3 の指数表記
+        /// - それ以外: 大きさに応じて小数点以下を 0〜4 桁に丸める
+        /// </summary>
+        public static string FormatCompactLabel(double value)
+        {
+            if (value <= 0)
+            {
+                return "x0";
+            }
+            if (value >= 9999.5)
+            {
+                string[] suffixes = { "k", "M", "B", "T" };
+                double scaled = value;
+                int suffix = -1;
+                while (scaled >= 999.5 && suffix < suffixes.Length - 1)
+                {
+                    scaled /= 1000;
+                    suffix++;
+                }
+                int decimals = scaled < 10 ? 2 : scaled < 100 ? 1 : 0;
+                string number = scaled.ToString(
+                    "F" + decimals, CultureInfo.InvariantCulture);
+                if (double.Parse(number, CultureInfo.InvariantCulture) >= 1000 &&
+                    suffix < suffixes.Length - 1)
+                {
+                    suffix++;
+                    number = "1";
+                }
+                return "x" + TrimZeros(number) + suffixes[suffix];
+            }
+            if (value < 0.01)
+            {
+                int exponent = (int)Math.Floor(Math.Log10(value));
+                double mantissa = value / Math.Pow(10, exponent);
+                string number = mantissa.ToString("F2",
+                    CultureInfo.InvariantCulture);
+                if (double.Parse(number, CultureInfo.InvariantCulture) >= 10)
+                {
+                    exponent++;
+                    number = "1";
+                }
+                return "x" + TrimZeros(number) + "e" + exponent;
+            }
+            int places = value >= 1000 ? 0 :
+                value >= 100 ? 1 :
+                value >= 10 ? 2 :
+                value >= 1 ? 3 : 4;
+            return "x" + TrimZeros(value.ToString(
+                "F" + places, CultureInfo.InvariantCulture));
+        }
+
+        private static string TrimZeros(string number)
+        {
+            if (number.Contains("."))
+            {
+                number = number.TrimEnd('0').TrimEnd('.');
+            }
+            return number;
+        }
+
+        /// <summary>
         /// 設定と現在の段リストを突き合わせ、差があれば組み直す。
         /// ライブラリ未初期化の間は何もせず、次回の定期確認で再試行する。
         /// </summary>

@@ -332,6 +332,11 @@ namespace SpeedControl
         private const string CustomButtonPrefix = "speedcontrol_custom_";
         private const float ButtonStep = 32.8f;
         private const float RowHeight = 32f;
+        // 公式プリセットアイコン（28x28）内の数字は高さ8。
+        // カスタム枠とスライダー横の現在倍率も同じ高さに揃える。
+        private const float DigitHeight = 8f;
+        private const float CustomLabelMaxWidth = 27f;
+        private const float ValueLabelMaxWidth = 34f;
 
         // スライダーの離散段: 0, 0.1〜0.9, 1〜20, 25〜40, 50〜100
         private static readonly double[] SliderSteps = BuildSliderSteps();
@@ -340,7 +345,8 @@ namespace SpeedControl
 
         private GameObject _panel;
         private PowerButton _clockButton;
-        private Text _valueLabel;
+        private Image _valueLabel;
+        private string _valueLabelText;
         private Slider _slider;
         private bool _syncingSlider;
         private float _presetLeft;
@@ -487,8 +493,8 @@ namespace SpeedControl
             layout.childForceExpandWidth = false;
             layout.childForceExpandHeight = true;
 
-            _valueLabel = MakeText("SpeedControlBarValue", 37f, 9,
-                new Color(1f, 0.737f, 0.4f, 1f));
+            _valueLabel = MakeDigitLabel("SpeedControlBarValue",
+                ValueLabelMaxWidth, new Color(1f, 0.737f, 0.4f, 1f));
             MakeStepButton("SpeedControlMinusButton", "-", -1);
             MakeSlider();
             MakeStepButton("SpeedControlPlusButton", "+", 1);
@@ -630,14 +636,14 @@ namespace SpeedControl
                     labelRect.anchorMax = new Vector2(0.5f, 0.5f);
                     labelRect.pivot = new Vector2(0.5f, 0.5f);
                     labelRect.anchoredPosition = Vector2.zero;
-                    labelRect.sizeDelta = new Vector2(30f, 16f);
                 }
                 else
                 {
                     labelImage = labelObj.GetComponent<Image>();
                 }
-                labelImage.sprite = DigitFont.SpriteFor(
-                    CustomSpeeds.FormatLabel(speed));
+                DigitFont.SetLabel(labelImage,
+                    CustomSpeeds.FormatCompactLabel(speed),
+                    CustomLabelMaxWidth, DigitHeight);
             }
 
             // バーの幅を下段（公式＋カスタム）に合わせる
@@ -647,25 +653,26 @@ namespace SpeedControl
                 Math.Max(120f, totalRight - _presetLeft), RowHeight);
         }
 
-        private Text MakeText(string name, float width, int fontSize, Color color)
+        private Image MakeDigitLabel(string name, float width, Color color)
         {
             var obj = new GameObject(name);
             obj.transform.SetParent(transform, false);
-            Text text = obj.AddComponent<Text>();
-            text.alignment = TextAnchor.MiddleCenter;
-            text.fontSize = fontSize;
-            text.resizeTextForBestFit = true;
-            text.resizeTextMinSize = 4;
-            text.resizeTextMaxSize = fontSize;
-            text.horizontalOverflow = HorizontalWrapMode.Wrap;
-            text.verticalOverflow = VerticalWrapMode.Truncate;
-            text.color = color;
-            text.raycastTarget = false;
-            ApplyFont(text);
             LayoutElement element = obj.AddComponent<LayoutElement>();
             element.preferredWidth = width;
             element.minWidth = width;
-            return text;
+
+            var labelObj = new GameObject(name + "Digits");
+            labelObj.transform.SetParent(obj.transform, false);
+            Image image = labelObj.AddComponent<Image>();
+            image.raycastTarget = false;
+            image.preserveAspect = true;
+            image.color = color;
+            RectTransform rect = labelObj.GetComponent<RectTransform>();
+            rect.anchorMin = new Vector2(0.5f, 0.5f);
+            rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = Vector2.zero;
+            return image;
         }
 
         private void MakeStepButton(string name, string label, int direction)
@@ -863,12 +870,13 @@ namespace SpeedControl
                 return;
             }
             double current = FineSpeed.CurrentEffective();
-            string label = CustomSpeeds.FormatLabel(current);
-            if (_valueLabel.text != label)
+            string label = CustomSpeeds.FormatCompactLabel(current);
+            if (_valueLabelText != label)
             {
-                _valueLabel.text = label;
+                _valueLabelText = label;
+                DigitFont.SetLabel(_valueLabel, label,
+                    ValueLabelMaxWidth, DigitHeight);
             }
-            ApplyFont(_valueLabel);
             int index = NearestSliderIndex(current);
             if (Math.Abs(_slider.value - index) > 0.01f)
             {
@@ -922,10 +930,30 @@ namespace SpeedControl
             { '.', new[] { "0", "0", "0", "0", "0", "0", "1" } },
             { '-', new[] { "00000", "00000", "00000", "11111", "00000", "00000", "00000" } },
             { '/', new[] { "00001", "00010", "00010", "00100", "01000", "01000", "10000" } },
+            { 'e', new[] { "01110", "10001", "11111", "10000", "01110" } },
+            { 'k', new[] { "10001", "10010", "11100", "10010", "10001" } },
+            { 'M', new[] { "10001", "11011", "10101", "10001", "10001", "10001", "10001" } },
+            { 'B', new[] { "11110", "10001", "10001", "11110", "10001", "10001", "11110" } },
+            { 'T', new[] { "11111", "00100", "00100", "00100", "00100", "00100", "00100" } },
         };
 
         private static readonly Dictionary<string, Sprite> Cache =
             new Dictionary<string, Sprite>();
+
+        /// <summary>
+        /// 公式数字と同じ高さを基準にし、幅が上限を超える文字列だけ
+        /// 縦横比を保って縮小する。桁数が多くても枠からはみ出さない。
+        /// </summary>
+        public static void SetLabel(Image image, string text,
+            float maxWidth, float maxHeight)
+        {
+            Sprite sprite = SpriteFor(text);
+            image.sprite = sprite;
+            float aspect = sprite.rect.width / sprite.rect.height;
+            float height = Math.Min(maxHeight, maxWidth / aspect);
+            RectTransform rect = image.GetComponent<RectTransform>();
+            rect.sizeDelta = new Vector2(height * aspect, height);
+        }
 
         public static Sprite SpriteFor(string text)
         {
