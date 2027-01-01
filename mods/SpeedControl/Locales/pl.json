@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "Niestandardowa prędkość 3 (mnożnik)",
   "speedcontrol_custom_3 Description": "Wpisz dowolny mnożnik: 0 zamraża symulację, 0.1 to spowolnienie, 7.5 jest między x5 a x10, 100 i więcej jest szybsze niż debugowe x40. Zostaw puste, aby wyłączyć ten slot. Bardzo duże wartości mogą sprawić, że gra wygląda na zawieszoną, bo każda klatka symuluje tyle czasu; zmniejsz wartość lub uruchom ponownie, jeśli przestanie odpowiadać. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Włącz niestandardowe prędkości",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "Dodaje poniższe niestandardowe prędkości do cyklu przycisku zegara i panelu prędkości. Krok debugowania x40 również staje się dostępny. Ctrl+kółko myszy reguluje w drobnych krokach, a panel otrzymuje pasek dokładnej regulacji (- / suwak / +). Wyłączenie przywraca oryginalne sterowanie.",
   "speedcontrol_label_1": "Niestandardowa prędkość",
   "speedcontrol_label_2": "Niestandardowa prędkość",
   "speedcontrol_label_3": "Niestandardowa prędkość",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "Niestandardowa prędkość",
+  "speedcontrol_render_skip": "Pomijaj renderowanie przy wysokiej prędkości",
+  "speedcontrol_render_skip Description": "Renderuje tylko co trzecią klatkę, dopóki efektywna prędkość przekracza x20. Może pomóc FPS przy bardzo dużych mnożnikach kosztem bardziej rwącego obrazu. Wolne prędkości nie są dotknięte.",
+  "speedcontrol_wheel_step": "Dokładna regulacja Ctrl+kółko",
+  "speedcontrol_wheel_step Description": "Ctrl+kółko myszy zmienia prędkość w drobnych krokach: 0,1 poniżej x1, 1 od x1 do x20, potem 5 i 10 do x100. Poniżej x0,1 gra się pauzuje, w górę wznawia od x0,1. Ctrl+Shift+kółko to oryginalne przełączanie kroków."
 }

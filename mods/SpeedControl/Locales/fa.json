@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "سرعت سفارشی 3 (ضریب)",
   "speedcontrol_custom_3 Description": "هر ضریبی بنویسید: 0 شبیه‌سازی را متوقف می‌کند، 0.1 حرکت آهسته است، 7.5 بین x5 و x10 است، 100 و بالاتر از x40 اشکال‌زدایی سریع‌ترند. برای غیرفعال‌کردن این خانه خالی بگذارید. مقادیر بسیار بزرگ ممکن است بازی را متوقف نشان دهند، چون هر فریم آن‌همه زمان را شبیه‌سازی می‌کند؛ اگر پاسخ نداد مقدار را کم کنید یا دوباره راه‌اندازی کنید. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "فعال‌کردن سرعت‌های سفارشی",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "سرعت‌های سفارشی زیر را به چرخه دکمه ساعت و پنل انتخاب سرعت اضافه می‌کند. گام x40 اشکال‌زدایی نیز در دسترس می‌شود. Ctrl+چرخ موس سرعت را با گام‌های ریز تنظیم می‌کند و پنل نوار تنظیم دقیق (- / لغزنده / +) می‌گیرد. خاموش کردن کنترل‌های اصلی را برمی‌گرداند.",
   "speedcontrol_label_1": "سرعت سفارشی",
   "speedcontrol_label_2": "سرعت سفارشی",
   "speedcontrol_label_3": "سرعت سفارشی",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "سرعت سفارشی",
+  "speedcontrol_render_skip": "رد کردن رندر در سرعت بالا",
+  "speedcontrol_render_skip Description": "تا وقتی سرعت مؤثر بالای x20 است فقط هر سه فریم یک فریم رندر می‌شود. در ضریب‌های بسیار بالا به FPS کمک می‌کند ولی تصویر بریده‌تر می‌شود. سرعت‌های کم تحت تأثیر نیستند.",
+  "speedcontrol_wheel_step": "تنظیم دقیق با Ctrl+چرخ",
+  "speedcontrol_wheel_step Description": "Ctrl+چرخ موس سرعت را با گام ریز تغییر می‌دهد: زیر x1 گام 0.1، از x1 تا x20 گام 1، سپس 5 و 10 تا x100. زیر x0.1 بازی متوقف می‌شود و بالا رفتن با x0.1 ادامه می‌دهد. Ctrl+Shift+چرخ تعویض اصلی گام‌هاست."
 }

@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "Vitesse personnalisée 3 (multiplicateur)",
   "speedcontrol_custom_3 Description": "Saisissez n'importe quel multiplicateur : 0 fige la simulation, 0.1 est un ralenti, 7.5 est entre x5 et x10, 100 et plus sont plus rapides que le x40 de débogage. Laissez vide pour désactiver cet emplacement. De très grandes valeurs peuvent donner l'impression que le jeu est figé, car chaque image simule autant de temps ; baissez la valeur ou redémarrez s'il ne répond plus. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Activer les vitesses personnalisées",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "Ajoute les vitesses personnalisées ci-dessous au cycle du bouton horloge et au panneau de vitesse. Le palier de débogage x40 devient aussi accessible. Ctrl+molette ajuste par petits pas, et le panneau reçoit une barre d'ajustement fin (- / curseur / +). Désactiver restaure les contrôles d'origine.",
   "speedcontrol_label_1": "Vitesse personnalisée",
   "speedcontrol_label_2": "Vitesse personnalisée",
   "speedcontrol_label_3": "Vitesse personnalisée",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "Vitesse personnalisée",
+  "speedcontrol_render_skip": "Sauter le rendu à haute vitesse",
+  "speedcontrol_render_skip Description": "Ne rend qu'une image sur trois tant que la vitesse effective dépasse x20. Peut aider les FPS aux très grands multiplicateurs, avec une image plus saccadée. Les vitesses lentes ne sont pas affectées.",
+  "speedcontrol_wheel_step": "Ajustement fin Ctrl+molette",
+  "speedcontrol_wheel_step Description": "Ctrl+molette change la vitesse par petits pas : 0,1 sous x1, 1 de x1 à x20, puis 5 et 10 jusqu'à x100. Sous x0,1 le jeu se met en pause, remonter reprend à x0,1. Ctrl+Maj+molette garde le changement de palier d'origine."
 }

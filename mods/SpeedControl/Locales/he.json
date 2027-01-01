@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "מהירות מותאמת 3 (מכפיל)",
   "speedcontrol_custom_3 Description": "הקלד כל מכפיל: 0 מקפיא את הסימולציה, 0.1 הוא הילוך איטי, 7.5 נמצא בין x5 ל-x10, ו-100 ומעלה מהירים מ-x40 של ניפוי השגיאות. השאר ריק כדי להשבית משבצת זו. ערכים גדולים מאוד עלולים לגרום למשחק להיראות קפוא, כי כל פריים מדמה כל כך הרבה זמן; הורד את הערך או הפעל מחדש אם הוא מפסיק להגיב. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "הפעל מהירויות מותאמות",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "מוסיף את המהירויות המותאמות למטה למחזור כפתור השעון וללוח בחירת המהירות. גם שלב x40 לניפוי שגיאות נעשה נגיש. Ctrl+גלגלת עכבר מכוונן בצעדים עדינים, והלוח מקבל סרגל כוונון עדין (- / מחוון / +). כיבוי מחזיר את הבקרות המקוריות.",
   "speedcontrol_label_1": "מהירות מותאמת",
   "speedcontrol_label_2": "מהירות מותאמת",
   "speedcontrol_label_3": "מהירות מותאמת",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "מהירות מותאמת",
+  "speedcontrol_render_skip": "דלג על רינדור במהירות גבוהה",
+  "speedcontrol_render_skip Description": "מרנדר רק אחד מכל שלושה פריימים כל עוד המהירות האפקטיבית מעל x20. יכול לעזור ל-FPS במכפילים גבוהים מאוד, עם תמונה מקוטעת יותר. מהירויות איטיות אינן מושפעות.",
+  "speedcontrol_wheel_step": "כוונון עדין Ctrl+גלגלת",
+  "speedcontrol_wheel_step Description": "Ctrl+גלגלת עכבר משנה מהירות בצעדים עדינים: 0.1 מתחת ל-x1,‏ 1 מ-x1 עד x20, אחר כך 5 ו-10 עד x100. מתחת ל-x0.1 המשחק מושהה, למעלה ממשיך ב-x0.1. ‏Ctrl+Shift+גלגלת הוא מעבר השלבים המקורי."
 }

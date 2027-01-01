@@ -1,4 +1,4 @@
-# WorldBox MOD用解析仕様書（完全版：全73冊、`00`〜`72` + README）
+# WorldBox MOD用解析仕様書（完全版：全77冊、`00`〜`76` + README）
 
 同梱ファイル一覧:
 - `00_overview_and_architecture.md` — 全体構造とアーキテクチャ（構成統計・CanvasMain 4レイヤー・データフロー全体像）
@@ -20,7 +20,7 @@
 - `16_persistence_db_and_mod_hooks.md` — 永続化・SQLite DB・MODフック（SavedMap v17・loadData順・DBトリガー・DataExtension・Sandbox実例）
 - `17_combat_stats_traits_and_systems.md` — 戦闘・ステータス・特性・神の力（全65ステータス・getHit計算式・特性/状態/魔法/装備/時代/法則）
 - `18_worldgen_biomes_sprites_audio_locales.md` — ワールド生成・バイオーム・素材・音声（MapGenerator・8マップサイズ・29バイオーム・DynamicSprites・FMOD）
-- `19_mod_development_complete_guide.md` — MOD開発完全リファレンス（フォルダ構成・mod.json・NMLライフサイクル・注意点・全73書逆引き）
+- `19_mod_development_complete_guide.md` — MOD開発完全リファレンス（フォルダ構成・mod.json・NMLライフサイクル・注意点・全77書逆引き）
 - `20_base_stats_parameters_detailed.md` — パラメータ完全仕様（全65種）（BaseStats実値・updateStats順・幸福67/忠誠29/好感24/法則49）
 - `21_actor_and_subspecies_traits_catalog.md` — ユニット・亜種特性完全カタログ（ActorTrait 116件・SubspeciesTrait 静的156件・実行時208件の補正・排他・確率）
 - `22_meta_traits_genes_and_statuses_catalog.md` — メタ特性・遺伝子・状態異常完全表（文化78/氏族29/言語26/宗教42/王国5・遺伝子47・状態58）
@@ -74,6 +74,10 @@
 - `70_world_actions_disasters_combat_and_effects_full.md` — 環境・地形改変・災害・雲・戦闘・状態異常・`ActionLibrary`・`DropsLibrary`実処理（`MapAction`/`TileActionLibrary`/`WorldBehaviourAction*`/`Disaster` 17/`Cloud` 10/`CombatAction` 11/`Status` 58/`Action` 122/`Drops` 113）
 - `71_genetics_economy_linguistics_pathfinding_and_tasks.md` — 生態・遺伝・進化・都市経済・言語・経路探索・全217 AIタスク内部アルゴリズム（`BabyMaker`/`BabyHelper`/Monolith/`CityBehBuild`/`TownPlans`/言語系/`ActorMove`/`BehaviourTaskActorLibrary` 217タスク×`Beh*`構成）
 - `72_official_utilities_and_missing_id_safety.md` — 公式ユーティリティ辞書＆MOD削除耐性検証（`Toolbox`/`Randy`/`Date`/`StatsHelper`/Pool系API辞書・欠落ID 7種の読込時挙動）
+- `73_clock_speed_input_and_hud_deep.md` — 時計UI・ゲーム速度・入力・HUD配置詳細（`PowerClockButton`/`PowerButtonSelector`/`WorldTimeScaleLibrary`/`render_skip`/`UiMover`/`CanvasMain` 4レイヤー/`ToolbarButtons` 19タブ/`findNeighbours`・`UltimateJoystick`）
+- `74_building_placement_brushes_and_farms.md` — 建物配置判定・各種上限・ブラシ・農場サイクル詳細（`canBuildFrom`/`canBuildOn`/`setBuildingTile`/`TileZone.hasReachedBuildingLimit`/`limit_global`/`CityBehBuild`/`BrushWindow`/風車半径9タイル農場サイクル・`updateFarmDecay`）
+- `75_nml_components_sprites_fonts_and_detail_windows.md` — 詳細14画面実寸・NML UIプレハブ・公式スプライト・共存ガイド（全14ウィンドウ`RectTransform`/`SliderBar`/`SwitchButton`/`TextInput`/`ui/special/*`実在パス/RTL・Hindi・極小シャドウ/`ScrollWindow`停止/Harmony競合検出・更新追従手順）
+- `76_auxiliary_ui_overlays_workshop_and_debug.md` — 補助UI・Workshop連携・進捗セーブ・デバッグコンソール（`welcome`/`AchievementPopup`/`ModHubWindow`/`ModWorkshopService`タグ＆AI開示・多言語制約/`GameProgress`/`NameplateManager`/`HistoryHud`/`Console`/`GraphyCaller` 11クリック）
 
 解析対象: decompiled.zip (Assembly-CSharp / NeoModLoader), prefabs.zip, Sandbox v1.2.4
-補完反映: タスク1（既存6冊の不整合修正）・タスク2（`66`〜`72`新規7冊）・タスク3（`29`/`30`/`32`/`33`/`35`/`37`/`38`の追補表）
+補完反映: タスク1（既存6冊の不整合修正）・タスク2（`66`〜`72`新規7冊）・タスク3（`29`/`30`/`32`/`33`/`35`/`37`/`38`の追補表）・追加調査（`73`〜`76`新規4冊）

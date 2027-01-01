@@ -249,6 +249,9 @@ namespace DevBridge
                     case "speed_control":
                         WriteResult(resultPath, id, true, SpeedControl(text));
                         break;
+                    case "clock_ui":
+                        WriteResult(resultPath, id, true, ClockUi(text));
+                        break;
                     default:
                         WriteResult(resultPath, id, false,
                             "\"error\":" + Json.Str("unknown cmd: " + cmd));
@@ -939,19 +942,17 @@ namespace DevBridge
                    ",\"multiplier\":" + Num(Config.time_scale_asset.multiplier);
         }
 
-        // SpeedControl の検証用。action: step_up / step_down / popup /
+        // SpeedControl の検証用。action: step_up / step_down / bar /
         // state。SpeedControl 側の型をリフレクションで呼ぶため、
         // SpeedControl が無い環境ではエラーになる。
         private static string SpeedControl(string text)
         {
             string action = Json.GetString(text, "action") ?? "state";
             Type fine = null;
-            Type popup = null;
-            foreach (System.Reflection.Assembly asm in
+                        foreach (System.Reflection.Assembly asm in
                      AppDomain.CurrentDomain.GetAssemblies())
             {
                 fine = fine ?? asm.GetType("SpeedControl.FineSpeed");
-                popup = popup ?? asm.GetType("SpeedControl.SpeedPopupOverlay");
             }
             if (fine == null)
             {
@@ -964,29 +965,116 @@ namespace DevBridge
                     System.Reflection.BindingFlags.Static)
                     .Invoke(null, new object[] { action == "step_up" ? 1 : -1 });
             }
-            else if (action == "popup" && popup != null)
+            else if (action == "bar")
             {
-                popup.GetMethod("ToggleFromOutside",
-                    System.Reflection.BindingFlags.Public |
-                    System.Reflection.BindingFlags.Static)
-                    .Invoke(null, null);
+                PowerButtonSelector selector = PowerButtonSelector.instance;
+                if (selector != null && selector.clockButton != null)
+                {
+                    selector.clockButton.clickButton();
+                }
             }
             double effective = (double)fine.GetMethod("CurrentEffective",
                 System.Reflection.BindingFlags.Public |
                 System.Reflection.BindingFlags.Static).Invoke(null, null);
-            bool open = popup != null && (bool)popup.GetMethod(
-                "IsOpenFromOutside",
-                System.Reflection.BindingFlags.Public |
-                System.Reflection.BindingFlags.Static).Invoke(null, null);
+            PowerButtonSelector sel = PowerButtonSelector.instance;
+            bool open = sel != null && sel.clockButton != null &&
+                        sel.clockButton.sizeButtons != null &&
+                        sel.clockButton.sizeButtons.activeSelf;
             return "\"speed\":" + Json.Str(Config.time_scale_asset.id) +
                    ",\"effective\":" + Num((float)effective) +
                    ",\"paused\":" + (Config.paused ? "true" : "false") +
-                   ",\"popup_open\":" + (open ? "true" : "false") +
-                   ",\"debug\":" + Json.Str(popup == null ? "" :
-                       (string)popup.GetMethod("DebugStateFromOutside",
-                           System.Reflection.BindingFlags.Public |
-                           System.Reflection.BindingFlags.Static)
-                           .Invoke(null, null));
+                   ",\"bar_open\":" + (open ? "true" : "false");
+        }
+
+
+        // 公式時計UI（clockButton / sizeButtons）の階層と寸法を返す。
+        // action: dump（既定）/ open / close / click_preset（name指定）
+        private static string ClockUi(string text)
+        {
+            string action = Json.GetString(text, "action") ?? "dump";
+            PowerButtonSelector selector = PowerButtonSelector.instance;
+            if (selector == null || selector.clockButton == null)
+            {
+                return "\"found\":false";
+            }
+            PowerButton clock = selector.clockButton;
+            GameObject panel = clock.sizeButtons;
+            if (action == "open" && panel != null && !panel.activeSelf)
+            {
+                clock.clickButton();
+            }
+            else if (action == "close" && panel != null && panel.activeSelf)
+            {
+                clock.clickButton();
+            }
+            else if (action == "click_preset" && panel != null)
+            {
+                string name = Json.GetString(text, "name");
+                foreach (PowerButton b in panel.GetComponentsInChildren<PowerButton>(true))
+                {
+                    if (b.gameObject.name == name)
+                    {
+                        b.clickButton();
+                        break;
+                    }
+                }
+            }
+            var sb = new StringBuilder();
+            sb.Append("\"found\":true");
+            sb.Append(",\"speed\":").Append(Json.Str(Config.time_scale_asset.id));
+            sb.Append(",\"paused\":").Append(Config.paused ? "true" : "false");
+            sb.Append(",\"clock\":").Append(NodeJson(clock.transform, 0));
+            sb.Append(",\"panel_active\":").Append(panel != null && panel.activeSelf ? "true" : "false");
+            if (panel != null)
+            {
+                sb.Append(",\"panel\":").Append(NodeJson(panel.transform, 3));
+            }
+            return sb.ToString();
+        }
+
+        private static string NodeJson(Transform t, int depth)
+        {
+            var sb = new StringBuilder();
+            RectTransform r = t as RectTransform;
+            sb.Append("{\"name\":").Append(Json.Str(t.name));
+            sb.Append(",\"active\":").Append(t.gameObject.activeSelf ? "true" : "false");
+            if (r != null)
+            {
+                sb.Append(",\"anchor_min\":[").Append(Num(r.anchorMin.x)).Append(',').Append(Num(r.anchorMin.y)).Append(']');
+                sb.Append(",\"anchor_max\":[").Append(Num(r.anchorMax.x)).Append(',').Append(Num(r.anchorMax.y)).Append(']');
+                sb.Append(",\"pivot\":[").Append(Num(r.pivot.x)).Append(',').Append(Num(r.pivot.y)).Append(']');
+                sb.Append(",\"anchored\":[").Append(Num(r.anchoredPosition.x)).Append(',').Append(Num(r.anchoredPosition.y)).Append(']');
+                sb.Append(",\"size\":[").Append(Num(r.sizeDelta.x)).Append(',').Append(Num(r.sizeDelta.y)).Append(']');
+                sb.Append(",\"rect\":[").Append(Num(r.rect.x)).Append(',').Append(Num(r.rect.y)).Append(',').Append(Num(r.rect.width)).Append(',').Append(Num(r.rect.height)).Append(']');
+            }
+            var comps = new List<string>();
+            foreach (Component c in t.GetComponents<Component>())
+            {
+                if (c != null) comps.Add(c.GetType().Name);
+            }
+            sb.Append(",\"components\":").Append(Json.Str(string.Join(",", comps.ToArray())));
+            Text txt = t.GetComponent<Text>();
+            if (txt != null)
+            {
+                sb.Append(",\"text\":").Append(Json.Str(txt.text));
+            }
+            Image img = t.GetComponent<Image>();
+            if (img != null)
+            {
+                sb.Append(",\"sprite\":").Append(Json.Str(img.sprite != null ? img.sprite.name : null));
+            }
+            if (depth > 0)
+            {
+                sb.Append(",\"children\":[");
+                for (int i = 0; i < t.childCount; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    sb.Append(NodeJson(t.GetChild(i), depth - 1));
+                }
+                sb.Append(']');
+            }
+            sb.Append('}');
+            return sb.ToString();
         }
 
         // 指定した神の力ID（カンマ区切り）の表示名・説明文を現在の

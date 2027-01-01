@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "მორგებული სიჩქარე 3 (მამრავლი)",
   "speedcontrol_custom_3 Description": "ჩაწერეთ ნებისმიერი მამრავლი: 0 ყინავს სიმულაციას, 0.1 შენელებაა, 7.5 x5-სა და x10-ს შორისაა, 100 და მეტი გამართვის x40-ზე სწრაფია. დატოვეთ ცარიელი ამ სლოტის გამოსართავად. ძალიან დიდმა მნიშვნელობებმა შეიძლება თამაში გაყინულად აჩვენოს, რადგან ყოველი კადრი ამდენ დროს ასიმულირებს; შეამცირეთ მნიშვნელობა ან გადატვირთეთ, თუ აღარ რეაგირებს. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "მორგებული სიჩქარეების ჩართვა",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "ამატებს ქვემოთ მორგებულ სიჩქარეებს საათის ღილაკის ციკლსა და სიჩქარის პანელს. გამართვის x40 საფეხურიც ხელმისაწვდომი ხდება. Ctrl+მაუსის ბორბალი წვრილი ნაბიჯებით არეგულირებს, პანელს კი წვრილი რეგულირების ზოლი (- / სლაიდერი / +) ემატება. გამორთვა ორიგინალ მართვას აბრუნებს.",
   "speedcontrol_label_1": "მორგებული სიჩქარე",
   "speedcontrol_label_2": "მორგებული სიჩქარე",
   "speedcontrol_label_3": "მორგებული სიჩქარე",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "მორგებული სიჩქარე",
+  "speedcontrol_render_skip": "რენდერის გამოტოვება მაღალ სიჩქარეზე",
+  "speedcontrol_render_skip Description": "რენდერავს მხოლოდ ყოველ მესამე კადრს, სანამ ეფექტური სიჩქარე x20-ზე მაღალია. ძალიან დიდ მამრავლებზე FPS-ს შეიძლება დაეხმაროს უფრო წყვეტილი სურათით. ნელი სიჩქარეები არ ზიანდება.",
+  "speedcontrol_wheel_step": "წვრილი რეგულირება Ctrl+ბორბალი",
+  "speedcontrol_wheel_step Description": "Ctrl+მაუსის ბორბალი სიჩქარეს წვრილი ნაბიჯებით ცვლის: x1-ზე ქვემოთ 0,1, x1-დან x20-მდე 1, შემდეგ 5 და 10 x100-მდე. x0,1-ზე ქვემოთ თამაში ჩერდება, ზემოთ x0,1-დან გრძელდება. Ctrl+Shift+ბორბალი ორიგინალი საფეხურების ცვლაა."
 }

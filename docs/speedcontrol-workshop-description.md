@@ -16,7 +16,7 @@ How it works:
 [*]Custom steps are inserted into the cycle in multiplier order, so slow motion goes before x0.5 and high speeds go after x20.
 [*]High multipliers use the same method as the vanilla x40 (20x elapsed time, repeated simulation steps): x100 runs 5 steps per frame, x1000 runs 50.
 [*]Ctrl+mouse wheel adjusts the speed in fine steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button); scrolling up resumes at x0.1. Ctrl+Shift+wheel keeps the vanilla step switching.
-[*]Right-click the clock button to open a small speed popup with - / + buttons (hold to repeat) and a slider (whole-number speeds from x0 to x100). It is not shown permanently; pin it to keep it open. Above x100, use the custom speed slots.
+[*]The official clock speed panel gains a fine-adjustment bar on top: current speed, - / + buttons (hold to repeat) and a slider from x0 to x100 including slow motion. Custom speed buttons sit next to the vanilla presets. Nothing is shown permanently. Above x100, use the custom speed slots.
 [*]Optional render skipping while the effective speed is above x20 (renders every third frame) to help frame rate at very high multipliers.
 [*]Turning the mod off in the settings restores the vanilla speed cycle.
 [/list]
@@ -47,7 +47,7 @@ x0.1、x0.5、x1、x2、x3、x4、x5、x10、x15、x20、x40、x100
 [*]カスタム段は倍率順に並びへ差し込まれます。スローモーションはx0.5の前、高速はx20の後に入ります。
 [*]高速側は本体x40と同じ方式（経過時間20倍×シミュレーション更新の繰り返し）です。x100なら1フレーム5回、x1000なら50回更新します。
 [*]Ctrl+マウスホイールで倍率を細かく増減できます。x1未満は0.1刻み、x1〜x20は1刻み、それ以上は5刻み・10刻みでx100まで調整できます。x0.1からさらに下げると一時停止（本体の一時停止ボタンと同じ）になり、上へ回すとx0.1で再開します。Ctrl+Shift+ホイールでは本体どおり段送りになります。
-[*]時計ボタンを右クリックすると小さな速度ポップアップが開きます。− / ＋ボタン（長押しで連打可）とスライダー（x0〜x100の整数倍率）で調整できます。常時表示はせず、ピン留めもできます。x100を超える倍率はカスタム速度枠を使ってください。
+[*]公式の速度選択パネルの上段に1刻み調整バーが付きます。現在倍率表示と− / ＋ボタン（長押しで連打可）、スライダー（x0〜x100、スローモーション域も調整可）で調整でき、カスタム速度ボタンは公式プリセットの横に並びます。常時表示はしません。x100を超える倍率はカスタム速度枠を使ってください。
 [*]任意で、実効倍率がx20を超えている間だけ描画を3フレームに1回へ間引けます。超高速時のフレームレート改善用です。
 [*]設定でOFFにすると、本体の速度切り替えに戻ります。
 [/list]

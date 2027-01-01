@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "自定义速度 3（倍率）",
   "speedcontrol_custom_3 Description": "可输入任意倍率：0 冻结模拟，0.1 为慢动作，7.5 介于 x5 与 x10 之间，100 及以上比调试用 x40 更快。留空则禁用此槽位。过大的数值会让游戏看起来像卡住，因为每一帧都要模拟那么多时间；若无响应，请调低数值或重启。 Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "启用自定义速度",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "將下方自訂速度加入時鐘按鈕循環與速度選擇面板，偵錯專用 x40 也可選用。Ctrl+滑鼠滾輪以細步調整速度，速度面板上方新增細調整列（- / 滑桿 / +）。關閉後恢復原版速度操作。",
   "speedcontrol_label_1": "自定义速度",
   "speedcontrol_label_2": "自定义速度",
   "speedcontrol_label_3": "自定义速度",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "自定义速度",
+  "speedcontrol_render_skip": "高速時跳過繪製",
+  "speedcontrol_render_skip Description": "有效速度超過 x20 時每三幀只繪製一幀。超高倍率時可改善幀率，但畫面較卡頓。慢速不受影響。",
+  "speedcontrol_wheel_step": "Ctrl+滾輪細調整",
+  "speedcontrol_wheel_step Description": "Ctrl+滑鼠滾輪以細步改變速度：x1 以下 0.1 步，x1 至 x20 為 1 步，之後 5 與 10 步至 x100。低於 x0.1 暫停遊戲，向上滾動以 x0.1 恢復。Ctrl+Shift+滾輪為原版段切換。"
 }

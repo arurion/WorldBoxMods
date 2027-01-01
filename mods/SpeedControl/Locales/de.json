@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "Benutzerdefinierte Geschwindigkeit 3 (Multiplikator)",
   "speedcontrol_custom_3 Description": "Beliebigen Multiplikator eingeben: 0 friert die Simulation ein, 0.1 ist Zeitlupe, 7.5 liegt zwischen x5 und x10, 100 und mehr sind schneller als das Debug-x40. Leer lassen, um diesen Platz zu deaktivieren. Sehr große Werte können das Spiel eingefroren wirken lassen, da jeder Frame so viel Zeit simuliert; senken Sie den Wert oder starten Sie neu, wenn es nicht mehr reagiert. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Benutzerdefinierte Geschwindigkeiten aktivieren",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "Fügt die benutzerdefinierten Geschwindigkeiten unten zum Zyklus der Uhr-Schaltfläche und zum Geschwindigkeitspanel hinzu. Auch die Debug-Stufe x40 wird erreichbar. Strg+Mausrad stellt in feinen Schritten ein, und das Panel erhält eine Feinjustierungsleiste (- / Schieberegler / +). Ausschalten stellt die originale Steuerung wieder her.",
   "speedcontrol_label_1": "Benutzerdefinierte Geschwindigkeit",
   "speedcontrol_label_2": "Benutzerdefinierte Geschwindigkeit",
   "speedcontrol_label_3": "Benutzerdefinierte Geschwindigkeit",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "Benutzerdefinierte Geschwindigkeit",
+  "speedcontrol_render_skip": "Rendern bei hoher Geschwindigkeit überspringen",
+  "speedcontrol_render_skip Description": "Rendert nur jeden dritten Frame, solange die effektive Geschwindigkeit über x20 liegt. Kann die FPS bei sehr hohen Multiplikatoren verbessern, wirkt aber ruckeliger. Langsame Geschwindigkeiten sind nicht betroffen.",
+  "speedcontrol_wheel_step": "Feinjustierung mit Strg+Rad",
+  "speedcontrol_wheel_step Description": "Strg+Mausrad ändert die Geschwindigkeit in feinen Schritten: 0,1 unter x1, 1 von x1 bis x20, danach 5 und 10 bis x100. Unter x0,1 pausiert das Spiel, hoch setzt bei x0,1 fort. Strg+Umschalt+Rad ist das originale Stufenwechseln."
 }

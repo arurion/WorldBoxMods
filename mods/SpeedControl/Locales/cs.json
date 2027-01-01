@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "Vlastní rychlost 3 (násobič)",
   "speedcontrol_custom_3 Description": "Zadejte libovolný násobič: 0 zmrazí simulaci, 0.1 je zpomalení, 7.5 je mezi x5 a x10, 100 a více je rychlejší než ladicí x40. Prázdné pole tento slot vypne. Velmi velké hodnoty mohou způsobit, že hra vypadá zamrzlá, protože každý snímek simuluje tolik času; snižte hodnotu nebo restartujte, pokud přestane reagovat. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Povolit vlastní rychlosti",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "Přidá níže uvedené vlastní rychlosti do cyklu tlačítka hodin a panelu výběru rychlosti. Dostupný bude i ladicí krok x40. Ctrl+kolečko myši upravuje rychlost po jemných krocích a panel získá lištu jemného nastavení (- / posuvník / +). Vypnutí obnoví původní ovládání.",
   "speedcontrol_label_1": "Vlastní rychlost",
   "speedcontrol_label_2": "Vlastní rychlost",
   "speedcontrol_label_3": "Vlastní rychlost",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "Vlastní rychlost",
+  "speedcontrol_render_skip": "Přeskakovat vykreslování při vysoké rychlosti",
+  "speedcontrol_render_skip Description": "Vykresluje jen každý třetí snímek, dokud je efektivní rychlost nad x20. Může pomoci FPS při velmi vysokých násobcích za cenu trhanějšího obrazu. Pomalé rychlosti nejsou dotčeny.",
+  "speedcontrol_wheel_step": "Jemné nastavení Ctrl+kolečko",
+  "speedcontrol_wheel_step Description": "Ctrl+kolečko myši mění rychlost po jemných krocích: 0,1 pod x1, 1 od x1 do x20, pak 5 a 10 do x100. Pod x0,1 se hra pozastaví, nahoru pokračuje na x0,1. Ctrl+Shift+kolečko je původní přepínání kroků."
 }

@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "Brugerdefineret hastighed 3 (multiplikator)",
   "speedcontrol_custom_3 Description": "Skriv en hvilken som helst multiplikator: 0 fryser simuleringen, 0.1 er slowmotion, 7.5 er mellem x5 og x10, 100 og derover er hurtigere end fejlfindingens x40. Lad stå tomt for at deaktivere pladsen. Meget store værdier kan få spillet til at virke frosset, fordi hver frame simulerer så meget tid; sænk værdien eller genstart, hvis det holder op med at svare. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Aktiver brugerdefinerede hastigheder",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "Tilføjer de brugerdefinerede hastigheder nedenfor til urknappens cyklus og hastighedspanelet. Debug-trinnet x40 bliver også tilgængeligt. Ctrl+musehjul justerer i fine trin, og panelet får en finjusteringslinje (- / skyder / +). Slå fra for at gendanne original styring.",
   "speedcontrol_label_1": "Brugerdefineret hastighed",
   "speedcontrol_label_2": "Brugerdefineret hastighed",
   "speedcontrol_label_3": "Brugerdefineret hastighed",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "Brugerdefineret hastighed",
+  "speedcontrol_render_skip": "Spring rendering over ved høj hastighed",
+  "speedcontrol_render_skip Description": "Renderer kun hver tredje frame, mens den effektive hastighed er over x20. Kan hjælpe FPS ved meget høje multiplikatorer med mere hakkende billede. Langsomme hastigheder påvirkes ikke.",
+  "speedcontrol_wheel_step": "Finjustering med Ctrl+hjul",
+  "speedcontrol_wheel_step Description": "Ctrl+musehjul ændrer hastigheden i fine trin: 0,1 under x1, 1 fra x1 til x20, derefter 5 og 10 op til x100. Under x0,1 sættes spillet på pause, op genoptager ved x0,1. Ctrl+Shift+hjul er original trin-skift."
 }

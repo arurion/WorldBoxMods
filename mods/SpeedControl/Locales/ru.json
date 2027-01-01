@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "Пользовательская скорость 3 (множитель)",
   "speedcontrol_custom_3 Description": "Введите любой множитель: 0 замораживает симуляцию, 0.1 — замедление, 7.5 — между x5 и x10, 100 и выше быстрее отладочного x40. Оставьте пустым, чтобы отключить этот слот. Очень большие значения могут создать впечатление зависания, так как каждый кадр симулирует столько времени; уменьшите значение или перезапустите игру, если она перестала отвечать. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Включить пользовательские скорости",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "Добавляет пользовательские скорости ниже в цикл кнопки часов и панель выбора скорости. Шаг отладки x40 также становится доступным. Ctrl+колесо мыши регулирует мелкими шагами, а панель получает полосу точной настройки (- / ползунок / +). Отключение возвращает исходное управление.",
   "speedcontrol_label_1": "Пользовательская скорость",
   "speedcontrol_label_2": "Пользовательская скорость",
   "speedcontrol_label_3": "Пользовательская скорость",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "Пользовательская скорость",
+  "speedcontrol_render_skip": "Пропускать рендер на высокой скорости",
+  "speedcontrol_render_skip Description": "Рендерит только каждый третий кадр, пока эффективная скорость выше x20. Может помочь FPS при очень больших множителях ценой более рваной картинки. Медленные скорости не затрагиваются.",
+  "speedcontrol_wheel_step": "Точная настройка Ctrl+колесо",
+  "speedcontrol_wheel_step Description": "Ctrl+колесо мыши меняет скорость мелкими шагами: 0,1 ниже x1, 1 от x1 до x20, далее 5 и 10 до x100. Ниже x0,1 игра ставится на паузу, вверх продолжает с x0,1. Ctrl+Shift+колесо — исходное переключение шагов."
 }

@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "कस्टम गति 3 (गुणक)",
   "speedcontrol_custom_3 Description": "कोई भी गुणक लिखें: 0 सिमुलेशन को रोक देता है, 0.1 स्लो मोशन है, 7.5 x5 और x10 के बीच है, 100 और उससे ऊपर डिबग x40 से तेज़ हैं। इस स्लॉट को बंद करने के लिए खाली छोड़ दें। बहुत बड़े मान से खेल रुका हुआ लग सकता है, क्योंकि हर फ्रेम उतना समय सिमुलेट करता है; यदि जवाब देना बंद कर दे तो मान घटाएँ या फिर से शुरू करें। Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "कस्टम गति सक्षम करें",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "नीचे की कस्टम गतियों को घड़ी बटन चक्र और गति पैनल में जोड़ता है। डिबग x40 चरण भी उपलब्ध हो जाता है। Ctrl+माउस व्हील महीन चरणों में गति बदलता है, और पैनल में महीन समायोजन बार (- / स्लाइडर / +) जुड़ता है। बंद करने पर मूल नियंत्रण लौट आते हैं।",
   "speedcontrol_label_1": "कस्टम गति",
   "speedcontrol_label_2": "कस्टम गति",
   "speedcontrol_label_3": "कस्टम गति",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "कस्टम गति",
+  "speedcontrol_render_skip": "उच्च गति पर रेंडर छोड़ें",
+  "speedcontrol_render_skip Description": "प्रभावी गति x20 से ऊपर रहने पर हर तीसरा फ्रेम ही रेंडर करता है। बहुत बड़े गुणकों पर FPS में मदद कर सकता है, पर दृश्य अधिक रुक-रुक कर चलेगा। धीमी गतियाँ प्रभावित नहीं होतीं।",
+  "speedcontrol_wheel_step": "Ctrl+व्हील महीन समायोजन",
+  "speedcontrol_wheel_step Description": "Ctrl+माउस व्हील महीन चरणों में गति बदलता है: x1 से नीचे 0.1, x1 से x20 तक 1, फिर x100 तक 5 और 10। x0.1 से नीचे खेल रुक जाता है, ऊपर करने पर x0.1 से जारी रहता है। Ctrl+Shift+व्हील मूल चरण बदलाव है।"
 }

@@ -62,16 +62,7 @@ namespace SpeedControl
                 }
             }
             CustomSpeeds.Refresh();
-            try
-            {
-                var popup = new UnityEngine.GameObject("SpeedControlPopup");
-                popup.AddComponent<SpeedPopupOverlay>();
-                UnityEngine.Object.DontDestroyOnLoad(popup);
-            }
-            catch (Exception e)
-            {
-                LogError("Failed to create SpeedControl popup: " + e);
-            }
+            ClockSpeedBar.EnsureInstalled();
         }
 
         public override void PostInit()
@@ -92,6 +83,7 @@ namespace SpeedControl
             }
             _nextRefresh = UnityEngine.Time.unscaledTime + 0.25f;
             CustomSpeeds.Refresh();
+            ClockSpeedBar.EnsureInstalled();
         }
     }
 
@@ -294,6 +286,9 @@ namespace SpeedControl
             {
                 UpdateLabels(active, values);
                 WheelSpeed.EnsureInstalled();
+                FineSpeed.SyncRenderSkip();
+                FineSpeed.UpdateLabel();
+                ClockSpeedBar.EnsureInstalled();
                 return;
             }
 
@@ -349,6 +344,9 @@ namespace SpeedControl
             _appliedSignature = signature;
             UpdateLabels(active, values);
             WheelSpeed.EnsureInstalled();
+            FineSpeed.SyncRenderSkip();
+            FineSpeed.UpdateLabel();
+            ClockSpeedBar.EnsureInstalled();
         }
 
         private static WorldTimeScaleAsset GetOrCreateAsset(int slot)
@@ -412,7 +410,7 @@ namespace SpeedControl
             if (value < 2.5) return "ui/Icons/iconClockX2";
             if (value < 3.5) return "ui/Icons/iconClockX3";
             if (value < 4.5) return "ui/Icons/iconClockX4";
-            if (value <= 20) return "ui/Icons/iconClockX5";
+            if (value < 40) return "ui/Icons/iconClockX5";
             return "ui/Icons/iconClockXSonic";
         }
 
@@ -537,7 +535,8 @@ namespace SpeedControl
                 // 本体の一時停止ボタンと同じ表示にする
                 try
                 {
-                    WorldTip.instance.setText("game_paused");
+                    WorldTip.instance.showToolbarText(
+                        LocalizedTextManager.getText("game_paused"));
                 }
                 catch (Exception)
                 {
@@ -587,7 +586,8 @@ namespace SpeedControl
             }
             // 1刻み調整の速度段はサイクルのリストに入っていないため、
             // 現在値より大きい一番近い段へ進む
-            if (__instance == FineSpeed.AssetOrNull)
+            FineSpeed.ClearPauseLink();
+            if (FineSpeed.IsFine(__instance))
             {
                 __result = FineSpeed.NearestStep(1, pCycle);
                 return false;
@@ -617,8 +617,12 @@ namespace SpeedControl
         private static bool Prefix(WorldTimeScaleAsset __instance, bool pCycle,
             ref WorldTimeScaleAsset __result)
         {
-            if (!SpeedControlConfig.Enabled ||
-                __instance != FineSpeed.AssetOrNull)
+            if (!SpeedControlConfig.Enabled)
+            {
+                return true;
+            }
+            FineSpeed.ClearPauseLink();
+            if (!FineSpeed.IsFine(__instance))
             {
                 return true;
             }

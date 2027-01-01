@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "سرعة مخصصة 3 (المضاعف)",
   "speedcontrol_custom_3 Description": "اكتب أي مضاعف: 0 يجمد المحاكاة، 0.1 حركة بطيئة، 7.5 بين x5 وx10، و100 فأكثر أسرع من x40 التصحيح. اتركه فارغًا لتعطيل هذه الخانة. القيم الكبيرة جدًا قد تجعل اللعبة تبدو مجمدة لأن كل إطار يحاكي كل ذلك الوقت؛ خفّض القيمة أو أعد التشغيل إذا توقفت عن الاستجابة. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "تفعيل السرعات المخصصة",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "يضيف السرعات المخصصة أدناه إلى دورة زر الساعة ولوحة اختيار السرعة. تصبح خطوة x40 الخاصة بالتصحيح متاحة أيضًا. يضبط Ctrl+عجلة الفأرة السرعة بخطوات دقيقة، ويحصل لوحة السرعة على شريط ضبط دقيق (- / منزلق / +). إيقافه يعيد عناصر التحكم الأصلية.",
   "speedcontrol_label_1": "سرعة مخصصة",
   "speedcontrol_label_2": "سرعة مخصصة",
   "speedcontrol_label_3": "سرعة مخصصة",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "سرعة مخصصة",
+  "speedcontrol_render_skip": "تخطي الرسم عند السرعات العالية",
+  "speedcontrol_render_skip Description": "يرسم إطارًا واحدًا من كل ثلاثة أثناء تجاوز السرعة الفعلية x20. قد يساعد معدل الإطارات عند المضاعفات العالية جدًا مقابل صورة متقطعة. السرعات البطيئة لا تتأثر.",
+  "speedcontrol_wheel_step": "ضبط دقيق بـ Ctrl+العجلة",
+  "speedcontrol_wheel_step Description": "يغيّر Ctrl+عجلة الفأرة السرعة بخطوات دقيقة: 0.1 تحت x1، و1 من x1 إلى x20، ثم 5 و10 حتى x100. النزول تحت x0.1 يوقف اللعبة مؤقتًا، والصعود يستأنف عند x0.1. Ctrl+Shift+العجلة للتبديل الأصلي بين الخطوات."
 }

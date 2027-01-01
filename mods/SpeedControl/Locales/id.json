@@ -7,15 +7,13 @@
   "speedcontrol_custom_3": "Kecepatan kustom 3 (pengali)",
   "speedcontrol_custom_3 Description": "Ketik pengali apa pun: 0 membekukan simulasi, 0.1 adalah gerak lambat, 7.5 di antara x5 dan x10, 100 ke atas lebih cepat dari x40 debug. Kosongkan untuk menonaktifkan slot ini. Nilai yang sangat besar dapat membuat game tampak membeku karena setiap frame mensimulasikan waktu sebanyak itu; turunkan nilai atau mulai ulang jika tidak merespons. Warning: if the speed is too high, the simulation cannot keep up with the calculations and civilizations can die out.",
   "speedcontrol_enabled": "Aktifkan kecepatan kustom",
-  "speedcontrol_enabled Description": "Add the custom speeds below to the clock button cycle. The debug-only x40 step also becomes reachable. Ctrl+mouse wheel adjusts the speed in fine steps, and right-clicking the clock button opens a small speed popup. Turning this off restores the vanilla speed controls.",
+  "speedcontrol_enabled Description": "Menambahkan kecepatan kustom di bawah ke siklus tombol jam dan panel kecepatan. Langkah debug x40 juga dapat dipilih. Ctrl+roda mouse menyesuaikan dalam langkah halus, dan panel mendapat bilah penyesuaian halus (- / penggeser / +). Mematikannya mengembalikan kontrol asli.",
   "speedcontrol_label_1": "Kecepatan kustom",
   "speedcontrol_label_2": "Kecepatan kustom",
   "speedcontrol_label_3": "Kecepatan kustom",
-  "speedcontrol_label_ui": "Custom speed",
-  "speedcontrol_panel_title": "Speed",
-  "speedcontrol_popup_pin": "Pin",
-  "speedcontrol_render_skip": "Skip rendering at high speeds",
-  "speedcontrol_render_skip Description": "Render only every third frame while the effective speed is above x20. Can help frame rate at very high multipliers, at the cost of choppier visuals. Slow speeds are not affected.",
-  "speedcontrol_wheel_step": "Ctrl+wheel fine adjustment",
-  "speedcontrol_wheel_step Description": "Ctrl+mouse wheel changes the speed in fine steps instead of jumping between steps: 0.1 steps below x1, 1 step from x1 to x20, then 5 and 10 steps up to x100. Going below x0.1 pauses the game (same as the pause button), and scrolling up resumes at x0.1. Hold Shift as well (Ctrl+Shift+wheel) for the vanilla step switching. The clock button still cycles through the preset and custom steps."
+  "speedcontrol_label_ui": "Kecepatan kustom",
+  "speedcontrol_render_skip": "Lewati render pada kecepatan tinggi",
+  "speedcontrol_render_skip Description": "Hanya merender satu dari tiga frame selama kecepatan efektif di atas x20. Dapat membantu FPS pada pengali sangat besar dengan gambar lebih patah. Kecepatan lambat tidak terpengaruh.",
+  "speedcontrol_wheel_step": "Penyesuaian halus Ctrl+roda",
+  "speedcontrol_wheel_step Description": "Ctrl+roda mouse mengubah kecepatan dalam langkah halus: 0,1 di bawah x1, 1 dari x1 ke x20, lalu 5 dan 10 hingga x100. Di bawah x0,1 permainan dijeda, ke atas melanjutkan di x0,1. Ctrl+Shift+roda adalah pergantian langkah asli."
 }
