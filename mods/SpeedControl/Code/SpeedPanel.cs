@@ -427,9 +427,20 @@ namespace SpeedControl
             var corners = new Vector3[4];
             clockRect.GetWorldCorners(corners);
             float scale = _canvas.scaleFactor > 0 ? _canvas.scaleFactor : 1f;
+            // 本体キャンバスはカメラ空間で、world corners は画面座標では
+            // ない。時計側キャンバスのカメラで画面座標へ変換してから
+            // 自前オーバーレイキャンバスの座標へ戻す。
+            Canvas clockCanvas = _clock.GetComponentInParent<Canvas>();
+            Camera clockCamera = clockCanvas != null &&
+                clockCanvas.renderMode != RenderMode.ScreenSpaceOverlay
+                ? clockCanvas.worldCamera : null;
+            Vector2 bottomLeft = RectTransformUtility.WorldToScreenPoint(
+                clockCamera, corners[0]);
+            Vector2 topLeft = RectTransformUtility.WorldToScreenPoint(
+                clockCamera, corners[1]);
             _panelRect.anchoredPosition = new Vector2(
-                corners[0].x / scale,
-                corners[1].y / scale + 6f);
+                bottomLeft.x / scale,
+                topLeft.y / scale + 6f);
 
             ApplyFont(_title);
             ApplyFont(_valueLabel);
