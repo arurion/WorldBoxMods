@@ -78,6 +78,7 @@ namespace UnlockAll
             if (IsEnabled("unlock_equipment"))
             {
                 added += AddAllCollectingLinked(data.unlocked_equipment, AssetManager.items, requiredAchievements);
+                SyncEquipmentPools(data);
             }
             if (IsEnabled("unlock_genes"))
             {
@@ -168,6 +169,47 @@ namespace UnlockAll
             return added;
         }
 
+        // 装備の抽選プール（pot_*_unlocked）は本体の初期化時に進行データから
+        // 構築されるため、HashSet へ直接追加しただけでは初回導入セッション中
+        // だけプールに反映されない。ItemAsset.unlock() は通知を1件ずつ出すため
+        // 使わず、本体の fillUnlockedPools() と同じ登録だけをここで行う。
+        private static void SyncEquipmentPools(GameProgressData data)
+        {
+            if (data.unlocked_equipment == null || AssetManager.items == null)
+            {
+                return;
+            }
+            foreach (EquipmentAsset item in AssetManager.items.list)
+            {
+                if (item == null || string.IsNullOrEmpty(item.id) ||
+                    !data.unlocked_equipment.Contains(item.id))
+                {
+                    continue;
+                }
+                if (item.is_pool_weapon)
+                {
+                    if (!AssetManager.items.pot_weapon_assets_unlocked.Contains(item))
+                    {
+                        AssetManager.items.pot_weapon_assets_unlocked.Add(item);
+                    }
+                }
+                else if (!string.IsNullOrEmpty(item.group_id))
+                {
+                    Dictionary<string, List<EquipmentAsset>> pools =
+                        AssetManager.items.pot_equipment_by_groups_unlocked;
+                    if (!pools.TryGetValue(item.group_id, out List<EquipmentAsset> list))
+                    {
+                        list = new List<EquipmentAsset>();
+                        pools.Add(item.group_id, list);
+                    }
+                    if (!list.Contains(item))
+                    {
+                        list.Add(item);
+                    }
+                }
+            }
+        }
+
         private bool IsEnabled(string itemId)
         {
             try
@@ -214,9 +256,24 @@ namespace UnlockAll
                 {
                     return;
                 }
+                bool warned = false;
                 foreach (string achievementId in achievementIds)
                 {
-                    method.Invoke(null, new object[] { achievementId });
+                    try
+                    {
+                        method.Invoke(null, new object[] { achievementId });
+                    }
+                    catch (Exception e)
+                    {
+                        // 他MODの独自実績ID等で1件失敗しても、残りの実績を
+                        // スキップしない。警告は最初の1回だけ出す。
+                        if (!warned)
+                        {
+                            warned = true;
+                            LogWarning("Failed to trigger a Steam achievement: " +
+                                (e.InnerException?.Message ?? e.Message));
+                        }
+                    }
                 }
             }
             catch (Exception e)
