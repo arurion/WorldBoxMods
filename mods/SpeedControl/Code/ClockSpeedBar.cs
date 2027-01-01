@@ -494,7 +494,7 @@ namespace SpeedControl
             layout.childForceExpandHeight = true;
 
             _valueLabel = MakeDigitLabel("SpeedControlBarValue",
-                ValueLabelMaxWidth, new Color(1f, 0.737f, 0.4f, 1f));
+                ValueLabelMaxWidth, Color.white);
             MakeStepButton("SpeedControlMinusButton", "-", -1);
             MakeSlider();
             MakeStepButton("SpeedControlPlusButton", "+", 1);
@@ -641,6 +641,7 @@ namespace SpeedControl
                 {
                     labelImage = labelObj.GetComponent<Image>();
                 }
+                labelImage.color = DigitFont.ColorForSpeed(speed);
                 DigitFont.SetLabel(labelImage,
                     CustomSpeeds.FormatCompactLabel(speed),
                     CustomLabelMaxWidth, DigitHeight);
@@ -871,6 +872,7 @@ namespace SpeedControl
             }
             double current = FineSpeed.CurrentEffective();
             string label = CustomSpeeds.FormatCompactLabel(current);
+            _valueLabel.color = DigitFont.ColorForSpeed(current);
             if (_valueLabelText != label)
             {
                 _valueLabelText = label;
@@ -909,7 +911,8 @@ namespace SpeedControl
 
     /// <summary>
     /// 公式のビットマップ数字（x1、x2 等）の作風に寄せた自前ドット数字。
-    /// 素材は流用せず、5x7 のグリフをコードで描いて黒縁＋白文字にする。
+    /// 公式スプライト実測では文字の全周を囲む黒縁ではなく、色付き文字の
+    /// 右下へ1pxずれた黒い影だけが付く。素材は流用せず、その形に合わせる。
     /// </summary>
     internal static class DigitFont
     {
@@ -941,6 +944,19 @@ namespace SpeedControl
             new Dictionary<string, Sprite>();
 
         /// <summary>
+        /// 公式速度アイコンの文字色。影は黒のまま、文字だけを染める。
+        /// </summary>
+        public static Color ColorForSpeed(double speed)
+        {
+            if (speed < 0.75) return new Color32(198, 198, 198, 255);
+            if (speed < 1.5) return Color.white;
+            if (speed < 2.5) return new Color32(219, 255, 255, 255);
+            if (speed < 3.5) return new Color32(150, 255, 255, 255);
+            if (speed < 4.5) return new Color32(255, 240, 168, 255);
+            return new Color32(255, 198, 137, 255);
+        }
+
+        /// <summary>
         /// 公式数字と同じ高さを基準にし、幅が上限を超える文字列だけ
         /// 縦横比を保って縮小する。桁数が多くても枠からはみ出さない。
         /// </summary>
@@ -963,7 +979,8 @@ namespace SpeedControl
                 return cached;
             }
             const int scale = 2;
-            int width = 2;
+            // 文字本体の右下へ影を1pxずらす分だけ余白を取る。
+            int width = 1;
             foreach (char c in text)
             {
                 string[] glyph;
@@ -971,13 +988,14 @@ namespace SpeedControl
                     ? glyph[0].Length : 3) + 1;
             }
             width -= 1;
-            const int height = 9;
+            // 高さ7の文字＋下へ1pxずれた影で、公式と同じ高さ8。
+            const int height = 8;
             var texture = new Texture2D(width * scale, height * scale,
                 TextureFormat.RGBA32, false);
             texture.filterMode = FilterMode.Point;
             var pixels = new Color32[width * scale * height * scale];
             var points = new List<int[]>();
-            int cx = 1;
+            int cx = 0;
             foreach (char c in text)
             {
                 string[] glyph;
@@ -986,7 +1004,7 @@ namespace SpeedControl
                     cx += 4;
                     continue;
                 }
-                int top = 1 + (7 - glyph.Length);
+                int top = 7 - glyph.Length;
                 for (int y = 0; y < glyph.Length; y++)
                 {
                     for (int x = 0; x < glyph[y].Length; x++)
@@ -999,20 +1017,11 @@ namespace SpeedControl
                 }
                 cx += glyph[0].Length + 1;
             }
+            // 全周の縁取りではなく、公式と同じ右下1pxの影だけを描く。
             foreach (int[] point in points)
             {
-                for (int dy = -1; dy <= 1; dy++)
-                {
-                    for (int dx = -1; dx <= 1; dx++)
-                    {
-                        if (dx != 0 || dy != 0)
-                        {
-                            Fill(pixels, width, scale, point[0] + dx,
-                                point[1] + dy, height,
-                                new Color32(0, 0, 0, 255));
-                        }
-                    }
-                }
+                Fill(pixels, width, scale, point[0] + 1, point[1] + 1,
+                    height, new Color32(0, 0, 0, 255));
             }
             foreach (int[] point in points)
             {
