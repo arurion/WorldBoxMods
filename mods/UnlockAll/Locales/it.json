@@ -3,7 +3,7 @@
   "unlock_achievements": "Sblocca Obbiettivi",
   "unlock_achievements Description": "Sblocca tutti gli obbiettivi all'avvio del gioco.\nNota: questo sblocca anche gli obbiettivi Steam corrispondenti.",
   "unlock_linked_achievements": "Sblocca Obbiettivi Collegati",
-  "unlock_linked_achievements Description": "Utilizzato solo quando \"Sblocca Obbiettivi\" è disattivato. Sblocca solo gli obbiettivi richiesti dalle categorie attivate qui sotto, così che tratti, equipaggiamento, geni, unità e grafici collegati agli obbiettivi diventino disponibili.\nNota: questo sblocca anche gli obbiettivi Steam corrispondenti. Se anche questo è disattivato, le voci collegate agli obbiettivi restano bloccate.",
+  "unlock_linked_achievements Description": "Utilizzato solo quando \"Sblocca Obbiettivi\" è disattivato. Sblocca solo gli obbiettivi richiesti dalle categorie attivate qui sotto, così che tratti, equipaggiamento, geni, unità e complotti collegati agli obbiettivi diventino disponibili.\nNota: questo sblocca anche gli obbiettivi Steam corrispondenti. Se anche questo è disattivato, le voci collegate agli obbiettivi restano bloccate.",
   "unlock_traits": "Sblocca Tratti",
   "unlock_traits Description": "Sblocca tutti i tratti (unità, cultura, lingua, sottospecie, clan, regno, religione). Anche i tratti collegati agli obbiettivi richiedono il rispettivo obbiettivo (vedi sopra).",
   "unlock_equipment": "Sblocca Equipaggiamento",
@@ -12,6 +12,6 @@
   "unlock_genes Description": "Sblocca tutti i geni. Anche i geni collegati agli obbiettivi richiedono il rispettivo obbiettivo (vedi sopra).",
   "unlock_actors": "Sblocca Unità",
   "unlock_actors Description": "Sblocca tutte le unità nella finestra della conoscenza. Anche le unità collegate agli obbiettivi richiedono il rispettivo obbiettivo (vedi sopra).",
-  "unlock_plots": "Sblocca Grafici",
-  "unlock_plots Description": "Sblocca tutti i grafici. Anche i grafici collegati agli obbiettivi richiedono il rispettivo obbiettivo (vedi sopra)."
+  "unlock_plots": "Sblocca Complotti",
+  "unlock_plots Description": "Sblocca tutti i complotti. Anche i complotti collegati agli obbiettivi richiedono il rispettivo obbiettivo (vedi sopra)."
 }

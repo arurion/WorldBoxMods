@@ -3,8 +3,8 @@ AllEditor este un mod de editare pentru WorldBox. Editarea se face în ecranele 
 Cum funcționează:
 [list]
 [*]Faceți dublu clic pe un număr afișat pe un ecran de detalii pentru a-l edita pe loc.
-[*]Ecranele oficiale ale editorului (trăsături, echipament, gene, legile lumii) primesc în partea de sus un comutator „Force edit” ON/OFF. Când este activat, pot fi aplicate trăsături blocate, restricționate pe specii, nelansate și opuse, echipamentul poate fi dat speciilor care în mod normal nu îl pot folosi, iar genele pot fi plasate în loci de amplificator și de vid.
-[*]Un tab „Editare” cu pictogramă creion este adăugat ecranelor de detalii (unitate, subspecie, regat, oraș, cultură, religie, clan, limbă, alianță, armată, familie, război, complot, obiect). Acoperă ceea ce ecranele oficiale nu acoperă: schimbări de apartenență, fixarea profesiei și a locului de muncă, prevenirea ștergerii, resursele orașului și stocurile de hrană, echipamentul din depozit, diplomația și războaiele și multe altele. Pagina regatului permite și editarea trezoreriei: banii regelui și prada neconvertită. (WorldBox nu are o trezorerie separată a regatului; taxele ajung în prada regelui și apoi în banii regelui.)
+[*]Ecranele oficiale ale editorului (trăsături, echipament, gene, legile lumii) primesc în partea de sus un comutator „Editare forțată” ON/OFF. Când este activat, pot fi aplicate trăsături blocate (încă nedeblocate), restricționate pe specii și opuse, echipamentul poate fi dat speciilor care în mod normal nu îl pot folosi, iar genele pot fi plasate în loci de amplificator și de vid.
+[*]Un tab „Editare” cu pictogramă creion este adăugat ecranelor de detalii (unitate, subspecie, regat, oraș, cultură, religie, clan, limbă, alianță, armată, familie, război, complot, obiect). Pe ecranul complotului, în loc de un tab, există un panou pliabil cu un buton creion separat. Acoperă ceea ce ecranele oficiale nu acoperă: schimbări de apartenență, fixarea profesiei și a locului de muncă, prevenirea ștergerii, resursele orașului și stocurile de hrană, echipamentul din depozit, diplomația și războaiele și multe altele. Pagina regatului permite și editarea trezoreriei: banii regelui și prada neconvertită. (WorldBox nu are o trezorerie separată a regatului; taxele ajung în prada regelui și apoi în banii regelui.)
 [*]Panourile de resurse și hrană ale orașului primesc un buton „+” care deschide editorul de stoc corespunzător.
 [/list]
 Cerințe:
@@ -15,9 +15,9 @@ Cerințe:
 Note:
 [list]
 [*]Editările sunt salvate în salvarea lumii. Faceți o copie de rezervă a salvării înainte de editare, dacă ați putea dori să reveniți.
-[*]Force edit este activat în mod implicit (poate fi dezactivat în setările modului și pentru fiecare ecran). Cât timp este activat, conținutul blocat este tratat ca deblocat, ceea ce poate afecta și acordările aleatorii și candidații la apariție.
+[*]„Editare forțată” este activată în mod implicit (poate fi dezactivat în setările modului și pentru fiecare ecran). Cât timp este activat, conținutul blocat este tratat ca deblocat, ceea ce poate afecta și acordările aleatorii și candidații la apariție.
 [*]În grilele de trăsături, echipament și gene, elementele blocate sunt întunecate, selecțiile forțate au un cadru roșu, iar elementele care în mod normal nu pot fi atribuite au un cadru de culoarea avertismentului.
-[*]Editarea directă a numerelor este întotdeauna disponibilă, indiferent de setarea force edit.
+[*]Editarea directă a numerelor este întotdeauna disponibilă, indiferent de setarea „Editare forțată”.
 [*]Acceptă toate cele 38 de limbi ale jocului de bază. Traducerile, altele decât engleza și japoneza, sunt traduse automat.
 [*]Poate fi folosit împreună cu Sandbox. Dacă ambele moduri editează aceeași statistică, valorile se combină.
 [/list]

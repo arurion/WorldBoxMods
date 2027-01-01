@@ -9,8 +9,8 @@ AllEditor is an editor mod for WorldBox. Editing is done inside the game's own s
 How it works:
 [list]
 [*]Double-click a displayed number on a detail screen to edit it in place.
-[*]Official editor screens (traits, equipment, genes, world laws) get a "Force edit" ON/OFF toggle at the top. With it on, locked, species-restricted, unreleased and opposing traits can be applied, equipment can be given to species that normally cannot equip it, and genes can be placed in amplifier and void loci.
-[*]A pencil "Edit" tab is added to detail screens (unit, subspecies, kingdom, city, culture, religion, clan, language, alliance, army, family, war, plot, item). It covers what the official screens do not: affiliation changes, profession and job fixing, deletion prevention, city resources and food stocks, warehouse equipment, diplomacy and wars, and more.
+[*]Official editor screens (traits, equipment, genes, world laws) get a "Force edit" ON/OFF toggle at the top. With it on, locked (not yet unlocked), species-restricted and opposing traits can be applied, equipment can be given to species that normally cannot equip it, and genes can be placed in amplifier and void loci.
+[*]A pencil "Edit" tab is added to detail screens (unit, subspecies, kingdom, city, culture, religion, clan, language, alliance, army, family, war, plot, item). The plot screen is the exception: instead of a pencil tab, it gets a collapsible panel with a standalone pencil button. It covers what the official screens do not: affiliation changes, profession and job fixing, deletion prevention, city resources and food stocks, warehouse equipment, diplomacy and wars, and more.
 [*]City resource and food panels get a "+" button that opens the corresponding stock editor.
 [/list]
 Requirements:
@@ -35,8 +35,8 @@ AllEditorはWorldBoxの編集MODです。編集は本体の画面の中で完結
 使い方:
 [list]
 [*]詳細画面に表示されている数値をダブルクリックすると、その場で編集できます。
-[*]特徴・装備・遺伝子・世界法則などの公式エディタ画面には「強制編集」ON/OFFトグルが付きます。ONでは、ロックされていた項目、種族限定・未解放・対立する特徴、装備不可種族への装備、増幅座・虚空座への遺伝子配置などができます。
-[*]各詳細画面（ユニット・亜種・王国・都市・文化・宗教・派閥・言語・同盟・軍団・家族・戦争・陰謀・アイテム）に鉛筆アイコンの「編集」タブが追加されます。所属付け替え、職業・仕事の固定、削除防止、都市の資源・食料の在庫、倉庫装備、外交・戦争など、公式画面に無い項目を編集できます。
+[*]特徴・装備・遺伝子・世界法則などの公式エディタ画面には「強制編集」ON/OFFトグルが付きます。ONでは、ロックされていた項目、種族限定・未解放・対立する特徴、装備不可種族への装備、増幅座・空虚座への遺伝子配置などができます。
+[*]各詳細画面（ユニット・亜種・王国・都市・文化・宗教・派閥・言語・同盟・軍団・家族・戦争・陰謀・アイテム）に鉛筆アイコンの「編集」タブが追加されます。ただし陰謀画面は鉛筆タブではなく、折りたたみパネルと単独の鉛筆ボタンで編集します。所属付け替え、職業・仕事の固定、削除防止、都市の資源・食料の在庫、倉庫装備、外交・戦争など、公式画面に無い項目を編集できます。
 [*]都市の資源欄・食料欄の「+」ボタンから、それぞれの在庫エディタへ直接飛べます。
 [/list]
 必要環境:

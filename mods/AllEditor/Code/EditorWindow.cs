@@ -518,7 +518,7 @@ namespace AllEditor
                 case "unit_traits":
                     return Loc.Get("alleditor_unit_traits_forced", "特徴（強制）");
                 case "unit_appearance":
-                    return Loc.Get("alleditor_unit_appearance", "外見");
+                    return Loc.Get("alleditor_unit_appearance", "外見・好物");
                 case "unit_equipment":
                 case "unit_equipment_list":
                 case "unit_equipment_mods":
@@ -534,7 +534,8 @@ namespace AllEditor
                 case "subspecies":
                     return Loc.Get("alleditor_unit_subspecies", "亜種");
                 case "subspecies_basic":
-                    return Loc.Get("alleditor_category_keep_alive", "基本・保護");
+                    // UnitPages のカテゴリボタン（alleditor_unit_sub_basic）と同名
+                    return Loc.Get("alleditor_unit_sub_basic", "基本・色・保護");
                 case "subspecies_stats":
                     return Loc.Get("alleditor_meta_stats", "累計統計");
                 case "subspecies_deltas":
@@ -580,42 +581,13 @@ namespace AllEditor
             }
         }
 
-        // MetaPages.CategoryLabel と同じキー対応（タイトル用に最小限複製）
+        // カテゴリ名は MetaPages.CategoryLabel（カテゴリ一覧のボタン名）と
+        // 必ず同じキー対応にする。複製すると item:mods が "mods" のままに
+        // なったり、culture:affiliation が「親文化」にならなかったりする
+        // 不整合が出るため、直接委譲する。
         private static string CategoryTitle(string kind, string category)
         {
-            if (category.StartsWith("affiliation:"))
-            {
-                string sub = category.Substring("affiliation:".Length);
-                return Loc.Get("alleditor_meta_" + sub, sub);
-            }
-            switch (category)
-            {
-                case "basic":
-                    if (kind == "culture")
-                    {
-                        return Loc.Get(
-                            "alleditor_category_keep_alive_template",
-                            "基本・保護・名前テンプレート");
-                    }
-                    if (kind == "alliance")
-                    {
-                        return Loc.Get(
-                            "alleditor_category_alliance_keep",
-                            "解散防止・強制同盟タイプ");
-                    }
-                    return Loc.Get("alleditor_category_keep_alive",
-                        "基本・保護");
-                case "members":
-                    return Loc.Get(
-                        "alleditor_meta_alliance_members_category",
-                        "加盟・離脱");
-                case "affiliation":
-                    return Loc.Get("alleditor_meta_" + kind
-                        + "_affiliation",
-                        Loc.Get("alleditor_meta_affiliation", "所属"));
-                default:
-                    return Loc.Get("alleditor_meta_" + category, category);
-            }
+            return MetaPages.CategoryLabel(kind, category);
         }
 
         // ホームは廃止した。左のウィンドウ一覧から開かれた場合の受け皿で、
