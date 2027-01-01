@@ -147,7 +147,7 @@ namespace SpeedControl
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            UiSpeed.Step(Direction);
+            // 単押しは Button.onClick 側で1回だけ進める
             _heldSince = Time.unscaledTime;
             _nextRepeat = _heldSince + 0.45f;
         }
@@ -283,6 +283,7 @@ namespace SpeedControl
             button.colors = colors;
             RepeatButton repeat = obj.AddComponent<RepeatButton>();
             repeat.Direction = direction;
+            button.onClick.AddListener(() => UiSpeed.Step(direction));
             RectTransform rect = obj.GetComponent<RectTransform>();
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.zero;
@@ -349,15 +350,15 @@ namespace SpeedControl
                 handleAreaObj.AddComponent<RectTransform>();
             handleAreaRect.anchorMin = Vector2.zero;
             handleAreaRect.anchorMax = Vector2.one;
-            handleAreaRect.offsetMin = new Vector2(8f, 0f);
-            handleAreaRect.offsetMax = new Vector2(-8f, 0f);
+            handleAreaRect.offsetMin = new Vector2(8f, 5f);
+            handleAreaRect.offsetMax = new Vector2(-8f, -5f);
 
             var handleObj = new GameObject("Handle");
             handleObj.transform.SetParent(handleAreaObj.transform, false);
             Image handle = handleObj.AddComponent<Image>();
             handle.color = new Color(0.9f, 0.88f, 0.8f, 1f);
             RectTransform handleRect = handleObj.GetComponent<RectTransform>();
-            handleRect.sizeDelta = new Vector2(16f, 24f);
+            handleRect.sizeDelta = new Vector2(16f, 0f);
             _slider.handleRect = handleRect;
             _slider.targetGraphic = handle;
             _slider.value = 1f;
